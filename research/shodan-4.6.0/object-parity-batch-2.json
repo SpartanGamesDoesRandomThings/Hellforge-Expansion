@@ -1,0 +1,2089 @@
+{
+  "scope": "Primary, support, backpacks and mission catalogs. Missing here does not mean missing from other HFE catalogs.",
+  "catalogs": {
+    "primary": 56,
+    "support": 35,
+    "backpacks": 13,
+    "mission": 1
+  },
+  "sourceCommit": "1072b9b8e8263508f700349fd1e209f51bc4275a",
+  "weapons": [
+    {
+      "name": "AR-11 Arbitrator",
+      "sourceId": "A8A91EB54892B6B2",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-11 Arbitrator"
+      ],
+      "nameMatches": [
+        "weapons/AR-11 Arbitrator"
+      ]
+    },
+    {
+      "name": "AR-11 Arbitrator (underbarrel shotgun)",
+      "sourceId": "B9C209B4F99B5335",
+      "status": "review_resource_match",
+      "matches": [
+        "weapons/AR-11 Arbitrator"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "AR-2 Coyote",
+      "sourceId": "84354339522C932D",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-2 Coyote"
+      ],
+      "nameMatches": [
+        "weapons/AR-2 Coyote"
+      ]
+    },
+    {
+      "name": "AR-23 Liberator",
+      "sourceId": "968211C0033DCE64",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-23 Liberator"
+      ],
+      "nameMatches": [
+        "weapons/AR-23 Liberator"
+      ]
+    },
+    {
+      "name": "AR-23A Liberator Carbine",
+      "sourceId": "A7EE1EBF58FCDF1F",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-23A Liberator Carbine"
+      ],
+      "nameMatches": [
+        "weapons/AR-23A Liberator Carbine"
+      ]
+    },
+    {
+      "name": "AR-23C Liberator Concussive",
+      "sourceId": "CF5F176E0E322BE1",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-23C Liberator Concussive"
+      ],
+      "nameMatches": [
+        "weapons/AR-23C Liberator Concussive"
+      ]
+    },
+    {
+      "name": "AR-23L Liberator Legacy",
+      "sourceId": "B80951732A5F58F4",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "AR-23P Liberator Penetrator",
+      "sourceId": "43CB1033961A2276",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-23P Liberator Penetrator"
+      ],
+      "nameMatches": [
+        "weapons/AR-23P Liberator Penetrator"
+      ]
+    },
+    {
+      "name": "AR-32 Pacifier",
+      "sourceId": "BC29613666DF696B",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-32 Pacifier"
+      ],
+      "nameMatches": [
+        "weapons/AR-32 Pacifier"
+      ]
+    },
+    {
+      "name": "AR-59 Suppressor",
+      "sourceId": "708EA298C82093D0",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-59 Suppressor"
+      ],
+      "nameMatches": [
+        "weapons/AR-59 Suppressor"
+      ]
+    },
+    {
+      "name": "AR-61 Tenderizer",
+      "sourceId": "CE063AA33D95A812",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR-61 Tenderizer"
+      ],
+      "nameMatches": [
+        "weapons/AR-61 Tenderizer"
+      ]
+    },
+    {
+      "name": "AR/GL-21 One-Two",
+      "sourceId": "A955C4EA6F6D4203",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/AR/GL-21 One-Two"
+      ],
+      "nameMatches": [
+        "weapons/AR/GL-21 One-Two"
+      ]
+    },
+    {
+      "name": "AR/GL-21 One-Two (grenade launcher)",
+      "sourceId": "02CD7321CD8445F5",
+      "status": "review_resource_match",
+      "matches": [
+        "weapons/AR/GL-21 One-Two"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "ARC-12 Blitzer",
+      "sourceId": "076DD5D4F4360204",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/ARC-12 Blitzer"
+      ],
+      "nameMatches": [
+        "weapons/ARC-12 Blitzer"
+      ]
+    },
+    {
+      "name": "BR-14 Adjudicator",
+      "sourceId": "5FECAB819F96A3E8",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/BR-14 Adjudicator"
+      ],
+      "nameMatches": [
+        "weapons/BR-14 Adjudicator"
+      ]
+    },
+    {
+      "name": "CB-9 Exploding Crossbow",
+      "sourceId": "F49227A0630A3F7F",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/CB-9 Exploding Crossbow"
+      ],
+      "nameMatches": [
+        "weapons/CB-9 Exploding Crossbow"
+      ]
+    },
+    {
+      "name": "DBS-2 Double Freedom",
+      "sourceId": "72170A55A1F37FF1",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/DBS-2 Double Freedom"
+      ],
+      "nameMatches": [
+        "weapons/DBS-2 Double Freedom"
+      ]
+    },
+    {
+      "name": "FLAM-66 Torcher",
+      "sourceId": "4FB0F8C02F55C82B",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/FLAM-66 Torcher"
+      ],
+      "nameMatches": [
+        "weapons/FLAM-66 Torcher"
+      ]
+    },
+    {
+      "name": "GL-15 Evictor",
+      "sourceId": "006E44327BB953FE",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/GL-15 Evictor"
+      ],
+      "nameMatches": [
+        "weapons/GL-15 Evictor"
+      ]
+    },
+    {
+      "name": "JAR-5 Dominator",
+      "sourceId": "80F1A156D9FA1E36",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/JAR-5 Dominator"
+      ],
+      "nameMatches": [
+        "weapons/JAR-5 Dominator"
+      ]
+    },
+    {
+      "name": "LAS-12 Sai",
+      "sourceId": "C85F576D5E086147",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-12 Sai"
+      ],
+      "nameMatches": [
+        "weapons/LAS-12 Sai"
+      ]
+    },
+    {
+      "name": "LAS-13 Trident",
+      "sourceId": "3C86E871923F3970",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-13 Trident"
+      ],
+      "nameMatches": [
+        "weapons/LAS-13 Trident"
+      ]
+    },
+    {
+      "name": "LAS-16 Sickle",
+      "sourceId": "8645F167B3C813A2",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-16 Sickle"
+      ],
+      "nameMatches": [
+        "weapons/LAS-16 Sickle"
+      ]
+    },
+    {
+      "name": "LAS-17 Double-Edge Sickle",
+      "sourceId": "295BEB26DC4F8FF1",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-17 Double-Edge Sickle"
+      ],
+      "nameMatches": [
+        "weapons/LAS-17 Double-Edge Sickle"
+      ]
+    },
+    {
+      "name": "LAS-22 Shear",
+      "sourceId": "7E3145A5BAA4B948",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-22 Shear"
+      ],
+      "nameMatches": [
+        "weapons/LAS-22 Shear"
+      ]
+    },
+    {
+      "name": "LAS-5 Scythe",
+      "sourceId": "27EE1ED8F6FB6356",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/LAS-5 Scythe"
+      ],
+      "nameMatches": [
+        "weapons/LAS-5 Scythe"
+      ]
+    },
+    {
+      "name": "M7S SMG",
+      "sourceId": "BE70EE0D8D44028E",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/M7S SMG"
+      ],
+      "nameMatches": [
+        "weapons/M7S SMG"
+      ]
+    },
+    {
+      "name": "M90A Shotgun",
+      "sourceId": "90DDC374F4E3D756",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/M90A Shotgun"
+      ],
+      "nameMatches": [
+        "weapons/M90A Shotgun"
+      ]
+    },
+    {
+      "name": "MA5C Assault Rifle",
+      "sourceId": "4DBD74F49C8FFC13",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/MA5C Assault Rifle"
+      ],
+      "nameMatches": [
+        "weapons/MA5C Assault Rifle"
+      ]
+    },
+    {
+      "name": "MP-98 Knight",
+      "sourceId": "9571CA51F0DAF35B",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/MP-98 Knight"
+      ],
+      "nameMatches": [
+        "weapons/MP-98 Knight"
+      ]
+    },
+    {
+      "name": "PLAS-1 Scorcher",
+      "sourceId": "EEA5E3CEF1E12C14",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/PLAS-1 Scorcher"
+      ],
+      "nameMatches": [
+        "weapons/PLAS-1 Scorcher"
+      ]
+    },
+    {
+      "name": "PLAS-101 Purifier",
+      "sourceId": "FB3A19078694708A",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/PLAS-101 Purifier"
+      ],
+      "nameMatches": [
+        "weapons/PLAS-101 Purifier"
+      ]
+    },
+    {
+      "name": "PLAS-39 Accelerator Rifle",
+      "sourceId": "30061F91AF477F5E",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/PLAS-39 Accelerator Rifle"
+      ],
+      "nameMatches": [
+        "weapons/PLAS-39 Accelerator Rifle"
+      ]
+    },
+    {
+      "name": "R-2 Amendment",
+      "sourceId": "0F83639AB8C86165",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-2 Amendment"
+      ],
+      "nameMatches": [
+        "weapons/R-2 Amendment"
+      ]
+    },
+    {
+      "name": "R-2124 Constitution",
+      "sourceId": "7B75E5132FFD4CA6",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-2124 Constitution"
+      ],
+      "nameMatches": [
+        "weapons/R-2124 Constitution"
+      ]
+    },
+    {
+      "name": "R-36 Eruptor",
+      "sourceId": "B6AFF2195568767F",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-36 Eruptor"
+      ],
+      "nameMatches": [
+        "weapons/R-36 Eruptor"
+      ]
+    },
+    {
+      "name": "R-4 Hyena",
+      "sourceId": "E5796355A8FD67E0",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-4 Hyena"
+      ],
+      "nameMatches": [
+        "weapons/R-4 Hyena"
+      ]
+    },
+    {
+      "name": "R-40 Sightliner",
+      "sourceId": "41F2DEF484634B59",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "R-6 Deadeye",
+      "sourceId": "E6D932BE83729076",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-6 Deadeye"
+      ],
+      "nameMatches": [
+        "weapons/R-6 Deadeye"
+      ]
+    },
+    {
+      "name": "R-63 Diligence",
+      "sourceId": "03E67A19B07C6523",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-63 Diligence"
+      ],
+      "nameMatches": [
+        "weapons/R-63 Diligence"
+      ]
+    },
+    {
+      "name": "R-63CS Diligence Counter Sniper",
+      "sourceId": "4C786785C79D44E7",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-63CS Diligence Counter Sniper"
+      ],
+      "nameMatches": [
+        "weapons/R-63CS Diligence Counter Sniper"
+      ]
+    },
+    {
+      "name": "R-72 Censor",
+      "sourceId": "F0338468DCDB6A6C",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R-72 Censor"
+      ],
+      "nameMatches": [
+        "weapons/R-72 Censor"
+      ]
+    },
+    {
+      "name": "R/40-K Hot-Shot Marksman Rifle",
+      "sourceId": "1ABBFF60D26BA391",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/R/40-K Hot-Shot Marksman Rifle"
+      ],
+      "nameMatches": [
+        "weapons/R/40-K Hot-Shot Marksman Rifle"
+      ]
+    },
+    {
+      "name": "SG-20 Halt",
+      "sourceId": "4E310B1FE4C52B52",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-20 Halt"
+      ],
+      "nameMatches": [
+        "weapons/SG-20 Halt"
+      ]
+    },
+    {
+      "name": "SG-225 Breaker",
+      "sourceId": "46183B50961D1328",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-225 Breaker"
+      ],
+      "nameMatches": [
+        "weapons/SG-225 Breaker"
+      ]
+    },
+    {
+      "name": "SG-225IE Breaker Incendiary",
+      "sourceId": "C12A34F375BD5A87",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-225IE Breaker Incendiary"
+      ],
+      "nameMatches": [
+        "weapons/SG-225IE Breaker Incendiary"
+      ]
+    },
+    {
+      "name": "SG-225SP Breaker Spray&Pray",
+      "sourceId": "5EBAEA70C0D060B9",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-225SP Breaker Spray&Pray"
+      ],
+      "nameMatches": [
+        "weapons/SG-225SP Breaker Spray&Pray"
+      ]
+    },
+    {
+      "name": "SG-451 Cookout",
+      "sourceId": "D323DE60855898AC",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-451 Cookout"
+      ],
+      "nameMatches": [
+        "weapons/SG-451 Cookout"
+      ]
+    },
+    {
+      "name": "SG-8 Punisher",
+      "sourceId": "41EAC4A03987FAA0",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-8 Punisher"
+      ],
+      "nameMatches": [
+        "weapons/SG-8 Punisher"
+      ]
+    },
+    {
+      "name": "SG-8P Punisher Plasma",
+      "sourceId": "05D8D8C073B9D502",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-8P Punisher Plasma"
+      ],
+      "nameMatches": [
+        "weapons/SG-8P Punisher Plasma"
+      ]
+    },
+    {
+      "name": "SG-8S Slugger",
+      "sourceId": "4F749E2EE26F532D",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-8S Slugger"
+      ],
+      "nameMatches": [
+        "weapons/SG-8S Slugger"
+      ]
+    },
+    {
+      "name": "SG-97 Sweeper",
+      "sourceId": "DCD1C835407EF7BA",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-97 Sweeper"
+      ],
+      "nameMatches": [
+        "weapons/SG-97 Sweeper"
+      ]
+    },
+    {
+      "name": "SMG-203 Gallant",
+      "sourceId": "186EA95DE7306B1A",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SMG-203 Gallant"
+      ],
+      "nameMatches": [
+        "weapons/SMG-203 Gallant"
+      ]
+    },
+    {
+      "name": "SMG-32 Reprimand",
+      "sourceId": "94BD931B5FB4EE95",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SMG-32 Reprimand"
+      ],
+      "nameMatches": [
+        "weapons/SMG-32 Reprimand"
+      ]
+    },
+    {
+      "name": "SMG-37 Defender",
+      "sourceId": "4E4A613EB9BF5C24",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SMG-37 Defender"
+      ],
+      "nameMatches": [
+        "weapons/SMG-37 Defender"
+      ]
+    },
+    {
+      "name": "SMG-37 Defender (SEAF)",
+      "sourceId": "CA4BBEF63C869C18",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SMG-72 Pummeler",
+      "sourceId": "0807AEA5217E4767",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SMG-72 Pummeler"
+      ],
+      "nameMatches": [
+        "weapons/SMG-72 Pummeler"
+      ]
+    },
+    {
+      "name": "SMG/FLAM-34 Stoker",
+      "sourceId": "8A307BD1811A5FE9",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SMG/FLAM-34 Stoker"
+      ],
+      "nameMatches": [
+        "weapons/SMG/FLAM-34 Stoker"
+      ]
+    },
+    {
+      "name": "SMG/FLAM-34 Stoker (underbarrel flamer)",
+      "sourceId": "992B6F65A5BAB53D",
+      "status": "review_resource_match",
+      "matches": [
+        "weapons/SMG/FLAM-34 Stoker"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "StA-11 SMG",
+      "sourceId": "4BA41B6F9F405CC2",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/StA-11 SMG"
+      ],
+      "nameMatches": [
+        "weapons/StA-11 SMG"
+      ]
+    },
+    {
+      "name": "StA-52 Assault Rifle",
+      "sourceId": "CDF28BE026BB7D84",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/StA-52 Assault Rifle"
+      ],
+      "nameMatches": [
+        "weapons/StA-52 Assault Rifle"
+      ]
+    },
+    {
+      "name": "VG-70 Variable",
+      "sourceId": "F992CE97577C8A7F",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/VG-70 Variable"
+      ],
+      "nameMatches": [
+        "weapons/VG-70 Variable"
+      ]
+    },
+    {
+      "name": "CQC-19 Stun Lance",
+      "sourceId": "E3B6AEDD07FCB464",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "CQC-2 Saber",
+      "sourceId": "FCD8A6E67EAC635A",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "CQC-30 Stun Baton",
+      "sourceId": "52CDBFBACA3CB397",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "CQC-42 Machete",
+      "sourceId": "792D5D2A340FD6E6",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "CQC-5 Combat Hatchet",
+      "sourceId": "75816077C139C850",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "CQC-73 Entrenchment Tool",
+      "sourceId": "7E1F76163C667E4B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "GP-20 Ultimatum",
+      "sourceId": "9EB160830321BFD6",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "GP-31 Grenade Pistol",
+      "sourceId": "52E4334E6A128CAF",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "LAS-58 Talon",
+      "sourceId": "416D053372C4E433",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "LAS-7 Dagger",
+      "sourceId": "7B06196E90154C88",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "M6C/SOCOM Pistol",
+      "sourceId": "4D58C77087B774C5",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-11 Stim Pistol",
+      "sourceId": "D6B1FB05B9109353",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-113 Verdict",
+      "sourceId": "1A437158E1B8D2A1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-19 Redeemer",
+      "sourceId": "3575AABC5F1F9326",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-2 Peacemaker",
+      "sourceId": "05E4E5C2DB6E44A2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-33 Missile Pistol",
+      "sourceId": "14D5D4506056C7A4",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-34 Breacher",
+      "sourceId": "E91F569C2AD8AF01",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-35 Re-Educator",
+      "sourceId": "0B882808C6F498E8",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-4 Senator",
+      "sourceId": "8D3D52A3B2F19402",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-41 Ombudsman (variant 2)",
+      "sourceId": "BDE1F2534280300D",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-44 Mist",
+      "sourceId": "027DEC442CC26A90",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-69 Veto",
+      "sourceId": "C780BCD79547DA0F",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-72 Crisper",
+      "sourceId": "3F92BA65EF65CCA9",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P-92 Warrant",
+      "sourceId": "CF8934FF6567A42D",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "P/40-K Bolt Pistol",
+      "sourceId": "DBB6C961C59FADC1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "PLAS-15 Loyalist",
+      "sourceId": "AA69A60D74A3EC54",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SG-22 Bushwhacker",
+      "sourceId": "2B28E17FFED05F7C",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "40-K Meltagun",
+      "sourceId": "6CFCC7F8801A0266",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/40-K Meltagun"
+      ],
+      "nameMatches": [
+        "stratagems/40-K Meltagun"
+      ]
+    },
+    {
+      "name": "AC-8 Autocannon",
+      "sourceId": "A8CFFB316F0B5C5F",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/AC-8 Autocannon"
+      ],
+      "nameMatches": [
+        "stratagems/AC-8 Autocannon"
+      ]
+    },
+    {
+      "name": "AMW-20 Apex",
+      "sourceId": "B814EECE17533BC4",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "APW-1 Anti-Materiel Rifle",
+      "sourceId": "89C5493E08CA4207",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/APW-1 Anti-Materiel Rifle"
+      ],
+      "nameMatches": [
+        "stratagems/APW-1 Anti-Materiel Rifle"
+      ]
+    },
+    {
+      "name": "ARC-3 Arc Thrower",
+      "sourceId": "96DE9CD50F7306E6",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/ARC-3 Arc Thrower"
+      ],
+      "nameMatches": [
+        "stratagems/ARC-3 Arc Thrower"
+      ]
+    },
+    {
+      "name": "B/FLAM-80 Cremator",
+      "sourceId": "78A8185F63A70795",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/B/FLAM-80 Cremator"
+      ],
+      "nameMatches": [
+        "stratagems/B/FLAM-80 Cremator"
+      ]
+    },
+    {
+      "name": "B/MD C4 Pack",
+      "sourceId": "9B75217D8312DD67",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/B/MD C4 Pack"
+      ],
+      "nameMatches": [
+        "stratagems/B/MD C4 Pack"
+      ]
+    },
+    {
+      "name": "CQC-1 One True Flag",
+      "sourceId": "B0F1B354BA1D38D8",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-1 One True Flag"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-1 One True Flag"
+      ]
+    },
+    {
+      "name": "CQC-20 Breaching Hammer",
+      "sourceId": "5F3EC9BDA2BD8553",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-20 Breaching Hammer"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-20 Breaching Hammer"
+      ]
+    },
+    {
+      "name": "CQC-72 Entrenchment Tool",
+      "sourceId": "E85E623F93F96FB3",
+      "status": "review_name_match",
+      "matches": [],
+      "nameMatches": [
+        "weapons/CQC-72 Entrenchment Tool"
+      ]
+    },
+    {
+      "name": "CQC-9 Defoliation Tool",
+      "sourceId": "BF4CFD2AEABFB5A4",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-9 Defoliation Tool"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-9 Defoliation Tool"
+      ]
+    },
+    {
+      "name": "EAT-17 Expendable Anti-Tank",
+      "sourceId": "80932FA0ED6901D3",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-17 Expendable Anti-Tank"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-17 Expendable Anti-Tank"
+      ]
+    },
+    {
+      "name": "EAT-17 Expendable Anti-Tank (SEAF)",
+      "sourceId": "5C54E81A4AAA31FC",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "EAT-411 Leveller",
+      "sourceId": "7617642765AC38C7",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-411 Leveller"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-411 Leveller"
+      ]
+    },
+    {
+      "name": "EAT-700 Expendable Napalm",
+      "sourceId": "B2B5E0D185605F9E",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-700 Expendable Napalm"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-700 Expendable Napalm"
+      ]
+    },
+    {
+      "name": "FAF-14 Spear",
+      "sourceId": "25AA2FD4643CF4EE",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/FAF-14 Spear"
+      ],
+      "nameMatches": [
+        "stratagems/FAF-14 Spear"
+      ]
+    },
+    {
+      "name": "FLAM-40 Flamethrower",
+      "sourceId": "39AB99895147A3BF",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/FLAM-40 Flamethrower"
+      ],
+      "nameMatches": [
+        "stratagems/FLAM-40 Flamethrower"
+      ]
+    },
+    {
+      "name": "GL-21 Grenade Launcher",
+      "sourceId": "02EECD0B1FA49630",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-21 Grenade Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/GL-21 Grenade Launcher"
+      ]
+    },
+    {
+      "name": "GL-28 Belt-Fed Grenade Launcher",
+      "sourceId": "88C2D09AD85A7C9F",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-28 Belt-Fed Grenade Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/GL-28 Belt-Fed Grenade Launcher"
+      ]
+    },
+    {
+      "name": "GL-52 De-Escalator",
+      "sourceId": "FE3B29B2CFA63F9B",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-52 De-Escalator"
+      ],
+      "nameMatches": [
+        "stratagems/GL-52 De-Escalator"
+      ]
+    },
+    {
+      "name": "GR-8 Recoilless Rifle",
+      "sourceId": "9F80D67A12A7E40F",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GR-8 Recoilless Rifle"
+      ],
+      "nameMatches": [
+        "stratagems/GR-8 Recoilless Rifle"
+      ]
+    },
+    {
+      "name": "LAS-44 Nova",
+      "sourceId": "73D84EAAE8C75342",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "LAS-98 Laser Cannon",
+      "sourceId": "D54B9505C0F72873",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/LAS-98 Laser Cannon"
+      ],
+      "nameMatches": [
+        "stratagems/LAS-98 Laser Cannon"
+      ]
+    },
+    {
+      "name": "LAS-98 Laser Cannon (crewed mount)",
+      "sourceId": "1980D92B619FF5FE",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "LAS-99 Quasar Cannon",
+      "sourceId": "35A61296619CC47E",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/LAS-99 Quasar Cannon"
+      ],
+      "nameMatches": [
+        "stratagems/LAS-99 Quasar Cannon"
+      ]
+    },
+    {
+      "name": "M-1000 Maxigun",
+      "sourceId": "43A58CB89CFA197C",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/M-1000 Maxigun"
+      ],
+      "nameMatches": [
+        "stratagems/M-1000 Maxigun"
+      ]
+    },
+    {
+      "name": "M-105 Stalwart",
+      "sourceId": "A6A735ACCB4A327F",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/M-105 Stalwart"
+      ],
+      "nameMatches": [
+        "stratagems/M-105 Stalwart"
+      ]
+    },
+    {
+      "name": "M-105 Stalwart (mounted)",
+      "sourceId": "B43235DBD493750C",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "M-105 Stalwart (mounted, AI-aimed 1)",
+      "sourceId": "B9606C5AAB32C3C2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "M-105 Stalwart (mounted, AI-aimed 2)",
+      "sourceId": "D53EE03481AE73FD",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MG-206 Heavy Machine Gun",
+      "sourceId": "2152D5147B0AC418",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MG-206 Heavy Machine Gun"
+      ],
+      "nameMatches": [
+        "stratagems/MG-206 Heavy Machine Gun"
+      ]
+    },
+    {
+      "name": "MG-206 Heavy Machine Gun (mounted B)",
+      "sourceId": "CD00BDC1149C2928",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MG-43 Machine Gun",
+      "sourceId": "11C27D3BABB38956",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MG-43 Machine Gun"
+      ],
+      "nameMatches": [
+        "stratagems/MG-43 Machine Gun"
+      ]
+    },
+    {
+      "name": "MG-43 Machine Gun (SEAF)",
+      "sourceId": "587878FB76F4B9B1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MGX-42 Bullet Storm",
+      "sourceId": "B16C9D490AA59B77",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MGX-42 Bullet Storm"
+      ],
+      "nameMatches": [
+        "stratagems/MGX-42 Bullet Storm"
+      ]
+    },
+    {
+      "name": "MLS-4X Commando",
+      "sourceId": "5990123D142B16CB",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MLS-4X Commando"
+      ],
+      "nameMatches": [
+        "stratagems/MLS-4X Commando"
+      ]
+    },
+    {
+      "name": "MS-11 Solo Silo",
+      "sourceId": "DDDB2910FF2B24E9",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MS-11 Solo Silo"
+      ],
+      "nameMatches": [
+        "stratagems/MS-11 Solo Silo"
+      ]
+    },
+    {
+      "name": "PLAS-45 Epoch",
+      "sourceId": "E8D5F49AD7780E54",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/PLAS-45 Epoch"
+      ],
+      "nameMatches": [
+        "stratagems/PLAS-45 Epoch"
+      ]
+    },
+    {
+      "name": "RL-77 Airburst Rocket Launcher",
+      "sourceId": "26E40437EA275296",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/RL-77 Airburst Rocket Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/RL-77 Airburst Rocket Launcher"
+      ]
+    },
+    {
+      "name": "RS-422 Railgun",
+      "sourceId": "2E9D0BDC48B09E60",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/RS-422 Railgun"
+      ],
+      "nameMatches": [
+        "stratagems/RS-422 Railgun"
+      ]
+    },
+    {
+      "name": "S-11 Speargun",
+      "sourceId": "3828E2051AA9E897",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/S-11 Speargun"
+      ],
+      "nameMatches": [
+        "stratagems/S-11 Speargun"
+      ]
+    },
+    {
+      "name": "SG-88 Break-Action Shotgun",
+      "sourceId": "52071F49263415E4",
+      "status": "resource_and_name",
+      "matches": [
+        "weapons/SG-88 Break-Action Shotgun"
+      ],
+      "nameMatches": [
+        "weapons/SG-88 Break-Action Shotgun"
+      ]
+    },
+    {
+      "name": "StA-X3 W.A.S.P. Launcher",
+      "sourceId": "CC786F6491FE7E65",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/StA-X3 W.A.S.P. Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/StA-X3 W.A.S.P. Launcher"
+      ]
+    },
+    {
+      "name": "TX-41 Sterilizer",
+      "sourceId": "88F61AFFF48AC8A4",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/TX-41 Sterilizer"
+      ],
+      "nameMatches": [
+        "stratagems/TX-41 Sterilizer"
+      ]
+    },
+    {
+      "name": "A/AC-8 Autocannon Sentry",
+      "sourceId": "54D86057F5DACFB9",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/ARC-3 Tesla Tower",
+      "sourceId": "74599E56F72F9D7E",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/FLAM-40 Flame Sentry",
+      "sourceId": "820CC3BAFE962858",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/G-16 Gatling Sentry",
+      "sourceId": "EF85D6CF58E31D70",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/GM-17 Gas Mortar Sentry",
+      "sourceId": "299C0D3DFD2F0994",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/LAS-98 Laser Sentry",
+      "sourceId": "56070F36CFFFA8A8",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/M-12 Mortar Sentry",
+      "sourceId": "51A0812E3BCE2D74",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/M-23 EMS Mortar Sentry",
+      "sourceId": "B2053A1838092F8B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/MG-43 Machine Gun Sentry",
+      "sourceId": "37CDE43876BA26BB",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "A/MLS-4X Rocket Sentry",
+      "sourceId": "37079568DC86E9C6",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "E/AT-12 Anti-Tank Emplacement",
+      "sourceId": "2B11C9E4980EC479",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "E/GL-21 Grenadier Battlement",
+      "sourceId": "1D5943301A29C940",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "E/MG-101 HMG Emplacement",
+      "sourceId": "0E977C49DB7604F9",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-10 Incendiary",
+      "sourceId": "04653AB33F3FFB44",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-109 Urchin",
+      "sourceId": "3FA94F58F596BC0B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-11 Caltrops",
+      "sourceId": "2968DEBA6D6C2F09",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-12 High Explosive",
+      "sourceId": "6B11FC757618C57E",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-123 Thermite",
+      "sourceId": "C5C05FCB5747C799",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-13 Incendiary Impact",
+      "sourceId": "EB725C39FC38B87C",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-142 Pyrotech",
+      "sourceId": "03F31CAF3A7D8F4E",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-16 Impact",
+      "sourceId": "7686544F539BB9B7",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-23 Stun",
+      "sourceId": "0080869506299773",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-3 Smoke",
+      "sourceId": "5DE8FD02A05B4B0A",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-31 Arc",
+      "sourceId": "DB922A7AFC42894B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-4 Gas",
+      "sourceId": "0416984F4922757B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-48 Giga Grenade",
+      "sourceId": "46333FC9E3D4BD34",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-50 Seeker",
+      "sourceId": "2D398D1EC35E0838",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-6 Frag",
+      "sourceId": "4CE9EAB785A79B7B",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-60 Anti-Tank Seeker",
+      "sourceId": "8E325C933E55BF62",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-7 Pineapple",
+      "sourceId": "075B19B068FB1045",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-8 Immolation",
+      "sourceId": "5C14F27759DD3BE0",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G-89 Smokescreen",
+      "sourceId": "DAB81B0D80B511C7",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G/40-K Melta Mine",
+      "sourceId": "EE4C107B941AB7F4",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "G/SH-39 Shield",
+      "sourceId": "C91FB921947AD273",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "K-2 Throwing Knife",
+      "sourceId": "F7B35A9C5AE340B6",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "TED-63 Dynamite",
+      "sourceId": "14368DC8784220B0",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "TM-1 Lure Mine",
+      "sourceId": "A20683199DFC19E8",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    }
+  ],
+  "stratagems": [
+    {
+      "name": "40-K Meltagun",
+      "sourceId": "774795224",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/40-K Meltagun"
+      ],
+      "nameMatches": [
+        "stratagems/40-K Meltagun"
+      ]
+    },
+    {
+      "name": "AC-8 Autocannon",
+      "sourceId": "875551083",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/AC-8 Autocannon"
+      ],
+      "nameMatches": [
+        "stratagems/AC-8 Autocannon"
+      ]
+    },
+    {
+      "name": "AMW-20 Apex",
+      "sourceId": "3082503125",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "APW-1 Anti-Materiel Rifle",
+      "sourceId": "2207713849",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/APW-1 Anti-Materiel Rifle"
+      ],
+      "nameMatches": [
+        "stratagems/APW-1 Anti-Materiel Rifle"
+      ]
+    },
+    {
+      "name": "ARC-3 Arc Thrower",
+      "sourceId": "992079466",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/ARC-3 Arc Thrower"
+      ],
+      "nameMatches": [
+        "stratagems/ARC-3 Arc Thrower"
+      ]
+    },
+    {
+      "name": "B/FLAM-80 Cremator",
+      "sourceId": "2271469939",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/B/FLAM-80 Cremator"
+      ],
+      "nameMatches": [
+        "stratagems/B/FLAM-80 Cremator"
+      ]
+    },
+    {
+      "name": "B/MD C4 Pack",
+      "sourceId": "3748434442",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/B/MD C4 Pack"
+      ],
+      "nameMatches": [
+        "stratagems/B/MD C4 Pack"
+      ]
+    },
+    {
+      "name": "CQC-1 One True Flag",
+      "sourceId": "2265180087",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-1 One True Flag"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-1 One True Flag"
+      ]
+    },
+    {
+      "name": "CQC-20 Breaching Hammer",
+      "sourceId": "3330450692",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-20 Breaching Hammer"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-20 Breaching Hammer"
+      ]
+    },
+    {
+      "name": "CQC-9 Defoliation Tool",
+      "sourceId": "3572024208",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/CQC-9 Defoliation Tool"
+      ],
+      "nameMatches": [
+        "stratagems/CQC-9 Defoliation Tool"
+      ]
+    },
+    {
+      "name": "EAT-17 Expendable Anti-Tank",
+      "sourceId": "3413606544",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-17 Expendable Anti-Tank"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-17 Expendable Anti-Tank"
+      ]
+    },
+    {
+      "name": "EAT-411 Leveller",
+      "sourceId": "2934950455",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-411 Leveller"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-411 Leveller"
+      ]
+    },
+    {
+      "name": "EAT-700 Expendable Napalm",
+      "sourceId": "1813634375",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/EAT-700 Expendable Napalm"
+      ],
+      "nameMatches": [
+        "stratagems/EAT-700 Expendable Napalm"
+      ]
+    },
+    {
+      "name": "Eagle 110mm Rocket Pods",
+      "sourceId": "1979913877",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle 500kg Bomb",
+      "sourceId": "4119049995",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Airstrike",
+      "sourceId": "1238358532",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Cluster Bomb",
+      "sourceId": "3656370131",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Gas Airstrike",
+      "sourceId": "4196275240",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Napalm Airstrike",
+      "sourceId": "2040137691",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Smoke Strike",
+      "sourceId": "1685231450",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Eagle Strafing Run",
+      "sourceId": "2808191861",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "FAF-14 Spear",
+      "sourceId": "3923676543",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/FAF-14 Spear"
+      ],
+      "nameMatches": [
+        "stratagems/FAF-14 Spear"
+      ]
+    },
+    {
+      "name": "FLAM-40 Flamethrower",
+      "sourceId": "1432571981",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/FLAM-40 Flamethrower"
+      ],
+      "nameMatches": [
+        "stratagems/FLAM-40 Flamethrower"
+      ]
+    },
+    {
+      "name": "GL-21 Grenade Launcher",
+      "sourceId": "3343676429",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-21 Grenade Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/GL-21 Grenade Launcher"
+      ]
+    },
+    {
+      "name": "GL-28 Belt-Fed Grenade Launcher",
+      "sourceId": "512147393",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-28 Belt-Fed Grenade Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/GL-28 Belt-Fed Grenade Launcher"
+      ]
+    },
+    {
+      "name": "GL-52 De-Escalator",
+      "sourceId": "153819019",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GL-52 De-Escalator"
+      ],
+      "nameMatches": [
+        "stratagems/GL-52 De-Escalator"
+      ]
+    },
+    {
+      "name": "GR-8 Recoilless Rifle",
+      "sourceId": "1298599997",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/GR-8 Recoilless Rifle"
+      ],
+      "nameMatches": [
+        "stratagems/GR-8 Recoilless Rifle"
+      ]
+    },
+    {
+      "name": "LAS-44 Nova",
+      "sourceId": "4146034362",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "LAS-98 Laser Cannon",
+      "sourceId": "2822568285",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/LAS-98 Laser Cannon"
+      ],
+      "nameMatches": [
+        "stratagems/LAS-98 Laser Cannon"
+      ]
+    },
+    {
+      "name": "LAS-99 Quasar Cannon",
+      "sourceId": "2625074523",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/LAS-99 Quasar Cannon"
+      ],
+      "nameMatches": [
+        "stratagems/LAS-99 Quasar Cannon"
+      ]
+    },
+    {
+      "name": "M-1000 Maxigun",
+      "sourceId": "3455841218",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/M-1000 Maxigun"
+      ],
+      "nameMatches": [
+        "stratagems/M-1000 Maxigun"
+      ]
+    },
+    {
+      "name": "M-105 Stalwart",
+      "sourceId": "14345846",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/M-105 Stalwart"
+      ],
+      "nameMatches": [
+        "stratagems/M-105 Stalwart"
+      ]
+    },
+    {
+      "name": "MG-206 Heavy Machine Gun",
+      "sourceId": "533318241",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MG-206 Heavy Machine Gun"
+      ],
+      "nameMatches": [
+        "stratagems/MG-206 Heavy Machine Gun"
+      ]
+    },
+    {
+      "name": "MG-43 Machine Gun",
+      "sourceId": "458198946",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MG-43 Machine Gun"
+      ],
+      "nameMatches": [
+        "stratagems/MG-43 Machine Gun"
+      ]
+    },
+    {
+      "name": "MGX-42 Bullet Storm",
+      "sourceId": "3288352984",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MGX-42 Bullet Storm"
+      ],
+      "nameMatches": [
+        "stratagems/MGX-42 Bullet Storm"
+      ]
+    },
+    {
+      "name": "MLS-4X Commando",
+      "sourceId": "2232989803",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MLS-4X Commando"
+      ],
+      "nameMatches": [
+        "stratagems/MLS-4X Commando"
+      ]
+    },
+    {
+      "name": "MS-11 Solo Silo",
+      "sourceId": "1337271929",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/MS-11 Solo Silo"
+      ],
+      "nameMatches": [
+        "stratagems/MS-11 Solo Silo"
+      ]
+    },
+    {
+      "name": "Orbital 120mm HE Barrage",
+      "sourceId": "1063322614",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital 380mm HE Barrage",
+      "sourceId": "3108516875",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Airburst Strike",
+      "sourceId": "1560416221",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital EMS Strike",
+      "sourceId": "1280711447",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Gas Strike",
+      "sourceId": "3193297673",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Gatling Barrage",
+      "sourceId": "2084654169",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Laser",
+      "sourceId": "970450596",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Napalm Barrage",
+      "sourceId": "2902516083",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Precision Strike",
+      "sourceId": "3523620028",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Railcannon Strike",
+      "sourceId": "2744472229",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Smoke Strike",
+      "sourceId": "3713568312",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Orbital Walking Barrage",
+      "sourceId": "3279813377",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "PLAS-45 Epoch",
+      "sourceId": "4261593827",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/PLAS-45 Epoch"
+      ],
+      "nameMatches": [
+        "stratagems/PLAS-45 Epoch"
+      ]
+    },
+    {
+      "name": "RL-77 Airburst Rocket Launcher",
+      "sourceId": "2007887745",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/RL-77 Airburst Rocket Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/RL-77 Airburst Rocket Launcher"
+      ]
+    },
+    {
+      "name": "RS-422 Railgun",
+      "sourceId": "3078242205",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/RS-422 Railgun"
+      ],
+      "nameMatches": [
+        "stratagems/RS-422 Railgun"
+      ]
+    },
+    {
+      "name": "S-11 Speargun",
+      "sourceId": "336693041",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/S-11 Speargun"
+      ],
+      "nameMatches": [
+        "stratagems/S-11 Speargun"
+      ]
+    },
+    {
+      "name": "StA-X3 W.A.S.P. Launcher",
+      "sourceId": "890972990",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/StA-X3 W.A.S.P. Launcher"
+      ],
+      "nameMatches": [
+        "stratagems/StA-X3 W.A.S.P. Launcher"
+      ]
+    },
+    {
+      "name": "TX-41 Sterilizer",
+      "sourceId": "4152191751",
+      "status": "resource_and_name",
+      "matches": [
+        "stratagems/TX-41 Sterilizer"
+      ],
+      "nameMatches": [
+        "stratagems/TX-41 Sterilizer"
+      ]
+    }
+  ]
+}

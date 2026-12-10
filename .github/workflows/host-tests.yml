@@ -1,0 +1,234 @@
+name: Native host tests (public)
+on:
+  workflow_dispatch:
+    inputs:
+      full_validation:
+        description: Run all Windows compatibility checks and both DLL profiles
+        type: boolean
+        default: true
+      include_runtime_data:
+        description: Require full catalog, asset and shipped icon tests (runtime data must exist)
+        type: boolean
+        default: false
+  # Manual-only to preserve the existing CI quota policy.
+permissions:
+  contents: read
+concurrency:
+  group: hfe-native-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+jobs:
+  host-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      checkout: ${{ steps.checkout.outcome }}
+    steps:
+      - name: Check out exact event commit with matching Git object format
+        id: checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit ID"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) echo "::error::Unsupported event commit ID length"; exit 1 ;;
+          esac
+          echo "Initializing Git with object format: $object_format"
+          git init --object-format="$object_format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # Scope authentication to this fetch only; do not persist credentials.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_SHA" || \
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_REF"
+          unset auth GH_TOKEN
+          git checkout --detach "$GITHUB_SHA"
+          actual="$(git rev-parse HEAD)"
+          echo "Checked out: $actual"
+          test "$actual" = "$GITHUB_SHA"
+      - name: Verify host test prerequisites
+        shell: bash
+        run: |
+          git --version
+          git rev-parse --show-object-format
+          c++ --version
+          python3 --version
+          test -f native/tests/run-host.sh
+      - name: Validate CI selection and fixture-based Studio checks
+        run: |
+          python3 tools/test_ci_scope.py
+          python3 tools/test_studio_publish.py PublisherTests.test_rejected_layout PublisherTests.test_preview_stale_and_publish
+      - name: Run source-only host checks
+        if: ${{ !inputs.include_runtime_data }}
+        working-directory: native
+        run: |
+          sh tests/run-source-only.sh
+          echo 'Source-only validation: runtime catalog, shipped assets, real Studio layout and icon checks were not run.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Require runtime data for full host validation
+        if: inputs.include_runtime_data
+        run: |
+          test -d native/catalog && test -d native/assets && test -f native/assets/expansion-design.txt || { echo '::error::Full validation requires the reviewed runtime catalog and assets.'; exit 1; }
+          python3 tools/test_studio_publish.py
+      - name: Run original full host and asset tests
+        if: inputs.include_runtime_data
+        working-directory: native
+        run: sh tests/run-host.sh
+      - name: Replay overlay components and capture visual previews
+        working-directory: native
+        run: |
+          c++ -std=c++17 -O1 -Isdk tests/host/overlay_replay.cpp -o "$RUNNER_TEMP/hfe-overlay-replay"
+          "$RUNNER_TEMP/hfe-overlay-replay" "$RUNNER_TEMP/hfe-overlay-previews"
+      - name: Upload Linux overlay replay evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: HFE-overlay-linux-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hfe-overlay-previews/
+          if-no-files-found: warn
+          retention-days: 7
+
+  windows-native:
+    name: Windows x64 native build
+    runs-on: windows-2025
+    timeout-minutes: 30
+    outputs:
+      checkout: ${{ steps.checkout.outcome }}
+      io: ${{ steps.scope.outputs.io }}
+      icons: ${{ steps.scope.outputs.icons }}
+      stable: ${{ steps.scope.outputs.stable }}
+    steps:
+      - name: Check out exact event commit (SHA-256 or SHA-1)
+        id: checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in *[!0-9a-f]*) exit 1 ;; esac
+          case "${#GITHUB_SHA}" in 64) fmt=sha256 ;; 40) fmt=sha1 ;; *) exit 1 ;; esac
+          git init --object-format="$fmt" .
+          git config core.autocrlf false
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_SHA" || \
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_REF"
+          unset auth GH_TOKEN
+          git checkout --detach "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Select relevant Windows checks
+        id: scope
+        shell: pwsh
+        env:
+          HFE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
+          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/main' || github.base_ref == 'main' || inputs.full_validation == true }}
+        run: |
+          python tools/ci_scope.py
+          if ($LASTEXITCODE -ne 0) { throw 'CI selection failed' }
+      - name: Restore pinned Zig archive
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: ${{ runner.temp }}/zig-0.15.2.zip
+          key: hfe-zig-archive-windows-x64-0.15.2-3a0ed1e8799a2f8c
+      - name: Restore Zig compilation caches
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+        with:
+          path: |
+            ${{ runner.temp }}/hfe-zig-global-cache
+            ${{ runner.temp }}/hfe-zig-local-cache
+          key: hfe-zig-build-windows-x64-0.15.2-v1-${{ github.sha }}
+          restore-keys: |
+            hfe-zig-build-windows-x64-0.15.2-v1-
+      - name: Install checksum-pinned Zig Windows x64
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'zig-0.15.2.zip'
+          $dir = Join-Path $env:RUNNER_TEMP 'hfe-zig'
+          $expected = '3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c'
+          if ((Test-Path -LiteralPath $zip) -and (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
+            Remove-Item -LiteralPath $zip -Force
+          }
+          if (!(Test-Path -LiteralPath $zip)) {
+            Invoke-WebRequest -Uri 'https://ziglang.org/download/0.15.2/zig-x86_64-windows-0.15.2.zip' -OutFile $zip
+          }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '3a0ed1e8799a2f8ce2a6e6290a9ff22e6906f8227865911fb7ddedc3cc14cb0c') { throw 'Zig checksum mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dir
+          $zig = Join-Path $dir 'zig-x86_64-windows-0.15.2/zig.exe'
+          if (!(Test-Path -LiteralPath $zig)) { throw 'Missing Zig executable' }
+          if ((& $zig version) -ne '0.15.2' -or $LASTEXITCODE -ne 0) { throw 'Unexpected Zig version' }
+          "ZIG=$zig" >> $env:GITHUB_ENV
+          "ZIG_GLOBAL_CACHE_DIR=$env:RUNNER_TEMP/hfe-zig-global-cache" >> $env:GITHUB_ENV
+          "ZIG_LOCAL_CACHE_DIR=$env:RUNNER_TEMP/hfe-zig-local-cache" >> $env:GITHUB_ENV
+      - name: Compile fresh native DLL on Windows
+        shell: pwsh
+        working-directory: native
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path -LiteralPath 'hfe_field_console.dll') { Remove-Item -LiteralPath 'hfe_field_console.dll' -Force }
+          $sources = @(Get-ChildItem -LiteralPath src -Filter '*.cpp' -File | ForEach-Object { $_.FullName })
+          & $env:ZIG c++ -DHFE_RELEASE_UI -DHFE_DEV_CAPTURE=1 -std=c++17 -target x86_64-windows-gnu -shared -O2 -s -Wall -Werror -Wno-unused-parameter -Isdk @sources -o hfe_field_console.dll
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath 'hfe_field_console.dll')) { throw 'Native build failed' }
+      - name: Compile refined stable-profile DLL (validation only)
+        if: steps.scope.outputs.stable == 'true'
+        shell: pwsh
+        working-directory: native
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sources = @(Get-ChildItem -LiteralPath src -Filter '*.cpp' -File | ForEach-Object { $_.FullName })
+          & $env:ZIG c++ -DHFE_RELEASE_UI -DHFE_DEV_CAPTURE=0 -std=c++17 -target x86_64-windows-gnu -shared -O2 -s -Wall -Werror -Wno-unused-parameter -Isdk @sources -o "$env:RUNNER_TEMP/hfe-stable-profile.dll"
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath "$env:RUNNER_TEMP/hfe-stable-profile.dll")) { throw 'Stable profile compile failed' }
+      - name: Run actual Win32 file I/O smoke test
+        if: steps.scope.outputs.io == 'true'
+        shell: pwsh
+        working-directory: native
+        run: |
+          & $env:ZIG c++ -std=c++17 -target x86_64-windows-gnu -O1 -Isrc tests/windows/io.cpp src/json_windows.cpp src/json.cpp -o "$env:RUNNER_TEMP/hfe-win-io.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows test compile failed' }
+          & "$env:RUNNER_TEMP/hfe-win-io.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows test failed' }
+      - name: Run icon regression on Windows
+        if: inputs.include_runtime_data && steps.scope.outputs.icons == 'true'
+        shell: pwsh
+        working-directory: native
+        run: |
+          & $env:ZIG c++ -std=c++17 -target x86_64-windows-gnu -O1 -Isrc -Itests/host tests/host/icons.cpp src/json_windows.cpp src/json.cpp -o "$env:RUNNER_TEMP/hfe-icons.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Icon regression compile failed' }
+          & "$env:RUNNER_TEMP/hfe-icons.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Icon regression failed' }
+      - name: Replay overlay components on Windows x64
+        shell: pwsh
+        working-directory: native
+        run: |
+          & $env:ZIG c++ -std=c++17 -target x86_64-windows-gnu -O1 -Isdk tests/host/overlay_replay.cpp -o "$env:RUNNER_TEMP/hfe-overlay-replay.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay replay compilation failed' }
+          & "$env:RUNNER_TEMP/hfe-overlay-replay.exe" "$env:RUNNER_TEMP/hfe-overlay-previews"
+          if ($LASTEXITCODE -ne 0) { throw 'Overlay replay failed' }
+      - name: Upload Windows overlay replay evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: HFE-overlay-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hfe-overlay-previews/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Verify fresh DLL exports and runtime imports (no game launch)
+        run: python native/tools/verify-dll.py native/hfe_field_console.dll
+      - name: Verify stable-profile DLL exports and runtime imports
+        if: steps.scope.outputs.stable == 'true'
+        shell: pwsh
+        run: |
+          python native/tools/verify-dll.py "$env:RUNNER_TEMP/hfe-stable-profile.dll"
+          if ($LASTEXITCODE -ne 0) { throw 'Stable DLL verification failed' }
+      - name: Report validation scope
+        shell: pwsh
+        run: |
+          if ('${{ inputs.include_runtime_data }}' -ne 'true') { 'Windows shipped-icon regression not run: source-only mode.' >> $env:GITHUB_STEP_SUMMARY }

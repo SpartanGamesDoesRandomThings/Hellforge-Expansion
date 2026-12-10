@@ -1879,6 +1879,24 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
             }
         }
+        // A native jump to a selected field's known record, keeping the same pending transaction.
+        // The button is hidden on vehicle pages where the section clipboard occupies this footer.
+        if(!modal && !picking && !editing && !typingField && !devMode && info==f &&
+           pageObjects.count(page) && pageObjects.at(page)->category!="vehicles" &&
+           related.second && x+184<d->width-326){
+            int destination=-1;
+            for(const auto& entry:pageObjects){
+                const auto* obj=entry.second;
+                const char* component=shodan_record_controls::componentFor(obj->category);
+                if(entry.first==page||!component||related.first!=component)continue;
+                if(std::any_of(obj->rows.begin(),obj->rows.end(),[&](const auto* row){
+                    return row->component==related.first&&row->ref==related.second;
+                })){destination=entry.first;break;}
+            }
+            if(destination>=0&&button(d,in,x,845,174,"Open record",0,"footer/open-record")){
+                browseTo(destination);return 1;
+            }
+        }
         auto recordIt=consumers.find(related);
         if(recordIt!=consumers.end()){
             const auto* users=&recordIt->second;

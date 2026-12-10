@@ -4,6 +4,7 @@
 #include "../../src/page_history.h"
 #include "../../src/section_copy.h"
 #include "../../src/shodan_metadata.h"
+#include "../../src/shodan_record_controls.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
@@ -40,6 +41,24 @@ int main(int argc,char** argv){
     assert(imported.search.find("AR-11 Arbitrator")!=std::string::npos);
     assert(imported.sourceDetail.find("underbarrel shotgun")!=std::string::npos);
     assert(mapped.ref==0xA8A91EB54892B6B2ULL);
+    catalog::Catalog recordFixture;
+    recordFixture.build="25480438";
+    auto record=std::make_unique<catalog::Object>();
+    record->id="explosions/7";record->category="explosions";
+    recordFixture.rows.emplace_back();
+    auto& present=recordFixture.rows.back();
+    present.object=record.get();present.component="ExplosionSettings";present.ref=7;
+    present.offset=16;present.type=HF_TYPE_F32;present.label="Existing HFE radius";
+    present.category="explosions";present.target="7";present.key="radius";
+    record->rows.push_back(&present);
+    recordFixture.objects.push_back(std::move(record));
+    assert(shodan_record_controls::fill(recordFixture)==3);
+    assert(recordFixture.objects.front()->rows.size()==4);
+    assert(present.label=="Existing HFE radius");
+    assert(recordFixture.Setting("ExplosionSettings",7,80));
+    assert(shodan_record_controls::fill(recordFixture)==0);
+    recordFixture.build="other";
+    assert(shodan_record_controls::fill(recordFixture)==0);
     static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
     const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);
     assert(rr && shodan_reload::seconds(*rr,0)==2.75);

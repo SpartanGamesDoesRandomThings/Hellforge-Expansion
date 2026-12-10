@@ -6,6 +6,7 @@ static std::map<int,const catalog::Object*> pageObjects;
 #include "vehicle_ui.h"
 static std::string vehicleClass(const std::string& name){return vehicle_ui::family(name);}
 #include "support_equipment.h"
+#include "shodan_groups.h"
 static std::string defensiveGroup(const std::string& name,const std::string& fallback){
     if(name=="FX-12 Shield Generator Relay")return "Shield generators";
     if(name.rfind("A/",0)==0)return "Sentries";
@@ -46,11 +47,17 @@ static Route routeOf(int i){
         return {2,c};
     }
     if(obj && obj->category=="support")return {1,"Field pickups"};
-    if(obj && c=="Secondary" && obj->subtitle=="Melee")return {1,"Melee"};
-    if(obj && (c=="Secondary"||c=="Throwables"))return {1,c,obj->subtitle};
+    if(obj && (c=="Secondary"||c=="Throwables")){
+        const auto group=shodan_groups::fallback(c,obj->name,obj->subtitle);
+        if(c=="Secondary" && group=="Melee")return {1,"Melee"};
+        return {1,c,group};
+    }
     if(obj && (c.find("Roster")!=std::string::npos||c.find("Composition")!=std::string::npos))return {5,c,obj->group};
     if(c=="Helldiver")return {0,c};
-    if(c=="Primary" && obj && !obj->subtitle.empty())return {1,"Primary",obj->subtitle};
+    if(c=="Primary" && obj){
+        const auto group=shodan_groups::fallback(c,obj->name,obj->subtitle);
+        if(!group.empty())return {1,"Primary",group};
+    }
     if(c=="Secondary"||c=="Throwables"||c=="Support Weapons"||c=="Weapons"||c=="Primary")return {1,c};
     if(c=="Support Backpacks")return {2,"Backpacks"};
     if(c=="Offensive"||c=="Defensive"||c=="Stratagems")return {2,c};

@@ -26,6 +26,11 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    assert(shodan_groups::fallback("Primary","AR-23 Liberator","")=="Assault Rifle");
+    assert(shodan_groups::fallback("Primary","AR-23 Liberator","Existing HFE group")=="Existing HFE group");
+    assert(shodan_groups::fallback("Primary","Unknown mod item","").empty());
+    assert(shodan_groups::fallback("Secondary","AR-23 Liberator","").empty());
+    assert(shodan_groups::fallback("Throwables","G-12 High Explosive","")=="Standard");
     static_assert(isSettingsPage(ModLibrary) && !isSettingsPage(WeaponProfile));
     std::set<int> settingsIds;
     for(const auto& destination:destinations){

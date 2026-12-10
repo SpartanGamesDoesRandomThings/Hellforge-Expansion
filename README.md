@@ -4,7 +4,6 @@
 
 # HellForge Expansion
 
-**Your game. Your rules. Your HellForge.**
 
 Independent in-game customization for local/offline HellForge sessions.
 

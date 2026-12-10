@@ -388,11 +388,12 @@ static std::vector<Route> pageRoutes;
 static page_history::History browseHistory;
 static section_copy::Clipboard vehicleClipboard;
 static std::string vehicleClipboardSection;
+static int vehicleClipboardPage=-1;
 static std::map<int,std::string> lastGroup;
 static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
-    browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();pageRoutes.clear();for(auto& v:subgroups)v.clear();
+    browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();vehicleClipboardPage=-1;pageRoutes.clear();for(auto& v:subgroups)v.clear();
     for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
@@ -1791,7 +1792,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             };
             const bool ready=!modal&&!picking&&!editing&&!typingField;
             if(button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready){
-                vehicleClipboard.clear();vehicleClipboardSection=group;
+                vehicleClipboard.clear();vehicleClipboardSection=group;vehicleClipboardPage=page;
                 for(int j=0;j<p->count;++j){
                     const auto& source=fields[p->first+j];if(!copyable(source))continue;
                     HfLiveValue sample{};if(!readScalar(source,sample))continue;
@@ -1802,20 +1803,43 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 snprintf(message,sizeof message,"Copied %zu numeric fields from this section.",vehicleClipboard.size());
             }
             const bool pasteReady=ready&&!vehicleClipboard.empty()&&vehicleClipboardSection==group;
-            if(button(d,in,x+146,845,150,"Paste section",pasteReady?0:-1,"vehicle/paste-section")&&pasteReady){
+            // SHODAN copy_section also supports copying to multiple vehicle pages.
+            // Keep every destination in HFE's pending transaction for review before applying.
+            auto pasteVehicle=[&](int targetPage){
+                const auto object=pageObjects.find(targetPage);
+                if(object==pageObjects.end()||object->second->category!="vehicles")return 0;
+                const auto& destination=pages[targetPage];
                 std::map<section_copy::Key,int> targets;std::set<section_copy::Key> ambiguous;
-                for(int j=0;j<p->count;++j){const auto& target=fields[p->first+j];if(!copyable(target))continue;
-                    auto k=copyKey(target);if(!targets.emplace(k,p->first+j).second)ambiguous.insert(k);}
+                for(int j=0;j<destination.count;++j){
+                    const auto& target=fields[destination.first+j];if(!copyable(target))continue;
+                    auto k=copyKey(target);if(!targets.emplace(k,destination.first+j).second)ambiguous.insert(k);
+                }
                 int stagedCount=0;
-                for(const auto& entry:targets){if(ambiguous.count(entry.first))continue;
+                for(const auto& entry:targets){
+                    if(ambiguous.count(entry.first))continue;
                     const auto& target=fields[entry.second];double value;
                     HfLiveValue sample{};if(!readScalar(target,sample))continue;
                     if(!vehicleClipboard.get(entry.first,target.low,target.high,target.type!=HF_TYPE_F32,value))continue;
-                    auto id=identity(target);if(pending.count(id))continue; // keep existing staged edits
+                    auto id=identity(target);if(pending.count(id))continue;
                     pending[id]={entry.second,value,false};++stagedCount;
                     sessionCapture.record("vehicle_section_paste",id,target.label,"staged",value);
                 }
-                snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",stagedCount);
+                return stagedCount;
+            };
+            if(button(d,in,x+146,845,150,"Paste section",pasteReady?0:-1,"vehicle/paste-section")&&pasteReady){
+                const int count=pasteVehicle(page);
+                snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",count);
+            }
+            if(x+430<d->width-326){
+                if(button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady){
+                    int total=0,vehicles=0;
+                    for(const auto& candidate:pageObjects){
+                        if(candidate.first==vehicleClipboardPage || candidate.first<0 || candidate.first>=(int)pages.size())continue;
+                        const int count=pasteVehicle(candidate.first);
+                        if(count){total+=count;++vehicles;}
+                    }
+                    snprintf(message,sizeof message,"Staged %d fields across %d vehicles. Review and Apply.",total,vehicles);
+                }
             }
         }
         auto info=followHover&&hoverField?hoverField:f;

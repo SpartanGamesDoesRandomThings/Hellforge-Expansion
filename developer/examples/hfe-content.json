@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "mod_id": "example.author",
+  "game_build": "25480438",
+  "items": {
+    "example.author:custom_weapon": {
+      "description": "Example author-provided weapon description."
+    },
+    "example.author:custom_stratagem": {
+      "description": "Example author-provided call-in description.",
+      "defaults": {
+        "stratagem.cooldown": 60
+      }
+    }
+  }
+}

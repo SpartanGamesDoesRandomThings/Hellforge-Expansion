@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "path": "native/catalog/editor-catalog-terminids.json",
+      "bytes": 4005749,
+      "git_sha256": "f39890b29704fced06a7982dc849e61b1a11fe91f8aa7fe3304040eee4b38384",
+      "parts": [
+        "native/recovered-data/editor-catalog-terminids.json.parts/part-001",
+        "native/recovered-data/editor-catalog-terminids.json.parts/part-002",
+        "native/recovered-data/editor-catalog-terminids.json.parts/part-003",
+        "native/recovered-data/editor-catalog-terminids.json.parts/part-004"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-damage.json",
+      "bytes": 4612866,
+      "git_sha256": "5b82f3d2bcf9e450161f2039ecff539b40b7d3adbc478e6000a83f24cab66cdc",
+      "parts": [
+        "native/recovered-data/editor-catalog-damage.json.parts/part-001",
+        "native/recovered-data/editor-catalog-damage.json.parts/part-002",
+        "native/recovered-data/editor-catalog-damage.json.parts/part-003",
+        "native/recovered-data/editor-catalog-damage.json.parts/part-004"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-automatons.json",
+      "bytes": 6690630,
+      "git_sha256": "999f8e1966e59e2941b196a48c276e6b33ed206dffde96366e02527242d29bd2",
+      "parts": [
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-001",
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-002",
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-003",
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-004",
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-005",
+        "native/recovered-data/editor-catalog-automatons.json.parts/part-006"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-compositions.json",
+      "bytes": 6178556,
+      "git_sha256": "64c836492a53b115c567ab973bef2e8ee89ec80c1dee0b03c22d1141d3e08f3a",
+      "parts": [
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-001",
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-002",
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-003",
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-004",
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-005",
+        "native/recovered-data/editor-catalog-compositions.json.parts/part-006"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-primary.json",
+      "bytes": 6783656,
+      "git_sha256": "58959330d2d84c8cd2f9bde34c3339c408c210248f115ab4c998fbda65b95ef5",
+      "parts": [
+        "native/recovered-data/editor-catalog-primary.json.parts/part-001",
+        "native/recovered-data/editor-catalog-primary.json.parts/part-002",
+        "native/recovered-data/editor-catalog-primary.json.parts/part-003",
+        "native/recovered-data/editor-catalog-primary.json.parts/part-004",
+        "native/recovered-data/editor-catalog-primary.json.parts/part-005",
+        "native/recovered-data/editor-catalog-primary.json.parts/part-006"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-support.json",
+      "bytes": 5502824,
+      "git_sha256": "0d1e631e84def003c2f12abbe7e59c030f36c37bec90d580e0a1b03888ad240f",
+      "parts": [
+        "native/recovered-data/editor-catalog-support.json.parts/part-001",
+        "native/recovered-data/editor-catalog-support.json.parts/part-002",
+        "native/recovered-data/editor-catalog-support.json.parts/part-003",
+        "native/recovered-data/editor-catalog-support.json.parts/part-004",
+        "native/recovered-data/editor-catalog-support.json.parts/part-005"
+      ]
+    },
+    {
+      "path": "native/catalog/editor-catalog-entities.json",
+      "bytes": 10147844,
+      "git_sha256": "86fb3d9d5a8e18afc67663c4a661aa53797165a1b89ace0474910bb2eaa405d2",
+      "parts": [
+        "native/recovered-data/editor-catalog-entities.json.parts/part-001",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-002",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-003",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-004",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-005",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-006",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-007",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-008",
+        "native/recovered-data/editor-catalog-entities.json.parts/part-009"
+      ]
+    },
+    {
+      "path": "native/field-help.json",
+      "bytes": 7293567,
+      "git_sha256": "e446ca74e863cbcdea9ea383402e88e453fa3ab540b8ee4b4f507596896d9e57",
+      "parts": [
+        "native/recovered-data/field-help.json.parts/part-001",
+        "native/recovered-data/field-help.json.parts/part-002",
+        "native/recovered-data/field-help.json.parts/part-003",
+        "native/recovered-data/field-help.json.parts/part-004",
+        "native/recovered-data/field-help.json.parts/part-005",
+        "native/recovered-data/field-help.json.parts/part-006",
+        "native/recovered-data/field-help.json.parts/part-007"
+      ]
+    },
+    {
+      "path": "native/docs/CATALOG_REFERENCES.csv",
+      "bytes": 10942847,
+      "git_sha256": "01082ecf8c610ede01d0d5dd1bbddf235eaf46340f4fe9743163670ba1a24ebc",
+      "parts": [
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-001.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-002.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-003.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-004.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-005.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-006.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-007.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-008.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-009.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-010.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-011.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-012.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-013.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-014.csv",
+        "native/docs/CATALOG_REFERENCES.csv.parts/part-015.csv"
+      ]
+    },
+    {
+      "path": "native/src/catalog.inc",
+      "bytes": 4275849,
+      "git_sha256": "db90e275cc12de8ef873fa6cdcdf85242415a5b6e1180efad4558212b502f364",
+      "parts": [
+        "native/src/catalog_parts/part_01.inc",
+        "native/src/catalog_parts/part_02.inc",
+        "native/src/catalog_parts/part_03.inc",
+        "native/src/catalog_parts/part_04.inc",
+        "native/src/catalog_parts/part_05.inc",
+        "native/src/catalog_parts/part_06.inc",
+        "native/src/catalog_parts/part_07.inc",
+        "native/src/catalog_parts/part_08.inc"
+      ],
+      "verify_only": true
+    }
+  ]
+}

@@ -23,3 +23,18 @@ Read before every coding change and update after each newly investigated failure
 - Rerun result, skipped checks, and remaining validation:
 
 Keep sensitive logs and private run details in authorized private storage. A quota, checkout or infrastructure failure is not a passed test; a successful compile is not gameplay validation.
+
+## Recovered runtime data and newer public CI findings
+
+| Migration transport limit | Large direct blob upload failed | Store exact ordered data parts and verify original byte count and Git SHA-256 before restoring; never invent mappings. |
+| Public CI dependency gap | Seven catalogs and field help were missing; tests require them | Reconstruct all dependencies before full tests; fail on hash mismatch. Generate fresh DLL without assuming a historical binary exists. |
+| Private latest run | Windows and host jobs passed, packaging failed; logs unavailable | Do not claim full success; inspect first package error on next run. |
+
+## 2026-12-10 SHODAN integration CI
+Run [48673930410](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/48673930410), commit `2fe6de8098c3e8cee65a775ba61a5a16b94b479e`. Host navigation failed because the minimal SDK test stub lacked the real `HfField` descriptor used by the merged weapon-options header. Windows compile failed because the new navigation function used `fs` before its alias declaration and merged history navigation declared a second `searchWidth` in the same scope. Fixes: mirror the actual SDK descriptor in the host stub, explicitly qualify `std::filesystem::path`, and name the global-search width separately. Do not skip the existing tests; verify both native and host jobs on the next commit. No runtime/packaging success claimed.
+
+Follow-up run [48674283265](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/48674283265), `bdcf5c49105250bab8212441a509ae0fe11b22ac`: host apply fixture already defined a different local HfField; adding a global SDK stub caused a redefinition in that independent translation unit. Keep the real-layout descriptor local to navigation.cpp and restore the shared host mock exactly. Verify both harnesses; no skipped tests. Windows job was cancelled when a newer commit arrived.
+
+Run [48674746837](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/48674746837), `a9aaf01a188de33d514e3c03472ae6088df5c4f3`: compilation advanced to the navigation assertions. Existing regression test requires global field matching to exclude descriptive help (otherwise shared help mentioning another weapon floods search). Merged SHODAN search change included `field.help` in global matching. Restore the earlier scope; local field help search and explicit object source metadata/aliases remain searchable. Preserve the assertion and do not weaken checks.
+
+The final pre-consolidation develop commit `b9c8a799bf6cef8a14feaa3e6e3afd5ecf836d6f` passed its public Native host tests workflow. The consolidated main commit requires its own validation.

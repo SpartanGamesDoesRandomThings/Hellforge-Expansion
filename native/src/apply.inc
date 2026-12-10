@@ -13,6 +13,9 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
     if(session.role==HF_SESSION_JOINER && (planetary(f)||f.target||api->stats_source(owner)==HF_STATS_HOST)){
         strcpy(message,"The host controls this setting.");return false;
     }
+    if(f.key&&std::string(f.key).rfind("shodan.weapon.",0)==0&&!reset&&session.role!=HF_SESSION_SOLO){
+        strcpy(message,"This weapon option requires a solo session.");return false;
+    }
     if(f.key&&(std::string(f.key)==spray_profiles::referenceKey||spray_profiles::isSlot(f.key))){
         if(session.role!=HF_SESSION_SOLO){strcpy(message,"Spray profile changes require a solo session.");return false;}
         if(!reset && !(spray_profiles::isSlot(f.key)&&v==0) && !spray_profiles::validProfile(v)){

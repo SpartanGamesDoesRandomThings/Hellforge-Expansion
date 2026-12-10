@@ -1,5 +1,6 @@
 #include "catalog.h"
 #include "journal_merge.h"
+#include "preset_share.h"
 #include "log_bundle.h"
 #include "state.h"
 #include <cassert>
@@ -45,6 +46,23 @@ void checkJsonCompatibility(){
 }
 int main(int argc,char** argv){
     checkJsonCompatibility();
+    // Text exchange preserves known fields and HFE-only values, never applies them.
+    hfjson::Value preset,decoded;std::string code,reason;
+    assert(hfjson::Parse(R"({"format":"hd2r-editor-preset","version":1,"name":"Fixture","description":"\u2603","fields":[{"key":"sample","value":7}],"hellforgeExpansion":{"local":2.5},"unrelated":"not exported"})",&preset,&reason));
+    assert(preset_share::encode(preset,code)&&code.rfind("HFE1:",0)==0);
+    assert(preset_share::decode(code,decoded));
+    assert(decoded.GetString("description")==preset.GetString("description"));
+    assert(decoded.Find("hellforgeExpansion")->GetNumber("local")==2.5);
+    assert(decoded.Find("fields")->items.front().GetNumber("value")==7);
+    assert(!decoded.Find("unrelated"));
+    const auto validDecoded=hfjson::Write(decoded);
+    for(const std::string bad:{"","HFE2:AAAA","HFE1:AB==","HFE1:A===","HFE1:AA=A","HFE1:AAAA=","HFE1:YWJj"}){
+        assert(!preset_share::decode(bad,decoded));assert(hfjson::Write(decoded)==validDecoded);
+    }
+    assert(!preset_share::decode(std::string(preset_share::maxCode+1,'A'),decoded));
+    preset.Find("fields")->items.push_back(preset.Find("fields")->items.front());
+    assert(!preset_share::encode(preset,code));
+
     assert(argc==3);
     catalog::Catalog catalog;
     std::string why;

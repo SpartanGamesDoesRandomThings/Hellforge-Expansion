@@ -1,0 +1,5047 @@
+{
+  "source": {
+    "repository": "https://github.com/SHODAN-HORAI/SHODAN-Stat-Editor",
+    "commit": "1072b9b8e8263508f700349fd1e209f51bc4275a",
+    "version": "4.6.0",
+    "archive": "SHODAN-Stat-Editor-Offline-dev-1072b9b8e826.zip",
+    "source_path": "src/stat_editor_offline.lua",
+    "normalized_archive_lua_sha256": "38b1d00be3655dae00b376bda39edebedaf2dd3826a70c885d1dedf227373533",
+    "license": "GPL-3.0; SHODAN and contributors",
+    "runtime_status": "reference only; numeric records and animation references are not independently verified against HFE build 25480438"
+  },
+  "itemNames": {
+    "0x046FF548": "5.5x50mm Ripper",
+    "0x06E60303": "15x100mm Toxic",
+    "0x0877EA60": "15x100mm Plasma",
+    "0x0CC46E7C": "9x70mm Socom Assassin",
+    "0x148220A3": "13x40mm Ripper",
+    "0x14AAD316": "10g Fragmentation",
+    "0x18164B61": "12x25mm Plasma",
+    "0x203BCD08": "15x100mm Standard Rocket",
+    "0x21C67371": "10g Magnum",
+    "0x224D7BB0": "5.5x50mm Full Metal Jacket",
+    "0x2314F53E": "15x100mm High Velocity",
+    "0x236506A1": "9x20mm Hollow Point",
+    "0x2602D227": "15x100mm Fragmentation",
+    "0x26A396C1": "10g Magnum Triball",
+    "0x2C1CE01E": "Drum Magazine",
+    "0x3262E42D": "5.5x50mm Explosive",
+    "0x3A6AE678": "8x60mm Penetrator",
+    "0x3AF98635": "15x100mm Emp-Rounds",
+    "0x3C5AB61B": "Standard Drum",
+    "0x3DD3FF6C": "12g Buckshot",
+    "0x40239E59": "5.5x50mm Self Propelled",
+    "0x46B0DA4A": "12x25mm Explosive",
+    "0x497E2D30": "9x20mm Toxic",
+    "0x4B0BCF20": "10g Rifled Slugs",
+    "0x4B4E4C71": "8x60mm Subsonic",
+    "0x4BEC715C": "5.5x50mm Hollow-Point",
+    "0x529F62D5": "9x70mm Self Propelled",
+    "0x58EAF117": "12g Flechettes",
+    "0x5A4CFA67": "12x25mm Full Metal Jacket",
+    "0x5B8C1CF6": "5.5x50mm Penetrator",
+    "0x650687E4": "5.5x50mm Super Uranium Core",
+    "0x66F92CE0": "5.5x50mm Devastator",
+    "0x6712AADE": "5.5x50mm Double Power",
+    "0x67984B7F": "9x70mm Full Metal Jacket",
+    "0x67D890B0": "5.5x50mm Subsonic",
+    "0x6A4F4733": "9x70mm Super Uranium Core",
+    "0x6A6A555F": "9x20mm Plasma",
+    "0x70157916": "12g Magnum",
+    "0x72349E32": "Standard Plasma Container",
+    "0x7496CC66": "10g Tri-Ball",
+    "0x76321A6C": "8x60mm High Velocity",
+    "0x7AB0ACAD": "8x60mm Devastator",
+    "0x7D628230": "12x25mm Hollow Point",
+    "0x7DDF07F3": "10g Dual Sabot",
+    "0x7DF3409F": "9x70mm Penetrator",
+    "0x82820B4B": "9x20mm Thermite",
+    "0x8800F269": "15x100mm High Explosive",
+    "0x887E442D": "Extended Magazine",
+    "0x8E597A62": "15x100mm Thermite",
+    "0x8E74AA13": "12g Bugshot",
+    "0x92D110A0": "12x25mm Thermite",
+    "0x9321CA5B": "9x20mm Explosive",
+    "0x94BE8BEA": "10g Bugshot",
+    "0xA2D4A5F4": "10g Liberty Fire",
+    "0xA35ECACF": "Standard Heatsink",
+    "0xA4083CFB": "8x60mm Liberty Fire",
+    "0xA44CF329": "9x70mm High Velocity",
+    "0xA56C7CF7": "13x40mm Full Metal Jacket",
+    "0xAC5E247D": "High Dissipation Heatsink",
+    "0xB0D2442D": "5.5x50mm High Velocity",
+    "0xB71928D4": "12g Magnum Triball",
+    "0xB923E3F9": "8x60mm Sniper Armour Piercing",
+    "0xBBF12281": "12x25mm Toxic",
+    "0xBF670968": "13x40mm Penetrator",
+    "0xC3A21061": "10g Scatter Shot",
+    "0xC3AF3F47": "High Capacity Heatsink",
+    "0xC5C01BAE": "8x60mm Airburst",
+    "0xC5C1096B": "12g Liberty Fire",
+    "0xC6259AE0": "8x60mm Super Uranium Core",
+    "0xC711E6A8": "8x60mm Full Metal Jacket",
+    "0xC71D0E97": "Larger Plasma Container",
+    "0xCDDF65D0": "13x40mm Hollow Point",
+    "0xCF73C4BE": "12x25mm High Velocity",
+    "0xCFD94DAD": "Short Magazine",
+    "0xD01F84B4": "Rapid Heatsink",
+    "0xD1FA60F1": "9x70mm Sniper Armour Piercing",
+    "0xD9499EE2": "13x40mm Magnum",
+    "0xDEFDAB88": "10g Birdshot",
+    "0xE1575512": "10g High Velocity Sabot",
+    "0xE164BFF6": "9x20mm Ripper",
+    "0xE6F9C309": "10g Flechettes",
+    "0xE913EE91": "10g Sabot",
+    "0xEE3125B7": "8x60mm Explosive",
+    "0xF5114BD7": "12x25mm Ripper",
+    "0xF5AE8259": "9x20mm Full Metal Jacket",
+    "0xF7917239": "8x60mm Double Power",
+    "0xF9B182A7": "12g Birdshot",
+    "0xFA10DBC2": "12g Tri-Ball",
+    "0xFA6A7DA3": "12g Scatter Shot",
+    "0xFB7A777E": "9x20mm High Velocity"
+  },
+  "roundNames": {
+    "1": "10g Sabot",
+    "3": "12x25mm Full Metal Jacket",
+    "4": "9x20mm Plasma",
+    "5": "Laser",
+    "6": "110mm Standard Rocket Mk2",
+    "8": "5.5x50mm Penetrator",
+    "11": "SEAF Artillery: Smoke",
+    "12": "Shrapnel",
+    "13": "15x100mm Thermite",
+    "14": "120mm HE Cannon Round",
+    "15": "10g Scatter Shot",
+    "16": "12x25mm Full Metal Jacket",
+    "17": "23mm HE Cannon",
+    "18": "Large Plasma Bolt",
+    "20": "13x40mm Magnum",
+    "21": "15x100mm Toxic",
+    "22": "15x100mm Plasma",
+    "25": "40mm HE Mortar",
+    "26": "Laser",
+    "27": "110mm Airburst Cannon Round Mk2",
+    "28": "23mm HE Cannon",
+    "29": "13x40mm Hollow Point",
+    "30": "110mm E.M.S. Cannon Round Mk2",
+    "32": "75mm HEAT Grenade",
+    "36": "9x70mm Socom Assassin",
+    "37": "85mm High-Explosive Grenade",
+    "38": "10g High Velocity Sabot",
+    "39": "12x25mm Full Metal Jacket",
+    "41": "15x100mm High Explosive",
+    "43": "23mm HE Cannon",
+    "47": "15x100mm High Velocity",
+    "48": "10g Tri-Ball",
+    "50": "8x60mm Full Metal Jacket",
+    "57": "12x25mm Plasma",
+    "58": "Large Plasma Bolt",
+    "60": "5.5x50mm Ripper",
+    "61": "Flames",
+    "67": "Nuke",
+    "71": "Flames Mk2",
+    "72": "Small Plasma Bolt",
+    "73": "SEAF Artillery: Explosive",
+    "74": "23mm HE Cannon",
+    "75": "10g Magnum Triball",
+    "76": "110mm E.M.S. Cannon Round",
+    "77": "23mm HE Cannon",
+    "78": "9x20mm High Velocity",
+    "79": "23mm HE Cannon",
+    "80": "Cluster Bomb",
+    "82": "380mm HE Cannon Round",
+    "84": "110mm Standard Rocket",
+    "85": "12.5mm Standard Rifle Rounds",
+    "86": "380mm HE Cannon Round",
+    "87": "40mm HEAT Grenade",
+    "93": "12g Bugshot",
+    "94": "SEAF Artillery: Static Field",
+    "95": "380mm HE Cannon Round",
+    "97": "8x60mm Explosive",
+    "98": "CLUSTER BOMB",
+    "99": "13x40mm Ripper",
+    "101": "SEAF Artillery: Mini Nuke",
+    "102": "380mm HE Cannon Round",
+    "103": "8x60mm Devastator",
+    "106": "9x70mm Super Uranium Core",
+    "107": "12x25mm Hollow Point",
+    "110": "8x60mm Liberty Fire",
+    "111": "12x25mm Ripper",
+    "112": "75mm HEAT Grenade",
+    "113": "12.5mm EIT Rounds",
+    "114": "380mm HE Cannon Round",
+    "115": "15x100mm Emp-Rounds",
+    "116": "13x40mm Penetrator",
+    "117": "20mm APHET Rounds",
+    "118": "100kg Bomb Mk3",
+    "119": "Shrapnel",
+    "120": "8x60mm Airburst",
+    "122": "40mm APHE Cannon",
+    "125": "12x25mm Full Metal Jacket",
+    "128": "20mm HVAP Rounds",
+    "130": "70mm Laser-Guided Missile",
+    "131": "Volatile Plasma Bolt",
+    "132": "100kg Bomb",
+    "133": "Cluster Bomb",
+    "134": "75mm HEAT Grenade",
+    "135": "Laser",
+    "136": "9x70mm Self Propelled",
+    "137": "8x60mm Full Metal Jacket",
+    "139": "120mm HE Cannon Round",
+    "141": "5.5x50mm Subsonic",
+    "143": "Napalm Bomb Mk2",
+    "144": "Medium Plasma Bolt",
+    "145": "Volatile Plasma Bolt",
+    "146": "Laser",
+    "147": "SEAF Artillery: Napalm",
+    "148": "110mm Standard Rocket",
+    "149": "Contact Mine",
+    "150": "8x60mm Full Metal Jacket",
+    "151": "Laser",
+    "152": "12x25mm Full Metal Jacket",
+    "153": "500kg Bomb Mk2",
+    "155": "85mm HEAT Grenade",
+    "157": "Medium Plasma Bolt",
+    "158": "9x20mm Toxic",
+    "160": "110mm Airburst Cannon Round",
+    "162": "12g Magnum",
+    "163": "40mm Proximity Grenade",
+    "164": "Napalm Bomb Mk3",
+    "165": "8x60mm Super Uranium Core",
+    "166": "8x60mm Full Metal Jacket",
+    "167": "9x20mm Full Metal Jacket",
+    "168": "Large Plasma Bolt",
+    "171": "12x25mm High Velocity",
+    "173": "100kg Bomb",
+    "174": "Small Plasma Bolt",
+    "176": "9x20mm Explosive",
+    "177": "12g Birdshot",
+    "178": "20mm HE Cannon",
+    "180": "15x100mm Standard Rocket",
+    "182": "Laser",
+    "183": "12g Buckshot",
+    "187": "10g Flechettes",
+    "189": "Laser",
+    "190": "Railgun Round",
+    "191": "Shrapnel",
+    "193": "5.5x50mm Super Uranium Core",
+    "195": "10g STUN ROUNDS",
+    "196": "Large Plasma Bolt",
+    "197": "120mm HE Cannon Round",
+    "200": "110mm Gas Cannon Round",
+    "202": "10g Bugshot",
+    "203": "9x70mm Penetrator",
+    "204": "Shrapnel",
+    "205": "15x100mm Standard Rocket",
+    "207": "12x25mm Toxic",
+    "208": "5.5x50mm Hollow-Point",
+    "209": "15x100mm High Explosive",
+    "210": "9x70mm Full Metal Jacket",
+    "211": "110mm E.M.S. Cannon Round Mk3",
+    "212": "40mm HE Mortar",
+    "213": "Cluster Bomb",
+    "214": "8x60mm High Velocity",
+    "215": "8x60mm Double Power",
+    "218": "9x20mm Full Metal Jacket",
+    "219": "380mm HE Cannon Round",
+    "220": "10g Magnum",
+    "221": "Railgun Stun Round",
+    "222": "Laser",
+    "223": "Homing Ground Missile Mk2",
+    "224": "Small Plasma Bolt",
+    "226": "Cluster Bomb",
+    "227": "20mm Flak Rounds",
+    "229": "Homing Ground Missile",
+    "230": "12.5mm EIT Rounds",
+    "231": "12g Tri-Ball",
+    "232": "High-Velocity Shrapnel",
+    "234": "12x25mm Explosive",
+    "235": "85mm HEAT Grenade Mk2",
+    "236": "10g Birdshot",
+    "237": "Cluster Bomb",
+    "238": "120mm HE Cannon Round",
+    "240": "Laser",
+    "241": "15x100mm Standard Rocket",
+    "242": "120mm HE Cannon Round",
+    "243": "500kg Bomb",
+    "244": "10g Rifled Slugs",
+    "245": "9x70mm High Velocity",
+    "248": "9x20mm Ripper",
+    "249": "66mm Missile",
+    "254": "Flames",
+    "255": "12.5mm BCHP Rifle Rounds",
+    "256": "12g Scatter Shot",
+    "258": "23mm HE Cannon",
+    "259": "5.5x50mm Double Power",
+    "261": "15x100mm Fragmentation",
+    "262": "8x60mm Sniper Armour Piercing",
+    "265": "30mm APHE Cannon",
+    "267": "40mm HEAT Grenade",
+    "268": "9x70mm Sniper Armour Piercing",
+    "269": "12g Flechettes",
+    "270": "380mm HE Cannon Round",
+    "276": "66mm Missile Mk2",
+    "277": "12.5mm EIT Rounds",
+    "278": "Laser",
+    "280": "12.5mm BCHP Rifle Rounds",
+    "281": "5.5x50mm Full Metal Jacket",
+    "282": "Rail Cannon Round",
+    "283": "5.5x50mm Devastator",
+    "285": "40mm HE Grenade",
+    "288": "9x20mm Thermite",
+    "289": "20mm Flak Rounds",
+    "290": "Large Plasma Bolt",
+    "291": "100kg Cluster Bomb",
+    "292": "12x25mm Thermite",
+    "296": "9x20mm Full Metal Jacket",
+    "297": "10g Liberty Fire",
+    "298": "500kg Bomb Mk3",
+    "299": "40mm Flak Cannon",
+    "301": "Large Plasma Bolt",
+    "302": "40mm HE Grenade",
+    "303": "Anti-Air Missile",
+    "308": "40mm HE Mortar",
+    "309": "70mm Standard Rocket",
+    "310": "9x70mm Full Metal Jacket",
+    "311": "8x60mm High Velocity",
+    "312": "12g Magnum Triball",
+    "314": "13x40mm Full Metal Jacket",
+    "315": "5.5x50mm Explosive",
+    "317": "20mm Flak Rounds",
+    "318": "Napalm Bomb",
+    "319": "12g Liberty Fire",
+    "325": "70mm Standard Rocket",
+    "326": "5.5x50mm Self Propelled",
+    "327": "10g Fragmentation",
+    "330": "8x60mm Subsonic",
+    "336": "5.5x50mm Penetrator",
+    "337": "10g Dual Sabot",
+    "338": "8x60mm Penetrator",
+    "341": "Homing Anti-Air Missile",
+    "342": "9x20mm Hollow Point",
+    "343": "100kg Bomb Mk2",
+    "344": "SEAF Artillery: HIGH-YIELD EXPLOSIVE",
+    "346": "Small Plasma Bolt",
+    "350": "5.5x50mm High Velocity",
+    "351": "40mm HE Mortar",
+    "354": "70mm Laser-Guided Missile Mk2",
+    "355": "85mm High-Explosive Grenade Mk2"
+  },
+  "armorNames": {
+    "0x04533C7A": "EX-00 Prototype X",
+    "0x04E317CA": "CM-21 Trench Paramedic",
+    "0x056E4441": "B-22 Model Citizen",
+    "0x09D77183": "TG-8 Sharpshooter",
+    "0x0E5C4AD4": "KDM-500 Outrider",
+    "0x0F8B6B05": "CM-17 Butcher",
+    "0x10D32856": "SA-32 Dynamo",
+    "0x112A1FEE": "SS-500 Pale Prosecutor",
+    "0x11644CBD": "AF-52 Lockdown",
+    "0x11E71326": "EX-03 Prototype 3",
+    "0x15385B49": "CW-4 Arctic Ranger",
+    "0x1B1CF8E3": "UF-16 Inspector",
+    "0x1D305570": "SA-8 Ram",
+    "0x1E0BABAE": "SA-25 Steel Trooper",
+    "0x1EFFB74C": "CPG-48 Sapper",
+    "0x1F5B4D7A": "CM-09 Bonesnapper",
+    "0x2064551F": "RS-20 Constrictor",
+    "0x23A903AE": "GS-11 Democracy's Deputy",
+    "0x249D7091": "CE-27 Ground Breaker",
+    "0x27825499": "TR-40 Gold Eagle",
+    "0x282F3770": "I-92 Fire Fighter",
+    "0x2BF1345D": "I-09 Heatseeker",
+    "0x2D487598": "BP-20 Correct Officer",
+    "0x2EF383C1": "SA-7 Headfirst",
+    "0x366B891B": "RS-40 Beast of Prey",
+    "0x38168B90": "FS-55 Devastator",
+    "0x38298D27": "RS-6 Fiend Destroyer",
+    "0x3E9C501E": "B-24 Enforcer",
+    "0x4269DD2F": "AD-26 Bleeding Edge",
+    "0x43BD29BB": "TR-62 Knight",
+    "0x44DC4579": "SC-34 Infiltrator",
+    "0x49225B9A": "EX-16 Prototype 16",
+    "0x4B6FD4A6": "CE-35 Trench Engineer",
+    "0x4CFFABE9": "O-44 Bonded Pilot",
+    "0x4FD99C0F": "B-16 Battle-Scarred Veteran",
+    "0x523BA461": "FS-23 Battle Master",
+    "0x538E1ED3": "BP-77 Grand Juror",
+    "0x540BA0B2": "CE-74 Breaker",
+    "0x56D77FAC": "A-9 Helljumper",
+    "0x56ECCA5C": "SA-12 Servo-Assisted",
+    "0x57B55E42": "AF-91 Field Chemist",
+    "0x59DBA404": "GS-66 Lawmaker",
+    "0x5A1E06D4": "O-2 Heavy Operator",
+    "0x5A24D0D0": "SR-64 Cinderblock",
+    "0x5DD5E780": "BFM-77 Reformer",
+    "0x606233AB": "CW-36 Winter Warrior",
+    "0x620A18C5": "PH-9 Predator",
+    "0x62EA456F": "IE-12 Righteous",
+    "0x6857AC79": "UF-84 Doubt Killer",
+    "0x6CCC59A7": "SA-04 Combat Technician",
+    "0x6E531B9A": "BP-32 Jackboot",
+    "0x6F0218B0": "RS-89 Shadow Paragon",
+    "0x70CF3B78": "FS-61 Dreadnought",
+    "0x7523B88D": "SS-15 Focal Point",
+    "0x779C24F9": "KDM-763 Pacesetter",
+    "0x780CCA87": "CE-67 Titan",
+    "0x7834520F": "SR-18 Roadblock",
+    "0x78755FA1": "B-01 Tactical",
+    "0x791E13F7": "PH-202 Twigsnapper",
+    "0x795C12F4": "DP-8 Mountain-Scaled",
+    "0x7D5E463F": "CPH-26 Commandant",
+    "0x7EF0D18B": "B-08 Light Gunner",
+    "0x7FEF5D6D": "TR-9 Cavalier of Democracy",
+    "0x83C41D03": "AF-50 Noxious Ranger",
+    "0x83D0BBDC": "DP-00 Tactical",
+    "0x87F6B239": "DS-10 Big Game Hunter",
+    "0x893271F8": "TR-117 Alpha Commander",
+    "0x8A22602B": "SC-15 Drone Master",
+    "0x8F2D7126": "CM-14 Physician",
+    "0x90D5F96F": "IE-57 Hell-Bent",
+    "0x94DE5F89": "SS-33 Mimetic Marshal",
+    "0x994B4ECC": "BFM-16 Tanker",
+    "0x996FDD44": "B-27 Fortified Commando",
+    "0x9EBCAD7F": "I-44 Salamander",
+    "0xA1653599": "KDM-73 Dragoon",
+    "0xA23CABAE": "FS-37 Ravager",
+    "0xA270CA6E": "RE-1861 Parade Commander",
+    "0xA2D73A98": "O-3 Free Spirit",
+    "0xA3222D58": "DS-191 Scorpion",
+    "0xA3536DD3": "DP-11 Champion of the People",
+    "0xA4E420FB": "UF-50 Bloodhound",
+    "0xA5972E25": "CM-10 Clinician",
+    "0xAA028EAF": "RE-2310 Honorary Guard",
+    "0xAA21A238": "CE-101 Guerilla Gorilla ",
+    "0xAD028A55": "FS-11 Executioner",
+    "0xAD456275": "CE-81 Juggernaut",
+    "0xAD6A4B44": "CE-07 Demolition Specialist",
+    "0xB4FE6545": "A-35 Recon",
+    "0xB70378BC": "FS-05 Marksman",
+    "0xBC776BF1": "SC-30 Trailblazer Scout",
+    "0xBEB90174": "AF-02 Haz-Master",
+    "0xC25D4D98": "CW-9 White Wolf",
+    "0xC692CC5E": "AC-1 Dutiful",
+    "0xC7D6E5ED": "AD-11 Livewire",
+    "0xCDD75838": "RS-100 Sanctioner",
+    "0xD1923A46": "CW-22 Kodiak",
+    "0xD3DED852": "DP-40 Hero of the Federation",
+    "0xD54B8082": "RS-67 Null Cipher",
+    "0xDA47855A": "CE-64 Grenadier",
+    "0xDD009AD7": "SC-37 Legionnaire",
+    "0xDD05CD51": "SR-24 Street Scout",
+    "0xDD537C15": "TR-7 Ambassador of the Brand",
+    "0xE060E14F": "AD-49 Apollonian",
+    "0xE333B56E": "DS-42 Federation's Blade",
+    "0xE4D5B461": "PH-56 Jaguar",
+    "0xE8162B4A": "TG-122 Demo-Trooper",
+    "0xE85249F5": "BFM-220 Ironclad",
+    "0xE85E6600": "AC-2 Obedient",
+    "0xE867121D": "CPR-80 Bulwark",
+    "0xE9248FAC": "GS-17 Frontier Marshall",
+    "0xECA42A1F": "RE-824 Bearer of the Standard",
+    "0xECB02294": "I-102 Draconaught",
+    "0xEE8E36D3": "DP-53 Saviour of the Free",
+    "0xF0ABC83F": "FS-38 Eradicator",
+    "0xF5787144": "IE-3 Martyr",
+    "0xFE5E96BE": "FS-34 Exterminator"
+  },
+  "vehiclePartNames": {
+    "0x04361A85": "Left box 0",
+    "0x0A3AD217": "Right side panel 1",
+    "0x1CA30E1F": "Front right wheel hub",
+    "0x2374EAE2": "Back periscope side 8",
+    "0x2739DFAC": "Front right cockpit",
+    "0x28B43F0A": "Right front block",
+    "0x2BE9516E": "Right front light",
+    "0x30A051A9": "Left rear door",
+    "0x3EB413D8": "Right top block",
+    "0x3F367765": "Left front block",
+    "0x474C6747": "Left track",
+    "0x4AD0B30A": "Right box 2",
+    "0x5518D31D": "Left front door",
+    "0x5BB4504C": "Left side panel 1",
+    "0x64A3FA1D": "Left leg",
+    "0x657FFA09": "Left front light",
+    "0x668F6A68": "Hips",
+    "0x67943A63": "Top right hatch",
+    "0x6C73E136": "Right rear door",
+    "0x6EAA2901": "Right mirror",
+    "0x87B05FF4": "Right leg",
+    "0x88638E96": "Top left hatch",
+    "0x8BBF3B21": "Left mirror",
+    "0x900F8255": "Right track",
+    "0x91F0B029": "Right box 0",
+    "0x924D58A6": "Bonnet",
+    "0x9966C78E": "Left side panel 0",
+    "0xA7DE41F3": "Right front door",
+    "0xB01597A3": "Left box 2",
+    "0xB28AF559": "Right back panel",
+    "0xB8AD4E86": "Back door block",
+    "0xC5327761": "Left back panel",
+    "0xC61CD7B0": "Right side panel 0",
+    "0xCA47A7A9": "Front left cockpit",
+    "0xD67B6D46": "Front hull",
+    "0xD7533836": "Right box 1",
+    "0xDA4E893D": "Back right wheel hub",
+    "0xDCF4D6AF": "Back left wheel hub",
+    "0xDDA1B25E": "Front left wheel hub",
+    "0xE1B844F5": "Rear cockpit",
+    "0xECD09CBC": "Antenna",
+    "0xEE2D8C68": "Left top block",
+    "0xF72A6714": "Left box 1",
+    "0xFA833708": "Back hatch",
+    "0xFD477E17": "Radar"
+  },
+  "enemyAnimationResources": {
+    "0002BA767DF856F3": "B2B3056BDF28E57B",
+    "06D3C4720E642FC1": "06D3C4720E642FC1",
+    "0883366204E1CCC5": "0883366204E1CCC5",
+    "08E6FFC2474287BD": "DA40BB347C7447F2",
+    "09FE0BE51A23396C": "9D8827FED763650E",
+    "0AB7B92B131C228C": "1A7FCDFF98C664B0",
+    "0ADC9F9173AD8E1D": "78E1497571012C47",
+    "10081ACEF6163EF6": "09872E66D1276E1F",
+    "137988CEA16458F7": "846BC06C6B213A06",
+    "14453B8FCB040099": "7A3637CD33A54E4C",
+    "1448D494665D01A0": "1448D494665D01A0",
+    "16023E554FEE830E": "16023E554FEE830E",
+    "1897BDD32105D2DC": "846BC06C6B213A06",
+    "19E18B46EC55D94A": "19E18B46EC55D94A",
+    "1A7FCDFF98C664B0": "1A7FCDFF98C664B0",
+    "1E66EE1F6F7FD00E": "846BC06C6B213A06",
+    "1F0A91729C0004E0": "A478D36A62A861F4",
+    "20B9C7734DAEAD65": "20B9C7734DAEAD65",
+    "215CE160A17BE4CD": "9821303BD499CD62",
+    "22CC0ED4CEB9CB68": "A57AE2A703C02899",
+    "23C85E970FB46685": "CDB573E646581547",
+    "257D805CAA7E10C0": "B2B3056BDF28E57B",
+    "282EB766C1FFA6A1": "282EB766C1FFA6A1",
+    "2AD2E055DAD21F6E": "8FDA04D2D85E87AE",
+    "2C1A7790C435FD67": "2C1A7790C435FD67",
+    "2CF3488C4845F8BD": "CECD6979CF7BB0F2",
+    "30CF04B2EC8C9BD4": "B2B3056BDF28E57B",
+    "30F2DEE2333F227A": "6F66D509FADE59D8",
+    "31BAE74D2F064D8D": "00BCF8247A544CDC",
+    "32541FC4EC7C9CDC": "09872E66D1276E1F",
+    "36AA99CCE5E60146": "36AA99CCE5E60146",
+    "3AFF5FD7D5450B99": "1A7FCDFF98C664B0",
+    "3D0E03E2D574E1CA": "A478D36A62A861F4",
+    "3E0537D606438FEA": "846BC06C6B213A06",
+    "4019623142351CB6": "B2B3056BDF28E57B",
+    "4232EE48E2CFD24E": "A2A86454F67FBC47",
+    "44458A2C52B002FB": "78E1497571012C47",
+    "453FE22C634EB30F": "453FE22C634EB30F",
+    "485C04E03CCC969E": "485C04E03CCC969E",
+    "49674794A165EDA8": "49674794A165EDA8",
+    "4E342031A9D5C4F9": "4E342031A9D5C4F9",
+    "4E97FB073BDC7A4B": "09872E66D1276E1F",
+    "4FB8EB356AC8553E": "A57AE2A703C02899",
+    "5158E582FBEB26BD": "A57AE2A703C02899",
+    "51EEA86BF6997E4E": "C14E0E887E7D2106",
+    "53D8919D7B8ABD67": "00BCF8247A544CDC",
+    "548136F66F5C9B5C": "7A3637CD33A54E4C",
+    "54E107DACF6929CB": "AE63E525853D7044",
+    "57EED0EAC346CD9D": "AE63E525853D7044",
+    "58B2B86C11369241": "AE63E525853D7044",
+    "5CA832447445C0BA": "A478D36A62A861F4",
+    "5D142C3A73EBC634": "5D142C3A73EBC634",
+    "6021E22338333D88": "36AA99CCE5E60146",
+    "604A794EC45BB820": "604A794EC45BB820",
+    "63DF3D07B7424588": "00BCF8247A544CDC",
+    "64090088502435DD": "64090088502435DD",
+    "64BA5F030B114EC1": "B2B3056BDF28E57B",
+    "672F7DA17F3BA34A": "672F7DA17F3BA34A",
+    "67DC32DCA4F02D33": "67DC32DCA4F02D33",
+    "6B202392F4AB605E": "1A7FCDFF98C664B0",
+    "6B22AE8E5F669D4F": "7A3637CD33A54E4C",
+    "6DAB2EADF5D8B692": "846BC06C6B213A06",
+    "6FB1E73E00A84329": "7A3637CD33A54E4C",
+    "728421351D440EBC": "09872E66D1276E1F",
+    "72A83E49CED6DB3D": "C14E0E887E7D2106",
+    "746A7F3BEDA32699": "9D8827FED763650E",
+    "74E2285C01DA4F71": "74E2285C01DA4F71",
+    "75F7E96AF7DCD303": "7A3637CD33A54E4C",
+    "78DABC7344E50234": "7A3637CD33A54E4C",
+    "78E1497571012C47": "78E1497571012C47",
+    "7ACB4BD753B71DE0": "4E342031A9D5C4F9",
+    "7B48CACDBACB3881": "B2B3056BDF28E57B",
+    "7DF314C744F0D935": "01FE503DCD17847B",
+    "7ECE5304F868F6B3": "B2B3056BDF28E57B",
+    "82A87AD8D595B2BA": "B2B3056BDF28E57B",
+    "843D18D4B5512B63": "843D18D4B5512B63",
+    "856E9710E45E760F": "9821303BD499CD62",
+    "883401AF2A98A5F6": "A478D36A62A861F4",
+    "8FB47DD28B398CF7": "CECD6979CF7BB0F2",
+    "8FC2784308E9BA99": "8FC2784308E9BA99",
+    "8FF0A839830A7692": "C14E0E887E7D2106",
+    "905809A4C28D8A45": "905809A4C28D8A45",
+    "960B48A421A3FAAA": "960B48A421A3FAAA",
+    "9647B00CC3A9D36F": "AE63E525853D7044",
+    "965EAE5A51ACDD4A": "965EAE5A51ACDD4A",
+    "96BA14C9EBB49CE1": "846BC06C6B213A06",
+    "99CB7F36F9A951F9": "99CB7F36F9A951F9",
+    "9A8A3AAE287B230C": "C14E0E887E7D2106",
+    "9D8827FED763650E": "9D8827FED763650E",
+    "9E2E17F2CCCCAFDD": "9E2E17F2CCCCAFDD",
+    "9EA89CEEA6F8E766": "9EA89CEEA6F8E766",
+    "9F57782F00E6ED20": "B2B3056BDF28E57B",
+    "A00331F24DEEF2EE": "7A3637CD33A54E4C",
+    "A05BD1EC67B3AC4C": "1A7FCDFF98C664B0",
+    "A1A7B76B29088843": "A57AE2A703C02899",
+    "A1F37BF2A40FBDE4": "09872E66D1276E1F",
+    "A35207C6F2150806": "09872E66D1276E1F",
+    "A381A11C07D3EB94": "36AA99CCE5E60146",
+    "A6A68D8AF177F3A1": "AE63E525853D7044",
+    "A6DCC225E1263606": "7A3637CD33A54E4C",
+    "A71AAFD82C6EBC92": "B2B3056BDF28E57B",
+    "A98F8B559C7993D8": "A98F8B559C7993D8",
+    "AAB438596F5E8FD9": "C14E0E887E7D2106",
+    "ABDB2E2A0479D8CA": "CECD6979CF7BB0F2",
+    "AC60E78435098C9D": "AC60E78435098C9D",
+    "AE63E525853D7044": "AE63E525853D7044",
+    "AEAEF7A1851E6C9D": "49674794A165EDA8",
+    "AF0F9B3A163787A5": "9821303BD499CD62",
+    "B2A6FA1E4284C7E6": "09872E66D1276E1F",
+    "B5DBC0C240C921AD": "AE63E525853D7044",
+    "B8580CAC32214FC0": "CECD6979CF7BB0F2",
+    "B92435FBF60F0748": "AE63E525853D7044",
+    "B971B1141E1CBFAC": "B29AF893B9C188A9",
+    "BAF9DBD86B22270A": "BAF9DBD86B22270A",
+    "BB2984B9B83EBFD1": "BB2984B9B83EBFD1",
+    "BC242702FB46B7E7": "BC242702FB46B7E7",
+    "BCFC57848F206106": "7A3637CD33A54E4C",
+    "BE39E313A1E46BB9": "09872E66D1276E1F",
+    "BE743B2FAA3A6E26": "AE63E525853D7044",
+    "BFB5C88D557595D8": "7A3637CD33A54E4C",
+    "C2B9EB21B06F8378": "8FC2784308E9BA99",
+    "C47287D738BE91C3": "7A3637CD33A54E4C",
+    "C626D2BB495A202D": "C626D2BB495A202D",
+    "C6449FFD9EA3779C": "00BCF8247A544CDC",
+    "C9BCCCB0A54A82A4": "AE63E525853D7044",
+    "CBB1BA3366009C3A": "9D8827FED763650E",
+    "CC188F0C80505C6C": "CC188F0C80505C6C",
+    "CC7022FDD172089B": "36AA99CCE5E60146",
+    "CCAE5264ACD591B7": "36AA99CCE5E60146",
+    "CD28A27A79BE53D5": "CD28A27A79BE53D5",
+    "D37E8D120D2836E3": "6F66D509FADE59D8",
+    "D465D9C7F77A07CB": "D465D9C7F77A07CB",
+    "D522FD4748D443A5": "D522FD4748D443A5",
+    "D5792F6856B06BA4": "AE63E525853D7044",
+    "D63FCBFF0851B7AF": "965EAE5A51ACDD4A",
+    "D8CBC4A807A6D035": "B2B3056BDF28E57B",
+    "D9511E9F6BD62E3F": "A478D36A62A861F4",
+    "DA40BB347C7447F2": "DA40BB347C7447F2",
+    "DB90077E76FAA025": "DB90077E76FAA025",
+    "DB964631BE1CF501": "C14E0E887E7D2106",
+    "DCF8E74212FBEE3B": "DCF8E74212FBEE3B",
+    "DF3C4F91E298BFA4": "DF3C4F91E298BFA4",
+    "DFBACBD977A948DC": "C14E0E887E7D2106",
+    "E0353177F1329573": "AE63E525853D7044",
+    "E2E6E77DCC99A1CB": "D7ABB6B791E48E16",
+    "E683D2CA5618D74A": "B2B3056BDF28E57B",
+    "E8F19A0AA958E46D": "E8F19A0AA958E46D",
+    "EACEE39FA017B495": "09872E66D1276E1F",
+    "EF04CB84D097A497": "9E2E17F2CCCCAFDD",
+    "EF570293245A17C2": "EF570293245A17C2",
+    "F0B26FA9258128D3": "64090088502435DD",
+    "F0B98FB953B13960": "A57AE2A703C02899",
+    "F1610AC48CDC5240": "DA40BB347C7447F2",
+    "F196069E7E14C497": "4E342031A9D5C4F9",
+    "F22D027B37BEF107": "F22D027B37BEF107",
+    "F540CA9D9D4A422E": "F540CA9D9D4A422E",
+    "F66D0BAD8693779A": "AE63E525853D7044",
+    "F79CD8BB654397DF": "D522FD4748D443A5",
+    "F8131632AA867107": "F8131632AA867107",
+    "F8B5A81A86D5D4EB": "AE63E525853D7044",
+    "FB9937035D652C43": "B2B3056BDF28E57B",
+    "FF5CC825B9571052": "6293D7AB6E681855"
+  },
+  "enemyAnimationKinds": {
+    "00BCF8247A544CDC": "oooaoooooooooooooooo",
+    "01FE503DCD17847B": "oooo",
+    "06D3C4720E642FC1": "oo",
+    "0883366204E1CCC5": "aaaoooooa",
+    "09872E66D1276E1F": "ooooooooooooooooaooooaaoaooaoaoooaooooaaoaooooooooooooooooooohohohohhhhhohoooooooaaoooaoooooooooooooooooooooooooooooohoooooooohooohhhhoohhhhhaoooooooooohooooooooooooooooo",
+    "1448D494665D01A0": "aaaoooooa",
+    "16023E554FEE830E": "oo",
+    "19E18B46EC55D94A": "ooooooooooo",
+    "1A7FCDFF98C664B0": "ooooooooaaooaooooaaaooaaaaaaaaaaaaohoooooooooooooaooooooooohhhhooooooooohhhhoohhhhoooooooooooooooooohho",
+    "20B9C7734DAEAD65": "oooooooooaoooooooooooahoooooohohhhhhhhhhoooooooooooooooooooooooooooooooooooooooooooooo",
+    "282EB766C1FFA6A1": "oooooooooooo",
+    "2C1A7790C435FD67": "ooooooooaoaoao",
+    "36AA99CCE5E60146": "oooooaoooooooooooooooaaaooooooooaaahooooooooooaooooooooooooohoohoohhooooo",
+    "453FE22C634EB30F": "ooooooooooooaohoooooaaoaaoohohhhhhhhhhooooooooooooooooooooooooooooooooooooooooooooo",
+    "485C04E03CCC969E": "o",
+    "49674794A165EDA8": "oooaaaaooaaaaooaaaaooaaaao",
+    "4E342031A9D5C4F9": "ooo",
+    "5D142C3A73EBC634": "oo",
+    "604A794EC45BB820": "oooooooooooaoooooaooohohhhhoaooooooooooooooooooohhhhhooooooooooooooooooooooo",
+    "6293D7AB6E681855": "ooao",
+    "64090088502435DD": "oooooooooooooooaoooooooooooooaooooooooooooooooohooohhhhhhhhhaooooooooooooooooooooaoo",
+    "672F7DA17F3BA34A": "ooooooaaooooohhhhoohhhho",
+    "67DC32DCA4F02D33": "ooooooooaoooooooaoooooooooooooooooooooohhoooooo",
+    "6F66D509FADE59D8": "ooooooooooohhhhooooooooooooooooooaooooooooooooooooooooooooooooooooooooo",
+    "74E2285C01DA4F71": "ooooooooooo",
+    "78E1497571012C47": "ooooooooooooooaoooooooooooooooooooooooooooooooooooooooooooooooooaooooooohhhhooooooooohhhhohhhhoooooooooooooo",
+    "7A3637CD33A54E4C": "ooahoaohoaahaooooohoooooooooooooooooooooooooooooooooooaooaooooooooooooooooooooooooooooooooooooooooooooooooooooooaaoaoaoaoohhhhoooooooooooooooooo",
+    "843D18D4B5512B63": "oaooo",
+    "846BC06C6B213A06": "oooooooooooohooooooooaaaaaoohohohohhohhohhhhooooohhoooaaoaoaoaoaoohohoooooooooooooooooo",
+    "8FC2784308E9BA99": "ooo",
+    "8FDA04D2D85E87AE": "o",
+    "905809A4C28D8A45": "oooooooooooooooooooooooooooooaaaaooohhhooohoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "960B48A421A3FAAA": "ooooooaooaooohhhhoooooooooooooooooo",
+    "965EAE5A51ACDD4A": "oooooooooooooooooooooooooooooooaoooohoohooohhhhoohhhhhoooooohhhhooooooooooooooohoohooooooooooaoooooooooooh",
+    "9821303BD499CD62": "ooooooooooooooooooooooooooooooooooooooooooooooooooooahoooaooaaaaooaoaoooooooooooooooooaooaaoaaoohoohooooooooohhhhhohhooohhhhoooooooooooooooooooooooooooooooooooooooooooooo",
+    "99CB7F36F9A951F9": "ooo",
+    "9D8827FED763650E": "aoooooooooooooooooooooooooooooooooaoaooaaoaoaooooaoohooooooooooooooooooohhhhooooo",
+    "9E2E17F2CCCCAFDD": "ooooooooooaaaaaooaaooaaaaaaaoaaaooooaoaaaoooaoooaooooooooooooooooooooohooooooooaoooooohooooooohoooooo",
+    "9EA89CEEA6F8E766": "oooooooooooooooooo",
+    "A2A86454F67FBC47": "oooo",
+    "A478D36A62A861F4": "ooooooooooooaooaooooaaaooooaooooooooooooaohoooooooooooooooooooooooooooooooooohhhhoohhhhoohhhhhhoaooooooooooohooooooooooo",
+    "A57AE2A703C02899": "oooooooooo",
+    "A98F8B559C7993D8": "ooooooooaaoooaaoooaaao",
+    "AC60E78435098C9D": "oooooooaooooooo",
+    "AE63E525853D7044": "ooooooooooooooooooooooooooooooaooooooooooooooooooooooooooooooooaooooooooooooooooooooooooooooooooaoooooooaaaooaaoaaaoooooooaoaaaaoooooohhhhoooooooooooooooaoooooooohhhhhhhoooohohoooooooooooooooooooooooooooao",
+    "B29AF893B9C188A9": "oooo",
+    "B2B3056BDF28E57B": "ooooooooooooooooooooooooooooooooooooooooooooooooooaoaaoaoooaoooaaaoooooohoooooooooooooooooaooaaaoaoohoohoooooooohhhhhohhooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "BAF9DBD86B22270A": "oo",
+    "BB2984B9B83EBFD1": "ooooo",
+    "BC242702FB46B7E7": "ooooooooooooooooooooooooooo",
+    "C14E0E887E7D2106": "oooooooooooooooaoaaooaaoaaoaoooooooohoooooooohoooohhhhooooooaoooooooooooooooooooooo",
+    "C626D2BB495A202D": "ooaooooooooooooooooooooooooooooooooaooooooooooooooooooooooooooooooooooooaaaaaoooooaaooaooaaaaohhhhoooooooooooooooooooaoooooohoohhohhhhooohohooooooooooooooooooooooooooooao",
+    "CC188F0C80505C6C": "ooooooaaooooooooooooaaaaoohhhhhohhhoooooooooo",
+    "CD28A27A79BE53D5": "oo",
+    "CDB573E646581547": "oooo",
+    "CECD6979CF7BB0F2": "oooaoao",
+    "D465D9C7F77A07CB": "oooooaaaaooaaaooooooooooooohooooooooooooooooooooo",
+    "D522FD4748D443A5": "oooooooooooooooooaaoaooaoaoooaoooaaaoaaooaoooooooooooooooohohohohhhhhohoooooooaoooaooooooooooooooooooooooooooooohoooooooohooohhhhoohhhhhaooooooooooooooooooohooooooooooooooooo",
+    "D7ABB6B791E48E16": "ooo",
+    "DA40BB347C7447F2": "oooooooooooaoaaooooaaaaooaoaaoaoaaooooaaaooooooohhoohhhhooooooooooohhhhhoooooaooooooooooooooooooooooooo",
+    "DB90077E76FAA025": "oooooooooooooooooooooooooo",
+    "DCF8E74212FBEE3B": "oooooooooooooaaahoooooooooooooooooohhhhoooooooohhhhoohhhhoooooooohhoooo",
+    "DF3C4F91E298BFA4": "oaaaooaooaooooooooao",
+    "E8F19A0AA958E46D": "oooooaaaaoooooohhohhhhohhhhhooooooaooooooooooooooooooo",
+    "EF570293245A17C2": "oooooooaaoaaoaaaaaaooooooooooohhhhhhoohhhhhhhooooooooooaooooooooooohhhohhhoooooooooooo",
+    "F22D027B37BEF107": "ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+    "F540CA9D9D4A422E": "ooooooooooooooooooooooooooooaaaaaaaaaaaaaaaaaaaaaoooohohooooooooooooohhhhoohhhhooooooooooooooooooaooaoooooooooooooo",
+    "F8131632AA867107": "oooooooooooaaaaaaoooooooooohhhhhhoooooohhhhhhhoooooooooooooohhhhhohoooooooooo"
+  },
+  "enemyPartNames": {
+    "0x2B047266": "heatsink",
+    "0xB709FE1C": "back_leg",
+    "0x83BAB375": "back_lower_leg",
+    "0x70828B7A": "back_upper_leg",
+    "0x3B75843B": "back_upper_leg_top",
+    "0x7778AF66": "backpack",
+    "0x73757F26": "boss_head",
+    "0x21014345": "engine_rear_weakspot",
+    "0xB455B1EE": "eye_top",
+    "0x2D0AC038": "headplate",
+    "0x47344B93": "jetpack",
+    "0xF73F6AF7": "left_arm_armor",
+    "0x718CE684": "left_arm_weakspot",
+    "0xC10B192C": "left_back_leg_armor",
+    "0x19C4C9A6": "left_collar",
+    "0xA6323908": "left_front_leg_armor",
+    "0x0D324590": "left_gun_weakspot",
+    "0x15B7E16D": "left_lower_arm",
+    "0x5E8233FA": "left_lower_leg",
+    "0x39241507": "left_middle_leg",
+    "0x93C0058D": "left_upper_leg",
+    "0x83A150AB": "left_upper_leg_top",
+    "0x23128279": "pilot",
+    "0x49807680": "right_arm_armor",
+    "0x61DCC7A6": "right_arm_weakspot",
+    "0xCA9ED401": "right_back_leg_armor",
+    "0x6E41F493": "right_collar",
+    "0x53DF0BFD": "right_front_leg_armor",
+    "0xD19627FC": "right_gun_weakspot",
+    "0x20C2028D": "right_lower_arm",
+    "0x50C392D7": "right_lower_leg",
+    "0xFF9A5522": "right_middle_leg",
+    "0x56EB4767": "right_upper_leg",
+    "0x04B52E77": "right_upper_leg_top",
+    "0xA2BF8B44": "weakspot",
+    "0x46C655CA": "weakspot_engine"
+  },
+  "enemyMountedWeaponNames": {
+    "Bile Spewer (Base): mounted weapon 1": "bile spray",
+    "Bile Spewer (Base): mounted weapon 2": "bile mortar",
+    "Bile Spitter: weapon": "acid spit",
+    "Bile Titan: weapon": "bile spray",
+    "Spore Burst Bile Titan: weapon": "spore spray",
+    "Dragonroach: mounted weapon": "fire breath",
+    "Hive Lord: mounted weapon 1": "acid spit 1",
+    "Hive Lord: mounted weapon 2": "acid spit 2",
+    "Nursing Spewer: mounted weapon 1": "bile spray",
+    "Predator Hunter: mounted weapon": "acid spray"
+  },
+  "weapons": [
+    {
+      "name": "AR-11 Arbitrator",
+      "category": "Primary",
+      "resource": "A8A91EB54892B6B2",
+      "note": "The rifle you carry. The underbarrel shotgun is listed separately."
+    },
+    {
+      "name": "AR-11 Arbitrator (underbarrel shotgun)",
+      "category": "Primary",
+      "resource": "B9C209B4F99B5335",
+      "note": "The Arbitrator's underbarrel shotgun, not the rifle itself."
+    },
+    {
+      "name": "AR-2 Coyote",
+      "category": "Primary",
+      "resource": "84354339522C932D",
+      "note": ""
+    },
+    {
+      "name": "AR-23 Liberator",
+      "category": "Primary",
+      "resource": "968211C0033DCE64",
+      "note": ""
+    },
+    {
+      "name": "AR-23A Liberator Carbine",
+      "category": "Primary",
+      "resource": "A7EE1EBF58FCDF1F",
+      "note": ""
+    },
+    {
+      "name": "AR-23C Liberator Concussive",
+      "category": "Primary",
+      "resource": "CF5F176E0E322BE1",
+      "note": ""
+    },
+    {
+      "name": "AR-23L Liberator Legacy",
+      "category": "Primary",
+      "resource": "B80951732A5F58F4",
+      "note": ""
+    },
+    {
+      "name": "AR-23P Liberator Penetrator",
+      "category": "Primary",
+      "resource": "43CB1033961A2276",
+      "note": ""
+    },
+    {
+      "name": "AR-32 Pacifier",
+      "category": "Primary",
+      "resource": "BC29613666DF696B",
+      "note": ""
+    },
+    {
+      "name": "AR-59 Suppressor",
+      "category": "Primary",
+      "resource": "708EA298C82093D0",
+      "note": ""
+    },
+    {
+      "name": "AR-61 Tenderizer",
+      "category": "Primary",
+      "resource": "CE063AA33D95A812",
+      "note": ""
+    },
+    {
+      "name": "AR/GL-21 One-Two",
+      "category": "Primary",
+      "resource": "A955C4EA6F6D4203",
+      "note": "The rifle you carry. The grenade launcher is listed separately."
+    },
+    {
+      "name": "AR/GL-21 One-Two (grenade launcher)",
+      "category": "Primary",
+      "resource": "02CD7321CD8445F5",
+      "note": "The One-Two's underbarrel launcher, not the rifle. Fires the GP-31's grenade."
+    },
+    {
+      "name": "ARC-12 Blitzer",
+      "category": "Primary",
+      "resource": "076DD5D4F4360204",
+      "note": ""
+    },
+    {
+      "name": "BR-14 Adjudicator",
+      "category": "Primary",
+      "resource": "5FECAB819F96A3E8",
+      "note": ""
+    },
+    {
+      "name": "CB-9 Exploding Crossbow",
+      "category": "Primary",
+      "resource": "F49227A0630A3F7F",
+      "note": ""
+    },
+    {
+      "name": "DBS-2 Double Freedom",
+      "category": "Primary",
+      "resource": "72170A55A1F37FF1",
+      "note": ""
+    },
+    {
+      "name": "FLAM-66 Torcher",
+      "category": "Primary",
+      "resource": "4FB0F8C02F55C82B",
+      "note": ""
+    },
+    {
+      "name": "GL-15 Evictor",
+      "category": "Primary",
+      "resource": "006E44327BB953FE",
+      "note": ""
+    },
+    {
+      "name": "JAR-5 Dominator",
+      "category": "Primary",
+      "resource": "80F1A156D9FA1E36",
+      "note": ""
+    },
+    {
+      "name": "LAS-12 Sai",
+      "category": "Primary",
+      "resource": "C85F576D5E086147",
+      "note": ""
+    },
+    {
+      "name": "LAS-13 Trident",
+      "category": "Primary",
+      "resource": "3C86E871923F3970",
+      "note": ""
+    },
+    {
+      "name": "LAS-16 Sickle",
+      "category": "Primary",
+      "resource": "8645F167B3C813A2",
+      "note": ""
+    },
+    {
+      "name": "LAS-17 Double-Edge Sickle",
+      "category": "Primary",
+      "resource": "295BEB26DC4F8FF1",
+      "note": ""
+    },
+    {
+      "name": "LAS-22 Shear",
+      "category": "Primary",
+      "resource": "7E3145A5BAA4B948",
+      "note": "Not offered by the game: a laser built on the Scythe."
+    },
+    {
+      "name": "LAS-5 Scythe",
+      "category": "Primary",
+      "resource": "27EE1ED8F6FB6356",
+      "note": "The Scythe you carry."
+    },
+    {
+      "name": "M7S SMG",
+      "category": "Primary",
+      "resource": "BE70EE0D8D44028E",
+      "note": ""
+    },
+    {
+      "name": "M90A Shotgun",
+      "category": "Primary",
+      "resource": "90DDC374F4E3D756",
+      "note": ""
+    },
+    {
+      "name": "MA5C Assault Rifle",
+      "category": "Primary",
+      "resource": "4DBD74F49C8FFC13",
+      "note": ""
+    },
+    {
+      "name": "MP-98 Knight",
+      "category": "Primary",
+      "resource": "9571CA51F0DAF35B",
+      "note": ""
+    },
+    {
+      "name": "PLAS-1 Scorcher",
+      "category": "Primary",
+      "resource": "EEA5E3CEF1E12C14",
+      "note": ""
+    },
+    {
+      "name": "PLAS-101 Purifier",
+      "category": "Primary",
+      "resource": "FB3A19078694708A",
+      "note": ""
+    },
+    {
+      "name": "PLAS-39 Accelerator Rifle",
+      "category": "Primary",
+      "resource": "30061F91AF477F5E",
+      "note": ""
+    },
+    {
+      "name": "R-2 Amendment",
+      "category": "Primary",
+      "resource": "0F83639AB8C86165",
+      "note": ""
+    },
+    {
+      "name": "R-2124 Constitution",
+      "category": "Primary",
+      "resource": "7B75E5132FFD4CA6",
+      "note": ""
+    },
+    {
+      "name": "R-36 Eruptor",
+      "category": "Primary",
+      "resource": "B6AFF2195568767F",
+      "note": ""
+    },
+    {
+      "name": "R-4 Hyena",
+      "category": "Primary",
+      "resource": "E5796355A8FD67E0",
+      "note": ""
+    },
+    {
+      "name": "R-40 Sightliner",
+      "category": "Primary",
+      "resource": "41F2DEF484634B59",
+      "note": ""
+    },
+    {
+      "name": "R-6 Deadeye",
+      "category": "Primary",
+      "resource": "E6D932BE83729076",
+      "note": ""
+    },
+    {
+      "name": "R-63 Diligence",
+      "category": "Primary",
+      "resource": "03E67A19B07C6523",
+      "note": ""
+    },
+    {
+      "name": "R-63CS Diligence Counter Sniper",
+      "category": "Primary",
+      "resource": "4C786785C79D44E7",
+      "note": ""
+    },
+    {
+      "name": "R-72 Censor",
+      "category": "Primary",
+      "resource": "F0338468DCDB6A6C",
+      "note": ""
+    },
+    {
+      "name": "R/40-K Hot-Shot Marksman Rifle",
+      "category": "Primary",
+      "resource": "1ABBFF60D26BA391",
+      "note": ""
+    },
+    {
+      "name": "SG-20 Halt",
+      "category": "Primary",
+      "resource": "4E310B1FE4C52B52",
+      "note": ""
+    },
+    {
+      "name": "SG-225 Breaker",
+      "category": "Primary",
+      "resource": "46183B50961D1328",
+      "note": ""
+    },
+    {
+      "name": "SG-225IE Breaker Incendiary",
+      "category": "Primary",
+      "resource": "C12A34F375BD5A87",
+      "note": ""
+    },
+    {
+      "name": "SG-225SP Breaker Spray&Pray",
+      "category": "Primary",
+      "resource": "5EBAEA70C0D060B9",
+      "note": ""
+    },
+    {
+      "name": "SG-451 Cookout",
+      "category": "Primary",
+      "resource": "D323DE60855898AC",
+      "note": ""
+    },
+    {
+      "name": "SG-8 Punisher",
+      "category": "Primary",
+      "resource": "41EAC4A03987FAA0",
+      "note": ""
+    },
+    {
+      "name": "SG-8P Punisher Plasma",
+      "category": "Primary",
+      "resource": "05D8D8C073B9D502",
+      "note": ""
+    },
+    {
+      "name": "SG-8S Slugger",
+      "category": "Primary",
+      "resource": "4F749E2EE26F532D",
+      "note": ""
+    },
+    {
+      "name": "SG-97 Sweeper",
+      "category": "Primary",
+      "resource": "DCD1C835407EF7BA",
+      "note": ""
+    },
+    {
+      "name": "SMG-203 Gallant",
+      "category": "Primary",
+      "resource": "186EA95DE7306B1A",
+      "note": ""
+    },
+    {
+      "name": "SMG-32 Reprimand",
+      "category": "Primary",
+      "resource": "94BD931B5FB4EE95",
+      "note": ""
+    },
+    {
+      "name": "SMG-37 Defender",
+      "category": "Primary",
+      "resource": "4E4A613EB9BF5C24",
+      "note": "The one you carry."
+    },
+    {
+      "name": "SMG-37 Defender (SEAF)",
+      "category": "Primary",
+      "resource": "CA4BBEF63C869C18",
+      "note": "The Defender SEAF soldiers carry. Not yours."
+    },
+    {
+      "name": "SMG-72 Pummeler",
+      "category": "Primary",
+      "resource": "0807AEA5217E4767",
+      "note": ""
+    },
+    {
+      "name": "SMG/FLAM-34 Stoker",
+      "category": "Primary",
+      "resource": "8A307BD1811A5FE9",
+      "note": "The SMG you carry. Its underbarrel flamer is listed separately."
+    },
+    {
+      "name": "SMG/FLAM-34 Stoker (underbarrel flamer)",
+      "category": "Primary",
+      "resource": "992B6F65A5BAB53D",
+      "note": "The Stoker's underbarrel flamer, not the SMG itself."
+    },
+    {
+      "name": "StA-11 SMG",
+      "category": "Primary",
+      "resource": "4BA41B6F9F405CC2",
+      "note": ""
+    },
+    {
+      "name": "StA-52 Assault Rifle",
+      "category": "Primary",
+      "resource": "CDF28BE026BB7D84",
+      "note": ""
+    },
+    {
+      "name": "VG-70 Variable",
+      "category": "Primary",
+      "resource": "F992CE97577C8A7F",
+      "note": ""
+    },
+    {
+      "name": "CQC-19 Stun Lance",
+      "category": "Secondary",
+      "resource": "E3B6AEDD07FCB464",
+      "note": ""
+    },
+    {
+      "name": "CQC-2 Saber",
+      "category": "Secondary",
+      "resource": "FCD8A6E67EAC635A",
+      "note": ""
+    },
+    {
+      "name": "CQC-30 Stun Baton",
+      "category": "Secondary",
+      "resource": "52CDBFBACA3CB397",
+      "note": ""
+    },
+    {
+      "name": "CQC-42 Machete",
+      "category": "Secondary",
+      "resource": "792D5D2A340FD6E6",
+      "note": "The one you carry. The CQC-20 Breaching Hammer is listed under Support."
+    },
+    {
+      "name": "CQC-5 Combat Hatchet",
+      "category": "Secondary",
+      "resource": "75816077C139C850",
+      "note": ""
+    },
+    {
+      "name": "CQC-73 Entrenchment Tool",
+      "category": "Secondary",
+      "resource": "7E1F76163C667E4B",
+      "note": "The one you carry. The CQC-72 support version is listed under Support."
+    },
+    {
+      "name": "GP-20 Ultimatum",
+      "category": "Secondary",
+      "resource": "9EB160830321BFD6",
+      "note": ""
+    },
+    {
+      "name": "GP-31 Grenade Pistol",
+      "category": "Secondary",
+      "resource": "52E4334E6A128CAF",
+      "note": "The pistol you carry. The One-Two's launcher is listed under the One-Two."
+    },
+    {
+      "name": "LAS-58 Talon",
+      "category": "Secondary",
+      "resource": "416D053372C4E433",
+      "note": ""
+    },
+    {
+      "name": "LAS-7 Dagger",
+      "category": "Secondary",
+      "resource": "7B06196E90154C88",
+      "note": ""
+    },
+    {
+      "name": "M6C/SOCOM Pistol",
+      "category": "Secondary",
+      "resource": "4D58C77087B774C5",
+      "note": ""
+    },
+    {
+      "name": "P-11 Stim Pistol",
+      "category": "Secondary",
+      "resource": "D6B1FB05B9109353",
+      "note": ""
+    },
+    {
+      "name": "P-113 Verdict",
+      "category": "Secondary",
+      "resource": "1A437158E1B8D2A1",
+      "note": ""
+    },
+    {
+      "name": "P-19 Redeemer",
+      "category": "Secondary",
+      "resource": "3575AABC5F1F9326",
+      "note": ""
+    },
+    {
+      "name": "P-2 Peacemaker",
+      "category": "Secondary",
+      "resource": "05E4E5C2DB6E44A2",
+      "note": ""
+    },
+    {
+      "name": "P-33 Missile Pistol",
+      "category": "Secondary",
+      "resource": "14D5D4506056C7A4",
+      "note": ""
+    },
+    {
+      "name": "P-34 Breacher",
+      "category": "Secondary",
+      "resource": "E91F569C2AD8AF01",
+      "note": ""
+    },
+    {
+      "name": "P-35 Re-Educator",
+      "category": "Secondary",
+      "resource": "0B882808C6F498E8",
+      "note": ""
+    },
+    {
+      "name": "P-4 Senator",
+      "category": "Secondary",
+      "resource": "8D3D52A3B2F19402",
+      "note": ""
+    },
+    {
+      "name": "P-41 Ombudsman (variant 2)",
+      "category": "Secondary",
+      "resource": "BDE1F2534280300D",
+      "note": "Another copy of this weapon, not identified yet."
+    },
+    {
+      "name": "P-44 Mist",
+      "category": "Secondary",
+      "resource": "027DEC442CC26A90",
+      "note": ""
+    },
+    {
+      "name": "P-69 Veto",
+      "category": "Secondary",
+      "resource": "C780BCD79547DA0F",
+      "note": ""
+    },
+    {
+      "name": "P-72 Crisper",
+      "category": "Secondary",
+      "resource": "3F92BA65EF65CCA9",
+      "note": ""
+    },
+    {
+      "name": "P-92 Warrant",
+      "category": "Secondary",
+      "resource": "CF8934FF6567A42D",
+      "note": ""
+    },
+    {
+      "name": "P/40-K Bolt Pistol",
+      "category": "Secondary",
+      "resource": "DBB6C961C59FADC1",
+      "note": ""
+    },
+    {
+      "name": "PLAS-15 Loyalist",
+      "category": "Secondary",
+      "resource": "AA69A60D74A3EC54",
+      "note": ""
+    },
+    {
+      "name": "SG-22 Bushwhacker",
+      "category": "Secondary",
+      "resource": "2B28E17FFED05F7C",
+      "note": ""
+    },
+    {
+      "name": "40-K Meltagun",
+      "category": "Support",
+      "resource": "6CFCC7F8801A0266",
+      "note": ""
+    },
+    {
+      "name": "AC-8 Autocannon",
+      "category": "Support",
+      "resource": "A8CFFB316F0B5C5F",
+      "note": ""
+    },
+    {
+      "name": "AMW-20 Apex",
+      "category": "Support",
+      "resource": "B814EECE17533BC4",
+      "note": ""
+    },
+    {
+      "name": "APW-1 Anti-Materiel Rifle",
+      "category": "Support",
+      "resource": "89C5493E08CA4207",
+      "note": ""
+    },
+    {
+      "name": "ARC-3 Arc Thrower",
+      "category": "Support",
+      "resource": "96DE9CD50F7306E6",
+      "note": ""
+    },
+    {
+      "name": "B/FLAM-80 Cremator",
+      "category": "Support",
+      "resource": "78A8185F63A70795",
+      "note": "The flamethrower you carry."
+    },
+    {
+      "name": "B/MD C4 Pack",
+      "category": "Support",
+      "resource": "9B75217D8312DD67",
+      "note": "The charge backpack, the charge and its blast. Cooldown: Stratagems tab."
+    },
+    {
+      "name": "CQC-1 One True Flag",
+      "category": "Support",
+      "resource": "B0F1B354BA1D38D8",
+      "note": ""
+    },
+    {
+      "name": "CQC-20 Breaching Hammer",
+      "category": "Support",
+      "resource": "5F3EC9BDA2BD8553",
+      "note": "The support hammer delivered by hellpod. The game data files it next to the Machete."
+    },
+    {
+      "name": "CQC-72 Entrenchment Tool",
+      "category": "Support",
+      "resource": "E85E623F93F96FB3",
+      "note": "The support weapon. The CQC-73 is listed under Secondary."
+    },
+    {
+      "name": "CQC-9 Defoliation Tool",
+      "category": "Support",
+      "resource": "BF4CFD2AEABFB5A4",
+      "note": ""
+    },
+    {
+      "name": "EAT-17 Expendable Anti-Tank",
+      "category": "Support",
+      "resource": "80932FA0ED6901D3",
+      "note": "The one you carry."
+    },
+    {
+      "name": "EAT-17 Expendable Anti-Tank (SEAF)",
+      "category": "Support",
+      "resource": "5C54E81A4AAA31FC",
+      "note": "The EAT-17 SEAF soldiers carry. Not yours."
+    },
+    {
+      "name": "EAT-411 Leveller",
+      "category": "Support",
+      "resource": "7617642765AC38C7",
+      "note": ""
+    },
+    {
+      "name": "EAT-700 Expendable Napalm",
+      "category": "Support",
+      "resource": "B2B5E0D185605F9E",
+      "note": ""
+    },
+    {
+      "name": "FAF-14 Spear",
+      "category": "Support",
+      "resource": "25AA2FD4643CF4EE",
+      "note": ""
+    },
+    {
+      "name": "FLAM-40 Flamethrower",
+      "category": "Support",
+      "resource": "39AB99895147A3BF",
+      "note": ""
+    },
+    {
+      "name": "GL-21 Grenade Launcher",
+      "category": "Support",
+      "resource": "02EECD0B1FA49630",
+      "note": ""
+    },
+    {
+      "name": "GL-28 Belt-Fed Grenade Launcher",
+      "category": "Support",
+      "resource": "88C2D09AD85A7C9F",
+      "note": ""
+    },
+    {
+      "name": "GL-52 De-Escalator",
+      "category": "Support",
+      "resource": "FE3B29B2CFA63F9B",
+      "note": ""
+    },
+    {
+      "name": "GR-8 Recoilless Rifle",
+      "category": "Support",
+      "resource": "9F80D67A12A7E40F",
+      "note": ""
+    },
+    {
+      "name": "LAS-44 Nova",
+      "category": "Support",
+      "resource": "73D84EAAE8C75342",
+      "note": ""
+    },
+    {
+      "name": "LAS-98 Laser Cannon",
+      "category": "Support",
+      "resource": "D54B9505C0F72873",
+      "note": "The one you carry."
+    },
+    {
+      "name": "LAS-98 Laser Cannon (crewed mount)",
+      "category": "Support",
+      "resource": "1980D92B619FF5FE",
+      "note": "A mounted cannon with a seat, dropped by hellpod. Not the one you carry."
+    },
+    {
+      "name": "LAS-99 Quasar Cannon",
+      "category": "Support",
+      "resource": "35A61296619CC47E",
+      "note": ""
+    },
+    {
+      "name": "M-1000 Maxigun",
+      "category": "Support",
+      "resource": "43A58CB89CFA197C",
+      "note": ""
+    },
+    {
+      "name": "M-105 Stalwart",
+      "category": "Support",
+      "resource": "A6A735ACCB4A327F",
+      "note": "The one you carry."
+    },
+    {
+      "name": "M-105 Stalwart (mounted)",
+      "category": "Support",
+      "resource": "B43235DBD493750C",
+      "note": "A mounted copy. Not the one you carry."
+    },
+    {
+      "name": "M-105 Stalwart (mounted, AI-aimed 1)",
+      "category": "Support",
+      "resource": "B9606C5AAB32C3C2",
+      "note": "A mounted copy aimed by AI. Not the one you carry."
+    },
+    {
+      "name": "M-105 Stalwart (mounted, AI-aimed 2)",
+      "category": "Support",
+      "resource": "D53EE03481AE73FD",
+      "note": "A mounted copy aimed by AI. Not the one you carry."
+    },
+    {
+      "name": "MG-206 Heavy Machine Gun",
+      "category": "Support",
+      "resource": "2152D5147B0AC418",
+      "note": "The one you carry."
+    },
+    {
+      "name": "MG-206 Heavy Machine Gun (mounted B)",
+      "category": "Support",
+      "resource": "CD00BDC1149C2928",
+      "note": "A mounted copy run by AI (emplacement-style). Not the one you carry."
+    },
+    {
+      "name": "MG-43 Machine Gun",
+      "category": "Support",
+      "resource": "11C27D3BABB38956",
+      "note": "The one you carry."
+    },
+    {
+      "name": "MG-43 Machine Gun (SEAF)",
+      "category": "Support",
+      "resource": "587878FB76F4B9B1",
+      "note": "The MG-43 SEAF soldiers carry. Not yours."
+    },
+    {
+      "name": "MGX-42 Bullet Storm",
+      "category": "Support",
+      "resource": "B16C9D490AA59B77",
+      "note": ""
+    },
+    {
+      "name": "MLS-4X Commando",
+      "category": "Support",
+      "resource": "5990123D142B16CB",
+      "note": ""
+    },
+    {
+      "name": "MS-11 Solo Silo",
+      "category": "Support",
+      "resource": "DDDB2910FF2B24E9",
+      "note": ""
+    },
+    {
+      "name": "PLAS-45 Epoch",
+      "category": "Support",
+      "resource": "E8D5F49AD7780E54",
+      "note": ""
+    },
+    {
+      "name": "RL-77 Airburst Rocket Launcher",
+      "category": "Support",
+      "resource": "26E40437EA275296",
+      "note": ""
+    },
+    {
+      "name": "RS-422 Railgun",
+      "category": "Support",
+      "resource": "2E9D0BDC48B09E60",
+      "note": ""
+    },
+    {
+      "name": "S-11 Speargun",
+      "category": "Support",
+      "resource": "3828E2051AA9E897",
+      "note": ""
+    },
+    {
+      "name": "SG-88 Break-Action Shotgun",
+      "category": "Support",
+      "resource": "52071F49263415E4",
+      "note": ""
+    },
+    {
+      "name": "StA-X3 W.A.S.P. Launcher",
+      "category": "Support",
+      "resource": "CC786F6491FE7E65",
+      "note": ""
+    },
+    {
+      "name": "TX-41 Sterilizer",
+      "category": "Support",
+      "resource": "88F61AFFF48AC8A4",
+      "note": ""
+    },
+    {
+      "name": "A/AC-8 Autocannon Sentry",
+      "category": "Stratagems",
+      "resource": "54D86057F5DACFB9",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/ARC-3 Tesla Tower",
+      "category": "Stratagems",
+      "resource": "74599E56F72F9D7E",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/FLAM-40 Flame Sentry",
+      "category": "Stratagems",
+      "resource": "820CC3BAFE962858",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/G-16 Gatling Sentry",
+      "category": "Stratagems",
+      "resource": "EF85D6CF58E31D70",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/GM-17 Gas Mortar Sentry",
+      "category": "Stratagems",
+      "resource": "299C0D3DFD2F0994",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/LAS-98 Laser Sentry",
+      "category": "Stratagems",
+      "resource": "56070F36CFFFA8A8",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/M-12 Mortar Sentry",
+      "category": "Stratagems",
+      "resource": "51A0812E3BCE2D74",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/M-23 EMS Mortar Sentry",
+      "category": "Stratagems",
+      "resource": "B2053A1838092F8B",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/MG-43 Machine Gun Sentry",
+      "category": "Stratagems",
+      "resource": "37CDE43876BA26BB",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "A/MLS-4X Rocket Sentry",
+      "category": "Stratagems",
+      "resource": "37079568DC86E9C6",
+      "note": "Sentry: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "E/AT-12 Anti-Tank Emplacement",
+      "category": "Stratagems",
+      "resource": "2B11C9E4980EC479",
+      "note": "Emplacement: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "E/GL-21 Grenadier Battlement",
+      "category": "Stratagems",
+      "resource": "1D5943301A29C940",
+      "note": "Emplacement: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "E/MG-101 HMG Emplacement",
+      "category": "Stratagems",
+      "resource": "0E977C49DB7604F9",
+      "note": "Emplacement: its cooldown, its body, then its weapon."
+    },
+    {
+      "name": "G-10 Incendiary",
+      "category": "Throwables",
+      "resource": "04653AB33F3FFB44",
+      "note": ""
+    },
+    {
+      "name": "G-109 Urchin",
+      "category": "Throwables",
+      "resource": "3FA94F58F596BC0B",
+      "note": ""
+    },
+    {
+      "name": "G-11 Caltrops",
+      "category": "Throwables",
+      "resource": "2968DEBA6D6C2F09",
+      "note": ""
+    },
+    {
+      "name": "G-12 High Explosive",
+      "category": "Throwables",
+      "resource": "6B11FC757618C57E",
+      "note": ""
+    },
+    {
+      "name": "G-123 Thermite",
+      "category": "Throwables",
+      "resource": "C5C05FCB5747C799",
+      "note": ""
+    },
+    {
+      "name": "G-13 Incendiary Impact",
+      "category": "Throwables",
+      "resource": "EB725C39FC38B87C",
+      "note": ""
+    },
+    {
+      "name": "G-142 Pyrotech",
+      "category": "Throwables",
+      "resource": "03F31CAF3A7D8F4E",
+      "note": ""
+    },
+    {
+      "name": "G-16 Impact",
+      "category": "Throwables",
+      "resource": "7686544F539BB9B7",
+      "note": ""
+    },
+    {
+      "name": "G-23 Stun",
+      "category": "Throwables",
+      "resource": "0080869506299773",
+      "note": ""
+    },
+    {
+      "name": "G-3 Smoke",
+      "category": "Throwables",
+      "resource": "5DE8FD02A05B4B0A",
+      "note": ""
+    },
+    {
+      "name": "G-31 Arc",
+      "category": "Throwables",
+      "resource": "DB922A7AFC42894B",
+      "note": ""
+    },
+    {
+      "name": "G-4 Gas",
+      "category": "Throwables",
+      "resource": "0416984F4922757B",
+      "note": ""
+    },
+    {
+      "name": "G-48 Giga Grenade",
+      "category": "Throwables",
+      "resource": "46333FC9E3D4BD34",
+      "note": ""
+    },
+    {
+      "name": "G-50 Seeker",
+      "category": "Throwables",
+      "resource": "2D398D1EC35E0838",
+      "note": ""
+    },
+    {
+      "name": "G-6 Frag",
+      "category": "Throwables",
+      "resource": "4CE9EAB785A79B7B",
+      "note": ""
+    },
+    {
+      "name": "G-60 Anti-Tank Seeker",
+      "category": "Throwables",
+      "resource": "8E325C933E55BF62",
+      "note": ""
+    },
+    {
+      "name": "G-7 Pineapple",
+      "category": "Throwables",
+      "resource": "075B19B068FB1045",
+      "note": ""
+    },
+    {
+      "name": "G-8 Immolation",
+      "category": "Throwables",
+      "resource": "5C14F27759DD3BE0",
+      "note": ""
+    },
+    {
+      "name": "G-89 Smokescreen",
+      "category": "Throwables",
+      "resource": "DAB81B0D80B511C7",
+      "note": ""
+    },
+    {
+      "name": "G/40-K Melta Mine",
+      "category": "Throwables",
+      "resource": "EE4C107B941AB7F4",
+      "note": ""
+    },
+    {
+      "name": "G/SH-39 Shield",
+      "category": "Throwables",
+      "resource": "C91FB921947AD273",
+      "note": ""
+    },
+    {
+      "name": "K-2 Throwing Knife",
+      "category": "Throwables",
+      "resource": "F7B35A9C5AE340B6",
+      "note": ""
+    },
+    {
+      "name": "TED-63 Dynamite",
+      "category": "Throwables",
+      "resource": "14368DC8784220B0",
+      "note": ""
+    },
+    {
+      "name": "TM-1 Lure Mine",
+      "category": "Throwables",
+      "resource": "A20683199DFC19E8",
+      "note": ""
+    }
+  ],
+  "enemies": [
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Ammunition Stockpile",
+      "variant": "",
+      "resource": "61D99052540F61A3",
+      "parts": "0=all",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "War Strider",
+      "variant": "",
+      "resource": "EF570293245A17C2",
+      "parts": "0=leg_left;1=l_hip;2=l_leg_shield;3=r_leg_shield;4=leg_right;5=r_hip;6=turret;7=l_rocketpod;8=r_rocketpod;9=torso;10=eye",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Crescent Overseer",
+      "variant": "",
+      "resource": "E8F19A0AA958E46D",
+      "parts": "0=head;1=torso;2=arms_right;3=arms_left;4=legs_left;5=legs_right;22=torso_armor;24=hips_armor",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Berserker",
+      "variant": "Base",
+      "resource": "A6A68D8AF177F3A1",
+      "parts": "0=head;1=chest_left;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_leg;9=left_leg",
+      "weaponNames": "613=Chainsaw;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Berserker",
+      "variant": "Iron fleet",
+      "resource": "54E107DACF6929CB",
+      "parts": "0=head;1=chest_left;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_leg;9=left_leg",
+      "weaponNames": "613=Chainsaw;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Berserker",
+      "variant": "Ivory legion",
+      "resource": "B5DBC0C240C921AD",
+      "parts": "0=head;1=chest_left;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_leg;9=left_leg",
+      "weaponNames": "613=Chainsaw;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Berserker",
+      "variant": "Jumppack",
+      "resource": "D5792F6856B06BA4",
+      "parts": "0=head;1=chest_left;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_leg;9=left_leg",
+      "weaponNames": "613=Chainsaw;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Big walker cannon",
+      "variant": "",
+      "resource": "843D18D4B5512B63",
+      "parts": "0=barrel",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Blocking rock",
+      "variant": "",
+      "resource": "C4FEEC77882AE03E",
+      "parts": "0=egg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Wretch",
+      "variant": "",
+      "resource": "CC188F0C80505C6C",
+      "parts": "0=l_wrist_blade;1=l_shoulder_blade;2=r_wrist_blade;3=r_shoulder_blade;4=left_arm;5=right_arm;6=left_leg;7=right_leg;8=head;9=chest",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Crusher",
+      "variant": "",
+      "resource": "905809A4C28D8A45",
+      "parts": "0=helmet;1=head;2=torso;3=left_arm;4=right_arm;5=pelvis;6=left_leg;7=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Bile Spewer",
+      "variant": "Base",
+      "resource": "36AA99CCE5E60146",
+      "parts": "0=head;1=mouth;2=lower_spine;3=spine_plate;4=r_front_leg;5=l_front_leg;6=r_back_leg;7=l_back_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Rupture Spewer",
+      "variant": "",
+      "resource": "A381A11C07D3EB94",
+      "parts": "0=head;1=mouth;2=lower_spine;3=spine_plate;4=r_front_leg;5=l_front_leg;6=r_back_leg;7=l_back_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Nursing Spewer",
+      "variant": "Base",
+      "resource": "CC7022FDD172089B",
+      "parts": "0=head;1=mouth;2=lower_spine;3=spine_plate;4=r_front_leg;5=l_front_leg;6=r_back_leg;7=l_back_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Nursing Spewer",
+      "variant": "Mission",
+      "resource": "6021E22338333D88",
+      "parts": "0=head;1=mouth;2=lower_spine;3=spine_plate;4=r_front_leg;5=l_front_leg;6=r_back_leg;7=l_back_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Bile Spewer",
+      "variant": "Tier 2",
+      "resource": "CCAE5264ACD591B7",
+      "parts": "0=head;1=mouth;2=lower_spine;3=spine_plate;4=r_front_leg;5=l_front_leg;6=r_back_leg;7=l_back_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Spore Spewer",
+      "variant": "Base",
+      "resource": "AA28CAF964D05500",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Spore Spewer",
+      "variant": "Large",
+      "resource": "E02E6BD34B606A85",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Spore Spewer",
+      "variant": "Tcs",
+      "resource": "15031543894C3F3C",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Larva Container",
+      "variant": "",
+      "resource": "9EA89CEEA6F8E766",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Shrieker Nest",
+      "variant": "",
+      "resource": "095686275A113614",
+      "parts": "0=all",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Explosive Barrel",
+      "variant": "",
+      "resource": "FDFADE29AE5FE1D0",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Hive Breaker Drill",
+      "variant": "",
+      "resource": "DF3C4F91E298BFA4",
+      "parts": "0=drill",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Jump pack",
+      "resource": "BE743B2FAA3A6E26",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Charger",
+      "variant": "",
+      "resource": "1A7FCDFF98C664B0",
+      "parts": "0=head;1=body_rear;3=torso_underside;4=torso_inside;7=back_leg_l;8=back_leg_r;9=middle_leg_l;10=middle_leg_r;15=front_leg_l;16=front_leg_r",
+      "weaponNames": "579=Charge destruction;580=Charge hit infantry;581=Charge hit vehicle;582=Melee crush;583=Obstacle crush"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Spore Charger",
+      "variant": "",
+      "resource": "6B202392F4AB605E",
+      "parts": "0=head;1=body_rear;3=torso_underside;4=torso_inside;7=back_leg_l;8=back_leg_r;9=middle_leg_l;10=middle_leg_r;15=front_leg_l;16=front_leg_r;23=neck",
+      "weaponNames": "579=Charge destruction;580=Charge hit infantry;581=Charge hit vehicle;582=Melee crush;583=Obstacle crush"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Charger Behemoth",
+      "variant": "Bull",
+      "resource": "3AFF5FD7D5450B99",
+      "parts": "0=head;1=body_rear;3=torso_underside;4=torso_inside;7=back_leg_l;8=back_leg_r;9=middle_leg_l;10=middle_leg_r;15=front_leg_l;16=front_leg_r",
+      "weaponNames": "579=Charge destruction;580=Charge hit infantry;581=Charge hit vehicle;582=Melee crush;583=Obstacle crush"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Rupture Charger",
+      "variant": "",
+      "resource": "0AB7B92B131C228C",
+      "parts": "0=head;1=body_rear;3=torso_underside;4=torso_inside;7=back_leg_l;8=back_leg_r;9=middle_leg_l;10=middle_leg_r;11=middle_leg_r;12=middle_leg_l;17=front_leg_l;18=front_leg_r",
+      "weaponNames": "579=Charge destruction;580=Charge hit infantry;581=Charge hit vehicle;582=Melee crush;583=Obstacle crush"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Charger Behemoth",
+      "variant": "Tier2",
+      "resource": "A05BD1EC67B3AC4C",
+      "parts": "0=head;1=body_rear;3=torso_underside;4=torso_inside;7=back_leg_l;8=back_leg_r;9=middle_leg_l;10=middle_leg_r;15=front_leg_l;16=front_leg_r",
+      "weaponNames": "579=Charge destruction;580=Charge hit infantry;581=Charge hit vehicle;582=Melee crush;583=Obstacle crush"
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Chemical Backpack",
+      "variant": "",
+      "resource": "43EC60F66E7E046B",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Bulk Fabricator",
+      "variant": "",
+      "resource": "4232EE48E2CFD24E",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Command Bunker",
+      "variant": "",
+      "resource": "6E499C5C95B019FC",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Command bunker",
+      "variant": "Side",
+      "resource": "298C464F7F4261E3",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Command bunker",
+      "variant": "Top",
+      "resource": "485C04E03CCC969E",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper LMG backpack",
+      "variant": "",
+      "resource": "426B3DF007BE9F18",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Base",
+      "resource": "7ECE5304F868F6B3",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Commissar",
+      "variant": "Base",
+      "resource": "A71AAFD82C6EBC92",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Commissar",
+      "variant": "Jump",
+      "resource": "215CE160A17BE4CD",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Elite",
+      "resource": "7B48CACDBACB3881",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Pyro Trooper",
+      "variant": "",
+      "resource": "82A87AD8D595B2BA",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Ivory legion",
+      "resource": "9F57782F00E6ED20",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Raider",
+      "variant": "Ivory legion tier 2",
+      "resource": "E683D2CA5618D74A",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Jump",
+      "resource": "AF0F9B3A163787A5",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Assault Raider",
+      "variant": "",
+      "resource": "856E9710E45E760F",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=backpack;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper jump pack",
+      "variant": "",
+      "resource": "E2E62FDD39407FE3",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Brawler",
+      "variant": "",
+      "resource": "D8CBC4A807A6D035",
+      "parts": "0=left_arm;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Scout Raider",
+      "variant": "",
+      "resource": "30CF04B2EC8C9BD4",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=backpack;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Scout walker rider",
+      "resource": "FB9937035D652C43",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Shotgun",
+      "resource": "257D805CAA7E10C0",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Tier 1",
+      "resource": "4019623142351CB6",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Raider",
+      "variant": "Tier 2",
+      "resource": "64BA5F030B114EC1",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Marauder",
+      "variant": "",
+      "resource": "0002BA767DF856F3",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": "605=Shove;606=Assaultfist"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Voteless",
+      "variant": "Base",
+      "resource": "78E1497571012C47",
+      "parts": "1=arm_r;2=r_hand;3=arm_l;4=l_hand;5=l_foot;6=r_foot",
+      "weaponNames": "621=Swipe and claw"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Voteless",
+      "variant": "V2",
+      "resource": "0ADC9F9173AD8E1D",
+      "parts": "1=arm_r;2=r_hand;3=arm_l;4=l_hand;5=l_foot;6=r_foot",
+      "weaponNames": "621=Swipe and claw"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Voteless",
+      "variant": "V3",
+      "resource": "44458A2C52B002FB",
+      "parts": "1=arm_r;2=r_hand;3=arm_l;4=l_hand;5=l_foot;6=r_foot",
+      "weaponNames": "621=Swipe and claw"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Agitator",
+      "variant": "Base",
+      "resource": "9D8827FED763650E",
+      "parts": "0=l_elbow;1=l_shoulder;2=r_shoulder;3=r_elbow;4=head;7=pelvis",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Agitator",
+      "variant": "Female",
+      "resource": "09FE0BE51A23396C",
+      "parts": "0=l_elbow;1=l_shoulder;2=r_shoulder;3=r_elbow;4=head;7=pelvis",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Radical",
+      "variant": "Base",
+      "resource": "746A7F3BEDA32699",
+      "parts": "0=l_elbow;1=l_shoulder;2=r_shoulder;3=r_elbow;4=head;7=pelvis",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Radical",
+      "variant": "Female",
+      "resource": "CBB1BA3366009C3A",
+      "parts": "0=l_elbow;1=l_shoulder;2=r_shoulder;3=r_elbow;4=head;7=pelvis",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Dragonroach",
+      "variant": "",
+      "resource": "960B48A421A3FAAA",
+      "parts": "16=head;17=torso_left;18=torso_right;19=butt_lower;20=left_arm;21=right_arm;22=inner_body;23=inner_torso;26=rb_wing;27=lb_wing;28=lf_wing;29=rf_wing",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Dropship",
+      "variant": "",
+      "resource": "DB90077E76FAA025",
+      "parts": "0=body;1=back_body;2=front_left_thruster;3=back_pump_flamer;4=l_rear_engine_pitch;5=r_rear_engine_pitch",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Egg",
+      "variant": "",
+      "resource": "06D3C4720E642FC1",
+      "parts": "0=egg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Egg cluster",
+      "variant": "Base",
+      "resource": "480445A33039CE5E",
+      "parts": "0=egg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Egg cluster",
+      "variant": "Destroyed",
+      "resource": "AE8666D603EE51FF",
+      "parts": "0=egg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "HMG Emplacement",
+      "variant": "",
+      "resource": "A98F8B559C7993D8",
+      "parts": "0=body_front",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "MG Emplacement",
+      "variant": "",
+      "resource": "2C1A7790C435FD67",
+      "parts": "0=main_body;1=gunshield",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Landed ship door shield",
+      "variant": "",
+      "resource": "1449EB0752E0476E",
+      "parts": "0=shield_zone",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator jump pack",
+      "variant": "",
+      "resource": "33B3E0CE8D179EEC",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Veracitor",
+      "variant": "",
+      "resource": "20B9C7734DAEAD65",
+      "parts": "0=pilot_seat;2=boss;10=left_arm;14=right_arm;17=left_hip;19=left_leg;20=right_hip;22=right_leg;25=shield",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Gatekeeper",
+      "variant": "",
+      "resource": "453FE22C634EB30F",
+      "parts": "0=pilot_seat;2=boss;11=left_arm;14=left_gun;16=right_arm;19=right_gun;20=left_hip;21=left_leg;24=right_hip;25=right_leg;28=back_hip;32=shield",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fleet ship",
+      "variant": "",
+      "resource": "99CB7F36F9A951F9",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Grinder",
+      "variant": "",
+      "resource": "E2E6E77DCC99A1CB",
+      "parts": "0=navigation",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Gunship",
+      "variant": "",
+      "resource": "282EB766C1FFA6A1",
+      "parts": "0=body;1=front_left_thruster;2=back_pump_flamer;3=back_right_thruster;4=back_left_thruster",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Harvester objective",
+      "variant": "",
+      "resource": "BB2984B9B83EBFD1",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Shield forcefield",
+      "variant": "Hexagon",
+      "resource": "DAC7D53FE0749F5F",
+      "parts": "0=c_hex_01;1=c_hex_02;2=c_hex_03;3=c_hex_04;4=c_hex_05;5=c_hex_06;6=c_hex_07;7=c_hex_08;8=c_hex_09;9=c_hex_10;10=c_hex_12;11=c_hex_13;12=c_hex_14;13=c_hex_15;14=c_hex_16;15=c_hex_17;16=c_hex_18;17=c_hex_19",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Hive Lord",
+      "variant": "",
+      "resource": "D465D9C7F77A07CB",
+      "parts": "0=jaws;1=crown;2=spine5;3=spine4;4=spine3;5=spine2;6=spine1;7=spine0;8=boss;9=spine_roll_back;10=spine_roll_back;11=spine_roll_back;12=defeat_arrowhead;13=spine_roll_back;14=boss_back;15=body_collision_spine;17=body_collision_spine;19=body_collision_spine;21=body_head;22=l_pincer;23=r_pincer;24=l_leg;25=r_leg;26=l_leg;27=r_leg;28=spine1_l_leg;29=spine1_r_leg;30=spine2_l_leg;31=spine2_r_leg;32=spine3_l_leg;33=spine3_r_leg;34=spine4_l_leg;35=spine4_r_leg;36=spine5_l_leg;37=spine5_r_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Hunter",
+      "variant": "Base",
+      "resource": "D9511E9F6BD62E3F",
+      "parts": "0=head;1=l_front_leg;2=r_front_leg;3=l_rear_leg;4=r_rear_leg;5=l_claw;6=r_claw;7=r_wing;8=l_wing",
+      "weaponNames": "586=Melee;587=Tongue;588=Pounce;589=Sync kill"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Spore Burst Hunter",
+      "variant": "",
+      "resource": "1F0A91729C0004E0",
+      "parts": "0=head;1=l_front_leg;2=r_front_leg;3=l_rear_leg;4=r_rear_leg;5=l_claw;6=r_claw;7=r_wing;8=l_wing",
+      "weaponNames": "586=Melee;587=Tongue;588=Pounce;589=Sync kill"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Hunter",
+      "variant": "Tier 1",
+      "resource": "3D0E03E2D574E1CA",
+      "parts": "0=head;1=l_front_leg;2=r_front_leg;3=l_rear_leg;4=r_rear_leg;5=l_claw;6=r_claw;7=r_wing;8=l_wing",
+      "weaponNames": "586=Melee;587=Tongue;588=Pounce;589=Sync kill"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Hunter",
+      "variant": "Tier 2",
+      "resource": "5CA832447445C0BA",
+      "parts": "0=head;1=l_front_leg;2=r_front_leg;3=l_rear_leg;4=r_rear_leg;5=l_claw;6=r_claw;7=r_wing;8=l_wing",
+      "weaponNames": "586=Melee;587=Tongue;588=Pounce;589=Sync kill"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Predator Hunter",
+      "variant": "",
+      "resource": "883401AF2A98A5F6",
+      "parts": "0=head;1=l_front_leg;2=r_front_leg;3=l_rear_leg;4=r_rear_leg;5=l_claw;6=r_claw;7=r_wing;8=l_wing",
+      "weaponNames": "586=Melee;587=Tongue;588=Pounce;589=Sync kill"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Stingray",
+      "variant": "",
+      "resource": "19E18B46EC55D94A",
+      "parts": "0=back_body;1=front_body;2=l_wing;3=r_wing;4=l_weapon_bay;5=r_weapon_bay",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Warp Ship",
+      "variant": "",
+      "resource": "74E2285C01DA4F71",
+      "parts": "0=body_left;1=body_right;2=fin_front;3=beamer;4=back_wing_right;5=back_wing_left;6=middle_wing_right;7=middle_wing_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Overseer",
+      "variant": "Base",
+      "resource": "DA40BB347C7447F2",
+      "parts": "0=head;1=torso;2=arms_right;3=arms_left;4=legs_left;5=legs_right;22=torso_armor;24=hips_armor",
+      "weaponNames": "622=Dash stun;623=Quick slash;624=Blunt swipe;625=Overhead slash;626=Staff explosion"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Overseer",
+      "variant": "Fake",
+      "resource": "F1610AC48CDC5240",
+      "parts": "0=head;1=torso;2=arms_right;3=arms_left;4=legs_left;5=legs_right;22=torso_armor;24=hips_armor",
+      "weaponNames": "622=Dash stun;623=Quick slash;624=Blunt swipe;625=Overhead slash;626=Staff explosion"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Xenobite Ardent",
+      "variant": "",
+      "resource": "08E6FFC2474287BD",
+      "parts": "0=head;1=torso;2=arms_right;3=arms_left;4=legs_left;5=legs_right;22=torso_armor;24=hips_armor",
+      "weaponNames": "622=Dash stun;623=Quick slash;624=Blunt swipe;625=Overhead slash;626=Staff explosion"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Leviathan cannon",
+      "variant": "Base",
+      "resource": "4E342031A9D5C4F9",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Leviathan cannon",
+      "variant": "Left head",
+      "resource": "F196069E7E14C497",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Leviathan cannon",
+      "variant": "Right head",
+      "resource": "7ACB4BD753B71DE0",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Leviathan",
+      "variant": "",
+      "resource": "F22D027B37BEF107",
+      "parts": "13=rotator",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Leviathan bomb",
+      "variant": "",
+      "resource": "AF8529D541954E88",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Impaler",
+      "variant": "Base",
+      "resource": "DCF8E74212FBEE3B",
+      "parts": "0=head;1=torso_inside;2=torso_outside;3=middle_leg_l;5=middle_leg_r;7=back_leg_l;8=back_leg_r;15=body_rear;16=torso_underside;17=l_tentacle;18=m_tentacle;19=r_tentacle",
+      "weaponNames": "442=Tentacle impact;590=Melee crush"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Impaler",
+      "variant": "Tentacle",
+      "resource": "672F7DA17F3BA34A",
+      "parts": "",
+      "weaponNames": "442=Tentacle impact"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Elevated Overseer",
+      "variant": "",
+      "resource": "604A794EC45BB820",
+      "parts": "0=head;1=torso;2=arms_right;3=arms_left;4=legs_left;5=legs_right;22=torso_armor;24=hips_armor",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Automaton Dropship",
+      "variant": "",
+      "resource": "D84FFC32A6E640A8",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Obliterator",
+      "variant": "",
+      "resource": "1E66EE1F6F7FD00E",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Scorcher",
+      "variant": "Assault",
+      "resource": "3E0537D606438FEA",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk",
+      "variant": "",
+      "resource": "96BA14C9EBB49CE1",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk flag",
+      "variant": "Base",
+      "resource": "8FC2784308E9BA99",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk flag",
+      "variant": "Ivory legion",
+      "resource": "C2B9EB21B06F8378",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Firebomber",
+      "variant": "",
+      "resource": "6DAB2EADF5D8B692",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Scorcher",
+      "variant": "Ivory legion assault",
+      "resource": "1897BDD32105D2DC",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk jetpack",
+      "variant": "",
+      "resource": "B940C889D77F8219",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Bruiser",
+      "variant": "",
+      "resource": "137988CEA16458F7",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head",
+      "weaponNames": "607=Shove;608=Saw;609=Stomp;610=Obstacle large"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Fleshmob",
+      "variant": "",
+      "resource": "67DC32DCA4F02D33",
+      "parts": "0=stomach_zone;1=left_leg;2=right_leg;3=lower_back;4=front_face;5=front_left_face;7=front_right_face;8=head_zone;9=back_face;10=l_elbow;11=r_elbow;12=l_extra_elbow;13=r_extra_elbow",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Overship",
+      "variant": "",
+      "resource": "BAF9DBD86B22270A",
+      "parts": "0=body_default;1=body_default;2=head",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Hijack Tech Hub Nexus Machine",
+      "variant": "",
+      "resource": "68053EAE33FFA084",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Watcher",
+      "variant": "",
+      "resource": "AC60E78435098C9D",
+      "parts": "0=body;1=right_wing;2=left_wing;3=bottom_wing;4=top_wing;5=eye",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Scavenger",
+      "variant": "Base",
+      "resource": "8FF0A839830A7692",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Spore Burst Scavenger",
+      "variant": "",
+      "resource": "DB964631BE1CF501",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Pouncer",
+      "variant": "",
+      "resource": "AAB438596F5E8FD9",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Bile Spitter",
+      "variant": "",
+      "resource": "72A83E49CED6DB3D",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Scavenger",
+      "variant": "Tier 1",
+      "resource": "51EEA86BF6997E4E",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Scavenger",
+      "variant": "Tier 1 captive",
+      "resource": "DFBACBD977A948DC",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Scavenger",
+      "variant": "Tier 2",
+      "resource": "9A8A3AAE287B230C",
+      "parts": "0=r_foreleg_shoulder;1=l_foreleg_wrist;2=r_hindleg_wrist;4=face",
+      "weaponNames": "597=Stab"
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Shield forcefield",
+      "variant": "Outcast",
+      "resource": "C0DF2A134BD15AD5",
+      "parts": "0=c_hex_01;1=c_hex_02;2=c_hex_03;3=c_hex_04;4=c_hex_05;5=c_hex_06;6=c_hex_07;7=c_hex_08;8=c_hex_09",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Shrieker",
+      "variant": "Base",
+      "resource": "64090088502435DD",
+      "parts": "0=l_rear_leg;1=head;2=r_front_wing_flap;3=l_front_wing_flap",
+      "weaponNames": "598=Dive;599=Pounce"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Shrieker",
+      "variant": "Gloom",
+      "resource": "F0B26FA9258128D3",
+      "parts": "0=l_rear_leg;1=head;2=r_front_wing_flap;3=l_front_wing_flap",
+      "weaponNames": "598=Dive;599=Pounce"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Vox Engine",
+      "variant": "",
+      "resource": "BC242702FB46B7E7",
+      "parts": "0=torso;1=left_speaker;2=right_speaker;3=left_head_flap;4=right_head_flap;5=left_front_track_knee;6=left_back_track_knee;7=right_front_track_knee;8=right_back_track_knee;9=left_front_track_bar;10=left_back_track_bar;11=right_front_track_bar;12=right_back_track_bar;13=vent_back_bar;17=vent_sarcophagus;18=vent_under;22=left_rocket;23=right_rocket;24=head;25=tracks",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Base",
+      "resource": "AE63E525853D7044",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Iron fleet",
+      "resource": "C626D2BB495A202D",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Ivory legion",
+      "resource": "57EED0EAC346CD9D",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Heavy Devastator",
+      "variant": "Base",
+      "resource": "B92435FBF60F0748",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=backpack",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Heavy Devastator",
+      "variant": "Assassinate",
+      "resource": "F8B5A81A86D5D4EB",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=backpack",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Incendiary MG Devastator",
+      "variant": "",
+      "resource": "58B2B86C11369241",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=backpack",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Rocket Devastator",
+      "variant": "Base",
+      "resource": "9647B00CC3A9D36F",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=rocket_pods",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Rocket Devastator",
+      "variant": "Assassinate",
+      "resource": "F66D0BAD8693779A",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=rocket_pods",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Rocket Devastator",
+      "variant": "Ivory legion",
+      "resource": "C9BCCCB0A54A82A4",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=rocket_pods",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Heavy Devastator shield",
+      "variant": "Base",
+      "resource": "F96257FCAE258CAA",
+      "parts": "0=main",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Heavy Devastator shield",
+      "variant": "Ivory legion",
+      "resource": "FEB484EE972469F7",
+      "parts": "0=main",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Conflagration Devastator",
+      "variant": "",
+      "resource": "E0353177F1329573",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=l_shoulderplate;5=r_shoulderplate;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg",
+      "weaponNames": "611=Punch;614=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Factory Strider",
+      "variant": "Base",
+      "resource": "D37E8D120D2836E3",
+      "parts": "3=right_front_leg;7=right_back_leg;11=left_front_leg;15=left_back_leg;16=head_armor;17=head_body;18=neck_armor;19=neck_body;20=front_armor;21=left_armor;22=right_armor;24=engine_front;25=engine_rear;27=back_armor;28=front_body;29=right_body;30=left_body;31=back_body",
+      "weaponNames": "585=Obstacle"
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fabricator",
+      "variant": "Airborne",
+      "resource": "5158E582FBEB26BD",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fabricator",
+      "variant": "Assault",
+      "resource": "22CC0ED4CEB9CB68",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fabricator",
+      "variant": "Base",
+      "resource": "F0B98FB953B13960",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fabricator",
+      "variant": "Phalanx",
+      "resource": "A1A7B76B29088843",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Fabricator",
+      "variant": "Standard",
+      "resource": "4FB8EB356AC8553E",
+      "parts": "0=insides",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Factory Strider",
+      "variant": "Jammer",
+      "resource": "30F2DEE2333F227A",
+      "parts": "3=right_front_leg;7=right_back_leg;11=left_front_leg;15=left_back_leg;16=head_armor;17=head_body;18=neck_armor;19=neck_body;20=front_armor;21=left_armor;22=right_armor;24=engine_front;25=engine_rear;27=back_armor;28=front_body;29=right_body;30=left_body;31=back_body",
+      "weaponNames": "585=Obstacle"
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Spore Lung",
+      "variant": "",
+      "resource": "DC901B71A3A73B9A",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Stalker",
+      "variant": "",
+      "resource": "F540CA9D9D4A422E",
+      "parts": "0=l_back_leg;1=l_front_leg;2=r_front_leg;3=r_back_leg;4=r_claw;5=l_claw;6=spine_lower;7=head;9=wings",
+      "weaponNames": "600=Stab;601=Tongue;602=Scream"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Bile Titan",
+      "variant": "",
+      "resource": "9E2E17F2CCCCAFDD",
+      "parts": "16=head;17=torso_left;18=torso_right;19=butt_lower;20=left_arm;21=right_arm;22=inner_body;23=inner_torso",
+      "weaponNames": "307=Stomp shockwave;603=Stomp;604=Acid spray"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Spore Burst Bile Titan",
+      "variant": "",
+      "resource": "EF04CB84D097A497",
+      "parts": "16=head;17=torso_left;18=torso_right;19=butt_lower;20=left_arm;21=right_arm;22=inner_body;23=inner_torso",
+      "weaponNames": "307=Stomp shockwave;603=Stomp;604=Acid spray"
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Shredder Tank",
+      "variant": "",
+      "resource": "C6449FFD9EA3779C",
+      "parts": "0=hull_front;1=hull_right;2=hull_left;3=hull_back;4=right_tracks;5=left_tracks",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Tank",
+      "variant": "",
+      "resource": "31BAE74D2F064D8D",
+      "parts": "0=hull_front;1=hull_right;2=hull_left;3=hull_back;4=right_tracks;5=left_tracks",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Annihilator Tank",
+      "variant": "",
+      "resource": "53D8919D7B8ABD67",
+      "parts": "0=hull_front;1=hull_right;2=hull_left;3=hull_back;4=right_tracks;5=left_tracks",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Fusion Repeater",
+      "variant": "",
+      "resource": "16023E554FEE830E",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Barrager Tank",
+      "variant": "",
+      "resource": "63DF3D07B7424588",
+      "parts": "0=hull_front;1=hull_right;2=hull_left;3=hull_back;4=right_tracks;5=left_tracks",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Fusion Autocannon",
+      "variant": "",
+      "resource": "49674794A165EDA8",
+      "parts": "0=front;1=back",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Tank turret",
+      "variant": "Base",
+      "resource": "B8580CAC32214FC0",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Heavy Fusion Cannon",
+      "variant": "",
+      "resource": "8FB47DD28B398CF7",
+      "parts": "0=front;1=back",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Ballistic Missile",
+      "variant": "",
+      "resource": "5D142C3A73EBC634",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "TCS support",
+      "variant": "Base",
+      "resource": "BF908A82B8E787AC",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "TCS support",
+      "variant": "2",
+      "resource": "C3D9B291BD97B935",
+      "parts": "0=collision",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Harvester",
+      "variant": "Base",
+      "resource": "965EAE5A51ACDD4A",
+      "parts": "0=body_default;1=body_front;3=eye;9=body_right;11=body_left;13=left_hip;20=right_hip;27=back_hip",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Harvester",
+      "variant": "Tier 2",
+      "resource": "D63FCBFF0851B7AF",
+      "parts": "0=body_default;1=body_front;3=eye;9=body_right;11=body_left;13=left_hip;20=right_hip;27=back_hip",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Gazer",
+      "variant": "Base",
+      "resource": "0883366204E1CCC5",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "AA Emplacement",
+      "variant": "",
+      "resource": "AEAEF7A1851E6C9D",
+      "parts": "0=battery",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Cannon Turret",
+      "variant": "Base",
+      "resource": "ABDB2E2A0479D8CA",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Bunker Turret",
+      "variant": "",
+      "resource": "CD28A27A79BE53D5",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Cannon Turret",
+      "variant": "Heavycannon",
+      "resource": "2CF3488C4845F8BD",
+      "parts": "0=front;1=back",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Automaton Mortar Emplacement",
+      "variant": "",
+      "resource": "FF5CC825B9571052",
+      "parts": "0=back",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Gazer",
+      "variant": "Objective",
+      "resource": "1448D494665D01A0",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Scout Strider",
+      "variant": "",
+      "resource": "F8131632AA867107",
+      "parts": "0=leg_left;1=leg_right;2=turret;3=torso",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Bile Warrior",
+      "variant": "",
+      "resource": "10081ACEF6163EF6",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Warrior",
+      "variant": "Base",
+      "resource": "EACEE39FA017B495",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Brood Commander",
+      "variant": "",
+      "resource": "D522FD4748D443A5",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "576=Charge destruction;577=Charge hit infantry;578=Charge hit vehicle;594=Claw"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Alpha Commander",
+      "variant": "",
+      "resource": "F79CD8BB654397DF",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "576=Charge destruction;577=Charge hit infantry;578=Charge hit vehicle;594=Claw"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Rupture Warrior",
+      "variant": "",
+      "resource": "A35207C6F2150806",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Spore Burst Warrior",
+      "variant": "",
+      "resource": "728421351D440EBC",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Hive Guard",
+      "variant": "",
+      "resource": "A1F37BF2A40FBDE4",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw;7=r_front_leg;8=l_front_leg",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Warrior",
+      "variant": "Tier 1",
+      "resource": "BE39E313A1E46BB9",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Warrior",
+      "variant": "Tier 1 captive",
+      "resource": "4E97FB073BDC7A4B",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Warrior",
+      "variant": "Tier 2",
+      "resource": "32541FC4EC7C9CDC",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Warrior",
+      "variant": "Tier 2 guard",
+      "resource": "B2A6FA1E4284C7E6",
+      "parts": "0=face;1=l_rear_leg;2=r_rear_leg;3=r_front_leg;4=l_front_leg;5=r_claw;6=l_claw",
+      "weaponNames": "594=Claw;595=Headbutt;596=Stomp"
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Stratagem Jammer",
+      "variant": "",
+      "resource": "23C85E970FB46685",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Cognitive Disruptor",
+      "variant": "",
+      "resource": "3478839C3C9B6646",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "structure",
+      "name": "Stratagem Scrambler (convoy)",
+      "variant": "",
+      "resource": "B971B1141E1CBFAC",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Grounded Warp Ship",
+      "variant": "",
+      "resource": "B3C9CDB79DC17937",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Warp Ship (invasion)",
+      "variant": "",
+      "resource": "2AD2E055DAD21F6E",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "structure",
+      "name": "Warp Gateway",
+      "variant": "",
+      "resource": "7DF314C744F0D935",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "structure",
+      "name": "Infested Tower",
+      "variant": "",
+      "resource": "AFC719AF96F10DC3",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Bunker Turret",
+      "variant": "Turret Small Autocannon",
+      "resource": "9926876B2375A1BB",
+      "parts": "0=back",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Gazer Spire",
+      "variant": "Orbital Cannon",
+      "resource": "262351741C53FF0C",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "MG Raider",
+      "variant": "Entry 0034",
+      "resource": "089833D2880D9E06",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Entry 0040",
+      "resource": "09DFB04B2E578BC3",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Commissar",
+      "variant": "Entry 0121",
+      "resource": "1B5B9AC4F96B36E5",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Rocket Raider",
+      "variant": "Entry 0185",
+      "resource": "2A12104F2853AE16",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Bruiser",
+      "variant": "Entry 0235",
+      "resource": "32CDEADA234FB8DF",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head;5=",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Entry 0396",
+      "resource": "52018DEB9AB6827E",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=backpack;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Vox Engine",
+      "variant": "Entry 0459",
+      "resource": "611BA777783B08A2",
+      "parts": "0=",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Reinforced Scout Strider",
+      "variant": "Entry 0654",
+      "resource": "9076EEED17FCEE35",
+      "parts": "0=leg_left;1=leg_right;2=turret;3=torso",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Entry 0658",
+      "resource": "91EBD77931110AFC",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=;5=;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;12=backpack",
+      "weaponNames": ""
+    },
+    {
+      "faction": "illuminate",
+      "category": "enemy",
+      "name": "Cannon Turret",
+      "variant": "Entry 0673",
+      "resource": "96110F9D6B010E02",
+      "parts": "",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "MG Raider",
+      "variant": "Entry 0747",
+      "resource": "A4552F97033392F4",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Entry 0790",
+      "resource": "AE57FCDB49F74E98",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Trooper",
+      "variant": "Entry 0806",
+      "resource": "B056F8FC74ABA02D",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "MG Raider",
+      "variant": "Entry 0831",
+      "resource": "B4ED319B39F5457B",
+      "parts": "0=head;1=chest;2=left_arm;3=right_arm;4=leg_right;5=leg_left",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Predator Stalker",
+      "variant": "Entry 0957",
+      "resource": "D1E990BAF22D5A52",
+      "parts": "0=;1=;2=;3=;4=r_claw;5=l_claw;6=;7=;8=;9=wings",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Hulk Scorcher",
+      "variant": "Entry 1059",
+      "resource": "E44EC9F9B3FE1D2A",
+      "parts": "0=left_arm;1=right_arm;2=left_leg;3=right_leg;4=head;5=",
+      "weaponNames": ""
+    },
+    {
+      "faction": "automatons",
+      "category": "enemy",
+      "name": "Devastator",
+      "variant": "Entry 1166",
+      "resource": "FC8DEC78BE8AB47D",
+      "parts": "0=head;1=chest;2=boss;3=pelvis;4=;5=;6=right_arm;7=left_arm;8=right_hip;9=right_hip;10=right_leg;11=left_leg;16=backpack",
+      "weaponNames": ""
+    },
+    {
+      "faction": "terminids",
+      "category": "enemy",
+      "name": "Charger Behemoth",
+      "variant": "Entry 1169",
+      "resource": "FD5247653C897803",
+      "parts": "0=head;1=body_rear;2=;3=torso_underside;4=torso_inside;5=;6=;7=;8=;9=;10=;11=;12=;13=;14=;15=;16=",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Soldier",
+      "variant": "Variant 1",
+      "resource": "75F7E96AF7DCD303",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Soldier",
+      "variant": "Variant 2",
+      "resource": "6B22AE8E5F669D4F",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Soldier",
+      "variant": "Variant 3",
+      "resource": "A00331F24DEEF2EE",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Soldier",
+      "variant": "Variant 4",
+      "resource": "548136F66F5C9B5C",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Leader",
+      "variant": "Variant 1",
+      "resource": "BCFC57848F206106",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Leader",
+      "variant": "Variant 2",
+      "resource": "78DABC7344E50234",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Medic",
+      "variant": "Variant 1",
+      "resource": "14453B8FCB040099",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Medic",
+      "variant": "Variant 2",
+      "resource": "6FB1E73E00A84329",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Medic",
+      "variant": "Variant 3",
+      "resource": "C47287D738BE91C3",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Specialist",
+      "variant": "Variant 1",
+      "resource": "BFB5C88D557595D8",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    },
+    {
+      "faction": "seaf",
+      "category": "enemy",
+      "name": "SEAF Specialist",
+      "variant": "Variant 2",
+      "resource": "A6DCC225E1263606",
+      "parts": "0=head;1=torso;2=left_arm;3=right_arm;4=left_leg;5=right_leg",
+      "weaponNames": ""
+    }
+  ],
+  "stratagems": [
+    {
+      "id": "774795224",
+      "name": "40-K Meltagun",
+      "category": "support",
+      "resources": [
+        "4E52F730432CDB1E",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "875551083",
+      "name": "AC-8 Autocannon",
+      "category": "support",
+      "resources": [
+        "5F41C4DCABE95421",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3082503125",
+      "name": "AMW-20 Apex",
+      "category": "support",
+      "resources": [
+        "77BB9410010B0F6E",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2207713849",
+      "name": "APW-1 Anti-Materiel Rifle",
+      "category": "support",
+      "resources": [
+        "891ADA7D553B69DB",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "992079466",
+      "name": "ARC-3 Arc Thrower",
+      "category": "support",
+      "resources": [
+        "4CF9D9B3F6813F52",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2271469939",
+      "name": "B/FLAM-80 Cremator",
+      "category": "support",
+      "resources": [
+        "CA4F3FC268F449D5",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3748434442",
+      "name": "B/MD C4 Pack",
+      "category": "support",
+      "resources": [
+        "0AC9CDDBE8C64851",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2265180087",
+      "name": "CQC-1 One True Flag",
+      "category": "support",
+      "resources": [
+        "EB95609DCBAD53FE",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3330450692",
+      "name": "CQC-20 Breaching Hammer",
+      "category": "support",
+      "resources": [
+        "8DB8B823889324F9",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3572024208",
+      "name": "CQC-9 Defoliation Tool",
+      "category": "support",
+      "resources": [
+        "7FA006885812A756",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3413606544",
+      "name": "EAT-17 Expendable Anti-Tank",
+      "category": "support",
+      "resources": [
+        "0DC7A18342B62BEC",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2934950455",
+      "name": "EAT-411 Leveller",
+      "category": "support",
+      "resources": [
+        "8A9E543022C18092",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "1813634375",
+      "name": "EAT-700 Expendable Napalm",
+      "category": "support",
+      "resources": [
+        "20AAFC3A504D2E5F",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "1979913877",
+      "name": "Eagle 110mm Rocket Pods",
+      "category": "eagle",
+      "resources": [
+        "397792815583DA29"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "84",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "258",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "229",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "414",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "4119049995",
+      "name": "Eagle 500kg Bomb",
+      "category": "eagle",
+      "resources": [
+        "E44B691DC039A505"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "243",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "261",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "193",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "432",
+          "label": "Blast"
+        },
+        {
+          "kind": "X",
+          "record": "277",
+          "label": "Burst radius"
+        },
+        {
+          "kind": "D",
+          "record": "465",
+          "label": "Burst"
+        }
+      ]
+    },
+    {
+      "id": "1238358532",
+      "name": "Eagle Airstrike",
+      "category": "eagle",
+      "resources": [
+        "2EA01CB1676ACA29"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "173",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "244",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "194",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "433",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "3656370131",
+      "name": "Eagle Cluster Bomb",
+      "category": "eagle",
+      "resources": [
+        "9D4F7CB4EB34515D"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "291",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "244",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "419",
+          "label": "Burst radius"
+        },
+        {
+          "kind": "D",
+          "record": "399",
+          "label": "Burst"
+        },
+        {
+          "kind": "P",
+          "record": "133",
+          "label": "Shrapnel projectile"
+        },
+        {
+          "kind": "D",
+          "record": "39",
+          "label": "Shrapnel direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "162",
+          "label": "Shrapnel blast radius"
+        }
+      ]
+    },
+    {
+      "id": "4196275240",
+      "name": "Eagle Gas Airstrike",
+      "category": "eagle",
+      "resources": [
+        "DBB286AD7ED9DF96"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "192",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "244",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "331",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "402",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "2040137691",
+      "name": "Eagle Napalm Airstrike",
+      "category": "eagle",
+      "resources": [
+        "27BB558C893383CC"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "143",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "244",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "360",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "401",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "1685231450",
+      "name": "Eagle Smoke Strike",
+      "category": "eagle",
+      "resources": [
+        "1B3BCADABC7EF8D6"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "132",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "244",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "75",
+          "label": "Blast radius"
+        }
+      ]
+    },
+    {
+      "id": "2808191861",
+      "name": "Eagle Strafing Run",
+      "category": "eagle",
+      "resources": [
+        "23A60681DD4383EC"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "17",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "228",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "50",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "377",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "3923676543",
+      "name": "FAF-14 Spear",
+      "category": "support",
+      "resources": [
+        "C57F85252B7D853B",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "1432571981",
+      "name": "FLAM-40 Flamethrower",
+      "category": "support",
+      "resources": [
+        "E90F771A36FB441E",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3343676429",
+      "name": "GL-21 Grenade Launcher",
+      "category": "support",
+      "resources": [
+        "20225DEE487C9F5F",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "512147393",
+      "name": "GL-28 Belt-Fed Grenade Launcher",
+      "category": "support",
+      "resources": [
+        "B7791DA91F13488C",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "153819019",
+      "name": "GL-52 De-Escalator",
+      "category": "support",
+      "resources": [
+        "2F67BF9C4F560C02",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "1298599997",
+      "name": "GR-8 Recoilless Rifle",
+      "category": "support",
+      "resources": [
+        "DDEE9646723E09D3",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "4146034362",
+      "name": "LAS-44 Nova",
+      "category": "support",
+      "resources": [
+        "2BECC6299FA6BD20",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2822568285",
+      "name": "LAS-98 Laser Cannon",
+      "category": "support",
+      "resources": [
+        "FDE262593307CA2F",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2625074523",
+      "name": "LAS-99 Quasar Cannon",
+      "category": "support",
+      "resources": [
+        "67AC082FF6D142F3",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3455841218",
+      "name": "M-1000 Maxigun",
+      "category": "support",
+      "resources": [
+        "73B63D637973C7A4",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "14345846",
+      "name": "M-105 Stalwart",
+      "category": "support",
+      "resources": [
+        "31C4DD88C1450282",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "533318241",
+      "name": "MG-206 Heavy Machine Gun",
+      "category": "support",
+      "resources": [
+        "0FD8B759412815DD",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "458198946",
+      "name": "MG-43 Machine Gun",
+      "category": "support",
+      "resources": [
+        "94C5114EBA59AA21",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3288352984",
+      "name": "MGX-42 Bullet Storm",
+      "category": "support",
+      "resources": [
+        "C87555EED1E9F092",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2232989803",
+      "name": "MLS-4X Commando",
+      "category": "support",
+      "resources": [
+        "A0E691598F32932F",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "1337271929",
+      "name": "MS-11 Solo Silo",
+      "category": "support",
+      "resources": [
+        "DE18775FA447A9BF",
+        "FBE75EC44E7C9A50"
+      ],
+      "references": []
+    },
+    {
+      "id": "1063322614",
+      "name": "Orbital 120mm HE Barrage",
+      "category": "orbital",
+      "resources": [
+        "2D3BD00B1ED411B1"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "197",
+          "label": "Round 1 projectile"
+        },
+        {
+          "kind": "D",
+          "record": "272",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "213",
+          "label": "Round 1 blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "457",
+          "label": "Blast"
+        },
+        {
+          "kind": "P",
+          "record": "139",
+          "label": "Rounds 2, 3 projectile"
+        },
+        {
+          "kind": "X",
+          "record": "177",
+          "label": "Rounds 2, 3 blast radius"
+        }
+      ]
+    },
+    {
+      "id": "3108516875",
+      "name": "Orbital 380mm HE Barrage",
+      "category": "orbital",
+      "resources": [
+        "EF66B417EDC3B1D6"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "82",
+          "label": "Round 1 projectile"
+        },
+        {
+          "kind": "D",
+          "record": "273",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "301",
+          "label": "Round 1 blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "456",
+          "label": "Blast"
+        },
+        {
+          "kind": "P",
+          "record": "270",
+          "label": "Rounds 2, 3 projectile"
+        },
+        {
+          "kind": "X",
+          "record": "94",
+          "label": "Rounds 2, 3 blast radius"
+        }
+      ]
+    },
+    {
+      "id": "1560416221",
+      "name": "Orbital Airburst Strike",
+      "category": "orbital",
+      "resources": [
+        "75B131DC1DDC02D5"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "160",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "271",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "380",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "399",
+          "label": "Blast"
+        },
+        {
+          "kind": "P",
+          "record": "12",
+          "label": "Shrapnel projectile"
+        },
+        {
+          "kind": "D",
+          "record": "199",
+          "label": "Shrapnel direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "106",
+          "label": "Shrapnel blast radius"
+        }
+      ]
+    },
+    {
+      "id": "1280711447",
+      "name": "Orbital EMS Strike",
+      "category": "orbital",
+      "resources": [
+        "55F3747B8C27AEF6"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "76",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "271",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "188",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "463",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "3193297673",
+      "name": "Orbital Gas Strike",
+      "category": "orbital",
+      "resources": [
+        "05F3C83A91075766"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "200",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "271",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "82",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "459",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "2084654169",
+      "name": "Orbital Gatling Barrage",
+      "category": "orbital",
+      "resources": [
+        "2F257B91037AC421"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "79",
+          "label": "Round 1 projectile"
+        },
+        {
+          "kind": "D",
+          "record": "228",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "266",
+          "label": "Round 1 blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "377",
+          "label": "Round 1 blast"
+        },
+        {
+          "kind": "P",
+          "record": "43",
+          "label": "Rounds 2, 3, 4 projectile"
+        }
+      ]
+    },
+    {
+      "id": "970450596",
+      "name": "Orbital Laser",
+      "category": "orbital",
+      "resources": [
+        "EC3575E7A93793BB"
+      ],
+      "references": [
+        {
+          "kind": "D",
+          "record": "525",
+          "label": "Laser damage"
+        }
+      ]
+    },
+    {
+      "id": "2902516083",
+      "name": "Orbital Napalm Barrage",
+      "category": "orbital",
+      "resources": [
+        "A16AB4FF66AE6970"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "238",
+          "label": "Round 1 projectile"
+        },
+        {
+          "kind": "D",
+          "record": "275",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "63",
+          "label": "Round 1 blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "276",
+          "label": "Blast"
+        },
+        {
+          "kind": "P",
+          "record": "242",
+          "label": "Rounds 2, 3 projectile"
+        },
+        {
+          "kind": "X",
+          "record": "74",
+          "label": "Rounds 2, 3 blast radius"
+        }
+      ]
+    },
+    {
+      "id": "3523620028",
+      "name": "Orbital Precision Strike",
+      "category": "orbital",
+      "resources": [
+        "C897C0D84448AB2C"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "102",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "274",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "343",
+          "label": "Blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "458",
+          "label": "Blast"
+        }
+      ]
+    },
+    {
+      "id": "2744472229",
+      "name": "Orbital Railcannon Strike",
+      "category": "orbital",
+      "resources": [
+        "AC129AA2DB5EABC9"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "282",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "277",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "52",
+          "label": "Burst radius"
+        },
+        {
+          "kind": "D",
+          "record": "455",
+          "label": "Burst"
+        }
+      ]
+    },
+    {
+      "id": "3713568312",
+      "name": "Orbital Smoke Strike",
+      "category": "orbital",
+      "resources": [
+        "DA76A06325E692C9"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "251",
+          "label": "Projectile"
+        },
+        {
+          "kind": "D",
+          "record": "271",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "75",
+          "label": "Blast radius"
+        }
+      ]
+    },
+    {
+      "id": "3279813377",
+      "name": "Orbital Walking Barrage",
+      "category": "orbital",
+      "resources": [
+        "CB7F154719F331EC"
+      ],
+      "references": [
+        {
+          "kind": "P",
+          "record": "82",
+          "label": "Round 1 projectile"
+        },
+        {
+          "kind": "D",
+          "record": "273",
+          "label": "Direct hit"
+        },
+        {
+          "kind": "X",
+          "record": "301",
+          "label": "Round 1 blast radius"
+        },
+        {
+          "kind": "D",
+          "record": "456",
+          "label": "Blast"
+        },
+        {
+          "kind": "P",
+          "record": "270",
+          "label": "Rounds 2, 3 projectile"
+        },
+        {
+          "kind": "X",
+          "record": "94",
+          "label": "Rounds 2, 3 blast radius"
+        }
+      ]
+    },
+    {
+      "id": "4261593827",
+      "name": "PLAS-45 Epoch",
+      "category": "support",
+      "resources": [
+        "46B9E3BE0AE9972E",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "2007887745",
+      "name": "RL-77 Airburst Rocket Launcher",
+      "category": "support",
+      "resources": [
+        "CA6E81E2B3E22B18",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "3078242205",
+      "name": "RS-422 Railgun",
+      "category": "support",
+      "resources": [
+        "B62620AE2CD89F49",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "336693041",
+      "name": "S-11 Speargun",
+      "category": "support",
+      "resources": [
+        "5CAF553BA7EA1429",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "890972990",
+      "name": "StA-X3 W.A.S.P. Launcher",
+      "category": "support",
+      "resources": [
+        "0A60397B7409995E",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    },
+    {
+      "id": "4152191751",
+      "name": "TX-41 Sterilizer",
+      "category": "support",
+      "resources": [
+        "BBD57DF3E5B15ED8",
+        "73F8498BFFDCF415"
+      ],
+      "references": []
+    }
+  ],
+  "groups": {
+    "Primary": [
+      {
+        "name": "Assault Rifle",
+        "patterns": [
+          "^AR%-",
+          "^AR/",
+          "^BR%-",
+          "^StA%-52",
+          "^MA5C"
+        ]
+      },
+      {
+        "name": "Marksman Rifle",
+        "patterns": [
+          "^R%-63",
+          "^R%-2124",
+          "^R%-6 ",
+          "^R%-2 ",
+          "^R%-72",
+          "^R%-4 "
+        ]
+      },
+      {
+        "name": "Sniper Rifle",
+        "patterns": [
+          "^R%-40"
+        ]
+      },
+      {
+        "name": "Submachine Gun",
+        "patterns": [
+          "^MP%-98",
+          "^SMG",
+          "^StA%-11",
+          "^M7S"
+        ]
+      },
+      {
+        "name": "Shotgun",
+        "patterns": [
+          "^SG%-8 ",
+          "^SG%-8S",
+          "^SG%-2",
+          "^SG%-4",
+          "^SG%-9",
+          "^DBS",
+          "^M90A"
+        ]
+      },
+      {
+        "name": "Explosive",
+        "patterns": [
+          "^R%-36",
+          "^CB%-9",
+          "^GL%-15"
+        ]
+      },
+      {
+        "name": "Energy-Based",
+        "patterns": [
+          "^LAS",
+          "^PLAS",
+          "^SG%-8P",
+          "^ARC",
+          "^R/40"
+        ]
+      },
+      {
+        "name": "Special",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Secondary": [
+      {
+        "name": "Pistol",
+        "patterns": [
+          "^P%-2 ",
+          "^P%-19",
+          "^P%-4 ",
+          "^P%-113",
+          "^P%-92",
+          "^M6C",
+          "^P%-69",
+          "^P%-44"
+        ]
+      },
+      {
+        "name": "Melee",
+        "patterns": [
+          "^CQC"
+        ]
+      },
+      {
+        "name": "Special",
+        "patterns": [
+          "^LAS",
+          "^GP%-",
+          "^SG%-",
+          "^P%-72",
+          "^P%-11",
+          "^PLAS",
+          "^P%-35",
+          "^P%-33",
+          "^P/40",
+          "^P%-34"
+        ]
+      },
+      {
+        "name": "Other",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Support": [
+      {
+        "name": "Machine Gun",
+        "patterns": [
+          "^MG",
+          "^M%-1"
+        ]
+      },
+      {
+        "name": "Anti-Tank",
+        "patterns": [
+          "^AMW",
+          "^EAT%-",
+          "^GR%-",
+          "^FAF",
+          "^MLS",
+          "^MS%-",
+          "^StA%-X3",
+          "^APW",
+          "^AC%-",
+          "^RS%-"
+        ]
+      },
+      {
+        "name": "Explosive",
+        "patterns": [
+          "^GL%-",
+          "^B/MD",
+          "^RL%-"
+        ]
+      },
+      {
+        "name": "Energy-Based",
+        "patterns": [
+          "^LAS",
+          "^ARC",
+          "^PLAS",
+          "^40%-K"
+        ]
+      },
+      {
+        "name": "Flame and Gas",
+        "patterns": [
+          "^FLAM",
+          "^B/FLAM",
+          "^TX%-",
+          "^S%-11"
+        ]
+      },
+      {
+        "name": "Melee",
+        "patterns": [
+          "^CQC"
+        ]
+      },
+      {
+        "name": "Special",
+        "patterns": [
+          "^SG%-"
+        ]
+      },
+      {
+        "name": "Other",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Throwables": [
+      {
+        "name": "Standard",
+        "patterns": [
+          "^G%-12 ",
+          "^G%-6 ",
+          "^G%-10 ",
+          "^TED",
+          "^G%-7 "
+        ]
+      },
+      {
+        "name": "Special",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Stratagems": [
+      {
+        "name": "Orbital Strikes",
+        "patterns": [
+          "^Orbital",
+          "^Walking Barrage"
+        ]
+      },
+      {
+        "name": "Eagle Strikes",
+        "patterns": [
+          "^Eagle"
+        ]
+      },
+      {
+        "name": "Support Weapons",
+        "patterns": []
+      },
+      {
+        "name": "Backpacks",
+        "patterns": [
+          "^AX/",
+          "^B%-1 ",
+          "^B%-100",
+          "^LIFT",
+          "^SH%-"
+        ]
+      },
+      {
+        "name": "Sentries",
+        "patterns": [
+          "^A/"
+        ]
+      },
+      {
+        "name": "Emplacements",
+        "patterns": [
+          "^E/",
+          "Mine Deployer",
+          "^Shield Generator Relay"
+        ]
+      },
+      {
+        "name": "Mission",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Mechas": [
+      {
+        "name": "Exosuits",
+        "patterns": [
+          "^EXO"
+        ]
+      },
+      {
+        "name": "FRVs",
+        "patterns": [
+          "FRV"
+        ]
+      },
+      {
+        "name": "Tanks",
+        "patterns": [
+          "^TD%-"
+        ]
+      },
+      {
+        "name": "Other",
+        "patterns": [
+          ""
+        ]
+      }
+    ],
+    "Attachments": [
+      {
+        "name": "Optics",
+        "patterns": [
+          "Scope",
+          "Iron Sights",
+          "Holo",
+          "Reflex",
+          "Reddot"
+        ]
+      },
+      {
+        "name": "Underbarrel",
+        "patterns": [
+          "Grip",
+          "grip",
+          "Flashlight",
+          "Laser Sight"
+        ]
+      },
+      {
+        "name": "Muzzle",
+        "patterns": [
+          "Duckbill",
+          "Choke",
+          "Compensator",
+          "Flash Hider",
+          "Muzzle",
+          "^Laser%."
+        ]
+      },
+      {
+        "name": "Ammunition",
+        "patterns": [
+          ""
+        ]
+      }
+    ]
+  },
+  "factions": {
+    "Terminids": 2,
+    "Automatons": 8,
+    "Illuminate": 4,
+    "SEAF": 16
+  }
+}

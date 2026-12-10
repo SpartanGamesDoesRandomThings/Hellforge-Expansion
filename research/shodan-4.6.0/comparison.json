@@ -1,0 +1,423 @@
+{
+  "baseline": "5d739c9efb045b4d512a3b5f0e0a955527cb547e",
+  "scope": "HFE ammo-index weapons only; absence here does not imply absence from the full HFE catalogs",
+  "counts": {
+    "itemNames": 90,
+    "roundNames": 225,
+    "armorNames": 116,
+    "vehiclePartNames": 45,
+    "enemyAnimationResources": 162,
+    "enemyAnimationKinds": 68,
+    "enemyPartNames": 36,
+    "enemyMountedWeaponNames": 10,
+    "weapons": 170,
+    "enemies": 212,
+    "stratagems": 55,
+    "groupTabs": 7,
+    "groupRules": 37,
+    "groupFallbackRows": 113,
+    "weaponResourceMatches": 91,
+    "weaponNameDifferences": 0,
+    "notInAmmoIndex": 79,
+    "projectileNumericIdIntersections": 81
+  },
+  "nameDifferences": [],
+  "notInAmmoIndex": [
+    {
+      "resource": "B9C209B4F99B5335",
+      "name": "AR-11 Arbitrator (underbarrel shotgun)",
+      "category": "Primary"
+    },
+    {
+      "resource": "B80951732A5F58F4",
+      "name": "AR-23L Liberator Legacy",
+      "category": "Primary"
+    },
+    {
+      "resource": "02CD7321CD8445F5",
+      "name": "AR/GL-21 One-Two (grenade launcher)",
+      "category": "Primary"
+    },
+    {
+      "resource": "076DD5D4F4360204",
+      "name": "ARC-12 Blitzer",
+      "category": "Primary"
+    },
+    {
+      "resource": "4FB0F8C02F55C82B",
+      "name": "FLAM-66 Torcher",
+      "category": "Primary"
+    },
+    {
+      "resource": "3C86E871923F3970",
+      "name": "LAS-13 Trident",
+      "category": "Primary"
+    },
+    {
+      "resource": "7E3145A5BAA4B948",
+      "name": "LAS-22 Shear",
+      "category": "Primary"
+    },
+    {
+      "resource": "27EE1ED8F6FB6356",
+      "name": "LAS-5 Scythe",
+      "category": "Primary"
+    },
+    {
+      "resource": "41F2DEF484634B59",
+      "name": "R-40 Sightliner",
+      "category": "Primary"
+    },
+    {
+      "resource": "CA4BBEF63C869C18",
+      "name": "SMG-37 Defender (SEAF)",
+      "category": "Primary"
+    },
+    {
+      "resource": "992B6F65A5BAB53D",
+      "name": "SMG/FLAM-34 Stoker (underbarrel flamer)",
+      "category": "Primary"
+    },
+    {
+      "resource": "E3B6AEDD07FCB464",
+      "name": "CQC-19 Stun Lance",
+      "category": "Secondary"
+    },
+    {
+      "resource": "FCD8A6E67EAC635A",
+      "name": "CQC-2 Saber",
+      "category": "Secondary"
+    },
+    {
+      "resource": "52CDBFBACA3CB397",
+      "name": "CQC-30 Stun Baton",
+      "category": "Secondary"
+    },
+    {
+      "resource": "792D5D2A340FD6E6",
+      "name": "CQC-42 Machete",
+      "category": "Secondary"
+    },
+    {
+      "resource": "75816077C139C850",
+      "name": "CQC-5 Combat Hatchet",
+      "category": "Secondary"
+    },
+    {
+      "resource": "7E1F76163C667E4B",
+      "name": "CQC-73 Entrenchment Tool",
+      "category": "Secondary"
+    },
+    {
+      "resource": "7B06196E90154C88",
+      "name": "LAS-7 Dagger",
+      "category": "Secondary"
+    },
+    {
+      "resource": "BDE1F2534280300D",
+      "name": "P-41 Ombudsman (variant 2)",
+      "category": "Secondary"
+    },
+    {
+      "resource": "027DEC442CC26A90",
+      "name": "P-44 Mist",
+      "category": "Secondary"
+    },
+    {
+      "resource": "3F92BA65EF65CCA9",
+      "name": "P-72 Crisper",
+      "category": "Secondary"
+    },
+    {
+      "resource": "6CFCC7F8801A0266",
+      "name": "40-K Meltagun",
+      "category": "Support"
+    },
+    {
+      "resource": "B814EECE17533BC4",
+      "name": "AMW-20 Apex",
+      "category": "Support"
+    },
+    {
+      "resource": "96DE9CD50F7306E6",
+      "name": "ARC-3 Arc Thrower",
+      "category": "Support"
+    },
+    {
+      "resource": "78A8185F63A70795",
+      "name": "B/FLAM-80 Cremator",
+      "category": "Support"
+    },
+    {
+      "resource": "9B75217D8312DD67",
+      "name": "B/MD C4 Pack",
+      "category": "Support"
+    },
+    {
+      "resource": "B0F1B354BA1D38D8",
+      "name": "CQC-1 One True Flag",
+      "category": "Support"
+    },
+    {
+      "resource": "5F3EC9BDA2BD8553",
+      "name": "CQC-20 Breaching Hammer",
+      "category": "Support"
+    },
+    {
+      "resource": "E85E623F93F96FB3",
+      "name": "CQC-72 Entrenchment Tool",
+      "category": "Support"
+    },
+    {
+      "resource": "BF4CFD2AEABFB5A4",
+      "name": "CQC-9 Defoliation Tool",
+      "category": "Support"
+    },
+    {
+      "resource": "5C54E81A4AAA31FC",
+      "name": "EAT-17 Expendable Anti-Tank (SEAF)",
+      "category": "Support"
+    },
+    {
+      "resource": "39AB99895147A3BF",
+      "name": "FLAM-40 Flamethrower",
+      "category": "Support"
+    },
+    {
+      "resource": "73D84EAAE8C75342",
+      "name": "LAS-44 Nova",
+      "category": "Support"
+    },
+    {
+      "resource": "D54B9505C0F72873",
+      "name": "LAS-98 Laser Cannon",
+      "category": "Support"
+    },
+    {
+      "resource": "1980D92B619FF5FE",
+      "name": "LAS-98 Laser Cannon (crewed mount)",
+      "category": "Support"
+    },
+    {
+      "resource": "B43235DBD493750C",
+      "name": "M-105 Stalwart (mounted)",
+      "category": "Support"
+    },
+    {
+      "resource": "B9606C5AAB32C3C2",
+      "name": "M-105 Stalwart (mounted, AI-aimed 1)",
+      "category": "Support"
+    },
+    {
+      "resource": "D53EE03481AE73FD",
+      "name": "M-105 Stalwart (mounted, AI-aimed 2)",
+      "category": "Support"
+    },
+    {
+      "resource": "CD00BDC1149C2928",
+      "name": "MG-206 Heavy Machine Gun (mounted B)",
+      "category": "Support"
+    },
+    {
+      "resource": "587878FB76F4B9B1",
+      "name": "MG-43 Machine Gun (SEAF)",
+      "category": "Support"
+    },
+    {
+      "resource": "DDDB2910FF2B24E9",
+      "name": "MS-11 Solo Silo",
+      "category": "Support"
+    },
+    {
+      "resource": "88F61AFFF48AC8A4",
+      "name": "TX-41 Sterilizer",
+      "category": "Support"
+    },
+    {
+      "resource": "54D86057F5DACFB9",
+      "name": "A/AC-8 Autocannon Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "74599E56F72F9D7E",
+      "name": "A/ARC-3 Tesla Tower",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "820CC3BAFE962858",
+      "name": "A/FLAM-40 Flame Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "EF85D6CF58E31D70",
+      "name": "A/G-16 Gatling Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "299C0D3DFD2F0994",
+      "name": "A/GM-17 Gas Mortar Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "56070F36CFFFA8A8",
+      "name": "A/LAS-98 Laser Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "51A0812E3BCE2D74",
+      "name": "A/M-12 Mortar Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "B2053A1838092F8B",
+      "name": "A/M-23 EMS Mortar Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "37CDE43876BA26BB",
+      "name": "A/MG-43 Machine Gun Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "37079568DC86E9C6",
+      "name": "A/MLS-4X Rocket Sentry",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "2B11C9E4980EC479",
+      "name": "E/AT-12 Anti-Tank Emplacement",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "1D5943301A29C940",
+      "name": "E/GL-21 Grenadier Battlement",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "0E977C49DB7604F9",
+      "name": "E/MG-101 HMG Emplacement",
+      "category": "Stratagems"
+    },
+    {
+      "resource": "04653AB33F3FFB44",
+      "name": "G-10 Incendiary",
+      "category": "Throwables"
+    },
+    {
+      "resource": "3FA94F58F596BC0B",
+      "name": "G-109 Urchin",
+      "category": "Throwables"
+    },
+    {
+      "resource": "2968DEBA6D6C2F09",
+      "name": "G-11 Caltrops",
+      "category": "Throwables"
+    },
+    {
+      "resource": "6B11FC757618C57E",
+      "name": "G-12 High Explosive",
+      "category": "Throwables"
+    },
+    {
+      "resource": "C5C05FCB5747C799",
+      "name": "G-123 Thermite",
+      "category": "Throwables"
+    },
+    {
+      "resource": "EB725C39FC38B87C",
+      "name": "G-13 Incendiary Impact",
+      "category": "Throwables"
+    },
+    {
+      "resource": "03F31CAF3A7D8F4E",
+      "name": "G-142 Pyrotech",
+      "category": "Throwables"
+    },
+    {
+      "resource": "7686544F539BB9B7",
+      "name": "G-16 Impact",
+      "category": "Throwables"
+    },
+    {
+      "resource": "0080869506299773",
+      "name": "G-23 Stun",
+      "category": "Throwables"
+    },
+    {
+      "resource": "5DE8FD02A05B4B0A",
+      "name": "G-3 Smoke",
+      "category": "Throwables"
+    },
+    {
+      "resource": "DB922A7AFC42894B",
+      "name": "G-31 Arc",
+      "category": "Throwables"
+    },
+    {
+      "resource": "0416984F4922757B",
+      "name": "G-4 Gas",
+      "category": "Throwables"
+    },
+    {
+      "resource": "46333FC9E3D4BD34",
+      "name": "G-48 Giga Grenade",
+      "category": "Throwables"
+    },
+    {
+      "resource": "2D398D1EC35E0838",
+      "name": "G-50 Seeker",
+      "category": "Throwables"
+    },
+    {
+      "resource": "4CE9EAB785A79B7B",
+      "name": "G-6 Frag",
+      "category": "Throwables"
+    },
+    {
+      "resource": "8E325C933E55BF62",
+      "name": "G-60 Anti-Tank Seeker",
+      "category": "Throwables"
+    },
+    {
+      "resource": "075B19B068FB1045",
+      "name": "G-7 Pineapple",
+      "category": "Throwables"
+    },
+    {
+      "resource": "5C14F27759DD3BE0",
+      "name": "G-8 Immolation",
+      "category": "Throwables"
+    },
+    {
+      "resource": "DAB81B0D80B511C7",
+      "name": "G-89 Smokescreen",
+      "category": "Throwables"
+    },
+    {
+      "resource": "EE4C107B941AB7F4",
+      "name": "G/40-K Melta Mine",
+      "category": "Throwables"
+    },
+    {
+      "resource": "C91FB921947AD273",
+      "name": "G/SH-39 Shield",
+      "category": "Throwables"
+    },
+    {
+      "resource": "F7B35A9C5AE340B6",
+      "name": "K-2 Throwing Knife",
+      "category": "Throwables"
+    },
+    {
+      "resource": "14368DC8784220B0",
+      "name": "TED-63 Dynamite",
+      "category": "Throwables"
+    },
+    {
+      "resource": "A20683199DFC19E8",
+      "name": "TM-1 Lure Mine",
+      "category": "Throwables"
+    }
+  ],
+  "projectileWarning": "Same numeric ID is not evidence of same record or same game build; no automatic replacement."
+}

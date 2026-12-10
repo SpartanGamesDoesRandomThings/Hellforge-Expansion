@@ -1,0 +1,1994 @@
+{
+  "scope": "Terminid and Automaton catalogs. Missing here does not mean missing from other HFE catalogs.",
+  "catalogs": {
+    "terminids": 44,
+    "automatons": 87
+  },
+  "sourceCommit": "1072b9b8e8263508f700349fd1e209f51bc4275a",
+  "enemies": [
+    {
+      "name": "Ammunition Stockpile",
+      "sourceId": "61D99052540F61A3",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "War Strider",
+      "sourceId": "EF570293245A17C2",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/assault_walker"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Crescent Overseer",
+      "sourceId": "E8F19A0AA958E46D",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Berserker",
+      "sourceId": "A6A68D8AF177F3A1",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/berserker"
+      ],
+      "nameMatches": [
+        "enemies/berserker"
+      ]
+    },
+    {
+      "name": "Berserker",
+      "sourceId": "54E107DACF6929CB",
+      "variant": "Iron fleet",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/berserker_iron_fleet"
+      ],
+      "nameMatches": [
+        "enemies/berserker"
+      ]
+    },
+    {
+      "name": "Berserker",
+      "sourceId": "B5DBC0C240C921AD",
+      "variant": "Ivory legion",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/berserker_ivory_legion"
+      ],
+      "nameMatches": [
+        "enemies/berserker"
+      ]
+    },
+    {
+      "name": "Berserker",
+      "sourceId": "D5792F6856B06BA4",
+      "variant": "Jumppack",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/berserker_jumppack"
+      ],
+      "nameMatches": [
+        "enemies/berserker"
+      ]
+    },
+    {
+      "name": "Big walker cannon",
+      "sourceId": "843D18D4B5512B63",
+      "variant": "",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/big_walker_turret_cannon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Blocking rock",
+      "sourceId": "C4FEEC77882AE03E",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Wretch",
+      "sourceId": "CC188F0C80505C6C",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Crusher",
+      "sourceId": "905809A4C28D8A45",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Bile Spewer",
+      "sourceId": "36AA99CCE5E60146",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/boomer"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rupture Spewer",
+      "sourceId": "A381A11C07D3EB94",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Rupture Spewer"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Nursing Spewer",
+      "sourceId": "CC7022FDD172089B",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/boomer_nurser"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Nursing Spewer",
+      "sourceId": "6021E22338333D88",
+      "variant": "Mission",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/boomer_nurser_mission"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Bile Spewer",
+      "sourceId": "CCAE5264ACD591B7",
+      "variant": "Tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/boomer_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Spewer",
+      "sourceId": "AA28CAF964D05500",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Spewer",
+      "sourceId": "E02E6BD34B606A85",
+      "variant": "Large",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Spewer",
+      "sourceId": "15031543894C3F3C",
+      "variant": "Tcs",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Larva Container",
+      "sourceId": "9EA89CEEA6F8E766",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Shrieker Nest",
+      "sourceId": "095686275A113614",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Explosive Barrel",
+      "sourceId": "FDFADE29AE5FE1D0",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Hive Breaker Drill",
+      "sourceId": "DF3C4F91E298BFA4",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "BE743B2FAA3A6E26",
+      "variant": "Jump pack",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cha_soldier.cha_soldier_jumppack"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Charger",
+      "sourceId": "1A7FCDFF98C664B0",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Charger"
+      ],
+      "nameMatches": [
+        "enemies/Charger"
+      ]
+    },
+    {
+      "name": "Spore Charger",
+      "sourceId": "6B202392F4AB605E",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Spore Charger"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Charger Behemoth",
+      "sourceId": "3AFF5FD7D5450B99",
+      "variant": "Bull",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/charger_bull"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rupture Charger",
+      "sourceId": "0AB7B92B131C228C",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Rupture Charger"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Charger Behemoth",
+      "sourceId": "A05BD1EC67B3AC4C",
+      "variant": "Tier2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/charger_tier2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Chemical Backpack",
+      "sourceId": "43EC60F66E7E046B",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Bulk Fabricator",
+      "sourceId": "4232EE48E2CFD24E",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Command Bunker",
+      "sourceId": "6E499C5C95B019FC",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Command bunker",
+      "sourceId": "298C464F7F4261E3",
+      "variant": "Side",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Command bunker",
+      "sourceId": "485C04E03CCC969E",
+      "variant": "Top",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper LMG backpack",
+      "sourceId": "426B3DF007BE9F18",
+      "variant": "",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/conscript_backpack_lmg"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "7ECE5304F868F6B3",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Commissar",
+      "sourceId": "A71AAFD82C6EBC92",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_commander"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Commissar",
+      "sourceId": "215CE160A17BE4CD",
+      "variant": "Jump",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_commander_jump"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "7B48CACDBACB3881",
+      "variant": "Elite",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_elite"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Pyro Trooper",
+      "sourceId": "82A87AD8D595B2BA",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_flamer"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "9F57782F00E6ED20",
+      "variant": "Ivory legion",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Raider",
+      "sourceId": "E683D2CA5618D74A",
+      "variant": "Ivory legion tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_ivory_legion_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "AF0F9B3A163787A5",
+      "variant": "Jump",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_jump"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Assault Raider",
+      "sourceId": "856E9710E45E760F",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_jump_melee"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper jump pack",
+      "sourceId": "E2E62FDD39407FE3",
+      "variant": "",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/conscript_jumppack"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Brawler",
+      "sourceId": "D8CBC4A807A6D035",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_melee"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Scout Raider",
+      "sourceId": "30CF04B2EC8C9BD4",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_scout"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "FB9937035D652C43",
+      "variant": "Scout walker rider",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_scout_walker_rider"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "257D805CAA7E10C0",
+      "variant": "Shotgun",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_shotgun"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "4019623142351CB6",
+      "variant": "Tier 1",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_tier_1"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Raider",
+      "sourceId": "64BA5F030B114EC1",
+      "variant": "Tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/conscript_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Marauder",
+      "sourceId": "0002BA767DF856F3",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Marauder"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Voteless",
+      "sourceId": "78E1497571012C47",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Voteless",
+      "sourceId": "0ADC9F9173AD8E1D",
+      "variant": "V2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Voteless",
+      "sourceId": "44458A2C52B002FB",
+      "variant": "V3",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Agitator",
+      "sourceId": "9D8827FED763650E",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cyborg_elite"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Agitator",
+      "sourceId": "09FE0BE51A23396C",
+      "variant": "Female",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cyborg_elite_female"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Radical",
+      "sourceId": "746A7F3BEDA32699",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cyborg_elite_rusher"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Radical",
+      "sourceId": "CBB1BA3366009C3A",
+      "variant": "Female",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cyborg_elite_rusher_female"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Dragonroach",
+      "sourceId": "960B48A421A3FAAA",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/dragon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Dropship",
+      "sourceId": "DB90077E76FAA025",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Dropship"
+      ],
+      "nameMatches": [
+        "enemies/Dropship"
+      ]
+    },
+    {
+      "name": "Egg",
+      "sourceId": "06D3C4720E642FC1",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Egg cluster",
+      "sourceId": "480445A33039CE5E",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Egg cluster",
+      "sourceId": "AE8666D603EE51FF",
+      "variant": "Destroyed",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "HMG Emplacement",
+      "sourceId": "A98F8B559C7993D8",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MG Emplacement",
+      "sourceId": "2C1A7790C435FD67",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Landed ship door shield",
+      "sourceId": "1449EB0752E0476E",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator jump pack",
+      "sourceId": "33B3E0CE8D179EEC",
+      "variant": "",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/equipment.backpacks.soldier_jumppack.soldier_jumppack"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Veracitor",
+      "sourceId": "20B9C7734DAEAD65",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Gatekeeper",
+      "sourceId": "453FE22C634EB30F",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Fleet ship",
+      "sourceId": "99CB7F36F9A951F9",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Grinder",
+      "sourceId": "E2E6E77DCC99A1CB",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Gunship",
+      "sourceId": "282EB766C1FFA6A1",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Gunship"
+      ],
+      "nameMatches": [
+        "enemies/Gunship"
+      ]
+    },
+    {
+      "name": "Harvester objective",
+      "sourceId": "BB2984B9B83EBFD1",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Shield forcefield",
+      "sourceId": "DAC7D53FE0749F5F",
+      "variant": "Hexagon",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Hive Lord",
+      "sourceId": "D465D9C7F77A07CB",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/hive_lord"
+      ],
+      "nameMatches": [
+        "enemies/hive_lord"
+      ]
+    },
+    {
+      "name": "Hunter",
+      "sourceId": "D9511E9F6BD62E3F",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/hunter_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Burst Hunter",
+      "sourceId": "1F0A91729C0004E0",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Spore Burst Hunter"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hunter",
+      "sourceId": "3D0E03E2D574E1CA",
+      "variant": "Tier 1",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/hunter_tier_1"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hunter",
+      "sourceId": "5CA832447445C0BA",
+      "variant": "Tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/hunter_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Predator Hunter",
+      "sourceId": "883401AF2A98A5F6",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Predator Hunter"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Stingray",
+      "sourceId": "19E18B46EC55D94A",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Warp Ship",
+      "sourceId": "74E2285C01DA4F71",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Overseer",
+      "sourceId": "DA40BB347C7447F2",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Overseer",
+      "sourceId": "F1610AC48CDC5240",
+      "variant": "Fake",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Xenobite Ardent",
+      "sourceId": "08E6FFC2474287BD",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Leviathan cannon",
+      "sourceId": "4E342031A9D5C4F9",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Leviathan cannon",
+      "sourceId": "F196069E7E14C497",
+      "variant": "Left head",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Leviathan cannon",
+      "sourceId": "7ACB4BD753B71DE0",
+      "variant": "Right head",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Leviathan",
+      "sourceId": "F22D027B37BEF107",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Leviathan bomb",
+      "sourceId": "AF8529D541954E88",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Impaler",
+      "sourceId": "DCF8E74212FBEE3B",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Impaler"
+      ],
+      "nameMatches": [
+        "enemies/Impaler"
+      ]
+    },
+    {
+      "name": "Impaler",
+      "sourceId": "672F7DA17F3BA34A",
+      "variant": "Tentacle",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/impaler_tentacle"
+      ],
+      "nameMatches": [
+        "enemies/Impaler"
+      ]
+    },
+    {
+      "name": "Elevated Overseer",
+      "sourceId": "604A794EC45BB820",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Automaton Dropship",
+      "sourceId": "D84FFC32A6E640A8",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Obliterator",
+      "sourceId": "1E66EE1F6F7FD00E",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_artillery"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Scorcher",
+      "sourceId": "3E0537D606438FEA",
+      "variant": "Assault",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_assault"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk",
+      "sourceId": "96BA14C9EBB49CE1",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk flag",
+      "sourceId": "8FC2784308E9BA99",
+      "variant": "Base",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/lieutenant_flag"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk flag",
+      "sourceId": "C2B9EB21B06F8378",
+      "variant": "Ivory legion",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/lieutenant_flag_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Firebomber",
+      "sourceId": "6DAB2EADF5D8B692",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Scorcher",
+      "sourceId": "1897BDD32105D2DC",
+      "variant": "Ivory legion assault",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_ivory_legion_assault"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk jetpack",
+      "sourceId": "B940C889D77F8219",
+      "variant": "",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/lieutenant_jetpack"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Bruiser",
+      "sourceId": "137988CEA16458F7",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/lieutenant_suppressor"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Fleshmob",
+      "sourceId": "67DC32DCA4F02D33",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Overship",
+      "sourceId": "BAF9DBD86B22270A",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Hijack Tech Hub Nexus Machine",
+      "sourceId": "68053EAE33FFA084",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Watcher",
+      "sourceId": "AC60E78435098C9D",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Scavenger",
+      "sourceId": "8FF0A839830A7692",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Burst Scavenger",
+      "sourceId": "DB964631BE1CF501",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_gloom"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Pouncer",
+      "sourceId": "AAB438596F5E8FD9",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_predator"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Bile Spitter",
+      "sourceId": "72A83E49CED6DB3D",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_spitter"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Scavenger",
+      "sourceId": "51EEA86BF6997E4E",
+      "variant": "Tier 1",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_tier_1"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Scavenger",
+      "sourceId": "DFBACBD977A948DC",
+      "variant": "Tier 1 captive",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_tier_1_captive"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Scavenger",
+      "sourceId": "9A8A3AAE287B230C",
+      "variant": "Tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/scavenger_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Shield forcefield",
+      "sourceId": "C0DF2A134BD15AD5",
+      "variant": "Outcast",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Shrieker",
+      "sourceId": "64090088502435DD",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/shrieker"
+      ],
+      "nameMatches": [
+        "enemies/shrieker"
+      ]
+    },
+    {
+      "name": "Shrieker",
+      "sourceId": "F0B26FA9258128D3",
+      "variant": "Gloom",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/shrieker_gloom"
+      ],
+      "nameMatches": [
+        "enemies/shrieker"
+      ]
+    },
+    {
+      "name": "Vox Engine",
+      "sourceId": "BC242702FB46B7E7",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/siege_engine"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "AE63E525853D7044",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "C626D2BB495A202D",
+      "variant": "Iron fleet",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_iron_fleet"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "57EED0EAC346CD9D",
+      "variant": "Ivory legion",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Heavy Devastator",
+      "sourceId": "B92435FBF60F0748",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_mg"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Heavy Devastator",
+      "sourceId": "F8B5A81A86D5D4EB",
+      "variant": "Assassinate",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_mg_assassinate"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Incendiary MG Devastator",
+      "sourceId": "58B2B86C11369241",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_mg_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rocket Devastator",
+      "sourceId": "9647B00CC3A9D36F",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_rpg"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rocket Devastator",
+      "sourceId": "F66D0BAD8693779A",
+      "variant": "Assassinate",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_rpg_assassinate"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rocket Devastator",
+      "sourceId": "C9BCCCB0A54A82A4",
+      "variant": "Ivory legion",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_rpg_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Heavy Devastator shield",
+      "sourceId": "F96257FCAE258CAA",
+      "variant": "Base",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/soldier_shield"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Heavy Devastator shield",
+      "sourceId": "FEB484EE972469F7",
+      "variant": "Ivory legion",
+      "status": "review_resource_match",
+      "matches": [
+        "enemies/soldier_shield_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Conflagration Devastator",
+      "sourceId": "E0353177F1329573",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/soldier_shotgun_ivory_legion"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Factory Strider",
+      "sourceId": "D37E8D120D2836E3",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/spawner"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Fabricator",
+      "sourceId": "5158E582FBEB26BD",
+      "variant": "Airborne",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Fabricator",
+      "sourceId": "22CC0ED4CEB9CB68",
+      "variant": "Assault",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Fabricator",
+      "sourceId": "F0B98FB953B13960",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Fabricator",
+      "sourceId": "A1A7B76B29088843",
+      "variant": "Phalanx",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Fabricator",
+      "sourceId": "4FB8EB356AC8553E",
+      "variant": "Standard",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Factory Strider",
+      "sourceId": "30F2DEE2333F227A",
+      "variant": "Jammer",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/spawner_jammer"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Lung",
+      "sourceId": "DC901B71A3A73B9A",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Stalker",
+      "sourceId": "F540CA9D9D4A422E",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Stalker"
+      ],
+      "nameMatches": [
+        "enemies/Stalker"
+      ]
+    },
+    {
+      "name": "Bile Titan",
+      "sourceId": "9E2E17F2CCCCAFDD",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Bile Titan"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Burst Bile Titan",
+      "sourceId": "EF04CB84D097A497",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Spore Burst Bile Titan"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Shredder Tank",
+      "sourceId": "C6449FFD9EA3779C",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_autocannons"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Tank",
+      "sourceId": "31BAE74D2F064D8D",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Annihilator Tank",
+      "sourceId": "53D8919D7B8ABD67",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_heavycannon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Fusion Repeater",
+      "sourceId": "16023E554FEE830E",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_hull_mg"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Barrager Tank",
+      "sourceId": "63DF3D07B7424588",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_rocketlauncher"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Fusion Autocannon",
+      "sourceId": "49674794A165EDA8",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_turret_autocannons"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Tank turret",
+      "sourceId": "B8580CAC32214FC0",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_turret_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Heavy Fusion Cannon",
+      "sourceId": "8FB47DD28B398CF7",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_turret_heavycannon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Ballistic Missile",
+      "sourceId": "5D142C3A73EBC634",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/tank_turret_rocketlauncher"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "TCS support",
+      "sourceId": "BF908A82B8E787AC",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "TCS support",
+      "sourceId": "C3D9B291BD97B935",
+      "variant": "2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Harvester",
+      "sourceId": "965EAE5A51ACDD4A",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Harvester",
+      "sourceId": "D63FCBFF0851B7AF",
+      "variant": "Tier 2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Gazer",
+      "sourceId": "0883366204E1CCC5",
+      "variant": "Base",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "AA Emplacement",
+      "sourceId": "AEAEF7A1851E6C9D",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/turret_autocannons"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Cannon Turret",
+      "sourceId": "ABDB2E2A0479D8CA",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/turret_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Bunker Turret",
+      "sourceId": "CD28A27A79BE53D5",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/turret_command_bunker_hmg"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Cannon Turret",
+      "sourceId": "2CF3488C4845F8BD",
+      "variant": "Heavycannon",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/turret_heavycannon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Automaton Mortar Emplacement",
+      "sourceId": "FF5CC825B9571052",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/turret_mortar"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Gazer",
+      "sourceId": "1448D494665D01A0",
+      "variant": "Objective",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Scout Strider",
+      "sourceId": "F8131632AA867107",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/walker_scout"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Bile Warrior",
+      "sourceId": "10081ACEF6163EF6",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_acid"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Warrior",
+      "sourceId": "EACEE39FA017B495",
+      "variant": "Base",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_base"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Brood Commander",
+      "sourceId": "D522FD4748D443A5",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_big"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Alpha Commander",
+      "sourceId": "F79CD8BB654397DF",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_big_tier2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rupture Warrior",
+      "sourceId": "A35207C6F2150806",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_burrower"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Spore Burst Warrior",
+      "sourceId": "728421351D440EBC",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Spore Burst Warrior"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hive Guard",
+      "sourceId": "A1F37BF2A40FBDE4",
+      "variant": "",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/Hive Guard"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Warrior",
+      "sourceId": "BE39E313A1E46BB9",
+      "variant": "Tier 1",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_tier_1"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Warrior",
+      "sourceId": "4E97FB073BDC7A4B",
+      "variant": "Tier 1 captive",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_tier_1_captive"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Warrior",
+      "sourceId": "32541FC4EC7C9CDC",
+      "variant": "Tier 2",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_tier_2"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Warrior",
+      "sourceId": "B2A6FA1E4284C7E6",
+      "variant": "Tier 2 guard",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/warrior_tier_2_guard"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Stratagem Jammer",
+      "sourceId": "23C85E970FB46685",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Cognitive Disruptor",
+      "sourceId": "3478839C3C9B6646",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Stratagem Scrambler (convoy)",
+      "sourceId": "B971B1141E1CBFAC",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Grounded Warp Ship",
+      "sourceId": "B3C9CDB79DC17937",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Warp Ship (invasion)",
+      "sourceId": "2AD2E055DAD21F6E",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Warp Gateway",
+      "sourceId": "7DF314C744F0D935",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Infested Tower",
+      "sourceId": "AFC719AF96F10DC3",
+      "variant": "",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "Bunker Turret",
+      "sourceId": "9926876B2375A1BB",
+      "variant": "Turret Small Autocannon",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/cyborg_turret_small_autocannon"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Gazer Spire",
+      "sourceId": "262351741C53FF0C",
+      "variant": "Orbital Cannon",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MG Raider",
+      "sourceId": "089833D2880D9E06",
+      "variant": "Entry 0034",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0034"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "09DFB04B2E578BC3",
+      "variant": "Entry 0040",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0040"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Commissar",
+      "sourceId": "1B5B9AC4F96B36E5",
+      "variant": "Entry 0121",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0121"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Rocket Raider",
+      "sourceId": "2A12104F2853AE16",
+      "variant": "Entry 0185",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0185"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Bruiser",
+      "sourceId": "32CDEADA234FB8DF",
+      "variant": "Entry 0235",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0235"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "52018DEB9AB6827E",
+      "variant": "Entry 0396",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0396"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Vox Engine",
+      "sourceId": "611BA777783B08A2",
+      "variant": "Entry 0459",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0459"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Reinforced Scout Strider",
+      "sourceId": "9076EEED17FCEE35",
+      "variant": "Entry 0654",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0654"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "91EBD77931110AFC",
+      "variant": "Entry 0658",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0658"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Cannon Turret",
+      "sourceId": "96110F9D6B010E02",
+      "variant": "Entry 0673",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "MG Raider",
+      "sourceId": "A4552F97033392F4",
+      "variant": "Entry 0747",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0747"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "AE57FCDB49F74E98",
+      "variant": "Entry 0790",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0790"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Trooper",
+      "sourceId": "B056F8FC74ABA02D",
+      "variant": "Entry 0806",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0806"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "MG Raider",
+      "sourceId": "B4ED319B39F5457B",
+      "variant": "Entry 0831",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0831"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Predator Stalker",
+      "sourceId": "D1E990BAF22D5A52",
+      "variant": "Entry 0957",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_0957"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Hulk Scorcher",
+      "sourceId": "E44EC9F9B3FE1D2A",
+      "variant": "Entry 1059",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_1059"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Devastator",
+      "sourceId": "FC8DEC78BE8AB47D",
+      "variant": "Entry 1166",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_1166"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "Charger Behemoth",
+      "sourceId": "FD5247653C897803",
+      "variant": "Entry 1169",
+      "status": "resource_and_name",
+      "matches": [
+        "enemies/unnamed_entity_1169"
+      ],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Soldier",
+      "sourceId": "75F7E96AF7DCD303",
+      "variant": "Variant 1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Soldier",
+      "sourceId": "6B22AE8E5F669D4F",
+      "variant": "Variant 2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Soldier",
+      "sourceId": "A00331F24DEEF2EE",
+      "variant": "Variant 3",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Soldier",
+      "sourceId": "548136F66F5C9B5C",
+      "variant": "Variant 4",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Leader",
+      "sourceId": "BCFC57848F206106",
+      "variant": "Variant 1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Leader",
+      "sourceId": "78DABC7344E50234",
+      "variant": "Variant 2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Medic",
+      "sourceId": "14453B8FCB040099",
+      "variant": "Variant 1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Medic",
+      "sourceId": "6FB1E73E00A84329",
+      "variant": "Variant 2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Medic",
+      "sourceId": "C47287D738BE91C3",
+      "variant": "Variant 3",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Specialist",
+      "sourceId": "BFB5C88D557595D8",
+      "variant": "Variant 1",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    },
+    {
+      "name": "SEAF Specialist",
+      "sourceId": "A6DCC225E1263606",
+      "variant": "Variant 2",
+      "status": "not_found_in_this_batch",
+      "matches": [],
+      "nameMatches": []
+    }
+  ]
+}

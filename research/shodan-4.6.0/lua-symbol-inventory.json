@@ -1,0 +1,5023 @@
+{
+  "source_repository": "https://github.com/SHODAN-HORAI/SHODAN-Stat-Editor",
+  "source_commit": "1072b9b8e8263508f700349fd1e209f51bc4275a",
+  "license": "GPL-3.0",
+  "scope": "Named Lua function declarations and MOD table declarations. Inventory only; anonymous functions, assignment-style functions, dynamic row generation, C launcher, and individual game-data rows not counted. No runtime coverage implied.",
+  "total_declarations": 992,
+  "files": [
+    {
+      "path": "src/stat_editor_offline.lua",
+      "lines": 32476,
+      "declarations": [
+        {
+          "line": 5,
+          "symbol": "MOD.item_names",
+          "kind": "module_table"
+        },
+        {
+          "line": 98,
+          "symbol": "MOD.reload_seconds",
+          "kind": "module_table"
+        },
+        {
+          "line": 143,
+          "symbol": "MOD.reload_scale",
+          "kind": "module_table"
+        },
+        {
+          "line": 152,
+          "symbol": "MOD.round_names",
+          "kind": "module_table"
+        },
+        {
+          "line": 380,
+          "symbol": "MOD.kit_names",
+          "kind": "module_table"
+        },
+        {
+          "line": 499,
+          "symbol": "MOD.vehicle_parts",
+          "kind": "module_table"
+        },
+        {
+          "line": 547,
+          "symbol": "MOD.ENEMY_LIST",
+          "kind": "module_table"
+        },
+        {
+          "line": 762,
+          "symbol": "MOD.ENEMY_ANIM",
+          "kind": "module_table"
+        },
+        {
+          "line": 927,
+          "symbol": "MOD.ENEMY_ANIM_KIND",
+          "kind": "module_table"
+        },
+        {
+          "line": 998,
+          "symbol": "MOD.songs",
+          "kind": "module_table"
+        },
+        {
+          "line": 1006,
+          "symbol": "MOD.locks",
+          "kind": "module_table"
+        },
+        {
+          "line": 1009,
+          "symbol": "MOD.langs",
+          "kind": "module_table"
+        },
+        {
+          "line": 19399,
+          "symbol": "state.note",
+          "kind": "named_function"
+        },
+        {
+          "line": 19410,
+          "symbol": "u32_bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 19418,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 19425,
+          "symbol": "bits_to_f32",
+          "kind": "named_function"
+        },
+        {
+          "line": 19443,
+          "symbol": "build_api",
+          "kind": "named_function"
+        },
+        {
+          "line": 19476,
+          "symbol": "self.read",
+          "kind": "named_function"
+        },
+        {
+          "line": 19485,
+          "symbol": "self.query",
+          "kind": "named_function"
+        },
+        {
+          "line": 19508,
+          "symbol": "self.allocation",
+          "kind": "named_function"
+        },
+        {
+          "line": 19521,
+          "symbol": "self.pages",
+          "kind": "named_function"
+        },
+        {
+          "line": 19533,
+          "symbol": "self.readable",
+          "kind": "named_function"
+        },
+        {
+          "line": 19539,
+          "symbol": "writable_fast",
+          "kind": "named_function"
+        },
+        {
+          "line": 19547,
+          "symbol": "self.write",
+          "kind": "named_function"
+        },
+        {
+          "line": 19577,
+          "symbol": "self.now",
+          "kind": "named_function"
+        },
+        {
+          "line": 19582,
+          "symbol": "self.address_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 19590,
+          "symbol": "self.mkdir",
+          "kind": "named_function"
+        },
+        {
+          "line": 19616,
+          "symbol": "new_hub",
+          "kind": "named_function"
+        },
+        {
+          "line": 19625,
+          "symbol": "hub_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 19633,
+          "symbol": "write_hub_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 19658,
+          "symbol": "needy",
+          "kind": "named_function"
+        },
+        {
+          "line": 19665,
+          "symbol": "add_chain",
+          "kind": "named_function"
+        },
+        {
+          "line": 19673,
+          "symbol": "dispatch",
+          "kind": "named_function"
+        },
+        {
+          "line": 19700,
+          "symbol": "drain",
+          "kind": "named_function"
+        },
+        {
+          "line": 19717,
+          "symbol": "begin_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 19726,
+          "symbol": "enumerate",
+          "kind": "named_function"
+        },
+        {
+          "line": 19744,
+          "symbol": "walk",
+          "kind": "named_function"
+        },
+        {
+          "line": 19770,
+          "symbol": "readable",
+          "kind": "named_function"
+        },
+        {
+          "line": 19773,
+          "symbol": "sweep",
+          "kind": "named_function"
+        },
+        {
+          "line": 19819,
+          "symbol": "end_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 19835,
+          "symbol": "hub.register",
+          "kind": "named_function"
+        },
+        {
+          "line": 19839,
+          "symbol": "hub.wake",
+          "kind": "named_function"
+        },
+        {
+          "line": 19849,
+          "symbol": "hub.turn",
+          "kind": "named_function"
+        },
+        {
+          "line": 19855,
+          "symbol": "hub.tick",
+          "kind": "named_function"
+        },
+        {
+          "line": 19890,
+          "symbol": "hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 19893,
+          "symbol": "data_dir",
+          "kind": "named_function"
+        },
+        {
+          "line": 19907,
+          "symbol": "MOD.write_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 19928,
+          "symbol": "MOD.parse_number",
+          "kind": "named_function"
+        },
+        {
+          "line": 19934,
+          "symbol": "MOD.lines_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 19947,
+          "symbol": "log",
+          "kind": "named_function"
+        },
+        {
+          "line": 19957,
+          "symbol": "MOD.skipped",
+          "kind": "named_function"
+        },
+        {
+          "line": 19961,
+          "symbol": "flush_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 19982,
+          "symbol": "step",
+          "kind": "named_function"
+        },
+        {
+          "line": 19989,
+          "symbol": "set_status",
+          "kind": "named_function"
+        },
+        {
+          "line": 20144,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 20201,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 20274,
+          "symbol": "parse_keyed",
+          "kind": "named_function"
+        },
+        {
+          "line": 20279,
+          "symbol": "empty",
+          "kind": "named_function"
+        },
+        {
+          "line": 20280,
+          "symbol": "placed",
+          "kind": "named_function"
+        },
+        {
+          "line": 20328,
+          "symbol": "parse_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 20445,
+          "symbol": "have_all_tables",
+          "kind": "named_function"
+        },
+        {
+          "line": 20459,
+          "symbol": "field_at",
+          "kind": "named_function"
+        },
+        {
+          "line": 20472,
+          "symbol": "peek4",
+          "kind": "named_function"
+        },
+        {
+          "line": 20483,
+          "symbol": "read_field",
+          "kind": "named_function"
+        },
+        {
+          "line": 20518,
+          "symbol": "encode",
+          "kind": "named_function"
+        },
+        {
+          "line": 20535,
+          "symbol": "default_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 20544,
+          "symbol": "MOD.second_toggle",
+          "kind": "named_function"
+        },
+        {
+          "line": 20607,
+          "symbol": "hash_key",
+          "kind": "named_function"
+        },
+        {
+          "line": 20676,
+          "symbol": "add_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 20688,
+          "symbol": "part",
+          "kind": "named_function"
+        },
+        {
+          "line": 20694,
+          "symbol": "MOD.explosion_extras",
+          "kind": "named_function"
+        },
+        {
+          "line": 20701,
+          "symbol": "read_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 20888,
+          "symbol": "attachments",
+          "kind": "named_function"
+        },
+        {
+          "line": 21015,
+          "symbol": "MOD.kits",
+          "kind": "module_table"
+        },
+        {
+          "line": 21017,
+          "symbol": "MOD.kits.build",
+          "kind": "named_function"
+        },
+        {
+          "line": 21057,
+          "symbol": "MOD.kits.looks",
+          "kind": "named_function"
+        },
+        {
+          "line": 21088,
+          "symbol": "MOD.kits.part",
+          "kind": "named_function"
+        },
+        {
+          "line": 21092,
+          "symbol": "MOD.kits.named",
+          "kind": "named_function"
+        },
+        {
+          "line": 21101,
+          "symbol": "name_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 21105,
+          "symbol": "MOD.kits.resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 21108,
+          "symbol": "name_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 21254,
+          "symbol": "MOD.BAYONET",
+          "kind": "module_table"
+        },
+        {
+          "line": 21255,
+          "symbol": "MOD.melee_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21304,
+          "symbol": "damage_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21325,
+          "symbol": "MOD.status",
+          "kind": "module_table"
+        },
+        {
+          "line": 21341,
+          "symbol": "MOD.status.name",
+          "kind": "named_function"
+        },
+        {
+          "line": 21346,
+          "symbol": "MOD.status.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 21352,
+          "symbol": "MOD.status.refused",
+          "kind": "named_function"
+        },
+        {
+          "line": 21359,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 21368,
+          "symbol": "status_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21429,
+          "symbol": "resolve_gun",
+          "kind": "named_function"
+        },
+        {
+          "line": 21430,
+          "symbol": "record",
+          "kind": "named_function"
+        },
+        {
+          "line": 21461,
+          "symbol": "kept",
+          "kind": "named_function"
+        },
+        {
+          "line": 21472,
+          "symbol": "source",
+          "kind": "named_function"
+        },
+        {
+          "line": 21591,
+          "symbol": "alias_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21607,
+          "symbol": "projectile_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21608,
+          "symbol": "proj",
+          "kind": "named_function"
+        },
+        {
+          "line": 21628,
+          "symbol": "blast_id",
+          "kind": "named_function"
+        },
+        {
+          "line": 21659,
+          "symbol": "explosion_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 21817,
+          "symbol": "cf",
+          "kind": "named_function"
+        },
+        {
+          "line": 21890,
+          "symbol": "item_section",
+          "kind": "named_function"
+        },
+        {
+          "line": 21897,
+          "symbol": "stock",
+          "kind": "named_function"
+        },
+        {
+          "line": 21901,
+          "symbol": "get",
+          "kind": "named_function"
+        },
+        {
+          "line": 21906,
+          "symbol": "base",
+          "kind": "named_function"
+        },
+        {
+          "line": 21911,
+          "symbol": "row",
+          "kind": "named_function"
+        },
+        {
+          "line": 21963,
+          "symbol": "hf",
+          "kind": "named_function"
+        },
+        {
+          "line": 21964,
+          "symbol": "hb",
+          "kind": "named_function"
+        },
+        {
+          "line": 21978,
+          "symbol": "span",
+          "kind": "named_function"
+        },
+        {
+          "line": 21982,
+          "symbol": "cool",
+          "kind": "named_function"
+        },
+        {
+          "line": 21994,
+          "symbol": "wind",
+          "kind": "named_function"
+        },
+        {
+          "line": 22015,
+          "symbol": "rnd",
+          "kind": "named_function"
+        },
+        {
+          "line": 22107,
+          "symbol": "w",
+          "kind": "named_function"
+        },
+        {
+          "line": 22227,
+          "symbol": "id_hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 22284,
+          "symbol": "pretty",
+          "kind": "named_function"
+        },
+        {
+          "line": 22297,
+          "symbol": "MOD.vehicles",
+          "kind": "module_table"
+        },
+        {
+          "line": 22298,
+          "symbol": "MOD.vehicles.collect",
+          "kind": "named_function"
+        },
+        {
+          "line": 22310,
+          "symbol": "MOD.vehicles.apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 22332,
+          "symbol": "MOD.tweaks",
+          "kind": "module_table"
+        },
+        {
+          "line": 22358,
+          "symbol": "MOD.tweaks.collect",
+          "kind": "named_function"
+        },
+        {
+          "line": 22394,
+          "symbol": "MOD.tweaks.apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 22409,
+          "symbol": "build_stratagems",
+          "kind": "named_function"
+        },
+        {
+          "line": 22416,
+          "symbol": "drone_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 22419,
+          "symbol": "entity",
+          "kind": "named_function"
+        },
+        {
+          "line": 22454,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 22513,
+          "symbol": "hex8",
+          "kind": "named_function"
+        },
+        {
+          "line": 22580,
+          "symbol": "follow",
+          "kind": "named_function"
+        },
+        {
+          "line": 22639,
+          "symbol": "unit_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 22640,
+          "symbol": "unit",
+          "kind": "named_function"
+        },
+        {
+          "line": 22681,
+          "symbol": "MOD.exo_mounted",
+          "kind": "module_table"
+        },
+        {
+          "line": 22686,
+          "symbol": "MOD.exo_arms",
+          "kind": "module_table"
+        },
+        {
+          "line": 22690,
+          "symbol": "MOD.exo_arms.slot",
+          "kind": "named_function"
+        },
+        {
+          "line": 22697,
+          "symbol": "MOD.exo_arms.rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 22715,
+          "symbol": "MOD.exo_arms.apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 22743,
+          "symbol": "parts",
+          "kind": "named_function"
+        },
+        {
+          "line": 22823,
+          "symbol": "MOD.physics",
+          "kind": "module_table"
+        },
+        {
+          "line": 22879,
+          "symbol": "MOD.physics.host",
+          "kind": "named_function"
+        },
+        {
+          "line": 22887,
+          "symbol": "MOD.physics.rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 22897,
+          "symbol": "f32",
+          "kind": "named_function"
+        },
+        {
+          "line": 22898,
+          "symbol": "row",
+          "kind": "named_function"
+        },
+        {
+          "line": 22917,
+          "symbol": "block",
+          "kind": "named_function"
+        },
+        {
+          "line": 22922,
+          "symbol": "record",
+          "kind": "named_function"
+        },
+        {
+          "line": 22964,
+          "symbol": "list",
+          "kind": "named_function"
+        },
+        {
+          "line": 22965,
+          "symbol": "L",
+          "kind": "named_function"
+        },
+        {
+          "line": 23038,
+          "symbol": "MOD.physics.exo_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 23078,
+          "symbol": "MOD.physics.constants",
+          "kind": "named_function"
+        },
+        {
+          "line": 23092,
+          "symbol": "MOD.physics.anim_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 23095,
+          "symbol": "sm_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 23159,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 23214,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 23218,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 23239,
+          "symbol": "fuel",
+          "kind": "named_function"
+        },
+        {
+          "line": 23275,
+          "symbol": "w",
+          "kind": "named_function"
+        },
+        {
+          "line": 23285,
+          "symbol": "hurt",
+          "kind": "named_function"
+        },
+        {
+          "line": 23341,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 23345,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 23403,
+          "symbol": "MOD.extra",
+          "kind": "module_table"
+        },
+        {
+          "line": 23405,
+          "symbol": "MOD.extra.choices",
+          "kind": "named_function"
+        },
+        {
+          "line": 23428,
+          "symbol": "MOD.extra.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 23438,
+          "symbol": "MOD.extra.refused",
+          "kind": "named_function"
+        },
+        {
+          "line": 23453,
+          "symbol": "MOD.extra.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 23477,
+          "symbol": "MOD.code",
+          "kind": "module_table"
+        },
+        {
+          "line": 23478,
+          "symbol": "MOD.code.native",
+          "kind": "named_function"
+        },
+        {
+          "line": 23491,
+          "symbol": "MOD.code.number",
+          "kind": "named_function"
+        },
+        {
+          "line": 23496,
+          "symbol": "MOD.code.arrows",
+          "kind": "named_function"
+        },
+        {
+          "line": 23507,
+          "symbol": "MOD.code.text",
+          "kind": "named_function"
+        },
+        {
+          "line": 23514,
+          "symbol": "MOD.code.field",
+          "kind": "named_function"
+        },
+        {
+          "line": 23516,
+          "symbol": "MOD.code.current",
+          "kind": "named_function"
+        },
+        {
+          "line": 23524,
+          "symbol": "MOD.extra.always_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 23533,
+          "symbol": "MOD.extra.always_undo",
+          "kind": "named_function"
+        },
+        {
+          "line": 23538,
+          "symbol": "MOD.extra.always_apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 23571,
+          "symbol": "MOD.code.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 23574,
+          "symbol": "starts",
+          "kind": "named_function"
+        },
+        {
+          "line": 23597,
+          "symbol": "names",
+          "kind": "named_function"
+        },
+        {
+          "line": 23603,
+          "symbol": "MOD.code.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 23620,
+          "symbol": "MOD.callin_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 23630,
+          "symbol": "resolve_stratagem",
+          "kind": "named_function"
+        },
+        {
+          "line": 23655,
+          "symbol": "b",
+          "kind": "named_function"
+        },
+        {
+          "line": 23706,
+          "symbol": "e",
+          "kind": "named_function"
+        },
+        {
+          "line": 23749,
+          "symbol": "b",
+          "kind": "named_function"
+        },
+        {
+          "line": 23863,
+          "symbol": "resolve_throwable",
+          "kind": "named_function"
+        },
+        {
+          "line": 23864,
+          "symbol": "record",
+          "kind": "named_function"
+        },
+        {
+          "line": 23868,
+          "symbol": "damage",
+          "kind": "named_function"
+        },
+        {
+          "line": 23897,
+          "symbol": "explosion",
+          "kind": "named_function"
+        },
+        {
+          "line": 24046,
+          "symbol": "MOD.boosters",
+          "kind": "module_table"
+        },
+        {
+          "line": 24065,
+          "symbol": "MOD.boosters.at",
+          "kind": "named_function"
+        },
+        {
+          "line": 24072,
+          "symbol": "MOD.boosters.status",
+          "kind": "named_function"
+        },
+        {
+          "line": 24082,
+          "symbol": "MOD.boosters.blast",
+          "kind": "named_function"
+        },
+        {
+          "line": 24094,
+          "symbol": "MOD.boosters.build",
+          "kind": "named_function"
+        },
+        {
+          "line": 24109,
+          "symbol": "MOD.boosters.resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 24166,
+          "symbol": "MOD.enemy",
+          "kind": "module_table"
+        },
+        {
+          "line": 24190,
+          "symbol": "MOD.enemy.zone_name",
+          "kind": "named_function"
+        },
+        {
+          "line": 24204,
+          "symbol": "MOD.enemy.build",
+          "kind": "named_function"
+        },
+        {
+          "line": 24280,
+          "symbol": "MOD.enemy.gun_tidy",
+          "kind": "named_function"
+        },
+        {
+          "line": 24307,
+          "symbol": "MOD.enemy.guns_build",
+          "kind": "named_function"
+        },
+        {
+          "line": 24310,
+          "symbol": "is_gun",
+          "kind": "named_function"
+        },
+        {
+          "line": 24316,
+          "symbol": "hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 24324,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 24330,
+          "symbol": "mounts",
+          "kind": "named_function"
+        },
+        {
+          "line": 24391,
+          "symbol": "MOD.enemy.resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 24394,
+          "symbol": "demolition",
+          "kind": "named_function"
+        },
+        {
+          "line": 24398,
+          "symbol": "parts",
+          "kind": "named_function"
+        },
+        {
+          "line": 24403,
+          "symbol": "row",
+          "kind": "named_function"
+        },
+        {
+          "line": 24430,
+          "symbol": "bleeds",
+          "kind": "named_function"
+        },
+        {
+          "line": 24498,
+          "symbol": "MOD.enemy.client_only",
+          "kind": "named_function"
+        },
+        {
+          "line": 24514,
+          "symbol": "MOD.enemy.more_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 24516,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 24518,
+          "symbol": "row",
+          "kind": "named_function"
+        },
+        {
+          "line": 24718,
+          "symbol": "MOD.enemy.spawning_build",
+          "kind": "named_function"
+        },
+        {
+          "line": 24758,
+          "symbol": "MOD.enemy.gun_choices",
+          "kind": "named_function"
+        },
+        {
+          "line": 24763,
+          "symbol": "key_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 24770,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 24788,
+          "symbol": "MOD.enemy.gun_id",
+          "kind": "named_function"
+        },
+        {
+          "line": 24807,
+          "symbol": "MOD.enemy.damage_part",
+          "kind": "named_function"
+        },
+        {
+          "line": 24870,
+          "symbol": "MOD.enemy.blasts_resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 24887,
+          "symbol": "MOD.enemy.faction_resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 24907,
+          "symbol": "MOD.enemy.mult_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 24928,
+          "symbol": "MOD.enemy.spawning_resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 24979,
+          "symbol": "resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 25115,
+          "symbol": "prow_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 25174,
+          "symbol": "swap",
+          "kind": "named_function"
+        },
+        {
+          "line": 25274,
+          "symbol": "MOD.records",
+          "kind": "module_table"
+        },
+        {
+          "line": 25296,
+          "symbol": "MOD.records.ids",
+          "kind": "named_function"
+        },
+        {
+          "line": 25307,
+          "symbol": "MOD.records.users",
+          "kind": "named_function"
+        },
+        {
+          "line": 25310,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 25317,
+          "symbol": "locate",
+          "kind": "named_function"
+        },
+        {
+          "line": 25362,
+          "symbol": "MOD.records.name",
+          "kind": "named_function"
+        },
+        {
+          "line": 25370,
+          "symbol": "MOD.records.source",
+          "kind": "named_function"
+        },
+        {
+          "line": 25390,
+          "symbol": "MOD.records.label",
+          "kind": "named_function"
+        },
+        {
+          "line": 25398,
+          "symbol": "MOD.records.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 25407,
+          "symbol": "MOD.records.ids_last",
+          "kind": "named_function"
+        },
+        {
+          "line": 25417,
+          "symbol": "MOD.records.shrapnel_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 25429,
+          "symbol": "MOD.records.rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 25433,
+          "symbol": "num",
+          "kind": "named_function"
+        },
+        {
+          "line": 25436,
+          "symbol": "hurt",
+          "kind": "named_function"
+        },
+        {
+          "line": 25498,
+          "symbol": "MOD.records.unnamed",
+          "kind": "named_function"
+        },
+        {
+          "line": 25499,
+          "symbol": "value",
+          "kind": "named_function"
+        },
+        {
+          "line": 25520,
+          "symbol": "MOD.records.title",
+          "kind": "named_function"
+        },
+        {
+          "line": 25534,
+          "symbol": "MOD.records.page",
+          "kind": "named_function"
+        },
+        {
+          "line": 25545,
+          "symbol": "MOD.records.find",
+          "kind": "named_function"
+        },
+        {
+          "line": 25554,
+          "symbol": "MOD.records.all",
+          "kind": "named_function"
+        },
+        {
+          "line": 25567,
+          "symbol": "MOD.records.refresh",
+          "kind": "named_function"
+        },
+        {
+          "line": 25609,
+          "symbol": "resolve_some",
+          "kind": "named_function"
+        },
+        {
+          "line": 25641,
+          "symbol": "shared_with",
+          "kind": "named_function"
+        },
+        {
+          "line": 25652,
+          "symbol": "as_time",
+          "kind": "named_function"
+        },
+        {
+          "line": 25658,
+          "symbol": "row_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 25718,
+          "symbol": "caps",
+          "kind": "named_function"
+        },
+        {
+          "line": 25734,
+          "symbol": "translate",
+          "kind": "named_function"
+        },
+        {
+          "line": 25791,
+          "symbol": "settings.tr",
+          "kind": "named_function"
+        },
+        {
+          "line": 25817,
+          "symbol": "settings.unlock_any",
+          "kind": "named_function"
+        },
+        {
+          "line": 25821,
+          "symbol": "settings.unlock_all",
+          "kind": "named_function"
+        },
+        {
+          "line": 25825,
+          "symbol": "config_path",
+          "kind": "named_function"
+        },
+        {
+          "line": 25830,
+          "symbol": "number_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 25835,
+          "symbol": "settings.set_percent",
+          "kind": "named_function"
+        },
+        {
+          "line": 25850,
+          "symbol": "MOD.rename",
+          "kind": "module_table"
+        },
+        {
+          "line": 25852,
+          "symbol": "save_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 25862,
+          "symbol": "onoff",
+          "kind": "named_function"
+        },
+        {
+          "line": 25944,
+          "symbol": "load_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 26062,
+          "symbol": "MOD.config_changed",
+          "kind": "named_function"
+        },
+        {
+          "line": 26063,
+          "symbol": "mark_config_dirty",
+          "kind": "named_function"
+        },
+        {
+          "line": 26066,
+          "symbol": "MOD.kits.list_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 26068,
+          "symbol": "MOD.kits.set",
+          "kind": "named_function"
+        },
+        {
+          "line": 26077,
+          "symbol": "MOD.kits.migrate",
+          "kind": "named_function"
+        },
+        {
+          "line": 26096,
+          "symbol": "MOD.rename.code_id",
+          "kind": "named_function"
+        },
+        {
+          "line": 26108,
+          "symbol": "MOD.rename.of",
+          "kind": "named_function"
+        },
+        {
+          "line": 26113,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 26149,
+          "symbol": "MOD.rename.sharing",
+          "kind": "named_function"
+        },
+        {
+          "line": 26170,
+          "symbol": "MOD.rename.page",
+          "kind": "named_function"
+        },
+        {
+          "line": 26177,
+          "symbol": "MOD.rename.parts",
+          "kind": "named_function"
+        },
+        {
+          "line": 26184,
+          "symbol": "MOD.rename.map",
+          "kind": "named_function"
+        },
+        {
+          "line": 26206,
+          "symbol": "MOD.rename.set",
+          "kind": "named_function"
+        },
+        {
+          "line": 26218,
+          "symbol": "set_override",
+          "kind": "named_function"
+        },
+        {
+          "line": 26236,
+          "symbol": "MOD.enemy.faction_refresh",
+          "kind": "named_function"
+        },
+        {
+          "line": 26328,
+          "symbol": "MOD.enemy.by_all_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 26347,
+          "symbol": "unless_default",
+          "kind": "named_function"
+        },
+        {
+          "line": 26354,
+          "symbol": "MOD.enemy.keep_own",
+          "kind": "named_function"
+        },
+        {
+          "line": 26362,
+          "symbol": "MOD.enemy.pinned",
+          "kind": "named_function"
+        },
+        {
+          "line": 26372,
+          "symbol": "MOD.enemy.mult_fields",
+          "kind": "named_function"
+        },
+        {
+          "line": 26385,
+          "symbol": "MOD.times_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 26392,
+          "symbol": "MOD.keep_times",
+          "kind": "named_function"
+        },
+        {
+          "line": 26406,
+          "symbol": "MOD.spin_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 26422,
+          "symbol": "MOD.parts_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 26433,
+          "symbol": "state.vanilla",
+          "kind": "named_function"
+        },
+        {
+          "line": 26444,
+          "symbol": "MOD.queue_grenade",
+          "kind": "named_function"
+        },
+        {
+          "line": 26460,
+          "symbol": "MOD.clear_grenade_pending",
+          "kind": "named_function"
+        },
+        {
+          "line": 26467,
+          "symbol": "apply_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 26538,
+          "symbol": "MOD.regen_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26568,
+          "symbol": "MOD.faction",
+          "kind": "module_table"
+        },
+        {
+          "line": 26569,
+          "symbol": "MOD.faction.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26650,
+          "symbol": "MOD.slot",
+          "kind": "module_table"
+        },
+        {
+          "line": 26657,
+          "symbol": "MOD.slot.pickup_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26686,
+          "symbol": "MOD.slot.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26700,
+          "symbol": "MOD.slot.place",
+          "kind": "named_function"
+        },
+        {
+          "line": 26710,
+          "symbol": "MOD.pod",
+          "kind": "module_table"
+        },
+        {
+          "line": 26711,
+          "symbol": "MOD.pod.twin_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26719,
+          "symbol": "MOD.pod.value",
+          "kind": "named_function"
+        },
+        {
+          "line": 26727,
+          "symbol": "MOD.holster",
+          "kind": "module_table"
+        },
+        {
+          "line": 26728,
+          "symbol": "MOD.holster.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 26744,
+          "symbol": "MOD.holster.value",
+          "kind": "named_function"
+        },
+        {
+          "line": 26754,
+          "symbol": "become_ready",
+          "kind": "named_function"
+        },
+        {
+          "line": 26767,
+          "symbol": "state.build_some",
+          "kind": "named_function"
+        },
+        {
+          "line": 26787,
+          "symbol": "MOD.snapshot_defaults",
+          "kind": "named_function"
+        },
+        {
+          "line": 26801,
+          "symbol": "prepare",
+          "kind": "named_function"
+        },
+        {
+          "line": 26832,
+          "symbol": "searching",
+          "kind": "named_function"
+        },
+        {
+          "line": 26834,
+          "symbol": "wants",
+          "kind": "named_function"
+        },
+        {
+          "line": 26838,
+          "symbol": "handle_table",
+          "kind": "named_function"
+        },
+        {
+          "line": 26894,
+          "symbol": "after_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 26901,
+          "symbol": "tables_intact",
+          "kind": "named_function"
+        },
+        {
+          "line": 26913,
+          "symbol": "rescan",
+          "kind": "named_function"
+        },
+        {
+          "line": 26929,
+          "symbol": "build_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 26971,
+          "symbol": "focused_window",
+          "kind": "named_function"
+        },
+        {
+          "line": 26979,
+          "symbol": "settings.wide",
+          "kind": "named_function"
+        },
+        {
+          "line": 26988,
+          "symbol": "settings.open",
+          "kind": "named_function"
+        },
+        {
+          "line": 26996,
+          "symbol": "settings.copy",
+          "kind": "named_function"
+        },
+        {
+          "line": 27013,
+          "symbol": "settings.paste",
+          "kind": "named_function"
+        },
+        {
+          "line": 27036,
+          "symbol": "key_down",
+          "kind": "named_function"
+        },
+        {
+          "line": 27052,
+          "symbol": "utf8_char",
+          "kind": "named_function"
+        },
+        {
+          "line": 27085,
+          "symbol": "MOD.notify",
+          "kind": "named_function"
+        },
+        {
+          "line": 27088,
+          "symbol": "settings.shown_tabs",
+          "kind": "named_function"
+        },
+        {
+          "line": 27094,
+          "symbol": "MOD.SEARCH_TEXT",
+          "kind": "module_table"
+        },
+        {
+          "line": 27100,
+          "symbol": "MOD.list_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 27106,
+          "symbol": "MOD.list_groups",
+          "kind": "module_table"
+        },
+        {
+          "line": 27157,
+          "symbol": "MOD.group_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 27175,
+          "symbol": "MOD.in_groups",
+          "kind": "named_function"
+        },
+        {
+          "line": 27188,
+          "symbol": "weapons_in",
+          "kind": "named_function"
+        },
+        {
+          "line": 27230,
+          "symbol": "MOD.shown_list",
+          "kind": "named_function"
+        },
+        {
+          "line": 27246,
+          "symbol": "modified",
+          "kind": "named_function"
+        },
+        {
+          "line": 27259,
+          "symbol": "resource_hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 27269,
+          "symbol": "read_font_ids",
+          "kind": "named_function"
+        },
+        {
+          "line": 27289,
+          "symbol": "loaded",
+          "kind": "named_function"
+        },
+        {
+          "line": 27303,
+          "symbol": "choose_font",
+          "kind": "named_function"
+        },
+        {
+          "line": 27305,
+          "symbol": "bind",
+          "kind": "named_function"
+        },
+        {
+          "line": 27345,
+          "symbol": "clear_gui",
+          "kind": "named_function"
+        },
+        {
+          "line": 27354,
+          "symbol": "fmt",
+          "kind": "named_function"
+        },
+        {
+          "line": 27367,
+          "symbol": "step_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 27376,
+          "symbol": "select_weapon",
+          "kind": "named_function"
+        },
+        {
+          "line": 27398,
+          "symbol": "MOD.suppress",
+          "kind": "named_function"
+        },
+        {
+          "line": 27410,
+          "symbol": "change",
+          "kind": "named_function"
+        },
+        {
+          "line": 27658,
+          "symbol": "MOD.COPY_SECTIONS",
+          "kind": "module_table"
+        },
+        {
+          "line": 27659,
+          "symbol": "MOD.copy_targets",
+          "kind": "named_function"
+        },
+        {
+          "line": 27671,
+          "symbol": "MOD.copy_section",
+          "kind": "named_function"
+        },
+        {
+          "line": 27687,
+          "symbol": "finish_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 27717,
+          "symbol": "MOD.code.start",
+          "kind": "named_function"
+        },
+        {
+          "line": 27725,
+          "symbol": "MOD.code.finish",
+          "kind": "named_function"
+        },
+        {
+          "line": 27742,
+          "symbol": "reset_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 27753,
+          "symbol": "reset_weapon",
+          "kind": "named_function"
+        },
+        {
+          "line": 27761,
+          "symbol": "MOD.is_enemy_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 27767,
+          "symbol": "MOD.reset_side",
+          "kind": "named_function"
+        },
+        {
+          "line": 27785,
+          "symbol": "reset_all",
+          "kind": "named_function"
+        },
+        {
+          "line": 27810,
+          "symbol": "settings.set_changes",
+          "kind": "named_function"
+        },
+        {
+          "line": 27846,
+          "symbol": "presets.list",
+          "kind": "named_function"
+        },
+        {
+          "line": 27856,
+          "symbol": "say",
+          "kind": "named_function"
+        },
+        {
+          "line": 27861,
+          "symbol": "preset_file",
+          "kind": "named_function"
+        },
+        {
+          "line": 27867,
+          "symbol": "presets.file_name",
+          "kind": "named_function"
+        },
+        {
+          "line": 27871,
+          "symbol": "full_preset_file",
+          "kind": "named_function"
+        },
+        {
+          "line": 27873,
+          "symbol": "write_lines",
+          "kind": "named_function"
+        },
+        {
+          "line": 27880,
+          "symbol": "read_lines",
+          "kind": "named_function"
+        },
+        {
+          "line": 27893,
+          "symbol": "named",
+          "kind": "named_function"
+        },
+        {
+          "line": 27898,
+          "symbol": "save_weapon_presets",
+          "kind": "named_function"
+        },
+        {
+          "line": 27930,
+          "symbol": "presets.body",
+          "kind": "named_function"
+        },
+        {
+          "line": 27942,
+          "symbol": "save_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 27961,
+          "symbol": "presets.parse",
+          "kind": "named_function"
+        },
+        {
+          "line": 27994,
+          "symbol": "presets.import",
+          "kind": "named_function"
+        },
+        {
+          "line": 28030,
+          "symbol": "presets.code.sum",
+          "kind": "named_function"
+        },
+        {
+          "line": 28035,
+          "symbol": "presets.code.tag",
+          "kind": "named_function"
+        },
+        {
+          "line": 28040,
+          "symbol": "presets.code.ids",
+          "kind": "named_function"
+        },
+        {
+          "line": 28048,
+          "symbol": "presets.code.width",
+          "kind": "named_function"
+        },
+        {
+          "line": 28053,
+          "symbol": "presets.to_code",
+          "kind": "named_function"
+        },
+        {
+          "line": 28056,
+          "symbol": "number",
+          "kind": "named_function"
+        },
+        {
+          "line": 28060,
+          "symbol": "bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 28064,
+          "symbol": "tag3",
+          "kind": "named_function"
+        },
+        {
+          "line": 28113,
+          "symbol": "put",
+          "kind": "named_function"
+        },
+        {
+          "line": 28119,
+          "symbol": "gamma",
+          "kind": "named_function"
+        },
+        {
+          "line": 28158,
+          "symbol": "presets.code.read",
+          "kind": "named_function"
+        },
+        {
+          "line": 28161,
+          "symbol": "byte",
+          "kind": "named_function"
+        },
+        {
+          "line": 28166,
+          "symbol": "number",
+          "kind": "named_function"
+        },
+        {
+          "line": 28171,
+          "symbol": "bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 28193,
+          "symbol": "get",
+          "kind": "named_function"
+        },
+        {
+          "line": 28202,
+          "symbol": "gamma",
+          "kind": "named_function"
+        },
+        {
+          "line": 28235,
+          "symbol": "presets.from_code",
+          "kind": "named_function"
+        },
+        {
+          "line": 28254,
+          "symbol": "presets.copy_code",
+          "kind": "named_function"
+        },
+        {
+          "line": 28259,
+          "symbol": "presets.add_code",
+          "kind": "named_function"
+        },
+        {
+          "line": 28277,
+          "symbol": "load_presets",
+          "kind": "named_function"
+        },
+        {
+          "line": 28349,
+          "symbol": "weapon_changes",
+          "kind": "named_function"
+        },
+        {
+          "line": 28369,
+          "symbol": "presets.text_pages",
+          "kind": "named_function"
+        },
+        {
+          "line": 28377,
+          "symbol": "weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28381,
+          "symbol": "save_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28401,
+          "symbol": "load_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28451,
+          "symbol": "clear_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28461,
+          "symbol": "current_values",
+          "kind": "named_function"
+        },
+        {
+          "line": 28475,
+          "symbol": "presets.current_texts",
+          "kind": "named_function"
+        },
+        {
+          "line": 28486,
+          "symbol": "presets.size",
+          "kind": "named_function"
+        },
+        {
+          "line": 28495,
+          "symbol": "presets.restore_examples",
+          "kind": "named_function"
+        },
+        {
+          "line": 28522,
+          "symbol": "presets.marked",
+          "kind": "named_function"
+        },
+        {
+          "line": 28523,
+          "symbol": "presets.signature",
+          "kind": "named_function"
+        },
+        {
+          "line": 28535,
+          "symbol": "presets.mark",
+          "kind": "named_function"
+        },
+        {
+          "line": 28540,
+          "symbol": "presets.loaded_label",
+          "kind": "named_function"
+        },
+        {
+          "line": 28550,
+          "symbol": "full_order",
+          "kind": "named_function"
+        },
+        {
+          "line": 28559,
+          "symbol": "chosen",
+          "kind": "named_function"
+        },
+        {
+          "line": 28564,
+          "symbol": "show",
+          "kind": "named_function"
+        },
+        {
+          "line": 28573,
+          "symbol": "start_rename",
+          "kind": "named_function"
+        },
+        {
+          "line": 28580,
+          "symbol": "finish_rename",
+          "kind": "named_function"
+        },
+        {
+          "line": 28598,
+          "symbol": "type_char",
+          "kind": "named_function"
+        },
+        {
+          "line": 28612,
+          "symbol": "new_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28624,
+          "symbol": "save_full_preset_now",
+          "kind": "named_function"
+        },
+        {
+          "line": 28634,
+          "symbol": "load_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28679,
+          "symbol": "delete_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 28691,
+          "symbol": "confirm",
+          "kind": "named_function"
+        },
+        {
+          "line": 28704,
+          "symbol": "presets.copy_values",
+          "kind": "named_function"
+        },
+        {
+          "line": 28741,
+          "symbol": "draw",
+          "kind": "named_function"
+        },
+        {
+          "line": 28751,
+          "symbol": "color",
+          "kind": "named_function"
+        },
+        {
+          "line": 28752,
+          "symbol": "vx",
+          "kind": "named_function"
+        },
+        {
+          "line": 28765,
+          "symbol": "rect",
+          "kind": "named_function"
+        },
+        {
+          "line": 28770,
+          "symbol": "measure_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 28790,
+          "symbol": "width",
+          "kind": "named_function"
+        },
+        {
+          "line": 28791,
+          "symbol": "text",
+          "kind": "named_function"
+        },
+        {
+          "line": 28810,
+          "symbol": "preset_line",
+          "kind": "named_function"
+        },
+        {
+          "line": 28822,
+          "symbol": "outline",
+          "kind": "named_function"
+        },
+        {
+          "line": 28827,
+          "symbol": "region",
+          "kind": "named_function"
+        },
+        {
+          "line": 28832,
+          "symbol": "button",
+          "kind": "named_function"
+        },
+        {
+          "line": 28887,
+          "symbol": "wrapped",
+          "kind": "named_function"
+        },
+        {
+          "line": 28909,
+          "symbol": "list_bar",
+          "kind": "named_function"
+        },
+        {
+          "line": 29004,
+          "symbol": "slot",
+          "kind": "named_function"
+        },
+        {
+          "line": 29034,
+          "symbol": "title",
+          "kind": "named_function"
+        },
+        {
+          "line": 29082,
+          "symbol": "title",
+          "kind": "named_function"
+        },
+        {
+          "line": 29241,
+          "symbol": "inside",
+          "kind": "named_function"
+        },
+        {
+          "line": 29242,
+          "symbol": "text",
+          "kind": "named_function"
+        },
+        {
+          "line": 29243,
+          "symbol": "button",
+          "kind": "named_function"
+        },
+        {
+          "line": 29244,
+          "symbol": "rect",
+          "kind": "named_function"
+        },
+        {
+          "line": 29245,
+          "symbol": "region",
+          "kind": "named_function"
+        },
+        {
+          "line": 29246,
+          "symbol": "heading",
+          "kind": "named_function"
+        },
+        {
+          "line": 29252,
+          "symbol": "choice",
+          "kind": "named_function"
+        },
+        {
+          "line": 29260,
+          "symbol": "onoff",
+          "kind": "named_function"
+        },
+        {
+          "line": 29282,
+          "symbol": "percent",
+          "kind": "named_function"
+        },
+        {
+          "line": 29632,
+          "symbol": "fit",
+          "kind": "named_function"
+        },
+        {
+          "line": 29636,
+          "symbol": "cut",
+          "kind": "named_function"
+        },
+        {
+          "line": 29645,
+          "symbol": "rename_box",
+          "kind": "named_function"
+        },
+        {
+          "line": 29888,
+          "symbol": "hit",
+          "kind": "named_function"
+        },
+        {
+          "line": 29900,
+          "symbol": "MOD.restore_last",
+          "kind": "named_function"
+        },
+        {
+          "line": 29915,
+          "symbol": "MOD.nav",
+          "kind": "module_table"
+        },
+        {
+          "line": 29916,
+          "symbol": "MOD.nav.here",
+          "kind": "named_function"
+        },
+        {
+          "line": 29920,
+          "symbol": "MOD.nav.track",
+          "kind": "named_function"
+        },
+        {
+          "line": 29932,
+          "symbol": "MOD.nav.show",
+          "kind": "named_function"
+        },
+        {
+          "line": 29940,
+          "symbol": "MOD.nav.go",
+          "kind": "named_function"
+        },
+        {
+          "line": 29957,
+          "symbol": "MOD.nav.twice",
+          "kind": "named_function"
+        },
+        {
+          "line": 29964,
+          "symbol": "click",
+          "kind": "named_function"
+        },
+        {
+          "line": 30167,
+          "symbol": "MOD.egg",
+          "kind": "module_table"
+        },
+        {
+          "line": 30171,
+          "symbol": "MOD.egg.hash",
+          "kind": "named_function"
+        },
+        {
+          "line": 30176,
+          "symbol": "MOD.egg.stream",
+          "kind": "named_function"
+        },
+        {
+          "line": 30186,
+          "symbol": "MOD.egg.xor",
+          "kind": "named_function"
+        },
+        {
+          "line": 30194,
+          "symbol": "MOD.egg.seed",
+          "kind": "named_function"
+        },
+        {
+          "line": 30203,
+          "symbol": "MOD.egg.unlock",
+          "kind": "named_function"
+        },
+        {
+          "line": 30214,
+          "symbol": "MOD.egg.open",
+          "kind": "named_function"
+        },
+        {
+          "line": 30215,
+          "symbol": "MOD.egg.clock",
+          "kind": "named_function"
+        },
+        {
+          "line": 30222,
+          "symbol": "MOD.egg.unbase64",
+          "kind": "named_function"
+        },
+        {
+          "line": 30239,
+          "symbol": "MOD.egg.load",
+          "kind": "named_function"
+        },
+        {
+          "line": 30240,
+          "symbol": "u",
+          "kind": "named_function"
+        },
+        {
+          "line": 30242,
+          "symbol": "var",
+          "kind": "named_function"
+        },
+        {
+          "line": 30276,
+          "symbol": "MOD.egg.play",
+          "kind": "named_function"
+        },
+        {
+          "line": 30305,
+          "symbol": "MOD.egg.stop",
+          "kind": "named_function"
+        },
+        {
+          "line": 30314,
+          "symbol": "MOD.egg.tick",
+          "kind": "named_function"
+        },
+        {
+          "line": 30348,
+          "symbol": "MOD.keys_up",
+          "kind": "module_table"
+        },
+        {
+          "line": 30349,
+          "symbol": "pressed",
+          "kind": "named_function"
+        },
+        {
+          "line": 30365,
+          "symbol": "chars",
+          "kind": "named_function"
+        },
+        {
+          "line": 30373,
+          "symbol": "MOD.caret",
+          "kind": "module_table"
+        },
+        {
+          "line": 30374,
+          "symbol": "MOD.caret.pos",
+          "kind": "named_function"
+        },
+        {
+          "line": 30375,
+          "symbol": "MOD.caret.show",
+          "kind": "named_function"
+        },
+        {
+          "line": 30379,
+          "symbol": "MOD.caret.add",
+          "kind": "named_function"
+        },
+        {
+          "line": 30384,
+          "symbol": "MOD.caret.back",
+          "kind": "named_function"
+        },
+        {
+          "line": 30393,
+          "symbol": "MOD.caret.row",
+          "kind": "named_function"
+        },
+        {
+          "line": 30399,
+          "symbol": "MOD.caret.lay_out",
+          "kind": "named_function"
+        },
+        {
+          "line": 30411,
+          "symbol": "MOD.caret.keys",
+          "kind": "named_function"
+        },
+        {
+          "line": 30413,
+          "symbol": "key",
+          "kind": "named_function"
+        },
+        {
+          "line": 30414,
+          "symbol": "moved",
+          "kind": "named_function"
+        },
+        {
+          "line": 30442,
+          "symbol": "typed_chars",
+          "kind": "named_function"
+        },
+        {
+          "line": 30452,
+          "symbol": "keyboard",
+          "kind": "named_function"
+        },
+        {
+          "line": 30507,
+          "symbol": "hit",
+          "kind": "named_function"
+        },
+        {
+          "line": 30531,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 30562,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 30585,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 30690,
+          "symbol": "ui.scroll_press",
+          "kind": "named_function"
+        },
+        {
+          "line": 30699,
+          "symbol": "ui.scroll_drag",
+          "kind": "named_function"
+        },
+        {
+          "line": 30707,
+          "symbol": "ui.wheel_scroll",
+          "kind": "named_function"
+        },
+        {
+          "line": 30716,
+          "symbol": "mouse",
+          "kind": "named_function"
+        },
+        {
+          "line": 30762,
+          "symbol": "window_fn",
+          "kind": "named_function"
+        },
+        {
+          "line": 30767,
+          "symbol": "engine_cursor_shown",
+          "kind": "named_function"
+        },
+        {
+          "line": 30775,
+          "symbol": "take_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 30804,
+          "symbol": "keep_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 30815,
+          "symbol": "release_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 30836,
+          "symbol": "cursor.registered",
+          "kind": "named_function"
+        },
+        {
+          "line": 30851,
+          "symbol": "cursor.take_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 30890,
+          "symbol": "cursor.give_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 30925,
+          "symbol": "cursor.key_filter",
+          "kind": "named_function"
+        },
+        {
+          "line": 30978,
+          "symbol": "cursor.block_keys",
+          "kind": "named_function"
+        },
+        {
+          "line": 31010,
+          "symbol": "cursor.wheel",
+          "kind": "named_function"
+        },
+        {
+          "line": 31022,
+          "symbol": "cursor.hold_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 31042,
+          "symbol": "same_worlds",
+          "kind": "named_function"
+        },
+        {
+          "line": 31048,
+          "symbol": "panel_frame",
+          "kind": "named_function"
+        },
+        {
+          "line": 31148,
+          "symbol": "open_panel",
+          "kind": "named_function"
+        },
+        {
+          "line": 31211,
+          "symbol": "packages.unhex",
+          "kind": "named_function"
+        },
+        {
+          "line": 31212,
+          "symbol": "packages.u64",
+          "kind": "named_function"
+        },
+        {
+          "line": 31219,
+          "symbol": "packages.package_map",
+          "kind": "named_function"
+        },
+        {
+          "line": 31228,
+          "symbol": "packages.package_loader",
+          "kind": "named_function"
+        },
+        {
+          "line": 31250,
+          "symbol": "packages.require_package",
+          "kind": "named_function"
+        },
+        {
+          "line": 31287,
+          "symbol": "packages.resident",
+          "kind": "named_function"
+        },
+        {
+          "line": 31289,
+          "symbol": "bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 31294,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 31357,
+          "symbol": "unhex",
+          "kind": "named_function"
+        },
+        {
+          "line": 31358,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 31363,
+          "symbol": "ptr",
+          "kind": "named_function"
+        },
+        {
+          "line": 31370,
+          "symbol": "f32",
+          "kind": "named_function"
+        },
+        {
+          "line": 31376,
+          "symbol": "hex64",
+          "kind": "named_function"
+        },
+        {
+          "line": 31390,
+          "symbol": "M.new",
+          "kind": "named_function"
+        },
+        {
+          "line": 31393,
+          "symbol": "read",
+          "kind": "named_function"
+        },
+        {
+          "line": 31398,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 31399,
+          "symbol": "integer",
+          "kind": "named_function"
+        },
+        {
+          "line": 31400,
+          "symbol": "hash_index",
+          "kind": "named_function"
+        },
+        {
+          "line": 31419,
+          "symbol": "descriptor",
+          "kind": "named_function"
+        },
+        {
+          "line": 31429,
+          "symbol": "pose",
+          "kind": "named_function"
+        },
+        {
+          "line": 31458,
+          "symbol": "fire_data",
+          "kind": "named_function"
+        },
+        {
+          "line": 31502,
+          "symbol": "service.prove",
+          "kind": "named_function"
+        },
+        {
+          "line": 31511,
+          "symbol": "service.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 31683,
+          "symbol": "MOD.donors",
+          "kind": "named_function"
+        },
+        {
+          "line": 31685,
+          "symbol": "find",
+          "kind": "named_function"
+        },
+        {
+          "line": 31691,
+          "symbol": "set",
+          "kind": "named_function"
+        },
+        {
+          "line": 31698,
+          "symbol": "hold",
+          "kind": "named_function"
+        },
+        {
+          "line": 31813,
+          "symbol": "packages.swap_assets",
+          "kind": "named_function"
+        },
+        {
+          "line": 31843,
+          "symbol": "at32",
+          "kind": "named_function"
+        },
+        {
+          "line": 31847,
+          "symbol": "ptr",
+          "kind": "named_function"
+        },
+        {
+          "line": 31851,
+          "symbol": "put32",
+          "kind": "named_function"
+        },
+        {
+          "line": 31853,
+          "symbol": "target",
+          "kind": "named_function"
+        },
+        {
+          "line": 31862,
+          "symbol": "U.anchors",
+          "kind": "named_function"
+        },
+        {
+          "line": 31883,
+          "symbol": "registry",
+          "kind": "named_function"
+        },
+        {
+          "line": 31897,
+          "symbol": "row_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 31916,
+          "symbol": "class_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 31932,
+          "symbol": "apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 31944,
+          "symbol": "U.writes",
+          "kind": "named_function"
+        },
+        {
+          "line": 32010,
+          "symbol": "set",
+          "kind": "named_function"
+        },
+        {
+          "line": 32018,
+          "symbol": "U.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 32072,
+          "symbol": "MOD.solo",
+          "kind": "named_function"
+        },
+        {
+          "line": 32073,
+          "symbol": "MOD.same",
+          "kind": "named_function"
+        },
+        {
+          "line": 32077,
+          "symbol": "A.players",
+          "kind": "named_function"
+        },
+        {
+          "line": 32099,
+          "symbol": "changed",
+          "kind": "named_function"
+        },
+        {
+          "line": 32108,
+          "symbol": "A.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 32150,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 32157,
+          "symbol": "game",
+          "kind": "named_function"
+        },
+        {
+          "line": 32173,
+          "symbol": "L.refresh",
+          "kind": "named_function"
+        },
+        {
+          "line": 32186,
+          "symbol": "L.capacity",
+          "kind": "named_function"
+        },
+        {
+          "line": 32191,
+          "symbol": "L.top_up",
+          "kind": "named_function"
+        },
+        {
+          "line": 32201,
+          "symbol": "L.rows_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 32225,
+          "symbol": "L.looks",
+          "kind": "named_function"
+        },
+        {
+          "line": 32236,
+          "symbol": "L.manager",
+          "kind": "named_function"
+        },
+        {
+          "line": 32247,
+          "symbol": "raw",
+          "kind": "named_function"
+        },
+        {
+          "line": 32275,
+          "symbol": "L.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 32337,
+          "symbol": "tick",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "src/stat_editor.lua",
+      "lines": 7527,
+      "declarations": [
+        {
+          "line": 5,
+          "symbol": "MOD.item_names",
+          "kind": "module_table"
+        },
+        {
+          "line": 98,
+          "symbol": "MOD.reload_seconds",
+          "kind": "module_table"
+        },
+        {
+          "line": 137,
+          "symbol": "MOD.vehicle_parts",
+          "kind": "module_table"
+        },
+        {
+          "line": 441,
+          "symbol": "u32_bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 449,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 456,
+          "symbol": "bits_to_f32",
+          "kind": "named_function"
+        },
+        {
+          "line": 474,
+          "symbol": "build_api",
+          "kind": "named_function"
+        },
+        {
+          "line": 507,
+          "symbol": "self.read",
+          "kind": "named_function"
+        },
+        {
+          "line": 516,
+          "symbol": "self.query",
+          "kind": "named_function"
+        },
+        {
+          "line": 539,
+          "symbol": "self.allocation",
+          "kind": "named_function"
+        },
+        {
+          "line": 552,
+          "symbol": "self.pages",
+          "kind": "named_function"
+        },
+        {
+          "line": 564,
+          "symbol": "self.readable",
+          "kind": "named_function"
+        },
+        {
+          "line": 570,
+          "symbol": "writable_fast",
+          "kind": "named_function"
+        },
+        {
+          "line": 578,
+          "symbol": "self.write",
+          "kind": "named_function"
+        },
+        {
+          "line": 608,
+          "symbol": "self.now",
+          "kind": "named_function"
+        },
+        {
+          "line": 613,
+          "symbol": "self.address_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 621,
+          "symbol": "self.mkdir",
+          "kind": "named_function"
+        },
+        {
+          "line": 647,
+          "symbol": "new_hub",
+          "kind": "named_function"
+        },
+        {
+          "line": 656,
+          "symbol": "hub_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 664,
+          "symbol": "write_hub_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 689,
+          "symbol": "needy",
+          "kind": "named_function"
+        },
+        {
+          "line": 696,
+          "symbol": "add_chain",
+          "kind": "named_function"
+        },
+        {
+          "line": 704,
+          "symbol": "dispatch",
+          "kind": "named_function"
+        },
+        {
+          "line": 731,
+          "symbol": "drain",
+          "kind": "named_function"
+        },
+        {
+          "line": 748,
+          "symbol": "begin_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 757,
+          "symbol": "enumerate",
+          "kind": "named_function"
+        },
+        {
+          "line": 775,
+          "symbol": "walk",
+          "kind": "named_function"
+        },
+        {
+          "line": 801,
+          "symbol": "readable",
+          "kind": "named_function"
+        },
+        {
+          "line": 804,
+          "symbol": "sweep",
+          "kind": "named_function"
+        },
+        {
+          "line": 850,
+          "symbol": "end_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 866,
+          "symbol": "hub.register",
+          "kind": "named_function"
+        },
+        {
+          "line": 870,
+          "symbol": "hub.wake",
+          "kind": "named_function"
+        },
+        {
+          "line": 880,
+          "symbol": "hub.turn",
+          "kind": "named_function"
+        },
+        {
+          "line": 886,
+          "symbol": "hub.tick",
+          "kind": "named_function"
+        },
+        {
+          "line": 921,
+          "symbol": "hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 924,
+          "symbol": "data_dir",
+          "kind": "named_function"
+        },
+        {
+          "line": 936,
+          "symbol": "MOD.write_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 957,
+          "symbol": "MOD.parse_number",
+          "kind": "named_function"
+        },
+        {
+          "line": 963,
+          "symbol": "MOD.lines_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 976,
+          "symbol": "log",
+          "kind": "named_function"
+        },
+        {
+          "line": 986,
+          "symbol": "MOD.skipped",
+          "kind": "named_function"
+        },
+        {
+          "line": 990,
+          "symbol": "flush_log",
+          "kind": "named_function"
+        },
+        {
+          "line": 1011,
+          "symbol": "step",
+          "kind": "named_function"
+        },
+        {
+          "line": 1018,
+          "symbol": "set_status",
+          "kind": "named_function"
+        },
+        {
+          "line": 1176,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 1240,
+          "symbol": "parse_keyed",
+          "kind": "named_function"
+        },
+        {
+          "line": 1245,
+          "symbol": "empty",
+          "kind": "named_function"
+        },
+        {
+          "line": 1246,
+          "symbol": "placed",
+          "kind": "named_function"
+        },
+        {
+          "line": 1294,
+          "symbol": "parse_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 1411,
+          "symbol": "have_all_tables",
+          "kind": "named_function"
+        },
+        {
+          "line": 1424,
+          "symbol": "field_at",
+          "kind": "named_function"
+        },
+        {
+          "line": 1437,
+          "symbol": "peek4",
+          "kind": "named_function"
+        },
+        {
+          "line": 1448,
+          "symbol": "read_field",
+          "kind": "named_function"
+        },
+        {
+          "line": 1474,
+          "symbol": "encode",
+          "kind": "named_function"
+        },
+        {
+          "line": 1481,
+          "symbol": "default_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 1487,
+          "symbol": "write_field",
+          "kind": "named_function"
+        },
+        {
+          "line": 1534,
+          "symbol": "hash_key",
+          "kind": "named_function"
+        },
+        {
+          "line": 1603,
+          "symbol": "add_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 1615,
+          "symbol": "part",
+          "kind": "named_function"
+        },
+        {
+          "line": 1619,
+          "symbol": "read_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 1792,
+          "symbol": "attachments",
+          "kind": "named_function"
+        },
+        {
+          "line": 1929,
+          "symbol": "damage_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 1947,
+          "symbol": "status_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 1995,
+          "symbol": "resolve_gun",
+          "kind": "named_function"
+        },
+        {
+          "line": 1996,
+          "symbol": "record",
+          "kind": "named_function"
+        },
+        {
+          "line": 2006,
+          "symbol": "kept",
+          "kind": "named_function"
+        },
+        {
+          "line": 2017,
+          "symbol": "source",
+          "kind": "named_function"
+        },
+        {
+          "line": 2109,
+          "symbol": "alias_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 2125,
+          "symbol": "projectile_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 2126,
+          "symbol": "proj",
+          "kind": "named_function"
+        },
+        {
+          "line": 2149,
+          "symbol": "explosion_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 2302,
+          "symbol": "cf",
+          "kind": "named_function"
+        },
+        {
+          "line": 2362,
+          "symbol": "item_section",
+          "kind": "named_function"
+        },
+        {
+          "line": 2369,
+          "symbol": "stock",
+          "kind": "named_function"
+        },
+        {
+          "line": 2373,
+          "symbol": "get",
+          "kind": "named_function"
+        },
+        {
+          "line": 2378,
+          "symbol": "base",
+          "kind": "named_function"
+        },
+        {
+          "line": 2383,
+          "symbol": "row",
+          "kind": "named_function"
+        },
+        {
+          "line": 2426,
+          "symbol": "hf",
+          "kind": "named_function"
+        },
+        {
+          "line": 2427,
+          "symbol": "hb",
+          "kind": "named_function"
+        },
+        {
+          "line": 2441,
+          "symbol": "span",
+          "kind": "named_function"
+        },
+        {
+          "line": 2445,
+          "symbol": "cool",
+          "kind": "named_function"
+        },
+        {
+          "line": 2457,
+          "symbol": "wind",
+          "kind": "named_function"
+        },
+        {
+          "line": 2471,
+          "symbol": "rnd",
+          "kind": "named_function"
+        },
+        {
+          "line": 2550,
+          "symbol": "w",
+          "kind": "named_function"
+        },
+        {
+          "line": 2579,
+          "symbol": "id_hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 2636,
+          "symbol": "pretty",
+          "kind": "named_function"
+        },
+        {
+          "line": 2649,
+          "symbol": "MOD.vehicles",
+          "kind": "module_table"
+        },
+        {
+          "line": 2650,
+          "symbol": "MOD.vehicles.collect",
+          "kind": "named_function"
+        },
+        {
+          "line": 2662,
+          "symbol": "MOD.vehicles.apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 2674,
+          "symbol": "build_stratagems",
+          "kind": "named_function"
+        },
+        {
+          "line": 2681,
+          "symbol": "drone_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 2684,
+          "symbol": "entity",
+          "kind": "named_function"
+        },
+        {
+          "line": 2718,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 2777,
+          "symbol": "hex8",
+          "kind": "named_function"
+        },
+        {
+          "line": 2844,
+          "symbol": "follow",
+          "kind": "named_function"
+        },
+        {
+          "line": 2894,
+          "symbol": "unit_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 2895,
+          "symbol": "unit",
+          "kind": "named_function"
+        },
+        {
+          "line": 2922,
+          "symbol": "parts",
+          "kind": "named_function"
+        },
+        {
+          "line": 2980,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 3035,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 3039,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 3060,
+          "symbol": "fuel",
+          "kind": "named_function"
+        },
+        {
+          "line": 3096,
+          "symbol": "w",
+          "kind": "named_function"
+        },
+        {
+          "line": 3106,
+          "symbol": "hurt",
+          "kind": "named_function"
+        },
+        {
+          "line": 3158,
+          "symbol": "at",
+          "kind": "named_function"
+        },
+        {
+          "line": 3162,
+          "symbol": "r",
+          "kind": "named_function"
+        },
+        {
+          "line": 3215,
+          "symbol": "resolve_stratagem",
+          "kind": "named_function"
+        },
+        {
+          "line": 3233,
+          "symbol": "b",
+          "kind": "named_function"
+        },
+        {
+          "line": 3248,
+          "symbol": "e",
+          "kind": "named_function"
+        },
+        {
+          "line": 3263,
+          "symbol": "b",
+          "kind": "named_function"
+        },
+        {
+          "line": 3337,
+          "symbol": "resolve_throwable",
+          "kind": "named_function"
+        },
+        {
+          "line": 3338,
+          "symbol": "record",
+          "kind": "named_function"
+        },
+        {
+          "line": 3342,
+          "symbol": "damage",
+          "kind": "named_function"
+        },
+        {
+          "line": 3363,
+          "symbol": "explosion",
+          "kind": "named_function"
+        },
+        {
+          "line": 3487,
+          "symbol": "resolve",
+          "kind": "named_function"
+        },
+        {
+          "line": 3528,
+          "symbol": "prow_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 3585,
+          "symbol": "swap",
+          "kind": "named_function"
+        },
+        {
+          "line": 3682,
+          "symbol": "resolve_some",
+          "kind": "named_function"
+        },
+        {
+          "line": 3712,
+          "symbol": "shared_with",
+          "kind": "named_function"
+        },
+        {
+          "line": 3723,
+          "symbol": "as_time",
+          "kind": "named_function"
+        },
+        {
+          "line": 3729,
+          "symbol": "row_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 3782,
+          "symbol": "translate",
+          "kind": "named_function"
+        },
+        {
+          "line": 3809,
+          "symbol": "settings.tr",
+          "kind": "named_function"
+        },
+        {
+          "line": 3835,
+          "symbol": "settings.unlock_any",
+          "kind": "named_function"
+        },
+        {
+          "line": 3839,
+          "symbol": "settings.unlock_all",
+          "kind": "named_function"
+        },
+        {
+          "line": 3843,
+          "symbol": "config_path",
+          "kind": "named_function"
+        },
+        {
+          "line": 3848,
+          "symbol": "number_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 3853,
+          "symbol": "settings.set_percent",
+          "kind": "named_function"
+        },
+        {
+          "line": 3860,
+          "symbol": "save_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 3870,
+          "symbol": "onoff",
+          "kind": "named_function"
+        },
+        {
+          "line": 3891,
+          "symbol": "load_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 3953,
+          "symbol": "mark_config_dirty",
+          "kind": "named_function"
+        },
+        {
+          "line": 3956,
+          "symbol": "set_override",
+          "kind": "named_function"
+        },
+        {
+          "line": 3972,
+          "symbol": "unless_default",
+          "kind": "named_function"
+        },
+        {
+          "line": 3979,
+          "symbol": "MOD.times_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 3986,
+          "symbol": "MOD.keep_times",
+          "kind": "named_function"
+        },
+        {
+          "line": 4000,
+          "symbol": "MOD.spin_rows",
+          "kind": "named_function"
+        },
+        {
+          "line": 4016,
+          "symbol": "MOD.parts_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 4027,
+          "symbol": "state.vanilla",
+          "kind": "named_function"
+        },
+        {
+          "line": 4038,
+          "symbol": "MOD.queue_grenade",
+          "kind": "named_function"
+        },
+        {
+          "line": 4054,
+          "symbol": "MOD.clear_grenade_pending",
+          "kind": "named_function"
+        },
+        {
+          "line": 4061,
+          "symbol": "apply_config",
+          "kind": "named_function"
+        },
+        {
+          "line": 4123,
+          "symbol": "become_ready",
+          "kind": "named_function"
+        },
+        {
+          "line": 4133,
+          "symbol": "state.build_some",
+          "kind": "named_function"
+        },
+        {
+          "line": 4153,
+          "symbol": "MOD.snapshot_defaults",
+          "kind": "named_function"
+        },
+        {
+          "line": 4167,
+          "symbol": "prepare",
+          "kind": "named_function"
+        },
+        {
+          "line": 4197,
+          "symbol": "searching",
+          "kind": "named_function"
+        },
+        {
+          "line": 4199,
+          "symbol": "wants",
+          "kind": "named_function"
+        },
+        {
+          "line": 4203,
+          "symbol": "handle_table",
+          "kind": "named_function"
+        },
+        {
+          "line": 4243,
+          "symbol": "after_pass",
+          "kind": "named_function"
+        },
+        {
+          "line": 4250,
+          "symbol": "tables_intact",
+          "kind": "named_function"
+        },
+        {
+          "line": 4262,
+          "symbol": "rescan",
+          "kind": "named_function"
+        },
+        {
+          "line": 4277,
+          "symbol": "build_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 4318,
+          "symbol": "focused_window",
+          "kind": "named_function"
+        },
+        {
+          "line": 4326,
+          "symbol": "settings.wide",
+          "kind": "named_function"
+        },
+        {
+          "line": 4335,
+          "symbol": "settings.open",
+          "kind": "named_function"
+        },
+        {
+          "line": 4343,
+          "symbol": "settings.copy",
+          "kind": "named_function"
+        },
+        {
+          "line": 4365,
+          "symbol": "key_down",
+          "kind": "named_function"
+        },
+        {
+          "line": 4381,
+          "symbol": "utf8_char",
+          "kind": "named_function"
+        },
+        {
+          "line": 4414,
+          "symbol": "MOD.notify",
+          "kind": "named_function"
+        },
+        {
+          "line": 4421,
+          "symbol": "weapons_in",
+          "kind": "named_function"
+        },
+        {
+          "line": 4444,
+          "symbol": "modified",
+          "kind": "named_function"
+        },
+        {
+          "line": 4456,
+          "symbol": "resource_hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 4466,
+          "symbol": "read_font_ids",
+          "kind": "named_function"
+        },
+        {
+          "line": 4486,
+          "symbol": "loaded",
+          "kind": "named_function"
+        },
+        {
+          "line": 4500,
+          "symbol": "choose_font",
+          "kind": "named_function"
+        },
+        {
+          "line": 4502,
+          "symbol": "bind",
+          "kind": "named_function"
+        },
+        {
+          "line": 4542,
+          "symbol": "clear_gui",
+          "kind": "named_function"
+        },
+        {
+          "line": 4551,
+          "symbol": "fmt",
+          "kind": "named_function"
+        },
+        {
+          "line": 4560,
+          "symbol": "step_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 4569,
+          "symbol": "select_weapon",
+          "kind": "named_function"
+        },
+        {
+          "line": 4586,
+          "symbol": "change",
+          "kind": "named_function"
+        },
+        {
+          "line": 4669,
+          "symbol": "finish_value",
+          "kind": "named_function"
+        },
+        {
+          "line": 4698,
+          "symbol": "reset_row",
+          "kind": "named_function"
+        },
+        {
+          "line": 4709,
+          "symbol": "reset_weapon",
+          "kind": "named_function"
+        },
+        {
+          "line": 4713,
+          "symbol": "reset_all",
+          "kind": "named_function"
+        },
+        {
+          "line": 4730,
+          "symbol": "settings.set_changes",
+          "kind": "named_function"
+        },
+        {
+          "line": 4771,
+          "symbol": "say",
+          "kind": "named_function"
+        },
+        {
+          "line": 4776,
+          "symbol": "preset_file",
+          "kind": "named_function"
+        },
+        {
+          "line": 4781,
+          "symbol": "full_preset_file",
+          "kind": "named_function"
+        },
+        {
+          "line": 4783,
+          "symbol": "write_lines",
+          "kind": "named_function"
+        },
+        {
+          "line": 4790,
+          "symbol": "read_lines",
+          "kind": "named_function"
+        },
+        {
+          "line": 4803,
+          "symbol": "named",
+          "kind": "named_function"
+        },
+        {
+          "line": 4808,
+          "symbol": "save_weapon_presets",
+          "kind": "named_function"
+        },
+        {
+          "line": 4830,
+          "symbol": "save_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 4850,
+          "symbol": "load_presets",
+          "kind": "named_function"
+        },
+        {
+          "line": 4897,
+          "symbol": "weapon_changes",
+          "kind": "named_function"
+        },
+        {
+          "line": 4915,
+          "symbol": "weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 4919,
+          "symbol": "save_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 4929,
+          "symbol": "load_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 4972,
+          "symbol": "clear_weapon_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 4981,
+          "symbol": "current_values",
+          "kind": "named_function"
+        },
+        {
+          "line": 4988,
+          "symbol": "full_order",
+          "kind": "named_function"
+        },
+        {
+          "line": 4995,
+          "symbol": "chosen",
+          "kind": "named_function"
+        },
+        {
+          "line": 5000,
+          "symbol": "show",
+          "kind": "named_function"
+        },
+        {
+          "line": 5008,
+          "symbol": "start_rename",
+          "kind": "named_function"
+        },
+        {
+          "line": 5014,
+          "symbol": "finish_rename",
+          "kind": "named_function"
+        },
+        {
+          "line": 5027,
+          "symbol": "type_char",
+          "kind": "named_function"
+        },
+        {
+          "line": 5041,
+          "symbol": "new_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 5052,
+          "symbol": "save_full_preset_now",
+          "kind": "named_function"
+        },
+        {
+          "line": 5061,
+          "symbol": "load_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 5083,
+          "symbol": "delete_full_preset",
+          "kind": "named_function"
+        },
+        {
+          "line": 5094,
+          "symbol": "confirm",
+          "kind": "named_function"
+        },
+        {
+          "line": 5118,
+          "symbol": "draw",
+          "kind": "named_function"
+        },
+        {
+          "line": 5127,
+          "symbol": "color",
+          "kind": "named_function"
+        },
+        {
+          "line": 5128,
+          "symbol": "vx",
+          "kind": "named_function"
+        },
+        {
+          "line": 5139,
+          "symbol": "rect",
+          "kind": "named_function"
+        },
+        {
+          "line": 5144,
+          "symbol": "measure_text",
+          "kind": "named_function"
+        },
+        {
+          "line": 5164,
+          "symbol": "width",
+          "kind": "named_function"
+        },
+        {
+          "line": 5165,
+          "symbol": "text",
+          "kind": "named_function"
+        },
+        {
+          "line": 5178,
+          "symbol": "outline",
+          "kind": "named_function"
+        },
+        {
+          "line": 5182,
+          "symbol": "region",
+          "kind": "named_function"
+        },
+        {
+          "line": 5186,
+          "symbol": "button",
+          "kind": "named_function"
+        },
+        {
+          "line": 5224,
+          "symbol": "list_bar",
+          "kind": "named_function"
+        },
+        {
+          "line": 5365,
+          "symbol": "choice",
+          "kind": "named_function"
+        },
+        {
+          "line": 5373,
+          "symbol": "onoff",
+          "kind": "named_function"
+        },
+        {
+          "line": 5383,
+          "symbol": "percent",
+          "kind": "named_function"
+        },
+        {
+          "line": 5648,
+          "symbol": "hit",
+          "kind": "named_function"
+        },
+        {
+          "line": 5659,
+          "symbol": "click",
+          "kind": "named_function"
+        },
+        {
+          "line": 5751,
+          "symbol": "pressed",
+          "kind": "named_function"
+        },
+        {
+          "line": 5760,
+          "symbol": "keyboard",
+          "kind": "named_function"
+        },
+        {
+          "line": 5898,
+          "symbol": "ui.scroll_press",
+          "kind": "named_function"
+        },
+        {
+          "line": 5907,
+          "symbol": "ui.scroll_drag",
+          "kind": "named_function"
+        },
+        {
+          "line": 5915,
+          "symbol": "ui.wheel_scroll",
+          "kind": "named_function"
+        },
+        {
+          "line": 5924,
+          "symbol": "mouse",
+          "kind": "named_function"
+        },
+        {
+          "line": 5963,
+          "symbol": "window_fn",
+          "kind": "named_function"
+        },
+        {
+          "line": 5968,
+          "symbol": "engine_cursor_shown",
+          "kind": "named_function"
+        },
+        {
+          "line": 5976,
+          "symbol": "take_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 6005,
+          "symbol": "keep_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 6016,
+          "symbol": "release_cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 6037,
+          "symbol": "cursor.registered",
+          "kind": "named_function"
+        },
+        {
+          "line": 6052,
+          "symbol": "cursor.take_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 6091,
+          "symbol": "cursor.give_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 6126,
+          "symbol": "cursor.key_filter",
+          "kind": "named_function"
+        },
+        {
+          "line": 6179,
+          "symbol": "cursor.block_keys",
+          "kind": "named_function"
+        },
+        {
+          "line": 6211,
+          "symbol": "cursor.wheel",
+          "kind": "named_function"
+        },
+        {
+          "line": 6223,
+          "symbol": "cursor.hold_input",
+          "kind": "named_function"
+        },
+        {
+          "line": 6243,
+          "symbol": "same_worlds",
+          "kind": "named_function"
+        },
+        {
+          "line": 6249,
+          "symbol": "panel_frame",
+          "kind": "named_function"
+        },
+        {
+          "line": 6347,
+          "symbol": "open_panel",
+          "kind": "named_function"
+        },
+        {
+          "line": 6408,
+          "symbol": "packages.unhex",
+          "kind": "named_function"
+        },
+        {
+          "line": 6409,
+          "symbol": "packages.u64",
+          "kind": "named_function"
+        },
+        {
+          "line": 6416,
+          "symbol": "packages.package_map",
+          "kind": "named_function"
+        },
+        {
+          "line": 6425,
+          "symbol": "packages.package_loader",
+          "kind": "named_function"
+        },
+        {
+          "line": 6447,
+          "symbol": "packages.require_package",
+          "kind": "named_function"
+        },
+        {
+          "line": 6484,
+          "symbol": "packages.resident",
+          "kind": "named_function"
+        },
+        {
+          "line": 6486,
+          "symbol": "bytes",
+          "kind": "named_function"
+        },
+        {
+          "line": 6491,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 6554,
+          "symbol": "unhex",
+          "kind": "named_function"
+        },
+        {
+          "line": 6555,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 6560,
+          "symbol": "ptr",
+          "kind": "named_function"
+        },
+        {
+          "line": 6567,
+          "symbol": "f32",
+          "kind": "named_function"
+        },
+        {
+          "line": 6573,
+          "symbol": "hex64",
+          "kind": "named_function"
+        },
+        {
+          "line": 6587,
+          "symbol": "M.new",
+          "kind": "named_function"
+        },
+        {
+          "line": 6590,
+          "symbol": "read",
+          "kind": "named_function"
+        },
+        {
+          "line": 6595,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 6596,
+          "symbol": "integer",
+          "kind": "named_function"
+        },
+        {
+          "line": 6597,
+          "symbol": "hash_index",
+          "kind": "named_function"
+        },
+        {
+          "line": 6616,
+          "symbol": "descriptor",
+          "kind": "named_function"
+        },
+        {
+          "line": 6626,
+          "symbol": "pose",
+          "kind": "named_function"
+        },
+        {
+          "line": 6655,
+          "symbol": "fire_data",
+          "kind": "named_function"
+        },
+        {
+          "line": 6699,
+          "symbol": "service.prove",
+          "kind": "named_function"
+        },
+        {
+          "line": 6708,
+          "symbol": "service.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 6872,
+          "symbol": "packages.swap_assets",
+          "kind": "named_function"
+        },
+        {
+          "line": 6902,
+          "symbol": "at32",
+          "kind": "named_function"
+        },
+        {
+          "line": 6906,
+          "symbol": "ptr",
+          "kind": "named_function"
+        },
+        {
+          "line": 6910,
+          "symbol": "put32",
+          "kind": "named_function"
+        },
+        {
+          "line": 6912,
+          "symbol": "target",
+          "kind": "named_function"
+        },
+        {
+          "line": 6921,
+          "symbol": "U.anchors",
+          "kind": "named_function"
+        },
+        {
+          "line": 6942,
+          "symbol": "registry",
+          "kind": "named_function"
+        },
+        {
+          "line": 6956,
+          "symbol": "row_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 6975,
+          "symbol": "class_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 6991,
+          "symbol": "apply",
+          "kind": "named_function"
+        },
+        {
+          "line": 7003,
+          "symbol": "U.writes",
+          "kind": "named_function"
+        },
+        {
+          "line": 7069,
+          "symbol": "set",
+          "kind": "named_function"
+        },
+        {
+          "line": 7077,
+          "symbol": "U.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 7131,
+          "symbol": "MOD.solo",
+          "kind": "named_function"
+        },
+        {
+          "line": 7132,
+          "symbol": "MOD.same",
+          "kind": "named_function"
+        },
+        {
+          "line": 7136,
+          "symbol": "A.players",
+          "kind": "named_function"
+        },
+        {
+          "line": 7158,
+          "symbol": "changed",
+          "kind": "named_function"
+        },
+        {
+          "line": 7167,
+          "symbol": "A.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 7209,
+          "symbol": "pointer",
+          "kind": "named_function"
+        },
+        {
+          "line": 7216,
+          "symbol": "game",
+          "kind": "named_function"
+        },
+        {
+          "line": 7232,
+          "symbol": "L.refresh",
+          "kind": "named_function"
+        },
+        {
+          "line": 7245,
+          "symbol": "L.capacity",
+          "kind": "named_function"
+        },
+        {
+          "line": 7250,
+          "symbol": "L.top_up",
+          "kind": "named_function"
+        },
+        {
+          "line": 7260,
+          "symbol": "L.rows_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 7284,
+          "symbol": "L.looks",
+          "kind": "named_function"
+        },
+        {
+          "line": 7295,
+          "symbol": "L.manager",
+          "kind": "named_function"
+        },
+        {
+          "line": 7306,
+          "symbol": "raw",
+          "kind": "named_function"
+        },
+        {
+          "line": 7334,
+          "symbol": "L.step",
+          "kind": "named_function"
+        },
+        {
+          "line": 7396,
+          "symbol": "tick",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/vehicles.lua",
+      "lines": 370,
+      "declarations": [
+        {
+          "line": 103,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 104,
+          "symbol": "u64",
+          "kind": "named_function"
+        },
+        {
+          "line": 106,
+          "symbol": "read_at",
+          "kind": "named_function"
+        },
+        {
+          "line": 116,
+          "symbol": "lz4",
+          "kind": "named_function"
+        },
+        {
+          "line": 142,
+          "symbol": "dsar",
+          "kind": "named_function"
+        },
+        {
+          "line": 155,
+          "symbol": "chunk",
+          "kind": "named_function"
+        },
+        {
+          "line": 166,
+          "symbol": "slim",
+          "kind": "named_function"
+        },
+        {
+          "line": 187,
+          "symbol": "Slim:read",
+          "kind": "named_function"
+        },
+        {
+          "line": 214,
+          "symbol": "Plain:read",
+          "kind": "named_function"
+        },
+        {
+          "line": 216,
+          "symbol": "open_archives",
+          "kind": "named_function"
+        },
+        {
+          "line": 223,
+          "symbol": "find",
+          "kind": "named_function"
+        },
+        {
+          "line": 241,
+          "symbol": "M.load",
+          "kind": "named_function"
+        },
+        {
+          "line": 272,
+          "symbol": "M.load_strings",
+          "kind": "named_function"
+        },
+        {
+          "line": 296,
+          "symbol": "M.rewrite_strings",
+          "kind": "named_function"
+        },
+        {
+          "line": 315,
+          "symbol": "u64_hex",
+          "kind": "named_function"
+        },
+        {
+          "line": 319,
+          "symbol": "M.patch",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/host.lua",
+      "lines": 575,
+      "declarations": [
+        {
+          "line": 17,
+          "symbol": "clock",
+          "kind": "named_function"
+        },
+        {
+          "line": 19,
+          "symbol": "log",
+          "kind": "named_function"
+        },
+        {
+          "line": 33,
+          "symbol": "centred",
+          "kind": "named_function"
+        },
+        {
+          "line": 38,
+          "symbol": "screen",
+          "kind": "named_function"
+        },
+        {
+          "line": 50,
+          "symbol": "fatal",
+          "kind": "named_function"
+        },
+        {
+          "line": 59,
+          "symbol": "saved_place",
+          "kind": "named_function"
+        },
+        {
+          "line": 67,
+          "symbol": "main",
+          "kind": "named_function"
+        },
+        {
+          "line": 116,
+          "symbol": "update",
+          "kind": "named_function"
+        },
+        {
+          "line": 128,
+          "symbol": "tr",
+          "kind": "named_function"
+        },
+        {
+          "line": 134,
+          "symbol": "layout",
+          "kind": "named_function"
+        },
+        {
+          "line": 165,
+          "symbol": "installed_count",
+          "kind": "named_function"
+        },
+        {
+          "line": 171,
+          "symbol": "status",
+          "kind": "named_function"
+        },
+        {
+          "line": 183,
+          "symbol": "paint_bar",
+          "kind": "named_function"
+        },
+        {
+          "line": 190,
+          "symbol": "toward_back",
+          "kind": "named_function"
+        },
+        {
+          "line": 295,
+          "symbol": "paint",
+          "kind": "named_function"
+        },
+        {
+          "line": 307,
+          "symbol": "say",
+          "kind": "named_function"
+        },
+        {
+          "line": 308,
+          "symbol": "start_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 314,
+          "symbol": "close_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 325,
+          "symbol": "busy",
+          "kind": "named_function"
+        },
+        {
+          "line": 332,
+          "symbol": "install",
+          "kind": "named_function"
+        },
+        {
+          "line": 407,
+          "symbol": "restore",
+          "kind": "named_function"
+        },
+        {
+          "line": 440,
+          "symbol": "update_program",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/hostdata.lua",
+      "lines": 467,
+      "declarations": [
+        {
+          "line": 19,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 20,
+          "symbol": "addr",
+          "kind": "named_function"
+        },
+        {
+          "line": 45,
+          "symbol": "read",
+          "kind": "named_function"
+        },
+        {
+          "line": 53,
+          "symbol": "place",
+          "kind": "named_function"
+        },
+        {
+          "line": 66,
+          "symbol": "open_base",
+          "kind": "named_function"
+        },
+        {
+          "line": 75,
+          "symbol": "M.load",
+          "kind": "named_function"
+        },
+        {
+          "line": 97,
+          "symbol": "M.relocate",
+          "kind": "named_function"
+        },
+        {
+          "line": 144,
+          "symbol": "changes",
+          "kind": "named_function"
+        },
+        {
+          "line": 166,
+          "symbol": "M.diff",
+          "kind": "named_function"
+        },
+        {
+          "line": 185,
+          "symbol": "append_mods",
+          "kind": "named_function"
+        },
+        {
+          "line": 204,
+          "symbol": "cap_descriptions",
+          "kind": "named_function"
+        },
+        {
+          "line": 237,
+          "symbol": "M.armor_passives",
+          "kind": "named_function"
+        },
+        {
+          "line": 240,
+          "symbol": "change_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 356,
+          "symbol": "M.codes",
+          "kind": "named_function"
+        },
+        {
+          "line": 440,
+          "symbol": "M.build",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/engine_shim.lua",
+      "lines": 555,
+      "declarations": [
+        {
+          "line": 74,
+          "symbol": "wide",
+          "kind": "named_function"
+        },
+        {
+          "line": 82,
+          "symbol": "M.message_box",
+          "kind": "named_function"
+        },
+        {
+          "line": 96,
+          "symbol": "now_ms",
+          "kind": "named_function"
+        },
+        {
+          "line": 98,
+          "symbol": "utf8_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 111,
+          "symbol": "M.push_typed",
+          "kind": "named_function"
+        },
+        {
+          "line": 127,
+          "symbol": "M.take_typed",
+          "kind": "named_function"
+        },
+        {
+          "line": 141,
+          "symbol": "client_for",
+          "kind": "named_function"
+        },
+        {
+          "line": 149,
+          "symbol": "screen_work",
+          "kind": "named_function"
+        },
+        {
+          "line": 153,
+          "symbol": "handle",
+          "kind": "named_function"
+        },
+        {
+          "line": 156,
+          "symbol": "back_buffer",
+          "kind": "named_function"
+        },
+        {
+          "line": 172,
+          "symbol": "fit",
+          "kind": "named_function"
+        },
+        {
+          "line": 189,
+          "symbol": "M.open",
+          "kind": "named_function"
+        },
+        {
+          "line": 244,
+          "symbol": "M.pump",
+          "kind": "named_function"
+        },
+        {
+          "line": 269,
+          "symbol": "M.sleep",
+          "kind": "named_function"
+        },
+        {
+          "line": 270,
+          "symbol": "M.set_title",
+          "kind": "named_function"
+        },
+        {
+          "line": 271,
+          "symbol": "M.focused",
+          "kind": "named_function"
+        },
+        {
+          "line": 275,
+          "symbol": "M.cursor",
+          "kind": "named_function"
+        },
+        {
+          "line": 281,
+          "symbol": "M.key_down",
+          "kind": "named_function"
+        },
+        {
+          "line": 288,
+          "symbol": "font_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 301,
+          "symbol": "M.text_width",
+          "kind": "named_function"
+        },
+        {
+          "line": 310,
+          "symbol": "M.fill",
+          "kind": "named_function"
+        },
+        {
+          "line": 342,
+          "symbol": "M.text",
+          "kind": "named_function"
+        },
+        {
+          "line": 350,
+          "symbol": "M.flush",
+          "kind": "named_function"
+        },
+        {
+          "line": 355,
+          "symbol": "M.icon_size",
+          "kind": "named_function"
+        },
+        {
+          "line": 361,
+          "symbol": "u16",
+          "kind": "named_function"
+        },
+        {
+          "line": 362,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 403,
+          "symbol": "M.icon",
+          "kind": "named_function"
+        },
+        {
+          "line": 435,
+          "symbol": "M.save_bmp",
+          "kind": "named_function"
+        },
+        {
+          "line": 439,
+          "symbol": "put",
+          "kind": "named_function"
+        },
+        {
+          "line": 448,
+          "symbol": "M.present",
+          "kind": "named_function"
+        },
+        {
+          "line": 461,
+          "symbol": "vector",
+          "kind": "named_function"
+        },
+        {
+          "line": 471,
+          "symbol": "add",
+          "kind": "named_function"
+        },
+        {
+          "line": 476,
+          "symbol": "M.engine",
+          "kind": "named_function"
+        },
+        {
+          "line": 533,
+          "symbol": "M.paint_guis",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/gamedata.lua",
+      "lines": 170,
+      "declarations": [
+        {
+          "line": 29,
+          "symbol": "unhex",
+          "kind": "named_function"
+        },
+        {
+          "line": 44,
+          "symbol": "M.alloc",
+          "kind": "named_function"
+        },
+        {
+          "line": 49,
+          "symbol": "M.free",
+          "kind": "named_function"
+        },
+        {
+          "line": 51,
+          "symbol": "M.read_file",
+          "kind": "named_function"
+        },
+        {
+          "line": 61,
+          "symbol": "M.open_sealed",
+          "kind": "named_function"
+        },
+        {
+          "line": 68,
+          "symbol": "M.seal",
+          "kind": "named_function"
+        },
+        {
+          "line": 75,
+          "symbol": "mix",
+          "kind": "named_function"
+        },
+        {
+          "line": 76,
+          "symbol": "unmix",
+          "kind": "named_function"
+        },
+        {
+          "line": 80,
+          "symbol": "forward",
+          "kind": "named_function"
+        },
+        {
+          "line": 88,
+          "symbol": "tail_word",
+          "kind": "named_function"
+        },
+        {
+          "line": 93,
+          "symbol": "M.murmur64",
+          "kind": "named_function"
+        },
+        {
+          "line": 102,
+          "symbol": "before_final",
+          "kind": "named_function"
+        },
+        {
+          "line": 109,
+          "symbol": "M.hex64",
+          "kind": "named_function"
+        },
+        {
+          "line": 110,
+          "symbol": "le64",
+          "kind": "named_function"
+        },
+        {
+          "line": 119,
+          "symbol": "u32",
+          "kind": "named_function"
+        },
+        {
+          "line": 122,
+          "symbol": "M.headers",
+          "kind": "named_function"
+        },
+        {
+          "line": 139,
+          "symbol": "M.pristine",
+          "kind": "named_function"
+        },
+        {
+          "line": 148,
+          "symbol": "M.clear_correction",
+          "kind": "named_function"
+        },
+        {
+          "line": 160,
+          "symbol": "M.correct_tail",
+          "kind": "named_function"
+        },
+        {
+          "line": 167,
+          "symbol": "M.game_dll_has",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/install.lua",
+      "lines": 376,
+      "declarations": [
+        {
+          "line": 38,
+          "symbol": "env",
+          "kind": "named_function"
+        },
+        {
+          "line": 44,
+          "symbol": "exists",
+          "kind": "named_function"
+        },
+        {
+          "line": 47,
+          "symbol": "mkdirs",
+          "kind": "named_function"
+        },
+        {
+          "line": 57,
+          "symbol": "read",
+          "kind": "named_function"
+        },
+        {
+          "line": 65,
+          "symbol": "write",
+          "kind": "named_function"
+        },
+        {
+          "line": 75,
+          "symbol": "hash_of",
+          "kind": "named_function"
+        },
+        {
+          "line": 78,
+          "symbol": "M.list_files",
+          "kind": "named_function"
+        },
+        {
+          "line": 94,
+          "symbol": "M.migrate",
+          "kind": "named_function"
+        },
+        {
+          "line": 100,
+          "symbol": "copy",
+          "kind": "named_function"
+        },
+        {
+          "line": 125,
+          "symbol": "game_at",
+          "kind": "named_function"
+        },
+        {
+          "line": 134,
+          "symbol": "M.find_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 158,
+          "symbol": "M.pick_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 170,
+          "symbol": "M.remember_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 175,
+          "symbol": "game_processes",
+          "kind": "named_function"
+        },
+        {
+          "line": 196,
+          "symbol": "M.game_running",
+          "kind": "named_function"
+        },
+        {
+          "line": 199,
+          "symbol": "M.launch_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 204,
+          "symbol": "M.close_game",
+          "kind": "named_function"
+        },
+        {
+          "line": 215,
+          "symbol": "load_list",
+          "kind": "named_function"
+        },
+        {
+          "line": 224,
+          "symbol": "save_list",
+          "kind": "named_function"
+        },
+        {
+          "line": 237,
+          "symbol": "M.originals",
+          "kind": "named_function"
+        },
+        {
+          "line": 261,
+          "symbol": "M.write_files",
+          "kind": "named_function"
+        },
+        {
+          "line": 332,
+          "symbol": "M.patch_installed",
+          "kind": "named_function"
+        },
+        {
+          "line": 340,
+          "symbol": "M.write_patch",
+          "kind": "named_function"
+        },
+        {
+          "line": 365,
+          "symbol": "M.installed",
+          "kind": "named_function"
+        }
+      ]
+    },
+    {
+      "path": "offline/update.lua",
+      "lines": 192,
+      "declarations": [
+        {
+          "line": 41,
+          "symbol": "wide",
+          "kind": "named_function"
+        },
+        {
+          "line": 49,
+          "symbol": "narrow",
+          "kind": "named_function"
+        },
+        {
+          "line": 55,
+          "symbol": "exists",
+          "kind": "named_function"
+        },
+        {
+          "line": 62,
+          "symbol": "parts",
+          "kind": "named_function"
+        },
+        {
+          "line": 68,
+          "symbol": "M.newer",
+          "kind": "named_function"
+        },
+        {
+          "line": 80,
+          "symbol": "M.parse",
+          "kind": "named_function"
+        },
+        {
+          "line": 99,
+          "symbol": "M.build",
+          "kind": "named_function"
+        },
+        {
+          "line": 110,
+          "symbol": "M.fetch",
+          "kind": "named_function"
+        },
+        {
+          "line": 117,
+          "symbol": "M.poll",
+          "kind": "named_function"
+        },
+        {
+          "line": 128,
+          "symbol": "M.check",
+          "kind": "named_function"
+        },
+        {
+          "line": 134,
+          "symbol": "M.check_poll",
+          "kind": "named_function"
+        },
+        {
+          "line": 158,
+          "symbol": "M.install",
+          "kind": "named_function"
+        },
+        {
+          "line": 170,
+          "symbol": "M.note",
+          "kind": "named_function"
+        },
+        {
+          "line": 176,
+          "symbol": "M.launch",
+          "kind": "named_function"
+        },
+        {
+          "line": 183,
+          "symbol": "M.cleanup",
+          "kind": "named_function"
+        }
+      ]
+    }
+  ]
+}

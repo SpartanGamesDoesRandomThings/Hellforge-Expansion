@@ -1,4 +1,5 @@
 #include "diver_workspace.h"
+#include "shodan_aliases.h"
 static bool containsQuery(const char* text,const std::string& query){
     if(query.empty())return true;
     if(!text)return false;
@@ -19,10 +20,11 @@ static bool matchesField(const Field& f,const std::string& query){
 }
 
 static bool matchesItemWords(const std::vector<std::string>& words,const char* name,
-                             const char* workspace,const std::string& group,const std::string& id){
+                             const char* workspace,const std::string& group,const std::string& id,const char* metadata=""){
     return std::all_of(words.begin(),words.end(),[&](const auto& word){
         return containsQuery(name,word)||containsQuery(workspace,word)||
-               containsQuery(group.c_str(),word)||containsQuery(id.c_str(),word);
+               containsQuery(group.c_str(),word)||containsQuery(id.c_str(),word)||
+               containsQuery(shodan_aliases::forObject(id),word)||containsQuery(metadata,word);
     });
 }
 static bool matchesGlobalField(const Field& field,const std::vector<std::string>& words){

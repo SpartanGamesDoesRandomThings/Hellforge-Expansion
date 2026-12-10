@@ -40,11 +40,82 @@ static void stockOptions(const catalog::Row& r,Field& f){
 #include "mod_content.inc"
 #include "spray_profiles.h"
 #include "booster_names.inc"
+#include "shodan_metadata.h"
+#include "shodan_record_controls.h"
+#include "shodan_weapon_options.h"
+// Source options use the existing HFE SDK ownership layer, not external memory writes.
+static bool shodanRead(const char* component,uint64_t ref,unsigned offset,unsigned type,double& base){
+    const auto key=shodan_weapon_options::field(component,offset,type);HfLiveValue v{};
+    if(!api->get_live(owner,ref,&key,&v)||v.base.type!=type||v.now.type!=type||
+       !std::isfinite(v.base.number)||!std::isfinite(v.now.number))return false;
+    base=v.base.number;return true;
+}
+static int shodanCompound(const catalog::Row& row,HfLiveValue& out,const double* change,bool reset){
+    using namespace shodan_weapon_options;
+    const bool holster=row.choice=="shodan_holster";
+    const char* c=row.component.c_str();uint32_t stride=0;
+    if(!api->component_record(c,row.ref,&stride)||stride!=(holster?232u:1232u))return 0;
+    struct Part{HfField field;HfLiveValue prior;};
+    std::vector<Part> parts;
+    auto get=[&](unsigned off,unsigned type){
+        Part p{field(c,off,type),{}};
+        if(!api->get_live(owner,row.ref,&p.field,&p.prior)||p.prior.now.type!=type||
+           p.prior.base.type!=type||!std::isfinite(p.prior.now.number)||!std::isfinite(p.prior.base.number))return false;
+        parts.push_back(p);return true;
+    };
+    if(holster){
+        for(unsigned off=28;off<=52;off+=4)if(!get(off,off==28?HF_TYPE_U32:HF_TYPE_F32))return 0;
+        if(parts[0].prior.base.number!=back||(parts[0].prior.now.number!=back&&parts[0].prior.now.number!=hip))return 0;
+    }else if(!get(112,HF_TYPE_U8)||!get(132,HF_TYPE_U32)||
+       !boolValue(parts[0].prior.base.number)||!boolValue(parts[0].prior.now.number)||
+       !validNoise(parts[1].prior.base.number)||!validNoise(parts[1].prior.now.number))return 0;
+    out=parts[0].prior;
+    if(!change&&!reset)return 1;
+    HfSession session{};api->session(owner,&session);
+    if(!reset&&session.role!=HF_SESSION_SOLO)return 0;
+    const double requested=reset?out.base.number:*change;
+    if(holster?(requested!=back&&requested!=hip):!boolValue(requested))return 0;
+    static std::map<std::pair<uint64_t,std::string>,double> accepted;
+    const auto id=std::make_pair(row.ref,row.choice);const auto previous=accepted.find(id);
+    auto values=[&](double target){
+        std::vector<double> v{target};
+        if(holster){for(unsigned k=1;k<parts.size();++k)v.push_back(target==hip?0:parts[k].prior.base.number);}
+        else v.push_back(noiseFor(parts[0].prior.base.number,parts[1].prior.base.number,target));
+        return v;
+    };
+    const bool release=reset||(holster&&requested==back);
+    auto wanted=values(requested);auto old=previous==accepted.end()?std::vector<double>{}:values(previous->second);
+    unsigned applied=0;
+    for(unsigned k=0;k<parts.size();++k){
+        HfValue v{parts[k].field.type,wanted[k],0};
+        if(!api->set_live(owner,row.ref,&parts[k].field,release?nullptr:&v,0)){
+            bool rollback=true;
+            while(applied){--applied;HfValue prior{parts[applied].field.type,old.empty()?0:old[applied],0};
+                if(!api->set_live(owner,row.ref,&parts[applied].field,old.empty()?nullptr:&prior,0))rollback=false;}
+            if(!rollback)api->log(owner,"SHODAN composite rollback failed: %s",row.key.c_str());
+            return 0;
+        }
+        ++applied;
+    }
+    if(release)accepted.erase(id);else accepted[id]=requested;
+    return HF_APPLIES_RESPAWN;
+}
+
 static void importStock(const std::wstring& folder){
     std::string why;
     if(!catalog::Load(folder,&nativeCatalog,&why)||nativeCatalog.build!=api->build_id()){
         stockStatus="Expansion catalog unavailable: "+(why.empty()?"game build mismatch":why);nativeCatalog={};return;
     }
+    const auto sourceRecordControls=shodan_record_controls::fill(nativeCatalog);
+    api->log(owner,"SHODAN record controls added: %u",sourceRecordControls);
+    const auto sourceWeaponControls=shodan_weapon_options::fill(nativeCatalog,
+        [](const char* component,uint64_t ref,unsigned offset){
+            return std::any_of(std::begin(builtinFields),std::end(builtinFields),[&](const auto& row){
+                return row.ref==ref&&row.offset==offset&&row.component&&!strcmp(component,row.component);
+            });
+        },shodanRead);
+    api->log(owner,"SHODAN weapon options added: %u",sourceWeaponControls);
+    shodan_metadata::enrich(nativeCatalog);
     if(!stoker_fuel::add(nativeCatalog))api->log(owner,"Stoker underbarrel fuel mapping unavailable.");
     if(spray_profiles::addStandard(nativeCatalog)!=3)api->log(owner,"Some standard spray profiles could not be mapped.");
     auto all=AllContent(api);
@@ -182,6 +253,7 @@ static bool diverRecordNumber(const catalog::Row& r,const HfField& field,double&
 }
 static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* change,bool reset){
     const bool write=change||reset;
+    if(r.choice=="shodan_holster"||r.choice=="shodan_suppressed")return shodanCompound(r,live,change,reset);
     if(r.key==spray_profiles::referenceKey && write && !reset &&
        (!change||!spray_profiles::validProfile(*change)||!r.OptionOf(*change)))return 0;
     if(r.choice=="armor"||r.choice=="second"){
@@ -240,6 +312,15 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
         if(r.offset>65535)return 0;
         HfField key{r.component.c_str(),25480438,(uint16_t)r.offset,(uint16_t)(r.type==HF_TYPE_U64?8:r.type==HF_TYPE_U8?1:r.type==HF_TYPE_U16?2:4),r.type,0};
         const int loaded=api->get_live(owner,r.ref,&key,&live);
+        if(shodan_weapon_options::isSource(r)){
+            if(!loaded||live.now.type!=r.type||live.base.type!=r.type||
+               !std::isfinite(live.now.number)||!std::isfinite(live.base.number))return 0;
+            if(r.type==HF_TYPE_U8&&r.toggle&&
+               (!shodan_weapon_options::boolValue(live.now.number)||!shodan_weapon_options::boolValue(live.base.number)||
+                (!reset&&change&&!shodan_weapon_options::boolValue(*change))))return 0;
+            if(r.key=="shodan.weapon.sniper_crosshair"&&
+               (live.base.number!=3||(!reset&&change&&*change!=0&&*change!=3)))return 0;
+        }
         if(r.object && r.object->id=="helldiver/Helldiver" && r.type!=HF_TYPE_U64 && r.choice.empty()){
             const bool currentOK=hfe::diverSdkNumber(loaded,r.type,live.now.type,live.now.number);
             const bool baseOK=hfe::diverSdkNumber(loaded,r.type,live.base.type,live.base.number);

@@ -5,7 +5,7 @@ Status: approved development direction, 2026-12-07. The December integration wor
 ## Development model
 - HFE targets Windows x64 and the native HellForge loader for authorized local/offline sessions only. Linux is an agent development host, not the deployment target. No online service or anti-cheat interference.
 - Preserve native 0.9.2 as owner-confirmed stable; 0.9.3 remains untested. Recover useful 0.7.x features selectively. Keep Dev Studio separate from live HFE.
-- Work in small reviewable changes on development/feature branches; protect main where supported. Use pull requests, preserve history and rollback points. Do not regenerate the entire mod for small changes.
+- Work in small reviewable changes on the sole permanent branch, main; preserve history and rollback points. Do not regenerate the entire mod for small changes.
 - Agents must read AGENTS.md and this document before editing. Record architecture, dependencies, test commands and verified platform behavior in the repository rather than relying on chat history.
 
 ## Windows-first engineering
@@ -15,13 +15,13 @@ Status: approved development direction, 2026-12-07. The December integration wor
 - Maintain a compatibility incident log: symptom, affected versions, reproduction, confirmed root cause, fix, regression test and future agent rule. Clearly distinguish hypotheses from verified findings.
 
 ## CI and automated development builds
-1. Agent implements a scoped change, runs available local tests and commits to a development branch.
-2. GitHub Actions triggers on pushes and pull requests; checks out source, installs pinned dependencies, compiles the Windows target, runs host/unit/integration tests and validates assets and package layout.
+1. Agent implements a scoped change, runs available local tests and commits to main.
+2. GitHub Actions triggers on trusted main pushes and manual dispatch; checks out source, installs pinned dependencies, compiles the Windows target, runs host/unit/integration tests and validates assets and package layout.
 3. Failed checks block promotion. Agents with appropriate permissions inspect CI logs, correct the cause and rerun. Never conceal failures or claim unexecuted tests passed.
 4. Successful trusted development commits produce downloadable versioned artifacts, with commit SHA, build date, changelog, checksum, test results and target compatibility. Retain prior artifacts for rollback subject to retention limits.
 5. Owner downloads a candidate and tests actual authorized local gameplay. Stable release requires explicit owner approval and passing required checks.
 - Add manual workflow dispatch for rebuilds. Use least-privilege workflow permissions, avoid exposing secrets to untrusted pull requests, and pin third-party actions. Do not auto-merge or auto-promote stable releases.
-- Repository is private: review Actions quotas, artifact retention and costs before enabling frequent builds. GitHub-hosted Windows runners cannot substitute for a gaming PC or actual game testing.
+- Repository is public: use standard runners, least privilege, and review artifact retention and costs. GitHub-hosted Windows runners cannot substitute for a gaming PC or actual game testing.
 - Codex may use GitHub CI results when authorized; automatic agent-driven fixes/commits are a separate opt-in integration, not an assumed capability.
 
 ## Regression gates

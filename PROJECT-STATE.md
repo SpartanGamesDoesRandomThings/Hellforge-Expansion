@@ -1,0 +1,44 @@
+# Project status — December 6, 2026
+
+The unified December 0.9.3 experimental candidate, branch inventory and owner testing guide are documented in [December integration](docs/DECEMBER-INTEGRATION.md).
+Historical development originally took place in the private archive. The owner confirms 0.9.2 as the current stable native build, 0.9.3 remains untested, and 0.8.0 is the last tested standalone executable. The older native 0.7.x build is a visual reference, not a rollback target for current FPV or organization.
+
+Recovered files (local copies; not yet committed in full):
+- 0.9.2 and 0.9.3 player and development ZIPs; both include SDK 17 target build 25480438.
+- 0.9.0 and 0.9.1 development ZIPs.
+- Native 0.7.9 archive, including its source and visual assets.
+- Separate Dev Studio 0.7.9 archive, including source. README targets runtime 0.7.9 and F7/F9 layout editing; exports expansion-dev-design-v4.txt. Owner reports it is not stable.
+- Original and portable standalone 0.8.0 packages, each containing Expansion-project-source.zip; original security report.
+- Master handover, research links and sources CSV; owner-provided Crimson Vision Expansion emblem.
+
+Current priority: preserve the exact stable baseline, test 0.9.3, restore richer visual icons without regressing the newer structure or FPV, then validate Studio separately. No runtime changes are authorized by this repository setup.
+
+## Source import
+Original native 0.9.2 development snapshot imported under `native/`; original archives and reference source on `archive`, experimental Studio on `dev-studio`. Import does not perform in-game tests. Historical notes above describe pre-import state.
+
+## Candidate branch
+Historical candidate state: 0.9.3, untested. Stable player release remains 0.9.2. No promotion until owner validation.
+
+## Offensive workspace candidate
+20 offensive pages reorganized; 96 existing mapped explosion/payload fields surfaced. Cone-angle request awaits verified SDK mapping. See native/docs/OFFENSIVE-WORKSPACE.md. No stable promotion.
+
+Offensive second pass: 1,471 total catalog rows (726 added since baseline), mapped stage grouping and page-wide offensive stat search. Previous host CI passed; new checks and owner gameplay pending.
+
+## Defensive workspace candidate
+18 defensive pages, 1156 total catalog rows (285 additional shared record placements), family navigation and page-wide stat search. Original mappings and preset identities retained. See native/docs/DEFENSIVE-WORKSPACE.md. Full CI and local gameplay validation pending; no stable promotion.
+
+Grenadier follow-up: 1210 total defensive rows; 53 additional shared controls and 1 Battlement-specific SDK projectile selector. Prior defensive host tests passed, new validation pending.
+- Helldiver workspace candidate: climbing, health/armor zones, movement, stamina and global passives reorganized; source-only change, Windows and in-game verification pending. See native/docs/HELLDIVER-WORKSPACE.md.
+
+- Live Helldiver model-size candidate added to the feature branch; named SDK setter and root readback, solo-only, no physics resizing. Host/Windows/game validation tracked separately.
+
+- Size-aware camera candidate: native chase submissions and FPV offsets adapt to measured root scale, normal-size reset restores native framing; Windows and gameplay validation pending.
+
+- December 8: live blur temporarily removed at owner request; 32% live dimming is automatic whenever opaque background is off; the separate blur/dim toggle is removed. Host/Windows CI and gameplay verification pending; no stable promotion.
+
+## Public baseline — December 10, 2026
+The active development starting point is public Hellforge-Expansion `main`, with native manifest version 0.9.4 (experimental). The historical archive may contain later work; selectively import reviewed changes when required rather than mirroring it automatically. The latest archived successful candidate is a reference, not proof that this migrated branch builds. Restore missing generated data from verified parts before full tests; build a fresh DLL rather than importing the stale binary. Full public Windows/host/package CI is enabled for main pushes. New baseline CI and gameplay validation are pending. No stable promotion or release publication.
+
+
+## Main consolidation (2026-12-10)
+`main` is the only permanent active development branch. The former develop and SHODAN feature history, the staged migration history, and the public research library are retained. The pre-merge develop workflow passed; this merged tree requires fresh CI. No new stable release is authorized.

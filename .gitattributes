@@ -1,2 +1,9 @@
+
+
+native/** -text
+dev-studio/** -text
+archive/** -text
+branding/** -text
+research/original/** -text
 native/docs/*.parts/* -text
 native/docs/evidence/*.parts/* -text

@@ -1,6 +1,22 @@
 #include "json.h"
 #include "catalog.h"
 #include "ammo_ui.h"
+#include "../../src/page_history.h"
+#include "../../src/section_copy.h"
+#include "../../src/shodan_metadata.h"
+#include "../../src/shodan_record_controls.h"
+// This translation unit uses the weapon-options descriptor. Keep the stub local:
+// the separate apply harness already declares its own SDK fixture.
+struct HfField {
+    const char* component;
+    uint32_t layout;
+    uint16_t offset;
+    uint16_t size;
+    uint32_t type;
+    uint32_t line;
+};
+#include "../../src/shodan_weapon_options.h"
+#include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
 #include <cassert>
@@ -26,6 +42,114 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    assert(shodan_metadata::sourceRound(3)=="12x25mm Full Metal Jacket");
+    assert(shodan_metadata::sourceRound(0).empty());
+    assert(shodan_metadata::find(shodan_metadata::weapons,0xA8A91EB54892B6B2ULL));
+    assert(matchesItemWords({"source name"},"fixture","","","", "source name"));
+    catalog::Object imported; imported.id="primary/test"; imported.category="primary";
+    catalog::Row mapped; mapped.component="WeaponReloadComponentData"; mapped.ref=0xA8A91EB54892B6B2ULL;
+    imported.rows.push_back(&mapped); shodan_metadata::annotate(imported);
+    assert(imported.search.find("AR-11 Arbitrator")!=std::string::npos);
+    assert(imported.sourceDetail.find("underbarrel shotgun")!=std::string::npos);
+    assert(mapped.ref==0xA8A91EB54892B6B2ULL);
+    catalog::Catalog recordFixture;
+    recordFixture.build="25480438";
+    auto record=std::make_unique<catalog::Object>();
+    record->id="explosions/7";record->category="explosions";
+    recordFixture.rows.emplace_back();
+    auto& present=recordFixture.rows.back();
+    present.object=record.get();present.component="ExplosionSettings";present.ref=7;
+    present.offset=16;present.type=HF_TYPE_F32;present.label="Existing HFE radius";
+    present.category="explosions";present.target="7";present.key="radius";
+    record->rows.push_back(&present);
+    recordFixture.objects.push_back(std::move(record));
+    assert(shodan_record_controls::fill(recordFixture)==3);
+    assert(recordFixture.objects.front()->rows.size()==4);
+    assert(present.label=="Existing HFE radius");
+    assert(recordFixture.Setting("ExplosionSettings",7,80));
+    assert(shodan_record_controls::fill(recordFixture)==0);
+    recordFixture.build="other";
+    assert(shodan_record_controls::fill(recordFixture)==0);
+    catalog::Catalog weaponFixture;weaponFixture.build="25480438";
+    auto weapon=std::make_unique<catalog::Object>();
+    weapon->name="AR-11 Arbitrator";weapon->category="primary";weapon->id="primary/ar11";
+    weaponFixture.rows.emplace_back();auto& original=weaponFixture.rows.back();
+    original.object=weapon.get();original.component="WeaponDataComponentData";original.ref=0xA8A91EB54892B6B2ULL;
+    original.offset=104;original.type=HF_TYPE_F32;original.target=weapon->name;original.category="primary";original.key="sway";
+    weapon->rows.push_back(&original);weaponFixture.objects.push_back(std::move(weapon));
+    assert(shodan_weapon_options::fill(weaponFixture)==1);
+    assert(shodan_weapon_options::fill(weaponFixture)==0);
+    assert(weaponFixture.objects.front()->rows.back()->key=="shodan.weapon.one_handed");
+    assert(weaponFixture.objects.front()->rows.back()->offset==196);
+    assert(weaponFixture.objects.front()->rows.back()->ref==original.ref);
+    assert(shodan_weapon_options::noiseFor(0,6,1)==10);
+    assert(shodan_weapon_options::noiseFor(0,0,1)==0);
+    assert(shodan_weapon_options::noiseFor(1,10,0)==7);
+    assert(shodan_weapon_options::noiseFor(0,8,0)==8);
+    assert(shodan_weapon_options::fill(weaponFixture,{},[](const char* c,uint64_t,unsigned o,unsigned,double& v){
+        if(std::string(c)=="WeaponDataComponentData"&&o==387){v=1;return true;}
+        if(std::string(c)=="WeaponDataComponentData"&&o==400){v=3;return true;}
+        return false;
+    })==2);
+    assert(shodan_weapon_options::fill(weaponFixture,{},[](const char* c,uint64_t,unsigned o,unsigned,double& v){
+        if(std::string(c)=="EquipmentComponentData"&&o==28){v=shodan_weapon_options::back;return true;}
+        return false;
+    })==1);
+    const auto* holster=weaponFixture.objects.front()->rows.back();
+    assert(holster->choice=="shodan_holster"&&holster->min<holster->max);
+    assert(holster->options.size()==2&&holster->options[0].value==holster->max&&holster->options[1].value==holster->min);
+    assert(shodan_weapon_options::fill(weaponFixture)==0);
+    static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
+    const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);
+    assert(rr && shodan_reload::seconds(*rr,0)==2.75);
+    assert(shodan_reload::seconds(*rr,2)==2*1.4604);
+    assert(shodan_reload::describe(*rr,0).find("raw value 0")!=std::string::npos);
+    assert(!shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,55));
+    assert(!shodan_reload::field("Other",0x006E44327BB953FEULL,56));
+    assert(!shodan_reload::find(0));
+    std::set<std::uint64_t> reloadIds;unsigned scaled=0;
+    for(const auto& ref:shodan_reload::references){assert(reloadIds.insert(ref.resource).second);assert(ref.animationSeconds>0);if(ref.fullReloadScale!=1)++scaled;}
+    assert(scaled==6);
+    section_copy::Clipboard clipboard;
+    const section_copy::Key mass{"Vehicle","Mass","Physics",1,"kg"};
+    const section_copy::Key speed{"Vehicle","Speed","Physics",1,"m/s"};
+    double copied=0;
+    clipboard.add(mass,2.5);assert(clipboard.get(mass,0,3,false,copied)&&copied==2.5);
+    assert(!clipboard.get(mass,0,2,false,copied)&&!clipboard.get(mass,0,3,true,copied));
+    assert(!clipboard.get(speed,0,3,false,copied));
+    clipboard.add(mass,3);assert(!clipboard.get(mass,0,4,false,copied));
+    clipboard.add(mass,4);assert(clipboard.empty());
+    clipboard.clear();clipboard.add(mass,4);assert(clipboard.size()==1);
+    // Reordered pages must resolve by exact catalog ID; missing and duplicate IDs fail closed.
+    std::map<int,std::string> savedPages{{4,"primary/ar11"},{17,"secondary/p2"}};
+    auto catalogKey=[](const auto& entry){return entry.second;};
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==4);
+    savedPages={{23,"primary/ar11"},{4,"secondary/p2"}};
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==23);
+    assert(page_history::uniquePage(savedPages,"missing",catalogKey)==-1);
+    savedPages.emplace(9,"primary/ar11");
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==-1);
+    assert(page_history::uniquePage(savedPages,"",catalogKey)==-1);
+    assert(!page_history::validKey("broken\nkey"));
+    assert(!page_history::validKey(std::string(1024,'a')));
+    assert(!page_history::validKey(" trailing "));
+    assert(page_history::validKey("primary/ar11"));
+    page_history::History history;
+    assert(history.back()==-1 && history.forward()==-1);
+    history.visit(3);history.visit(3);history.visit(7);history.visit(8);
+    assert(history.back()==7 && history.back()==3 && history.back()==-1);
+    assert(history.forward()==7);history.visit(9);
+    assert(!history.canForward() && history.back()==7 && history.forward()==9);
+    history.clear();assert(!history.canBack() && !history.canForward());
+    for(int i=0;i<140;++i)history.visit(i);
+    int countHistory=0;while(history.canBack()){history.back();++countHistory;}assert(countHistory==127);
+    assert(matchesItemWords({"E8F19A0AA958E46D"},"fixture","","","enemies/beamer_champion"));
+    assert(!matchesItemWords({"E8F19A0AA958E46D"},"fixture","","","unknown/object"));
+    assert(shodan_groups::fallback("Primary","AR-23 Liberator","")=="Assault Rifle");
+    assert(shodan_groups::fallback("Primary","AR-23 Liberator","Existing HFE group")=="Existing HFE group");
+    assert(shodan_groups::fallback("Primary","Unknown mod item","").empty());
+    assert(shodan_groups::fallback("Secondary","AR-23 Liberator","").empty());
+    assert(shodan_groups::fallback("Throwables","G-12 High Explosive","")=="Standard");
     static_assert(isSettingsPage(ModLibrary) && !isSettingsPage(WeaponProfile));
     std::set<int> settingsIds;
     for(const auto& destination:destinations){

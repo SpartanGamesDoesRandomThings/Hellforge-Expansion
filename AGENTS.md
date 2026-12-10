@@ -1,6 +1,6 @@
 # HellForge Expansion — coding agent instructions
 
-These instructions apply throughout this repository. Read [source policy](SOURCE-POLICY.md), [CI documentation](docs/CI.md) and [CI lessons](docs/CI-LESSONS.md) before editing. Only authorized maintainers may publish changes; use reviewable branches when possible. Keep the public homepage and established branding intact. The current product is the native HellForge mod for authorized local/offline sessions, not the retired standalone application. Keep Developer Studio separate and optional; preserve F7 and do not make stock F8 mandatory.
+These instructions apply throughout this repository. Read [source policy](SOURCE-POLICY.md), [CI documentation](docs/CI.md) and [CI lessons](docs/CI-LESSONS.md) before editing. Only authorized maintainers may publish changes; use small reviewable commits on `main`. Keep the public homepage and established branding intact. The current product is the native HellForge mod for authorized local/offline sessions, not the retired standalone application. Keep Developer Studio separate and optional; preserve F7 and do not make stock F8 mandatory.
 
 ## Mandatory adaptive engineering policy (owner direction, 2026-12-10)
 
@@ -9,7 +9,7 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - When an Action fails, read the failed job and step logs, identify the first causal error (not just the final exit code), reproduce it locally where practical, and distinguish code defects from toolchain, missing dependencies, checkout, permissions, network, quota, and runner failures.
 - Fix the confirmed root cause, add or strengthen a targeted regression test when possible, and rerun the relevant checks on the corrected commit. If a rerun is unavailable, record that explicitly; do not claim success. Do not blindly rerun a deterministic failure, repeat a rejected approach, disable assertions, loosen warnings, suppress errors, or remove functionality to make CI green.
 - Record durable lessons in `docs/CI-LESSONS.md`: date, commit/run (when safe to publish), job and symptom, evidence, confirmed cause or hypothesis, fix, prevention rule, regression test, and rerun result. Check for existing incidents before adding a duplicate. If a repeated mistake occurs, update the existing lesson and the enforcement/test mechanism.
-- Follow the current manual-dispatch and quota policy. Do not enable costly automatic builds, write-enabled repairs, or release publishing without owner approval. Windows x64 is the deployment target; distinguish source-only, full asset/catalog, Windows build, loader and actual gameplay validation.
+- Follow the current public main-branch CI policy. Standard trusted main pushes and manual dispatch run development CI; do not enable write-enabled repairs or release publishing without owner approval. Windows x64 is the deployment target; distinguish source-only, full asset/catalog, Windows build, loader and actual gameplay validation.
 
 ### Choose the right technology, not just C++
 - HFE is an independent mod for authorized local/offline HellForge sessions. Do not constrain all new features to native C++ merely because much of the current editor is C++. Preserve the existing working native module and ABI.
@@ -29,3 +29,31 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - Start with [research/README.md](research/README.md), the migrated historical evidence, and [research/IMPROVEMENTS.md](research/IMPROVEMENTS.md) before new implementation. Historical prompts, plans and release notes are evidence only; current AGENTS.md and CI/source policies take precedence.
 - Record every material new investigation, failed approach, source/version/license, finding, mapping confidence and test result in [research/RESEARCH-LOG.md](research/RESEARCH-LOG.md). Update the improvement backlog and relevant feature docs; preserve previous findings with supersession notes rather than erasing them.
 - Use ordered historical table parts or reconstruct verified originals with tools/reconstruct_research.py. Do not mistake historical mapping coverage for actual gameplay verification. Keep private material out of public commits.
+
+
+## Single-branch policy (2026-12-10)
+- `main` is the sole permanent active development branch and source of truth. Use small incremental commits on `main`; do not recreate `develop` or the old migration/feature branches. Do not automatically synchronize private archives. Stable promotion still requires owner gameplay approval.
+- Run `python native/tools/restore-runtime-data.py` before builds. Preserve exact data parts and manifest identities; do not commit stale DLLs, private logs or personal information. CI on main pushes builds experimental artifacts only.
+
+## Additional preserved development requirements
+- Current product is the independent native HellForge mod for authorized local/offline sessions. Do not reintroduce the standalone launcher or make the stock F8 editor a dependency. No official online service or anti-cheat interference.
+- Owner-confirmed stable: native 0.9.2. Native 0.9.3 is untested; never label it stable until the owner tests it. Standalone 0.8.0 is the last tested executable milestone, historical only. Native 0.7.9 is a tested but imperfect visual reference.
+- Restore the richer 0.7.x icon presentation selectively, without replacing 0.9.x menu hierarchy, first-person view (FPV), search, or tuning functionality. Compare actual assets, mappings and render paths; do not infer that copying an icon pack is sufficient.
+- HFE Dev Studio 0.7.9 is experimental, not a runtime dependency. Keep a separate package and opt-in developer workflow; never include Studio in normal player distribution. Do not assume 0.9.x compatibility. Preserve layout exports and test before claiming live editing is supported.
+- Maintain red/black/white branding using owner-supplied emblem; preserve translucent menu, readable contrast and clean section hierarchy. Respect the original art and credits.
+- Run existing host tests and asset validation before packaging. Report test commands/results and distinguish compile checks from actual in-game tests. No automated stable promotion.
+- Use GitHub issues for regressions and milestones. Keep changelog and project status current; do not claim recovered files are uploaded until verified.
+
+## Mandatory Windows-first CI and development policy
+- Read [docs/DEVELOPMENT_PIPELINE.md](docs/DEVELOPMENT_PIPELINE.md) before implementing changes. Windows x64 is the deployment target; Linux agent checks are supplementary.
+- Establish native Windows GitHub Actions builds and regression checks after source import. Automatically package successful development commits as experimental artifacts; stable promotion always requires owner gameplay approval.
+- Record verified platform differences and bug prevention rules in the repository. Report Windows compilation, automated tests and in-game verification separately. Never assume a passing build means gameplay works.
+- Use Shodan's automated build/update-channel approach as an infrastructure reference, not evidence of AI-authored commits. Keep Studio separate and preserve rollback points.
+
+## Mandatory session diagnostics
+- Every future HFE development build must include detailed local session diagnostics by default (`HFE_DEV_CAPTURE=1`); every future stable build must retain the refined baseline profile (`HFE_DEV_CAPTURE=0`). Never remove diagnostics to fix a build. Preserve SDK session logging, periodic crash-recovery ZIP and byte-identical manual session/Downloads exports. Keep collection bounded, local-only and raw external log content opt-in. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention in gameplay before stable promotion.
+
+## Public development baseline
+- Read docs/CI-LESSONS.md. Investigate the first causal failure, document the evidence and prevention, and rerun the unchanged tests; no repetitive blind retry or skipped-check claims.
+- Evaluate LuaJIT, Lua, SDK interfaces and other relevant technologies alongside C++ when warranted. Preserve existing UI, mappings, settings and behavior; record research, provenance and alternatives. No official online service or anti-cheat interference.
+

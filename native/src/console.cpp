@@ -25,6 +25,9 @@
 #include "weapon_workspace.h"
 #include "click_selection.h"
 #include "settings_navigation.h"
+#include "page_history.h"
+#include "section_copy.h"
+#include "shodan_reload.h"
 #include "support_equipment.h"
 #include "support_ammo.h"
 #include "ammo_ui.h"
@@ -382,11 +385,15 @@ static ExpansionPanel expansionPanel=ExpansionPanel::Gameplay;
 static bool followHover=true,rememberNavigation=true;
 #include "navigation.inc"
 static std::vector<Route> pageRoutes;
+static page_history::History browseHistory;
+static section_copy::Clipboard vehicleClipboard;
+static std::string vehicleClipboardSection;
+static int vehicleClipboardPage=-1;
 static std::map<int,std::string> lastGroup;
 static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
-    pageRoutes.clear();for(auto& v:subgroups)v.clear();
+    browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();vehicleClipboardPage=-1;pageRoutes.clear();for(auto& v:subgroups)v.clear();
     for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
@@ -416,12 +423,12 @@ static void filter(void){
         const auto& route=pageRoutes[i];
         if(route.area!=area || route.sub!=sub)continue;
         bool match=containsQuery(pages[i].name,search)||(sub=="Vehicle call-ins"&&containsQuery(route.group.c_str(),search));
-        if(((area==1 && weapon_workspace::supportedTab(sub)) || (area==2 && sub=="Defensive")) && !match){
+        if(!match){
             std::istringstream input(search);
             std::vector<std::string> words;
             for(std::string word;input>>word;)words.push_back(word);
             auto obj=pageObjects.find(i);
-            match=matchesItemWords(words,pages[i].name,"",route.group,obj==pageObjects.end()?"":obj->second->id);
+            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str());
         }
         if(match)filtered[matches++]=i;
     }
@@ -457,6 +464,44 @@ static void filter(void){
         if(hit!=filtered.begin()+matches){page=*hit;firstPage=std::min((int)(hit-filtered.begin()),matches-1);}
     }
     arrange();
+}
+static void browseTo(int target){
+    if(target<0 || target>=(int)pageRoutes.size())return;
+    const auto& route=pageRoutes[target];
+    area=route.area;sub=lastGroup[area]=route.sub;lastItem[{area,sub}]=target;
+    search[0]=0;searching=editing=picking=0;typingField=false;fieldQuery.clear();
+    filter();
+    auto it=std::find(filtered.begin(),filtered.begin()+matches,target);
+    if(it!=filtered.begin()+matches){page=target;firstPage=int(it-filtered.begin());arranged=-2;arrange();}
+}
+// SHODAN's remembered item preference, using HFE catalog identities and routes.
+static std::string storedNavigationKey;
+static int savedNavigationPage(const std::string& key){
+    return page_history::uniquePage(pageObjects,key,[](const auto& entry){
+        return entry.second?entry.second->id:std::string{};
+    });
+}
+static void restoreNavigation(){
+    if(!rememberNavigation||!pref[0])return;
+    wchar_t key[1025]{};
+    auto length=GetPrivateProfileStringW(L"screen",L"lastCatalogPage",L"",key,1025,pref);
+    if(!length||length>=1024)return;
+    storedNavigationKey=std::filesystem::path(key).u8string();
+    const int target=savedNavigationPage(storedNavigationKey);
+    if(target<0||target>=(int)pageRoutes.size())return;
+    const auto& route=pageRoutes[target];
+    const auto& groups=subgroups[route.area];
+    if(std::find(groups.begin(),groups.end(),route.sub)==groups.end())return;
+    browseTo(target);
+}
+static void saveNavigation(){
+    if(!rememberNavigation||!pref[0]||tab||searching||editing||typingField||picking||search[0]||page<0)return;
+    const auto entry=pageObjects.find(page);
+    if(entry==pageObjects.end()||!entry->second)return;
+    const auto& key=entry->second->id;
+    if(key==storedNavigationKey||savedNavigationPage(key)!=page)return;
+    if(WritePrivateProfileStringW(L"screen",L"lastCatalogPage",hfjson::Wide(key).c_str(),pref))
+        storedNavigationKey=key;
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
 #include "apply.inc"
@@ -819,7 +864,7 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "scale.inc"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
-    struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;}} designScope{in->closing!=0};
+    struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
     if(sentRequest && bindingWire && bindingWire[4]==sentRequest){
         if(bindingWire[5]==1){rememberKey(requestedKey);strcpy(message,"Binding saved in Mod Bindings Menu.");}
         else strcpy(message,"Bingus declined that button. The previous binding remains active.");
@@ -891,10 +936,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(arcadeGame==0)drawRunner(d,in,dt);else drawHellDriver(d,in,dt);
         return 1;
     }
-    float searchWidth=std::min(d->width*.41f,d->width-2*left);
-    if(!activeName.empty())devLabel(d,"header/preset",activeName.c_str(),tab==1?left:left+searchWidth+20,106,18,PAPER);
+    float globalSearchWidth=std::min(d->width*.41f,d->width-2*left);
+    if(!activeName.empty())devLabel(d,"header/preset",activeName.c_str(),tab==1?left:left+globalSearchWidth+20,106,18,PAPER);
     if(tab!=1){
-    auto globalBox=devBox({left,86,searchWidth,40},devStyle("search/global","search"));
+    auto globalBox=devBox({left,86,globalSearchWidth,40},devStyle("search/global","search"));
     bool focusGlobal=(in->pressed&HF_MOUSE_LEFT)&&devHit(in,globalBox)&&!devClickClaimed;
     if(focusGlobal){enter(8);typing=true;typingField=false;}
     if((tab==0 || tab==8) && (GetKeyState(VK_CONTROL)&0x8000)){
@@ -905,9 +950,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     }
     if(tab==8)textKeys(in,query,48,typing);
     const char* prompt=query.empty()&&!(tab==8&&typing)?"Search all editors, items and stats...":query.c_str();
-    namedButton(d,in,left,86,searchWidth,prompt,tab==8&&typing,"search/global","search");
-    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({left,86,searchWidth,40},devStyle("search/global","search"))))typing=false;
-    if(!query.empty() && namedButton(d,in,left+searchWidth+5,86,75,"Clear",0,"search/clear","utility")){query.clear();enter(8);typing=true;}
+    namedButton(d,in,left,86,globalSearchWidth,prompt,tab==8&&typing,"search/global","search");
+    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({left,86,globalSearchWidth,40},devStyle("search/global","search"))))typing=false;
+    if(!query.empty() && namedButton(d,in,left+globalSearchWidth+5,86,75,"Clear",0,"search/clear","utility")){query.clear();enter(8);typing=true;}
     }else typing=false; // Presets has no global search or invisible search hit target.
     if(!tab || tab==8){
         auto order=flowList("workspaces",{"1","2","3","5","6","0","7","8"});
@@ -952,7 +997,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                             auto obj=pageObjects.find(i);
                             const auto& r=pageRoutes[i];
                             if(!matchesItemWords(words,pages[i].name,workspaces[r.area],r.sub+" "+r.group,
-                                obj==pageObjects.end()?"":obj->second->id))continue;
+                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))continue;
                             itemMatches[i]=true;hits.emplace_back(i,-1);
                         }
                         std::stable_partition(hits.begin(),hits.end(),[&](const auto& hit){
@@ -971,7 +1016,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     std::vector<std::string> fieldWords;
                     for(const auto& word:words)
                         if(!matchesItemWords({word},p.name,workspaces[route.area],route.sub+" "+route.group,
-                            obj==pageObjects.end()?"":obj->second->id))fieldWords.push_back(word);
+                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))fieldWords.push_back(word);
                     for(int n=p.first;n<p.first+p.count;n++)
                         if(matchesGlobalField(fields[n],fieldWords))hits.emplace_back(i,n);
                 }
@@ -1232,7 +1277,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             settingSwitch(220,"Opaque background",[&]{return coverHud;},[&](bool v){coverHud=v;preference(L"opaqueBackdropV2",v);});
             settingSwitch(277,"Show menu logo",[&]{return devLogoVisible;},[&](bool v){devLogoVisible=v;preference(L"userLogo",v);});
             settingSwitch(334,"Show help on hover",[&]{return followHover;},[&](bool v){followHover=v;preference(L"hoverHelp",v);});
-            settingSwitch(391,"Remember last tuner",[&]{return rememberNavigation;},[&](bool v){rememberNavigation=v;preference(L"rememberTuner",v);});
+            settingSwitch(391,"Remember last tuner",[&]{return rememberNavigation;},[&](bool v){rememberNavigation=v;preference(L"rememberTuner",v);if(!v&&pref[0]){WritePrivateProfileStringW(L"screen",L"lastCatalogPage",nullptr,pref);storedNavigationKey.clear();}});
             if(button(d,in,left,465,320,("Interface scale   "+std::to_string(scalePercent)+"%").c_str(),0)){
                 scalePercent=scalePercent==100?75:std::min(100,scalePercent+5);preference(L"scale",scalePercent);
             }
@@ -1308,6 +1353,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         }
         d->text(left,980,message,19,0,0,PAPER);hoverFinish();return 1;
     }
+    if(!searching && !editing && !typingField && !picking && !modal && page>=0)browseHistory.visit(page);
     auto categoryGroup="categories/"+std::to_string(area);
     const auto subs=flowList(categoryGroup,subgroups[area]);
     static int subTop=0,lastArea=-1;static std::string lastSub;
@@ -1361,8 +1407,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         colX+=width+16;
     }
     char text[384];snprintf(text,sizeof text,"%s",*search?search:(searching?"":"Search: type a page or weapon name"));
-    if(namedButton(d,in,x,y,side,text,searching,"search/items","search")){typingField=false;searching=1;editing=picking=0;}
-    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({x,y,side,40},devStyle("search/items","search"))))searching=0;
+    float searchX=x,searchWidth=side;
+    if(side>=240 && !devMode){
+        const bool canBack=browseHistory.canBack()&&!modal&&!picking&&!editing&&!typingField;
+        const bool canForward=browseHistory.canForward()&&!modal&&!picking&&!editing&&!typingField;
+        if(button(d,in,x,y,36,"<",canBack?0:-1,"history/back")&&canBack){browseTo(browseHistory.back());hoverFinish();return 1;}
+        if(button(d,in,x+39,y,36,">",canForward?0:-1,"history/forward")&&canForward){browseTo(browseHistory.forward());hoverFinish();return 1;}
+        searchX+=78;searchWidth-=78;
+    }
+    if(namedButton(d,in,searchX,y,searchWidth,text,searching,"search/items","search")){typingField=false;searching=1;editing=picking=0;}
+    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({searchX,y,searchWidth,40},devStyle("search/items","search"))))searching=0;
     auto itemGroup=[&](int i){auto& g=pageRoutes[filtered[i]].group;return g.empty()?sub:g;};
     auto statGroup=[&](int i){return sectionName(fields[pages[page].first+shown[i]]);};
     for(unsigned i=0;i<in->key_count;i++){
@@ -1581,6 +1635,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(canReset&&hoverField==f&&(in->pressed&HF_MOUSE_RIGHT)){selected=shown[i];commit(f,1);}
             auto evidence=ownershipFor(*f,&v,ok!=0);
             auto rowLabel=hfe::ownershipPrefix(evidence)+f->label;
+            if(shodan_reload::field(f->component,f->ref,f->offset))rowLabel+=" [reload ref]";
             auto draft=pending.find(identity(*f));bool staged=draft!=pending.end();
             if(staged && !draft->second.reset){v.now.number=draft->second.value;mode=(int)v.now.number;original=false;}
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
@@ -1748,6 +1803,74 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(editing&&replaceOnKey)editing=0;if(editing)commit(f,0);if(!editing)applyPending();
         }
         if(namedButton(d,in,d->width-326,845,118,"Discard",0,"footer/discard","utility")){pending.clear();stagedPreset.clear();editing=0;}
+        // SHODAN-style section copying using HFE's own staging and typed catalog.
+        // Exclude shared records, choices, references and unreadable fields.
+        auto objectIt=pageObjects.find(page);
+        if(!devMode && objectIt!=pageObjects.end() && objectIt->second->category=="vehicles"
+           && section>=0 && section<(int)sections.size() && x+302<d->width-326){
+            const auto group=sections[section];
+            auto copyable=[&](const Field& field){
+                const auto* row=field.native;
+                return row && row->object && row->object->category=="vehicles" && row->Live()
+                    && !row->shared && !field.shared && !row->Whole() && !row->Valued() && !row->toggle
+                    && row->pick.empty() && row->choice.empty() && !row->code && !field.count
+                    && sectionName(field)==group && field.low<=field.high;
+            };
+            auto copyKey=[&](const Field& field){
+                return section_copy::Key{group,field.label,field.component,field.type,field.native->unit};
+            };
+            const bool ready=!modal&&!picking&&!editing&&!typingField;
+            if(button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready){
+                vehicleClipboard.clear();vehicleClipboardSection=group;vehicleClipboardPage=page;
+                for(int j=0;j<p->count;++j){
+                    const auto& source=fields[p->first+j];if(!copyable(source))continue;
+                    HfLiveValue sample{};if(!readScalar(source,sample))continue;
+                    auto draft=pending.find(identity(source));double value=sample.now.number;
+                    if(draft!=pending.end()){if(draft->second.reset){if(!originalValue(source,value,&sample,true))continue;}else value=draft->second.value;}
+                    vehicleClipboard.add(copyKey(source),value);
+                }
+                snprintf(message,sizeof message,"Copied %zu numeric fields from this section.",vehicleClipboard.size());
+            }
+            const bool pasteReady=ready&&!vehicleClipboard.empty()&&vehicleClipboardSection==group;
+            // SHODAN copy_section also supports copying to multiple vehicle pages.
+            // Keep every destination in HFE's pending transaction for review before applying.
+            auto pasteVehicle=[&](int targetPage){
+                const auto object=pageObjects.find(targetPage);
+                if(object==pageObjects.end()||object->second->category!="vehicles")return 0;
+                const auto& destination=pages[targetPage];
+                std::map<section_copy::Key,int> targets;std::set<section_copy::Key> ambiguous;
+                for(int j=0;j<destination.count;++j){
+                    const auto& target=fields[destination.first+j];if(!copyable(target))continue;
+                    auto k=copyKey(target);if(!targets.emplace(k,destination.first+j).second)ambiguous.insert(k);
+                }
+                int stagedCount=0;
+                for(const auto& entry:targets){
+                    if(ambiguous.count(entry.first))continue;
+                    const auto& target=fields[entry.second];double value;
+                    HfLiveValue sample{};if(!readScalar(target,sample))continue;
+                    if(!vehicleClipboard.get(entry.first,target.low,target.high,target.type!=HF_TYPE_F32,value))continue;
+                    auto id=identity(target);if(pending.count(id))continue;
+                    pending[id]={entry.second,value,false};++stagedCount;
+                    sessionCapture.record("vehicle_section_paste",id,target.label,"staged",value);
+                }
+                return stagedCount;
+            };
+            if(button(d,in,x+146,845,150,"Paste section",pasteReady?0:-1,"vehicle/paste-section")&&pasteReady){
+                const int count=pasteVehicle(page);
+                snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",count);
+            }
+            if(x+430<d->width-326){
+                if(button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady){
+                    int total=0,vehicles=0;
+                    for(const auto& candidate:pageObjects){
+                        if(candidate.first==vehicleClipboardPage || candidate.first<0 || candidate.first>=(int)pages.size())continue;
+                        const int count=pasteVehicle(candidate.first);
+                        if(count){total+=count;++vehicles;}
+                    }
+                    snprintf(message,sizeof message,"Staged %d fields across %d vehicles. Review and Apply.",total,vehicles);
+                }
+            }
+        }
         auto info=followHover&&hoverField?hoverField:f;
         auto observed=scalarSummary(*info);auto heading=sectionName(*info);if(info->native)heading+="    "+info->native->object->id;if(!observed.empty())heading+="    "+observed;
         devLabel(d,"heading/detail",heading.c_str(),x,870,20,ACCENT,HF_FACE_TITLE);
@@ -1785,13 +1908,41 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
             }
         }
+        // A native jump to a selected field's known record, keeping the same pending transaction.
+        // The button is hidden on vehicle pages where the section clipboard occupies this footer.
+        if(!modal && !picking && !editing && !typingField && !devMode && info==f &&
+           pageObjects.count(page) && pageObjects.at(page)->category!="vehicles" &&
+           related.second && x+184<d->width-326){
+            int destination=-1;
+            for(const auto& entry:pageObjects){
+                const auto* obj=entry.second;
+                const char* component=shodan_record_controls::componentFor(obj->category);
+                if(entry.first==page||!component||related.first!=component)continue;
+                if(std::any_of(obj->rows.begin(),obj->rows.end(),[&](const auto* row){
+                    return row->component==related.first&&row->ref==related.second;
+                })){destination=entry.first;break;}
+            }
+            if(destination>=0&&button(d,in,x,845,174,"Open record",0,"footer/open-record")){
+                browseTo(destination);return 1;
+            }
+        }
         auto recordIt=consumers.find(related);
         if(recordIt!=consumers.end()){
             const auto* users=&recordIt->second;
             std::string record=related.first+" #"+std::to_string(related.second);
             description=record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.  ":".  ")+description;
         }
+        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
+            description+="  Source reference: "+info->native->object->sourceDetail;
         if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
+        if(const auto* reload=shodan_reload::field(info->component,info->ref,info->offset)){
+            HfLiveValue sample{};auto staged=pending.find(identity(*info));
+            if(staged!=pending.end()&&!staged->second.reset)
+                description+="  "+shodan_reload::describe(*reload,staged->second.value);
+            else if(staged==pending.end()&&readScalar(*info,sample))
+                description+="  "+shodan_reload::describe(*reload,sample.now.number);
+            else description+="  SHODAN default animation reference: "+hfe::tunerNumber(reload->animationSeconds)+" s.";
+        }
         if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());

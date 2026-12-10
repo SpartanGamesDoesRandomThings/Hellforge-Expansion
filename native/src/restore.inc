@@ -69,7 +69,7 @@ static void prepareBrowser(){
         }
         break;
     }
-    combinePages();indexRoutes();filter();api->log(owner,"%s",stockStatus.c_str());
+    combinePages();indexRoutes();filter();restoreNavigation();api->log(owner,"%s",stockStatus.c_str());
 }
 static void restoreTick(HfMod*,float,void*){
     auto scene=api->game_state(owner);if(scene!=HF_STATE_SHIP&&scene!=HF_STATE_MISSION)return;

@@ -1,4 +1,4 @@
-"""Validate a fresh PE DLL and create an explicitly experimental, private CI package."""
+"""Validate a fresh PE DLL and create an explicitly experimental CI package."""
 import argparse
 import datetime
 import hashlib
@@ -79,6 +79,9 @@ prefix = f"HellForge-Expansion-{version}/"
 members = {}
 for item in paths:
     source = root / item
+    if source == dll:
+        members[prefix + item] = fresh_dll
+        continue
     if not source.exists():
         raise FileNotFoundError(source)
     for file in ([source] if source.is_file() else sorted(source.rglob("*"))):
@@ -136,7 +139,7 @@ with zipfile.ZipFile(source_zip) as source:
     for member in ("native/src/console.cpp", "native/sdk/hellforge_mod.h",
                    "native/tests/run-host.sh", ".github/workflows/host-tests.yml"):
         assert member in source.namelist()
-# Source contains historical tracked binaries. The adjacent player ZIP carries
+# The source archive contains reviewed source and verified data parts. The adjacent player ZIP carries
 # the freshly compiled binary; the names and digests distinguish them.
 import shutil
 shutil.copyfile(package, dev_out/package.name)

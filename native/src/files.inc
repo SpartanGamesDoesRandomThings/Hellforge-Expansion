@@ -212,6 +212,10 @@ static void combinePages(){
                     auto r=o.rows.front();if(o.category=="damage"||o.category=="statuses"||o.category=="explosions"||o.category=="projectiles")
                         mapped=recordNames.GetString(r->category+"/"+std::to_string(r->ref));}
                 if(!mapped.empty()&&title.find(mapped)==std::string::npos)title=mapped+"  ("+title+")";
+                if(o.category=="projectiles"&&!o.rows.empty()){
+                    auto name=shodan_metadata::sourceRound(o.rows.front()->ref);
+                    if(!name.empty()&&title.find(name)==std::string::npos)title+=" / "+name+" [4.6 ref]";
+                }
             }
             merged.push_back({keep(title),start,(int)rows.size()-start,index});
         }
@@ -497,6 +501,98 @@ static void copyPreset(bool exporting,bool importing){
     snprintf(message,sizeof message,"%s %s",exporting?"Exported":importing?"Imported":"Duplicated",dest.u8string().c_str());
     if(hoverEnabled)playPending=4;
 }
+// Preset codes are user-initiated clipboard exchange, not game writes.
+// Keep imports in the same library and require the existing Load/Apply flow.
+#include "preset_share.h"
+static bool putPresetCode(const std::string& code){
+    HWND window=GetForegroundWindow();DWORD pid=0;
+    if(!window||!GetWindowThreadProcessId(window,&pid)||pid!=GetCurrentProcessId())return false;
+    const std::wstring wide(code.begin(),code.end());
+    const auto bytes=(wide.size()+1)*sizeof(wchar_t);
+    HGLOBAL mem=GlobalAlloc(GMEM_MOVEABLE,bytes);
+    if(!mem)return false;
+    void* ptr=GlobalLock(mem);
+    if(!ptr){GlobalFree(mem);return false;}
+    memcpy(ptr,wide.c_str(),bytes);GlobalUnlock(mem);
+    if(!OpenClipboard(window)){GlobalFree(mem);return false;}
+    const bool done=EmptyClipboard()&&SetClipboardData(CF_UNICODETEXT,mem)!=nullptr;
+    CloseClipboard();if(!done)GlobalFree(mem);
+    return done;
+}
+static bool getPresetCode(std::string& code){
+    if(!OpenClipboard(nullptr))return false;
+    HANDLE mem=GetClipboardData(CF_UNICODETEXT);
+    const auto* ptr=mem?static_cast<const wchar_t*>(GlobalLock(mem)):nullptr;
+    bool ok=false;
+    if(ptr){
+        const auto count=std::min<std::size_t>(GlobalSize(mem)/sizeof(wchar_t),preset_share::maxCode+1);
+        std::string text;
+        for(std::size_t i=0;i<count;++i){
+            if(!ptr[i]){ok=true;break;}
+            if(ptr[i]>127u)break;
+            text+=static_cast<char>(ptr[i]);
+        }
+        if(ok)code=std::move(text);
+        GlobalUnlock(mem);
+    }
+    CloseClipboard();return ok;
+}
+static void copyNamedCode(){
+    Json root;
+    if(!pref[0]||selectedFile.empty()||!readDoc(selectedFile,root)||!standard(root)){
+        strcpy(message,"Select a readable preset first.");return;
+    }
+    if(!root.Find("hellforgeExpansion",Json::Object)){
+        Json side;std::error_code ec;
+        const auto own=extras(selectedFile);
+        if(fs::exists(own,ec)){
+            if(!readDoc(own,side)){strcpy(message,"Could not read companion preset.");return;}
+            root.At("hellforgeExpansion")=side;
+        }else if(ec){strcpy(message,"Could not check companion preset.");return;}
+        else if((!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),side))||
+            (!legacyHome().empty()&&readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),side)))
+            root.At("hellforgeExpansion")=side;
+    }
+    std::string code;
+    if(!preset_share::encode(root,code)){strcpy(message,"Preset is invalid, ambiguous or exceeds the 2 MiB code limit.");return;}
+    if(!putPresetCode(code)){strcpy(message,"Could not copy code. Focus the game window and retry.");return;}
+    sessionCapture.record("preset_code_copy","","","completed",{},true);
+    strcpy(message,"HFE preset code copied to clipboard. Share only with your intended recipients.");
+    if(hoverEnabled)playPending=4;
+}
+static void importNamedCode(){
+    if(!pref[0]){strcpy(message,"Expansion settings folder unavailable.");return;}
+    std::string code;Json root;
+    if(!getPresetCode(code)||!preset_share::decode(code,root)){
+        strcpy(message,"Clipboard does not contain a valid HFE1 preset code.");return;
+    }
+    scanFiles();
+    if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Import cancelled.");return;}
+    auto folder=presetHome();std::error_code ec;fs::create_directories(folder,ec);
+    if(ec){strcpy(message,"Could not open preset library.");return;}
+    auto name=root.GetString("name");
+    if(!validPresetName(name))name="Imported preset";
+    fs::path dest;bool available=false;
+    for(unsigned i=0;i<10000;++i){
+        if(i)name="Imported preset "+std::to_string(i);
+        dest=folder/(hfjson::Wide(name)+L".hd2rpreset.json");
+        bool exists=fs::exists(dest,ec);
+        if(ec)break;
+        if(!exists){available=true;break;}
+    }
+    if(!available){strcpy(message,"Could not find an unused preset name.");return;}
+    root.At("name")=Json::MakeString(name);
+    auto tmp=dest;tmp+=L".code."+std::to_wstring(GetCurrentProcessId())+L"."+std::to_wstring(GetTickCount64())+L".tmp";
+    if(!hfjson::WriteAtomically(tmp.wstring(),hfjson::Write(root))){strcpy(message,"Could not write imported preset.");return;}
+    if(!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){
+        fs::remove(tmp,ec);strcpy(message,"Import failed without replacing existing presets.");return;
+    }
+    scanFiles();selectPreset(dest);
+    sessionCapture.record("preset_code_import","","","completed",{},true);
+    snprintf(message,sizeof message,"Imported %s. Load and Apply separately to use it.",name.c_str());
+    if(hoverEnabled)playPending=4;
+}
+
 static std::map<unsigned,std::string> presetBindings;
 static std::string keyName(unsigned);
 static std::string presetToken(const fs::path& path){return (path.parent_path()==presetHome()?"private/":"shared/")+filename(path);}
@@ -542,6 +638,8 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
         selectedFile.clear();presetDescription.clear();saveNamed();typingName=false;
     }
     if(button(d,in,x,712,760,("Description: "+presetDescription).c_str(),typingDescription,"preset/description")){typingDescription=true;typingName=false;}
+    if(button(d,in,x+770,712,170,"Copy preset code",selectedFile.empty()?-1:0,"preset/copy-code"))copyNamedCode();
+    if(button(d,in,x+950,712,210,"Import clipboard code",0,"preset/import-code"))importNamedCode();
     if(button(d,in,x+448,852,150,"Duplicate",0))copyPreset(false,false);
     if(button(d,in,x+605,852,220,"Import from Downloads",0))copyPreset(false,true);
     if(button(d,in,x+833,852,220,"Export to Downloads",0))copyPreset(true,false);

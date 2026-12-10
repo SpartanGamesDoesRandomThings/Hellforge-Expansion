@@ -1,0 +1,487 @@
+#include "hellforge_mod.h"
+#include "json.h"
+#include "state.h"
+#include "perk_data.h"
+#include <windows.h>
+#include <array>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <map>
+#include <algorithm>
+#include <mutex>
+#include <set>
+#include <vector>
+void ammo_config(const hfjson::Value*);
+void ammo_init(HfMod*);
+
+std::atomic<bool> fpRequested{}, unrestrictedBeacons{};
+std::atomic<int> eyeCentimeters{24}, heightCentimeters{}, vehicleViews{};
+std::atomic<bool> faceCamera{};
+namespace {
+const HfApi* api;
+HfMod* owner;
+HfFn_EntityAttribute nextAttribute;
+
+
+std::atomic<uint32_t> active{};
+std::atomic<bool> godMode{};
+static void protectDiver(HfMod* mod,HfDamagePreEvent* event,void*){
+    if(!godMode.load() || !event->damage.target || event->damage.target!=active.load())return;
+    HfSession session{};api->session(mod,&session);
+    if(session.role==HF_SESSION_SOLO)event->cancel=1;
+}
+std::array<std::atomic<uint32_t>,14> donors{};
+enum Kind { Byte=1, Integer, Fraction, Depth };
+struct Field { const char* key; unsigned offset; float limit; Kind kind=Fraction; };
+constexpr Field moveFields[]={
+#include "movement.inc"
+};
+constexpr Field hitFields[]={
+#include "reactions.inc"
+};
+constexpr Field waterFields[]={
+#include "Water.inc"
+};
+constexpr Field dangerFields[]={
+#include "Incoming.inc"
+};
+struct Effect { const char* name; uint32_t key, op, count; double values[20]; };
+constexpr Effect effects[]={
+#include "effects.inc"
+};
+struct Attribute { uint32_t key, op; float value; uint32_t text; };
+Attribute attributes[std::size(effects)][20]{};
+std::atomic<unsigned> selected[std::size(effects)]{};
+struct Change { uint32_t base=0, last=0; bool held=false, conflict=false; };
+template<size_t N> struct Track {
+    uintptr_t address=0;
+    std::array<Change,N> edits{};
+    void bind(uintptr_t next) { if (address!=next) { edits={}; address=next; } }
+};
+Track<std::size(moveFields)> sharedMove, privateMove;
+Track<std::size(hitFields)> reaction;
+Track<std::size(waterFields)> waterTrack;
+Track<std::size(dangerFields)> dangerTrack;
+std::array<float,std::size(moveFields)> wanted;
+std::mutex movementReadbackMutex;
+std::map<std::string,MovementReadback> movementReadback;
+
+// Observe only the same validated records already used by the gameplay handler.
+template<size_t N> std::map<std::string,MovementReadback> sampleMovement(uintptr_t record,const Field (&fields)[N],const Track<N>& track){
+    std::map<std::string,MovementReadback> next;
+    for(size_t i=0;i<N;++i){
+        const auto& f=fields[i];auto& v=next[f.key];uint32_t bits=0;
+        if(!record || api->read(record+f.offset,&bits,f.kind==Byte?1:4))continue;
+        auto decode=[&](uint32_t raw,double& value){
+            if(f.kind==Byte || f.kind==Integer){value=raw;return true;}
+            return hfe::movementNumber(raw,f.kind==Depth,value);
+        };
+        v.available=decode(bits,v.current);
+        if(!v.available)continue;
+        const auto& e=track.edits[i];
+        if(!e.conflict && (!e.held || bits==e.last))
+            v.baselineKnown=decode(e.held?e.base:bits,v.baseline);
+    }
+    return next;
+}
+static void publishMovement(const std::map<std::string,MovementReadback>& next){
+    std::lock_guard<std::mutex> lock(movementReadbackMutex);
+    for(const auto& item:next)movementReadback[item.first]=item.second;
+}
+template<size_t N> void observeMovement(uintptr_t record,const Field (&fields)[N],const Track<N>& track){
+    publishMovement(sampleMovement(record,fields,track));
+}
+static void observeAvatarMovement(uintptr_t copy,uintptr_t base,bool enabled){
+    auto shared=sampleMovement(base,moveFields,sharedMove);
+    auto local=sampleMovement(enabled&&copy!=base?copy:0,moveFields,privateMove);
+    static std::map<std::string,std::pair<float,hfe::MovementStatus>> last;
+    for(size_t i=0;i<std::size(moveFields);++i){
+        const auto& field=moveFields[i];
+        auto& sample=local[field.key];
+        sample=hfe::movementSources(sample,shared.at(field.key));
+        if(wanted[i]<0){last.erase(field.key);continue;}
+        const auto status=hfe::movementStatus(sample,wanted[i]);
+        auto old=last.find(field.key);
+        if(old==last.end()||old->second.first!=wanted[i]||old->second.second!=status){
+            api->log(owner,"Helldiver movement readback: %s requested %.9g status=%s active=%d value=%.9g template=%d value=%.9g",
+                field.key,double(wanted[i]),hfe::movementStatusText(status),int(sample.available),sample.current,
+                int(sample.templateKnown),sample.templateValue);
+            recordMovementOutcome(field.key,wanted[i],sample);
+            last[field.key]={wanted[i],status};
+        }
+    }
+    publishMovement(local);
+}
+std::array<float,std::size(waterFields)> waterWanted;
+std::array<float,std::size(dangerFields)> dangerWanted;
+std::array<float,std::size(hitFields)> hitWanted;
+float slideScale=0;
+unsigned assistance[2]{};
+struct Beacon { unsigned id; const char* name; };
+constexpr Beacon beacons[]={
+#include "beacons.inc"
+};
+int appliedMode[std::size(beacons)]{};
+void updateBeacons(bool solo)
+{
+    static uint64_t retry=0;
+    static int last=-1;
+    int desired=solo && unrestrictedBeacons.load()?1:0;
+    if(desired==last && GetTickCount64()<retry)return;
+    last=desired;retry=GetTickCount64()+1000;
+    const HfField field{"StratagemDefinition",25480438,368,1,HF_TYPE_U8,0};
+    for (size_t i=0;i<std::size(beacons);i++) {
+
+        if (desired==appliedMode[i]) continue;
+        if (appliedMode[i]) {
+            if (!api->set_live(owner,beacons[i].id,&field,nullptr,0)) continue;
+            appliedMode[i]=0;
+        }
+        if (!desired) continue;
+        HfLiveValue live{};
+        if (!api->get_live(owner,beacons[i].id,&field,&live) || live.mod || live.now.number!=live.base.number) continue;
+        unsigned before=unsigned(live.now.number);
+        HfValue next=HF_U8(desired==1 ? (before & ~2u) : (before | 2u));
+        if (api->set_live(owner,beacons[i].id,&field,&next,0)) appliedMode[i]=desired;
+    }
+}
+constexpr uint64_t diver=UINT64_C(0x4D1C334D294DFA97);
+
+template<size_t N> void loadFields(const hfjson::Value* cfg,const Field (&fields)[N],std::array<float,N>& values)
+{
+    for (size_t i=0;i<N;i++) {
+        double v=cfg ? cfg->GetNumber(fields[i].key,-1) : -1;
+        values[i]=std::isfinite(v) && v>=0 && v<=fields[i].limit &&
+            (fields[i].kind==Fraction || fields[i].kind==Depth || v==std::floor(v)) ? float(v) : -1;
+    }
+}
+
+template<class T> bool read(uintptr_t at,T& v);
+#include "armor.inc"
+#include "camera.inc"
+#include "booster_names.inc"
+static HfFn_IsBoosterActive nativeBooster;
+static std::atomic<uint32_t> boosterSources[std::size(boosterNames)]{};
+static std::atomic<bool> soloBoosters{};
+static uint8_t boosterActive(uint64_t ctx,uint32_t id){
+    if(auto native=nativeBooster(ctx,id))return native;
+    if(!soloBoosters || id>=std::size(boosterNames))return 0;
+    uint32_t sources=boosterSources[id].load();
+    for(unsigned i=1;sources && i<std::size(boosterNames);++i){
+        if((sources&(1u<<i)) && nativeBooster(ctx,i))return 1;
+    }
+    return 0;
+}
+void loadConfig(HfMod* mod)
+{
+    hfjson::Value current;
+    if (!take_tuning(current)) return;
+    const auto* group=&current;
+    ammo_config(group);
+    uint32_t sources[std::size(boosterNames)]{};bool any=false;
+    for(unsigned i=1;i<std::size(boosterNames);++i)if(auto cfg=group->Find(boosterNames[i])){
+        for(const char* key:{"extended.booster.first","extended.booster.second"}){
+            auto id=(unsigned)cfg->GetNumber(key,0);
+            if(id && id!=i && id<std::size(boosterNames)){sources[id]|=1u<<i;any=true;}
+        }
+    }
+    for(unsigned i=0;i<std::size(boosterNames);++i)boosterSources[i]=sources[i];
+    static bool requested=false;
+    if(any&&!requested){requested=true;if(hf_hook_IsBoosterActive(mod,boosterActive,&nativeBooster,0))api->log(mod,"Booster query unavailable");}
+
+    loadArmor(group);
+    const auto* assist=group ? group->Find("Reload assistance") : nullptr;
+    const char* keys[]={"extended.assist.primary","extended.assist.secondary"};
+    for (unsigned i=0;i<2;i++) {
+        double n=assist ? assist->GetNumber(keys[i],0) : 0;
+        assistance[i]=n>=1 && n<=3 && std::floor(n)==n ? unsigned(n) : 0;
+    }
+    const auto* fields=group ? group->Find("Helldiver") : nullptr;
+    loadFields(fields,moveFields,wanted);
+    loadFields(fields,waterFields,waterWanted);
+    if (waterWanted[2]>=0 && waterWanted[2]<0.1f) waterWanted[2]=-1;
+    loadFields(fields,dangerFields,dangerWanted);
+    loadFields(fields,hitFields,hitWanted);
+    const double scale=fields ? fields->GetNumber("extended.diver.slide_scale",0) : 0;
+    slideScale=scale>0 && scale<=4 ? float(scale) : 0;
+    for (size_t i=0;i<std::size(effects);i++) {
+        double choice=fields ? fields->GetNumber(effects[i].name,0) : 0;
+        selected[i]=choice>=1 && choice<=effects[i].count && std::floor(choice)==choice ? unsigned(choice) : 0;
+    }
+    int slots=fields?(int)fields->GetNumber("extended.diver.passive_count",14):0;
+    for (unsigned i=0;i<donors.size();i++) {
+        double v=fields ? fields->GetNumber("extended.diver.passive_"+std::to_string(i+1),0) : 0;
+        donors[i]=((int)i<slots && v>=1 && v<=41 && v==std::floor(v)) ? uint32_t(v) : 0;
+    }
+}
+
+template<class T> bool read(uintptr_t at,T& v) { return at && api->read(at,&v,sizeof v)==0; }
+
+#include "typed_record.inc"
+
+// Use the supported build's exact table geometry when the launcher plan omits this component.
+uintptr_t legacyHitRecord()
+{
+    uint32_t stride=0;
+    uintptr_t official=api->component_record("HitReactComponentData",diver,&stride);
+    if (official && stride==4836) return official;
+    auto* entities=hf_global_EntityManager(owner);
+    struct Entry { uint64_t key; uint32_t index,pad; };
+    constexpr unsigned recordSize=4836;
+    uintptr_t table=0;
+    uint32_t extent=0, component=0;
+    if (!entities || !read(reinterpret_cast<uintptr_t>(&entities->component_tables)+159*sizeof(void*),table) ||
+        !table || !read(table-32,component) || component!=159 || !read(table-12,extent)) return 0;
+    const unsigned perRecord=recordSize+2*sizeof(Entry),records=extent/perRecord,slots=2*records;
+    if (!records || records>1024 || extent%perRecord>=16) return 0;
+    std::vector<Entry> entries(slots);
+    if (api->read(table,entries.data(),entries.size()*sizeof(Entry))) return 0;
+    unsigned index=records;
+    for (const auto& e:entries) {
+        if (e.key && (e.index>=records || e.pad)) return 0;
+        if (e.key==diver) { if (index!=records) return 0; index=e.index; }
+    }
+    if (index==records) return 0;
+    for (const auto& e:entries) if (e.key && e.key!=diver && e.index==index) return 0;
+    uintptr_t at=table+entries.size()*sizeof(Entry)+index*recordSize;
+    uint32_t light=0,massive=0;
+    uint8_t reacts=0,knockable=0;
+    return read(at+4,light) && light==1 && read(at+40,massive) && massive==4 &&
+        read(at+48,reacts) && reacts<=1 && read(at+4804,knockable) && knockable<=1 ? at : 0;
+}
+
+uintptr_t hitRecord()
+{
+    static int slot=159;
+    uintptr_t at=typedRecord("HitReactComponentData",0xD57D0101,4836,0,slot);
+    if (!at) return legacyHitRecord();
+    uint32_t light=0,massive=0;
+    uint8_t reacts=0,knockable=0;
+    return read(at+4,light) && light==1 && read(at+40,massive) && massive==4 &&
+        read(at+48,reacts) && reacts<=1 && read(at+4804,knockable) && knockable<=1 ? at : 0;
+}
+
+template<size_t N> void apply(Track<N>& state,uintptr_t record,const Field (&fields)[N],
+    const std::array<float,N>& request,bool enabled,float scale=0,const Track<N>* parent=nullptr)
+{
+    state.bind(record);
+    if (!record) return;
+    for (size_t i=0;i<N;i++) {
+        const Field& f=fields[i];
+        Change& e=state.edits[i];
+        const bool scaled=scale>0 && f.offset>=208 && f.offset<=228 && request[i]<0;
+        if (!e.held && (!enabled || (request[i]<0 && !scaled))) { e={}; continue; }
+        const size_t size=f.kind==Byte ? 1 : 4;
+        uint32_t bits=0;
+        if (api->read(record+f.offset,&bits,size)) continue;
+        if (e.held && bits!=e.last) { e.held=false; e.conflict=true; }
+        if (!enabled || (request[i]<0 && !scaled)) {
+            if (e.held && api->write(record+f.offset,&e.base,size)) continue;
+            e={}; continue;
+        }
+        if (e.conflict) continue;
+        if (!e.held) {
+            e.base=bits;
+            if (parent && parent->edits[i].held && bits==parent->edits[i].last) e.base=parent->edits[i].base;
+        }
+        float value=request[i];
+        if (scaled) { std::memcpy(&value,&e.base,4); value*=scale; }
+        if (!std::isfinite(value) || value<0) continue;
+        uint32_t desired=0;
+        if (f.kind==Depth) value=-value;
+        if (f.kind==Fraction || f.kind==Depth) std::memcpy(&desired,&value,4); else desired=uint32_t(value);
+        if (bits!=desired && api->write(record+f.offset,&desired,size)) continue;
+        e.last=desired; e.held=true;
+    }
+}
+
+template<size_t N> void updateComponent(const char* name,uint32_t kind,unsigned stride,unsigned padding,
+    const Field (&fields)[N], const std::array<float,N>& values,Track<N>& state,int& slot,int& status,bool enabled,bool observe=false)
+{
+    bool needed=state.address!=0||observe;
+    for (float v:values) if (enabled && v>=0) needed=true;
+    if (!needed) return;
+    uintptr_t record=typedRecord(name,kind,stride,padding,slot);
+    if (record && name[0]=='D') {
+        float current[3];
+        if (api->read(record+4,current,sizeof current) || !std::isfinite(current[0]) || !std::isfinite(current[1]) ||
+            !std::isfinite(current[2]) || current[0]>0 || current[1]>0 || current[2]<0) record=0;
+    }
+    if (status!=int(record!=0)) {
+        status=int(record!=0);
+        api->log(owner,"%s record %s",name,record ? "resolved":"unavailable");
+    }
+    apply(state,record,fields,values,enabled);
+    if(observe)observeMovement(record,fields,state);
+    bool held=false;
+    for (const auto& edit:state.edits) if (edit.held || edit.conflict) held=true;
+    if (!held) state.bind(0);
+}
+
+void* modifier(uint32_t passive,uint32_t key)
+{
+    for (const auto& e:kPerkEntries) {
+        if (e.id!=passive || e.package || e.stats) continue;
+        for (unsigned i=0;i<e.modifiers;i++) {
+            const auto* expected=kPerkItems[e.first+i];
+            if (expected[0]!=key) continue;
+            auto* m=hf_global_CustomizationManager(owner);
+            if (!m || m->passive_count!=PERK_COUNT) return nullptr;
+            uint32_t slot,id,count; uintptr_t row,list;
+            if (!read((uintptr_t)m+PERK_INDEX+passive*4,slot) || slot>=PERK_COUNT ||
+                !read((uintptr_t)m->passives+8*slot,row) || !read(row,id) || id!=passive ||
+                !read(row+0x18,count) || count!=e.modifiers || !read(row+0x10,list) || !list) return nullptr;
+            uintptr_t at=list+16*i; uint32_t actual[2];
+            return read(at,actual) && actual[0]==key && actual[1]==expected[1] ? (void*)at : nullptr;
+        }
+    }
+    return nullptr;
+}
+
+void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
+{
+    void* native=nextAttribute(entity,key,flags);
+    if (native || !entity || entity!=active.load() || (flags!=1 && flags!=3)) return native;
+    for (size_t i=0;i<std::size(effects);i++) if (effects[i].key==key) {
+        unsigned choice=selected[i].load();
+        if (choice) return &attributes[i][choice-1];
+        break;
+    }
+    for(const auto& donor:wornExtras){if(auto id=donor.load())if(void* row=modifier(id,key))return row;}
+    for (const auto& donor:donors) {
+        uint32_t id=donor.load();
+        if (id) if (void* row=modifier(id,key)) return row;
+    }
+    return nullptr;
+}
+}
+bool read_movement_value(const char* target,const char* key,MovementReadback& out){
+    out={};
+    if(!target||!key||std::strcmp(target,"Helldiver"))return false;
+    const Field* field=nullptr;const char* component="AvatarComponentData";
+    for(const auto& f:moveFields)if(!std::strcmp(f.key,key)){field=&f;break;}
+    if(!field){component="DrownableComponentData";for(const auto& f:waterFields)if(!std::strcmp(f.key,key)){field=&f;break;}}
+    if(!field){component="HitReactComponentData";for(const auto& f:hitFields)if(!std::strcmp(f.key,key)){field=&f;break;}}
+    if(!field){component="SensorDangerComponentData";for(const auto& f:dangerFields)if(!std::strcmp(f.key,key)){field=&f;break;}}
+    if(!field)return false;
+    {std::lock_guard<std::mutex> lock(movementReadbackMutex);auto it=movementReadback.find(key);if(it!=movementReadback.end())out=it->second;}
+    // SDK 17 identifies a genuine game base by a null base-mod pointer.
+    if(api && owner && api->version>=17){
+        auto type=field->kind==Byte?HF_TYPE_U8:field->kind==Integer?HF_TYPE_U32:HF_TYPE_F32;
+        HfField k{component,25480438,(uint16_t)field->offset,(uint16_t)(field->kind==Byte?1:4),(uint8_t)type,0};HfLiveValue live{};
+        if(api->get_live(owner,diver,&k,&live) && live.now.type==type && live.base.type==type){
+            double sign=field->kind==Depth?-1.0:1.0;
+            // A non-avatar component observation describes its own record, not
+            // the player's private avatar. Use it to corroborate the SDK base.
+            if(component!=std::string("AvatarComponentData") && out.available){
+                out.templateKnown=true;out.templateValue=out.current;
+            }
+            hfe::movementStock(out,true,live.mod!=nullptr,sign*live.now.number,sign*live.base.number);
+        }
+    }
+    return true;
+}
+int basePassiveFor(const char* name){std::lock_guard<std::mutex> lock(kitBaseMutex);auto i=kitBase.find(name);return i==kitBase.end()?-1:(int)i->second;}
+extern "C" void extended_config_init(HfMod* mod)
+{
+    owner=mod; api=HF_API(mod);hf_on_damage_pre(mod,protectDiver,nullptr,0); api->log(mod,"Expansion runtime 0.9.4 SDK %u",api->version); ammo_init(mod);
+    waterWanted.fill(-1); dangerWanted.fill(-1); wanted.fill(-1); hitWanted.fill(-1);
+    for (size_t i=0;i<std::size(effects);i++)
+        for (unsigned j=0;j<effects[i].count;j++)
+            attributes[i][j]={effects[i].key,effects[i].op,float(effects[i].values[j]),0};
+
+}
+extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar)
+{
+    loadConfig(mod);
+    HfSession session{}; api->session(mod,&session);
+    bool enabled=entity && session.role==HF_SESSION_SOLO;
+    soloBoosters=session.role==HF_SESSION_SOLO;
+    active=enabled ? entity : 0;
+    static int previous=-1;
+    camera::requested=fpRequested.load();
+    const int stage=!camera::requested ? 0 : !entity ? 1 : !enabled ? 2 : 3;
+    if (stage!=previous) {
+        const char* states[]={"off","waiting for avatar","waiting for solo","requested"};
+        api->log(mod,"Expansion camera state %s",states[stage]);
+        previous=stage;
+    }
+    static bool passiveRequested=false;
+    if (enabled && !passiveRequested) {
+        bool needed=!kitStacks.empty();
+        for (const auto& id:donors) if (id.load()) needed=true;
+        for (const auto& choice:selected) if (choice.load()) needed=true;
+        if (needed) {
+            passiveRequested=true;
+            if (hf_hook_EntityAttribute(mod,attribute,&nextAttribute,0)) api->log(mod,"Extra passive lookup unavailable.");
+        }
+    }
+    updateBeacons(enabled);
+    applyArmor(enabled);
+
+    uint32_t stride=0;
+    uintptr_t base=api->component_record("AvatarComponentData",diver,&stride);
+    if (stride!=852) base=0;
+    uintptr_t copy=reinterpret_cast<uintptr_t>(avatar);
+    apply(privateMove,copy!=base ? copy : 0,moveFields,wanted,enabled,slideScale,&sharedMove);
+    apply(sharedMove,base,moveFields,wanted,enabled,slideScale);
+    observeAvatarMovement(copy,base,enabled);
+    static int waterSlot=-1,dangerSlot=-1,waterStatus=-1,dangerStatus=-1;
+    updateComponent("DrownableComponentData",0x726A4F6B,64,0,waterFields,waterWanted,waterTrack,waterSlot,waterStatus,enabled,true);
+    updateComponent("SensorDangerComponentData",0xC677F538,12,4,dangerFields,dangerWanted,dangerTrack,dangerSlot,dangerStatus,enabled,true);
+    bool need=enabled||reaction.address!=0;
+    for (float v:hitWanted) if (v>=0) need=true;
+    if (need) {
+        uintptr_t record=hitRecord();
+        static int status=-1;
+        if (status!=int(record!=0)) {
+            status=int(record!=0);
+            api->log(mod,record ? "Diver hit-reaction record resolved." : "Diver hit-reaction record unavailable on this installation.");
+        }
+        apply(reaction,record,hitFields,hitWanted,enabled);
+        observeMovement(record,hitFields,reaction);
+    }else observeMovement(0,hitFields,reaction);
+}
+
+extern "C" void reload_assist(HfMod* mod,const HfWeaponEvent* item)
+{
+    static uint32_t previousEntity=0;
+    static int previousRounds=-1;
+    const bool eligible=item->avatar && item->avatar==active.load() &&
+        item->entity && item->selection>=1 && item->selection<=2 && assistance[item->selection-1];
+    if (!eligible) { previousEntity=0; previousRounds=-1; return; }
+    auto rounds=hf_fn_MagazineRounds(mod);
+    auto capacity=hf_fn_MagazineCapacity(mod);
+    auto busy=hf_fn_WeaponReloadBusy(mod);
+    auto can=hf_fn_CanReload(mod);
+    auto start=hf_fn_StartReload(mod);
+    auto mags=hf_global_WeaponManager(mod);
+    auto reloads=hf_global_WeaponReloads(mod);
+    if (!mags || !reloads || !rounds || !capacity || !busy || !can || !start) return;
+    int count=rounds(mags,item->entity), limit=capacity(nullptr,item->entity);
+    bool fired=previousEntity==item->entity && previousRounds>count;
+    previousEntity=item->entity; previousRounds=count;
+    if (!fired || limit<1 || limit>2047 || count<0 || count>=limit) return;
+    static const int percent[]={0,0,10,25};
+    if (count*100<=limit*percent[assistance[item->selection-1]] &&
+        !busy(0,item->entity) && can(reloads,item->entity,0,0)) start(reloads,item->entity,0);
+}
+
+const char* cameraStatus(){
+    static const char* const states[]={"Off","Waiting for a solo avatar","Camera API unavailable","Head node unavailable","Waiting for an eligible on-foot camera pose","First-person camera active","Native camera: unsupported mount, linked rig or distant view","First-person vehicle camera active","Third-person size adaptation active","Normal third-person framing"};
+    return states[camera::status.load()];
+}
+
+bool godModeOn(){return godMode.load();}
+void setGodMode(bool on){godMode=on;}
+
+void refreshCamera(HfMod* mod,uint32_t entity,bool sizeTracking){
+    camera::sizeTracking=sizeTracking;
+    camera::requested=fpRequested.load();
+    camera::forward=eyeCentimeters.load()*.01f;
+    camera::height=heightCentimeters.load()*.01f;
+    camera::vehicleMask=vehicleViews.load();
+    camera::alignBody=faceCamera.load();
+    camera::tick(mod,entity);
+}

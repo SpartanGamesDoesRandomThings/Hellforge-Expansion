@@ -1,0 +1,83 @@
+#include "catalog.h"
+#include "journal_merge.h"
+#include "log_bundle.h"
+#include "state.h"
+#include <cassert>
+#include <fstream>
+#include <iostream>
+#include <limits>
+#include <locale>
+#include <set>
+#include "../../src/record_users.inc"
+namespace {
+struct CommaDecimal : std::numpunct<char> {
+    char do_decimal_point() const override { return ','; }
+};
+void checkJsonCompatibility(){
+    hfjson::Value value;
+    std::string why;
+    const std::string unicode = "\xF0\x9F\x9A\x80";
+    assert(hfjson::Parse("\xEF\xBB\xBF" R"({"name":"\uD83D\uDE80","value":-1.25e+2})", &value, &why));
+    assert(value.GetString("name")==unicode && value.GetNumber("value")==-125);
+    const auto valid = hfjson::Write(value);
+    for (const std::string bad : {
+        "+1", "-", ".", "01", "1.", "1e", "1e+", "--1", "1+2",
+        R"("\q")", R"("\u12G4")", R"("\u123")",
+        R"("\uD800")", R"("\uDC00")", R"("\uD800\u0041")",
+        "\"a\nb\"", "{\"x\":01}", "[1,]"
+    }){
+        assert(!hfjson::Parse(bad,&value,&why));
+        assert(hfjson::Write(value)==valid);
+    }
+    assert(hfjson::Parse(R"("\u0000\/\b\f\n\r\t\\\"")",&value,&why));
+    assert(value.text==std::string("\0/\b\f\n\r\t\\\"",9));
+    assert(hfjson::Parse("1e9999",&value,&why) && value.AsNumber(17)==17);
+    assert(hfjson::Value::MakeNumber(std::numeric_limits<double>::infinity(),false).IsNull());
+    assert(hfjson::Value::MakeNumber(std::numeric_limits<double>::quiet_NaN(),false).IsNull());
+    const auto old = std::locale::global(std::locale(std::locale::classic(), new CommaDecimal));
+    assert(hfjson::Value::MakeNumber(3.75,false).text=="3.75");
+    assert(hfjson::Parse("3.75",&value,&why) && value.AsNumber()==3.75);
+    const auto huge = hfjson::Value::MakeNumber(1e100,true);
+    assert(huge.text.size()==101 && huge.AsNumber()==1e100);
+    std::locale::global(old);
+    std::cout<<"JSON syntax, Unicode, BOM and locale regression checks passed.\n";
+}
+}
+int main(int argc,char** argv){
+    checkJsonCompatibility();
+    assert(argc==3);
+    catalog::Catalog catalog;
+    std::string why;
+    assert(catalog::Load(hfjson::Wide(argv[1]),&catalog,&why));
+    assert(catalog.build=="25480438"&&!catalog.byHd2r.empty()&&!catalog.references.empty());
+    std::cout<<"Bundled catalog: "<<catalog.objects.size()<<" objects and "<<catalog.rows.size()<<" source rows\n";
+    for(auto& obj:catalog.objects)for(auto row:obj->rows)assert(row&&row->object==obj.get());
+    indexConsumers(catalog);
+    assert(consumers.at({"ProjectileSettings",3}).count("SMG-37 Defender"));
+    assert(consumers.at({"ProjectileSettings",288}).count("AR-11 Arbitrator"));
+    size_t shared=0,links=0;
+    for(const auto& pair:consumers){links+=pair.second.size();if(pair.second.size()>1)++shared;}
+    std::cout<<consumers.size()<<" record groups, "<<shared<<" with multiple mapped users, "<<links<<" distinct record/user pairs\n";
+    using Json=hfjson::Value;
+    Json doc;
+    assert(mergeJournal(doc,false,"25480438",{{"health",5000},{"missing-mod",4294967295.}},{}));
+    doc.At("custom")=Json::MakeString("preserve");
+    doc.At("values").At("unknown-format")=Json::MakeBool(true);
+    doc.At("values").At("other-session")=Json::MakeNumber(21,true);
+    assert(mergeJournal(doc,true,"25480438",{{"speed",3.75}},{"health","speed"}));
+    auto bytes=hfjson::Write(doc);
+    assert(!mergeJournal(doc,true,"different",{},{"speed"})&&bytes==hfjson::Write(doc));
+    Json reload;
+    assert(hfjson::Parse(bytes,&reload,&why));
+    auto& values=reload.At("values");
+    assert(!values.Find("health")&&values.GetNumber("speed")==3.75);
+    assert(values.GetNumber("other-session")==21&&values.GetNumber("missing-mod")==4294967295.);
+    assert(values.GetBool("unknown-format")&&reload.GetString("custom")=="preserve");
+    double observed=0;
+    change_tuning("test weapon","extended.ammo.slots",0,false);
+    assert(read_tuning("test weapon","extended.ammo.slots",&observed)&&observed==0);
+    change_tuning("test weapon","extended.ammo.slots",0,true);
+    assert(!read_tuning("test weapon","extended.ammo.slots",&observed));
+    auto zip=logbundle::archive({{"modloader.log","session\n"},{"mod-hfe.field-console.log","loaded\n"},{"expansion-report.json",bytes}});
+    std::ofstream file(argv[2],std::ios::binary);file.write(zip.data(),zip.size());assert(file.good());
+}

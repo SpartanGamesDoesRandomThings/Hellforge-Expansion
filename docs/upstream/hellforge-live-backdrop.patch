@@ -1,0 +1,277 @@
+diff --git a/native/mod-sdk/hellforge_overlay.h b/native/mod-sdk/hellforge_overlay.h
+--- a/native/mod-sdk/hellforge_overlay.h
++++ b/native/mod-sdk/hellforge_overlay.h
+@@ -69,6 +69,9 @@
+      * is there, and the mouse pointer is hidden until a frame without the call. Other screens' calls do nothing. Older
+      * hosts end at backdrop, so check size first. */
+     void (*hide_pointer)(void);
++    /* Optional: blur the current game frame every draw, without freezing the opening frame.
++     * Check size and the pointer before calling. Older hosts have no live backdrop. */
++    void (*backdrop_live)(float dim, float desaturate, float blur);
+ } HfDraw;
+ 
+ /* The mouse and keys this frame, in screen units. */
+diff --git a/native/overlay/host_internal.h b/native/overlay/host_internal.h
+--- a/native/overlay/host_internal.h
++++ b/native/overlay/host_internal.h
+@@ -87,6 +87,7 @@
+ 
+ /* ---- backdrop.cpp ---- */
+ void Backdrop(ImDrawList* list, float dim, float desaturate, float blurPixels, bool* captured);
++void BackdropLive(ImDrawList* list, float dim, float desaturate, float blurPixels);
+ void CaptureBackdrop11(ID3D11Texture2D* backBuffer);
+ void CaptureBackdrop12(ID3D12GraphicsCommandList* list, ID3D12Resource* backBuffer);
+ void BackdropFormatChanged();
+diff --git a/native/overlay/draw.cpp b/native/overlay/draw.cpp
+--- a/native/overlay/draw.cpp
++++ b/native/overlay/draw.cpp
+@@ -239,6 +239,11 @@
+              g_backdropTaken != NULL ? g_backdropTaken : &spare);
+ }
+ 
++void BackdropLiveCall(float dim, float desaturate, float blur)
++{
++    BackdropLive(g_drawList, dim < 0 ? 0 : dim > 1 ? 1 : dim, desaturate < 0 ? 0 : desaturate > 1 ? 1 : desaturate, blur > 0 ? blur * g_s : 0);
++}
++
+ void HidePointer()
+ {
+     if (g_mayHidePointer) g_pointerAsked = true;
+@@ -293,6 +298,7 @@
+     draw->clip_pop = ClipPop;
+     draw->backdrop = BackdropCall;
+     draw->hide_pointer = HidePointer;
++    draw->backdrop_live = BackdropLiveCall;
+ }
+ 
+ void EndScreenDraw()
+diff --git a/native/overlay/backdrop.cpp b/native/overlay/backdrop.cpp
+--- a/native/overlay/backdrop.cpp
++++ b/native/overlay/backdrop.cpp
+@@ -1,5 +1,5 @@
+-/* HfDraw.backdrop: the game's frame as it was when a screen opened, dimmed, desaturated and blurred. The back buffer
+- * is copied once, before the host draws into it, into a texture of the same format with a mip chain; the pixel shader
++/* HfDraw.backdrop and backdrop_live: the opening frame or current frame, dimmed, desaturated and blurred. The back buffer
++ * is copied before the host draws into it, into a texture of the same format with a mip chain; the pixel shader
+  * blurs by sampling a 3x3 tent at the mip that matches the radius, so the radius can change every frame for free. It
+  * decodes the back buffer's encoding (sRGB, PQ or scRGB's linear), dims and desaturates in linear light, and encodes
+  * again. Where any of that cannot be made, a black rectangle dims the live frame instead. */
+@@ -48,6 +48,10 @@
+     float decode;
+     bool pending, made;
+ };
++/* Snapshot and live requests use independent copies and descriptor slots. A live request must not overwrite
++ * another screen's frozen frame. Both capture paths run before ImGui is rendered. */
++struct BackdropRenderer
++{
+ Copy g_copy;
+ int g_path = -1; /* 1 the frame is copied, 0 the dimmed rectangle (said once each) */
+ DXGI_FORMAT g_madeFor = DXGI_FORMAT_UNKNOWN; /* the format the D3D12 pipelines were made for */
+@@ -98,12 +102,12 @@
+     return mips;
+ }
+ 
+-void Say(int path, const char* why)
++void Say(int path, const char* why, bool live)
+ {
+     if (g_path == path) return;
+     g_path = path;
+-    if (path == 1) Log("overlay: backdrop: the game's frame is copied when a screen opens (Direct3D %s, format %d, %s), blurred over %u mips",
+-                       g_device11 != NULL ? "11" : "12", (int)g_copy.format, g_copy.decode > 1.5f ? "scRGB" : g_copy.decode > 0.5f ? "PQ" : "sRGB", g_copy.mips);
++    if (path == 1) Log("overlay: backdrop: the game's frame is copied %s (Direct3D %s, format %d, %s), blurred over %u mips",
++                       live ? "every requested frame" : "when a screen opens", g_device11 != NULL ? "11" : "12", (int)g_copy.format, g_copy.decode > 1.5f ? "scRGB" : g_copy.decode > 0.5f ? "PQ" : "sRGB", g_copy.mips);
+     else Log("overlay: backdrop: a dimmed rectangle over the live frame (%s)", why);
+ }
+ 
+@@ -333,12 +337,14 @@
+     list->DrawInstanced(3, 1, 0, 0);
+ }
+ 
+-void Callback(const ImDrawList*, const ImDrawCmd* command)
++struct CallbackData { Constants constants; BackdropRenderer* renderer; };
++static void Callback(const ImDrawList*, const ImDrawCmd* command)
+ {
+-    const Constants& c = *(const Constants*)command->UserCallbackData;
+-    if (!g_copy.made) return;
+-    if (g_device11 != NULL) Draw11(command, c);
+-    else if (g_frameList != NULL) Draw12(command, c);
++    CallbackData data; memcpy(&data, command->UserCallbackData, sizeof data);
++    BackdropRenderer& renderer = *data.renderer;
++    if (!renderer.g_copy.made) return;
++    if (g_device11 != NULL) renderer.Draw11(command, data.constants);
++    else if (g_frameList != NULL) renderer.Draw12(command, data.constants);
+ }
+ 
+ /* Everything the copy needs for a back buffer of this size and format, made now; NULL ready, else why not. */
+@@ -352,24 +358,24 @@
+     if (g_device11 != NULL) return !Pipeline11() ? "the backdrop's shaders could not be made" : !Texture11() ? "the copy's texture could not be made" : NULL;
+     return !Pipeline12() ? "the backdrop's shaders could not be made" : !Texture12() ? "the copy's texture could not be made" : NULL;
+ }
+-} // namespace
+-
+ void Backdrop(ImDrawList* list, float dim, float desaturate, float blurPixels, bool* taken)
+ {
+     const char* why = g_path == 0 ? "" : Prepare(g_frameWidth, g_frameHeight, BackBufferFormat());
+     if (why != NULL)
+     {
+-        Say(0, why);
++        Say(0, why, taken == NULL);
+         list->AddRectFilled(ImVec2(0, 0), ImVec2((float)g_frameWidth, (float)g_frameHeight), IM_COL32(0, 0, 0, (int)(dim * 255 + 0.5f)));
+         return;
+     }
+-    Say(1, NULL);
+-    if (!*taken || !g_copy.made) g_copy.pending = true;
+-    *taken = true;
++    Say(1, NULL, taken == NULL);
++    // No per-opening flag for live requests: request a fresh GPU copy on every draw.
++    if (taken == NULL || !*taken || !g_copy.made) g_copy.pending = true;
++    if (taken != NULL) *taken = true;
+     float spread = blurPixels / 2;
+     Constants c = {powf(1 - dim, 2.2f), desaturate, spread, spread > 1 ? log2f(spread) : 0, g_copy.decode, Encoding(BackBufferFormat()),
+                    1.0f / (float)g_copy.width, 1.0f / (float)g_copy.height};
+-    list->AddCallback(Callback, &c, sizeof c);
++    CallbackData data = {c, this};
++    list->AddCallback(Callback, &data, sizeof data);
+     list->AddCallback(ImDrawCallback_ResetRenderState, NULL);
+ }
+ 
+@@ -398,8 +404,36 @@
+     g_copy.made = true;
+ }
+ 
+-void BackdropFormatChanged()
++void FormatChanged()
+ {
+     g_copy.made = false; /* the next backdrop copies the frame again, in the new encoding */
+ }
++};
++
++BackdropRenderer g_snapshot{}, g_live{};
++} // namespace
++
++void Backdrop(ImDrawList* list, float dim, float desaturate, float blurPixels, bool* taken)
++{
++    g_snapshot.Backdrop(list, dim, desaturate, blurPixels, taken);
++}
++void BackdropLive(ImDrawList* list, float dim, float desaturate, float blurPixels)
++{
++    g_live.Backdrop(list, dim, desaturate, blurPixels, NULL);
++}
++void CaptureBackdrop11(ID3D11Texture2D* backBuffer)
++{
++    g_snapshot.CaptureBackdrop11(backBuffer);
++    g_live.CaptureBackdrop11(backBuffer);
++}
++void CaptureBackdrop12(ID3D12GraphicsCommandList* list, ID3D12Resource* backBuffer)
++{
++    g_snapshot.CaptureBackdrop12(list, backBuffer);
++    g_live.CaptureBackdrop12(list, backBuffer);
++}
++void BackdropFormatChanged()
++{
++    g_snapshot.FormatChanged();
++    g_live.FormatChanged();
++}
+ } // namespace overlay
+diff --git a/docs/modding/overlay.md b/docs/modding/overlay.md
+--- a/docs/modding/overlay.md
++++ b/docs/modding/overlay.md
+@@ -78,6 +78,7 @@
+ | `image(image, box, part, tint)` | A picture in the `HfRect` `box`, filtered, times `tint`. `part` is the piece to draw, in 0 to 1 of its size; NULL draws all of it. |
+ | `clip_push(x0, y0, x1, y1)` / `clip_pop()` | Cuts drawing off outside a box. Boxes nest. |
+ | `backdrop(dim, desaturate, blur)` | The game's frame behind the screen, dimmed, greyed and blurred. |
++| `backdrop_live(dim, desaturate, blur)` | The current game frame behind the screen, blurred, dimmed and greyed. Check the ABI size and pointer first. |
+ | `hide_pointer()` | No mouse pointer this frame, for a screen that draws its own cursor where the mouse is. See [HfInput](#hfinput). |
+ 
+ Colours are `HF_RGBA(r, g, b, a)` in sRGB, as on an SDR screen. In HDR the host converts them, so white is the
+@@ -92,6 +93,10 @@
+ open, so the game's world freezes behind it. `dim` goes from 0 (none) to 1 (black), `desaturate` from 0 to 1, and `blur`
+ is a radius in units.
+ 
++`backdrop_live` has the same parameters, but requests a new GPU copy and mip chain for the current frame on every draw. It does not change the original snapshot API. Both copies are independent, so live requests do not overwrite an opening-frame backdrop. No live copy is requested when no screen calls it. The same dim-only fallback applies if capture is unavailable. Live blur incurs per-frame GPU work; keep it optional.
++
++`backdrop_live` is appended after `hide_pointer`. Call it only if `d->size >= offsetof(HfDraw, backdrop_live) + sizeof(d->backdrop_live)` and `d->backdrop_live != NULL` (include `<stddef.h>`). Otherwise draw a translucent rectangle if a live background is required; `backdrop` freezes the image.
++
+ | API | How it is made |
+ |---|---|
+ | Direct3D 11 | The back buffer is copied into a texture of its format and its mips are made by `GenerateMips`. |
+diff --git a/native/overlay/test/overlay_host_test.cpp b/native/overlay/test/overlay_host_test.cpp
+--- a/native/overlay/test/overlay_host_test.cpp
++++ b/native/overlay/test/overlay_host_test.cpp
+@@ -27,6 +27,7 @@
+ 
+ /* Mods built against an older header find hide_pointer by this place, so it may never move. */
+ static_assert(offsetof(HfDraw, hide_pointer) == offsetof(HfDraw, backdrop) + sizeof(void*), "hide_pointer follows backdrop");
++static_assert(offsetof(HfDraw, backdrop_live) == offsetof(HfDraw, hide_pointer) + sizeof(void*), "backdrop_live follows hide_pointer");
+ 
+ static int g_failures;
+ static void Check(bool ok, const char* what, ...)
+@@ -102,7 +103,8 @@
+ 
+ /* What the game draws, in the back buffer's own values (codes for UNORM, linear for FP16): one colour, a bar of
+  * another on the left quarter. */
+-static const float kGame[3] = {0.6f, 0.3f, 0.1f};
++static float kGame[3] = {0.6f, 0.3f, 0.1f};
++static bool g_liveBackdrop;
+ static const float kBar[3] = {0.1f, 0.5f, 0.8f};
+ 
+ static void WaitGpu()
+@@ -402,7 +404,12 @@
+         d->image_update(g.image, px);
+         g.wantUpdate = false;
+     }
+-    d->backdrop(DIM, GREY, 12);
++    if (g_liveBackdrop)
++    {
++        Check(d->size >= offsetof(HfDraw, backdrop_live) + sizeof(d->backdrop_live) && d->backdrop_live != NULL, "live backdrop API is available");
++        if (d->size >= offsetof(HfDraw, backdrop_live) + sizeof(d->backdrop_live) && d->backdrop_live != NULL) d->backdrop_live(DIM, GREY, 12);
++    }
++    else d->backdrop(DIM, GREY, 12);
+     d->rect(100, 100, 400, 300, RED, YELLOW, 10);
+     const HfPoint line[3] = {{500, 100}, {800, 100}, {800, 300}};
+     d->lines(line, 3, GREEN, 12, 0);
+@@ -659,8 +666,44 @@
+             CheckColour(200, 650, kQuad[3], "image_update: the new top left texel");
+             CheckColour(400, 850, kQuad[0], "image_update: the new bottom right texel");
+         }
++        if (frame == 26)
++        {
++            kGame[0] = 0.2f; kGame[1] = 0.8f; kGame[2] = 0.4f;
++            g_wantShot = true;
++        }
++        if (frame == 27)
++        {
++            SaveShot(NULL);
++            const float original[3] = {0.6f, 0.3f, 0.1f};
++            float expected[3]; ExpectedBackdrop(original, DIM, GREY, expected);
++            CheckAt(1700, 800, expected, "legacy backdrop retains the opening frame");
++            g_liveBackdrop = true;
++            g_wantShot = true;
++        }
++        if (frame == 28)
++        {
++            SaveShot(NULL);
++            float expected[3]; ExpectedBackdrop(kGame, DIM, GREY, expected);
++            CheckAt(1700, 800, expected, "live backdrop samples the current game frame");
++            kGame[0] = 0.9f; kGame[1] = 0.1f; kGame[2] = 0.6f;
++            g_wantShot = true;
++        }
++        if (frame == 29)
++        {
++            SaveShot(NULL);
++            float expected[3]; ExpectedBackdrop(kGame, DIM, GREY, expected);
++            CheckAt(1700, 800, expected, "live backdrop refreshes on the next game frame");
++            CheckColour(250, 200, RED, "foreground remains crisp over live blur");
++            g_liveBackdrop = false;
++            g_wantShot = true;
++        }
+         if (frame == 30)
+         {
++            SaveShot(NULL);
++            const float original[3] = {0.6f, 0.3f, 0.1f};
++            float expected[3]; ExpectedBackdrop(original, DIM, GREY, expected);
++            CheckAt(1700, 800, expected, "live capture did not overwrite the legacy opening frame");
++            kGame[0] = original[0]; kGame[1] = original[1]; kGame[2] = original[2];
+             HfOverlayImGui shared = {HF_OVERLAY_IMGUI_LAYOUT};
+             Check(imgui(&shared) == 0 && shared.context != NULL && shared.alloc != NULL, "hf_overlay_imgui gives the context");
+             HfOverlayImGui other = {HF_OVERLAY_IMGUI_LAYOUT};

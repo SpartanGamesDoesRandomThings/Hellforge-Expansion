@@ -1,0 +1,11 @@
+Bundled catalog: 3469 objects and 86819 source rows
+769 record groups, 445 with multiple mapped users, 2270 distinct record/user pairs
+Journal, numeric round trip, configuration reset and ZIP checks passed.
+3469 catalog object routes checked.
+Audio dispatch, throttle, fallback, missing banks and unavailable SDK checks passed.
+Verified 1545 record mappings and all catalog faction fallbacks.
+104 unit portraits, 306 entity mappings and 60 weapon silhouettes verified.
+126 packaged equipment and passive sprites matched to the registry.
+Draw and pointer scaling verified for 36 viewport/scale combinations.
+Developer design geometry, IDs, history, RGBA and persistence passed.
+Camera fixture passed for reused avatar handles, eye position, mount, dismount and toggle.

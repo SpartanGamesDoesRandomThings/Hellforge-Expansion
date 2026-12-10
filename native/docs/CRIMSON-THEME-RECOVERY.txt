@@ -1,0 +1,4 @@
+Reference: user screenshot and recovered session design.
+Recovered exact palette: background RGBA(14,13,13,234), selected RGBA(136,0,0,255), normal transparent RGBA(32,32,39,1), applied blue RGBA(83,142,254,65). Pending yellow adjusted to RGBA(176,137,16,220).
+Navigation reordered without changing route IDs. Section boundary headings occupy part of the existing row slot, preserving pagination. New layout uses responsive defaults instead of importing old fixed offsets. F9 remains available. Original design preserved separately.
+Host suite passed; Windows compilation and runtime visuals not verified.

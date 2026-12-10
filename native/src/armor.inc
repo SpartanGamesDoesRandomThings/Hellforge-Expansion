@@ -1,0 +1,111 @@
+// Kit layout from SHODAN's offline kit parser, checked against HellForge's kit type and name.
+struct KitChoice { uint32_t id; const char* name; };
+constexpr KitChoice kitNames[] = {
+#include "kits.inc"
+};
+std::map<uint32_t, uint32_t> weights;
+std::map<uint32_t, uint32_t> kitPassives;
+std::map<uint32_t,std::array<uint32_t,5>> kitStacks;
+std::array<std::atomic<uint32_t>,5> wornExtras{};
+std::map<std::string,uint32_t> kitBase;
+std::mutex kitBaseMutex;
+constexpr uint32_t kitPassiveIds[] = {
+#include "kit_passives.inc"
+};
+struct ArmorEdit { uint32_t kit, base, last; bool conflict; };
+std::map<uintptr_t, ArmorEdit> armorEdits;
+void loadArmor(const hfjson::Value* group)
+{
+    weights.clear();
+    kitPassives.clear();kitStacks.clear();
+    if (!group) return;
+    for (const auto& kit : kitNames) {
+        const auto* entry = group->Find(kit.name);
+        double choice = entry ? entry->GetNumber("extended.armor.weight",0) : 0;
+        double passive = entry ? entry->GetNumber("extended.armor.passive",0) : 0;
+        if(entry){
+            int n=std::clamp((int)entry->GetNumber("extended.armor.stack_count",0),0,5);
+            for(int i=0;i<n;i++){auto value=entry->GetNumber("extended.armor.slot_"+std::to_string(i+1),0);
+                for(auto id:kitPassiveIds)if(value==id)kitStacks[kit.id][i]=id;}
+        }
+        for (auto id : kitPassiveIds) if (passive == id) kitPassives[kit.id] = id;
+        if (choice >= 1 && choice <= 3 && choice == std::floor(choice))
+            weights[kit.id] = uint32_t(choice)-1;
+    }
+}
+void updateKitField(uint32_t name, uintptr_t field, uint32_t value, const uint32_t* desired)
+{
+    auto old=armorEdits.find(field);
+    if (old!=armorEdits.end() && old->second.kit!=name) {armorEdits.erase(old);old=armorEdits.end();}
+    if (!desired) {
+        if (old==armorEdits.end()) return;
+        const auto e=old->second;
+        if (!e.conflict && value==e.last && api->write_u32_if(owner,field,value,e.base)) return;
+        armorEdits.erase(old); return;
+    }
+    if (old!=armorEdits.end() && (old->second.conflict || old->second.last!=value)) {
+        old->second.conflict=true; return;
+    }
+    if (value==*desired || api->write_u32_if(owner,field,value,*desired)) return;
+    if (old==armorEdits.end()) armorEdits.emplace(field,ArmorEdit{name,value,*desired,false});
+    else old->second.last=*desired;
+}
+void applyArmor(bool solo)
+{
+    static uint64_t next = 0;
+    if(!solo)for(auto& id:wornExtras)id=0;
+    if(GetTickCount64()<next)return;
+    std::array<uint32_t,5> worn{};
+    struct Publish{std::array<uint32_t,5>& values;~Publish(){for(size_t i=0;i<5;i++)wornExtras[i]=values[i];}} publish{worn};
+    next = GetTickCount64()+1000;
+    const auto manager = uintptr_t(hf_global_CustomizationManager(owner));
+    uintptr_t table = 0;
+    uint32_t count = 0;
+    if (!manager || !read(manager,table) || !table || !read(manager+8,count) || !count || count>2048) return;
+    uint32_t equipped=0,records=0;
+    HfPassives pv{};
+    // HellForge build 25480438: the single applied customization record is 68 bytes; armor kit id at +12.
+    if(solo && !kitStacks.empty() && api->get_passives(owner,&pv) && pv.players==1 &&
+       read(manager+0x8e8,records) && records==1)read(manager+0x96c+12,equipped);
+    std::map<std::string,uint32_t> observed;
+    std::set<uintptr_t> visited;
+    for (uint32_t i=0; i<count; ++i) {
+        uintptr_t kit=0,bodies=0; uint32_t type=0,name=0,n=0;
+        if (!read(table+i*8,kit) || !kit || !read(kit+40,type) || type || !read(kit+16,name)) continue;
+        uint32_t kitId=0,base=0;
+        if(read(kit,kitId)&&read(kit+28,base)&&base<42){
+            auto prior=armorEdits.find(kit+28);
+            for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
+            if(equipped && kitId==equipped && kitStacks.count(name) && base==pv.kit_armor)worn=kitStacks.at(name);
+        }
+        auto wanted=weights.find(name);
+        auto passive=kitPassives.find(name);
+        if (wanted==weights.end() && passive==kitPassives.end() && armorEdits.empty()) continue;
+        if (!read(kit+48,bodies) || !bodies || !read(kit+56,n) || !n || n>8) continue;
+        // Validate the complete kit before changing any piece.
+        std::vector<std::pair<uintptr_t,uint32_t>> pieces;
+        bool valid=true;
+        for (uint32_t b=0; valid && b<n; ++b) {
+            uintptr_t list=0; uint32_t len=0;
+            valid=read(bodies+24*b+8,list) && read(bodies+24*b+16,len) && len<=64 && (!len || list);
+            for (uint32_t p=0; valid && p<len; ++p) {
+                uintptr_t field=list+p*112+16; uint32_t original;
+                valid=read(field,original) && original<=2;
+                if (valid) pieces.emplace_back(field,original);
+            }
+        }
+        if (!valid) continue;
+        if (passive!=kitPassives.end() || armorEdits.count(kit+28)) {
+            uint32_t current;
+            if (read(kit+28,current) && current<42 && visited.insert(kit+28).second)
+                updateKitField(name, kit+28, current, solo && passive!=kitPassives.end() ? &passive->second : nullptr);
+        }
+        for (auto [field,value] : pieces) {
+            if (!visited.insert(field).second) continue;
+            updateKitField(name, field, value, solo && wanted!=weights.end() ? &wanted->second : nullptr);
+        }
+    }
+    {std::lock_guard<std::mutex> lock(kitBaseMutex);kitBase.swap(observed);}
+    for (auto it=armorEdits.begin(); it!=armorEdits.end();)
+        if (!visited.count(it->first)) it=armorEdits.erase(it); else ++it;
+}

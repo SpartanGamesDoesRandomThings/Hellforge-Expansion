@@ -1,0 +1,2271 @@
+Table,Record ID,Mapped user
+ArcSettings,3,ARC-12 Blitzer
+ArcSettings,6,G-31 Arc
+ArcSettings,7,ARC-3 Arc Thrower
+ArcSettings,8,AX/ARC-3 K-9
+ArcSettings,13,A/ARC-3 Tesla Tower
+ArcSettings,15,GL-52 De-Escalator
+BeamSettings,1,LAS-98 Laser Cannon
+BeamSettings,6,LAS-13 Trident
+BeamSettings,8,LAS-22 Shear
+BeamSettings,8,LAS-5 Scythe
+BeamSettings,10,A/LAS-98 Laser Sentry
+BeamSettings,11,LAS-7 Dagger
+BeamSettings,18,40-K Meltagun
+BeamSettings,25,AX/LAS-5 Rover
+DamageInfo,1,Bile Spewer - Boomer
+DamageInfo,1,Bile Spewer - Boomer Tier 2
+DamageInfo,1,Predator Hunter - Hunter Tier 3
+DamageInfo,1,Rupture Spewer - Boomer Burrower
+DamageInfo,2,Bile Titan - Strider
+DamageInfo,3,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,4,Nursing Spewer - Boomer Nurser
+DamageInfo,4,Nursing Spewer - Boomer Nurser Mission
+DamageInfo,5,Bile Spitter - Scavenger Spitter
+DamageInfo,7,Dragonroach - Dragon
+DamageInfo,7,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,7,Hulk Scorcher - Entry 1059
+DamageInfo,7,Hulk Scorcher - Lieutenant Assault
+DamageInfo,7,Hulk Scorcher - Lieutenant Ivory Legion Assault
+DamageInfo,8,Ballistic Missile - Tank Turret Rocketlauncher
+DamageInfo,8,Barrager Tank - Tank Rocketlauncher
+DamageInfo,8,Gunship
+DamageInfo,8,Hulk Bruiser - Entry 0235
+DamageInfo,8,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,8,Hulk Obliterator - Lieutenant Artillery
+DamageInfo,8,Reinforced Scout Strider - Entry 0654
+DamageInfo,8,Rocket Devastator - Soldier RPG
+DamageInfo,8,Rocket Devastator - Soldier RPG Assassinate
+DamageInfo,8,Rocket Devastator - Soldier RPG Ivory Legion
+DamageInfo,8,Vox Engine - Siege Engine
+DamageInfo,9,Annihilator Tank - Tank Base
+DamageInfo,9,Annihilator Tank - Tank Heavycannon
+DamageInfo,9,Devastator - Entry 1166
+DamageInfo,9,Devastator - Soldier
+DamageInfo,9,Devastator - Soldier Iron Fleet
+DamageInfo,9,Devastator - Soldier Ivory Legion
+DamageInfo,9,Devastator - Soldier Jumppack
+DamageInfo,9,Emplacement MG
+DamageInfo,9,Factory Strider - Entry 0126
+DamageInfo,9,Factory Strider - Entry 0266
+DamageInfo,9,Factory Strider - Entry 0279
+DamageInfo,9,Factory Strider - Entry 0343
+DamageInfo,9,Factory Strider - Entry 0495
+DamageInfo,9,Factory Strider - Spawner
+DamageInfo,9,Factory Strider - Spawner Jammer
+DamageInfo,9,Fusion Repeater - Entry 0251
+DamageInfo,9,Fusion Repeater - Entry 0394
+DamageInfo,9,Fusion Repeater - Tank Hull MG
+DamageInfo,9,Heavy Devastator - Soldier MG
+DamageInfo,9,Heavy Devastator - Soldier MG Assassinate
+DamageInfo,9,Heavy Fusion Cannon - Tank Turret Heavycannon
+DamageInfo,9,Rocket Devastator - Soldier RPG
+DamageInfo,9,Rocket Devastator - Soldier RPG Assassinate
+DamageInfo,9,Rocket Devastator - Soldier RPG Ivory Legion
+DamageInfo,10,Devastator - Entry 0658
+DamageInfo,10,Incendiary MG Devastator - Soldier MG Ivory Legion
+DamageInfo,12,Conflagration Devastator - Soldier Shotgun Ivory Legion
+DamageInfo,13,Vox Engine - Entry 0249
+DamageInfo,13,Vox Engine - Entry 1123
+DamageInfo,13,Vox Engine - Siege Engine
+DamageInfo,14,FLAM-40 Flamethrower
+DamageInfo,14,Manned Turret - Entry 1047
+DamageInfo,15,AX/FLAM-75 Hot Dog
+DamageInfo,15,Drone Flamethrower
+DamageInfo,15,FLAM-66 Torcher
+DamageInfo,16,P-72 Crisper
+DamageInfo,16,SMG/FLAM-34 Stoker
+DamageInfo,17,A/FLAM-40 Flame Sentry
+DamageInfo,17,A/FLAM-40 Flame Sentry - Flamethrower Turret
+DamageInfo,17,B/FLAM-80 Cremator
+DamageInfo,17,Combat Walker Flamethrower
+DamageInfo,17,EXO-51 Lumberer Exosuit
+DamageInfo,17,EXO-51 Lumberer Exosuit (slot 0)
+DamageInfo,17,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+DamageInfo,17,M-104 Incinerator FRV
+DamageInfo,17,M-104 Incinerator FRV (slot 0)
+DamageInfo,17,M-104 Incinerator FRV - Frv Flamer
+DamageInfo,17,content/fac_helldivers/hellpod/flamethrower_turret/flamethrower_turret
+DamageInfo,18,Hive Lord
+DamageInfo,20,Hive Lord double slam
+DamageInfo,20,Hive Lord slam
+DamageInfo,21,Hive Lord close slam
+DamageInfo,22,Hive Lord debris burst (12 m)
+DamageInfo,22,Hive Lord debris burst (40 m)
+DamageInfo,22,Hive Lord tremor (17 m)
+DamageInfo,22,Hive Lord tremor (25 m)
+DamageInfo,22,Hive Lord tremor (28 m)
+DamageInfo,22,Hive Lord tremor (40 m)
+DamageInfo,26,G-142 Pyrotech
+DamageInfo,26,G-142 Pyrotech (detonation)
+DamageInfo,27,GP-20 Ultimatum
+DamageInfo,28,TX-41 Sterilizer
+DamageInfo,29,AX/TX-13 Dog Breath
+DamageInfo,29,Drone Gas Projector
+DamageInfo,30,GL-28 Belt-Fed Grenade Launcher
+DamageInfo,31,GL-28 Belt-Fed Grenade Launcher
+DamageInfo,31,GL-28 Belt-Fed Grenade Launcher (impact)
+DamageInfo,32,A/GM-17 Gas Mortar Sentry
+DamageInfo,32,A/GM-17 Gas Mortar Sentry - Entry 0182
+DamageInfo,32,A/M-12 Mortar Sentry
+DamageInfo,32,A/M-12 Mortar Sentry - Mortar Turret
+DamageInfo,32,A/M-23 EMS Mortar Sentry
+DamageInfo,32,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+DamageInfo,32,Automaton Mortar Emplacement - Turret Mortar
+DamageInfo,32,E/GL-21 Grenadier Battlement - Expandable Cover Grenade Launcher
+DamageInfo,32,Eagle Cluster Bomb
+DamageInfo,32,Eagle Storm - Entry 0709
+DamageInfo,32,GL-21 Grenade Launcher
+DamageInfo,32,GL-52 De-Escalator
+DamageInfo,32,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,32,War Strider - Assault Walker
+DamageInfo,33,GL-15 Evictor
+DamageInfo,38,Gatekeeper - Exomech Ranged
+DamageInfo,39,Gatekeeper - Exomech Ranged
+DamageInfo,39,Harvester - Tripod
+DamageInfo,39,Harvester - Tripod Tier 2
+DamageInfo,40,Obtruder - Entry 0246
+DamageInfo,42,Lightning Spire - Entry 0061
+DamageInfo,42,Turret
+DamageInfo,43,Unidentified Entity - Entry 1097
+DamageInfo,44,Watcher - Observer
+DamageInfo,46,Cannon Turret - Entry 0193
+DamageInfo,47,Harvester - Tripod
+DamageInfo,47,Harvester - Tripod Tier 2
+DamageInfo,48,LAS-16 Sickle
+DamageInfo,48,LAS-17 Double-Edge Sickle
+DamageInfo,49,LAS-12 Sai
+DamageInfo,50,LAS-17 Double-Edge Sickle
+DamageInfo,51,LAS-17 Double-Edge Sickle
+DamageInfo,52,LAS-17 Double-Edge Sickle
+DamageInfo,54,LAS-58 Talon
+DamageInfo,56,AA Turret - Entry 0616
+DamageInfo,56,PLAS-1 Scorcher
+DamageInfo,56,PLAS-15 Loyalist
+DamageInfo,57,SG-8P Punisher Plasma
+DamageInfo,58,PLAS-45 Epoch
+DamageInfo,59,PLAS-45 Epoch
+DamageInfo,60,PLAS-45 Epoch
+DamageInfo,60,PLAS-45 Epoch (impact)
+DamageInfo,61,40-K Meltagun
+DamageInfo,61,40-K Meltagun (overcharge)
+DamageInfo,61,PLAS-45 Epoch
+DamageInfo,61,PLAS-45 Epoch (charge 2 expiry)
+DamageInfo,63,PLAS-101 Purifier
+DamageInfo,64,Manned Turret - Entry 0159
+DamageInfo,64,RS-422 Railgun
+DamageInfo,65,S-11 Speargun
+DamageInfo,66,S-11 Speargun
+DamageInfo,66,S-11 Speargun (expiry)
+DamageInfo,67,P-35 Re-Educator
+DamageInfo,69,P-34 Breacher (impact)
+DamageInfo,71,M7S SMG
+DamageInfo,73,P-19 Redeemer
+DamageInfo,74,MP-98 Knight
+DamageInfo,74,StA-11 SMG
+DamageInfo,75,P-2 Peacemaker
+DamageInfo,76,VG-70 Variable
+DamageInfo,77,SMG-203 Gallant
+DamageInfo,83,SMG-37 Defender
+DamageInfo,90,SMG-72 Pummeler
+DamageInfo,91,P-113 Verdict
+DamageInfo,92,P-69 Veto
+DamageInfo,93,M6C/SOCOM Pistol
+DamageInfo,94,P-92 Warrant
+DamageInfo,95,P-33 Missile Pistol
+DamageInfo,96,SMG-32 Reprimand
+DamageInfo,97,SMG/FLAM-34 Stoker
+DamageInfo,99,P-4 Senator
+DamageInfo,105,AR-23P Liberator Penetrator
+DamageInfo,105,AX/AR-23 Guard Dog
+DamageInfo,105,AX/AR-23 Guard Dog (slot 0)
+DamageInfo,105,Drone MG
+DamageInfo,105,M-103 Supply FRV
+DamageInfo,105,M-103 Supply FRV (slot 0)
+DamageInfo,105,M-103 Supply FRV - Frv Supply
+DamageInfo,105,unnamed entity
+DamageInfo,107,AR-23C Liberator Concussive
+DamageInfo,107,Drone MG - Entry 0007
+DamageInfo,107,Drone MG - Entry 1143
+DamageInfo,108,AR-23 Liberator
+DamageInfo,108,AR-23A Liberator Carbine
+DamageInfo,108,Drone Assault Rifle
+DamageInfo,108,M-105 Stalwart
+DamageInfo,108,StA-52 Assault Rifle
+DamageInfo,114,AR-59 Suppressor
+DamageInfo,116,AR-32 Pacifier
+DamageInfo,117,MGX-42 Bullet Storm
+DamageInfo,118,AR-2 Coyote
+DamageInfo,125,A/G-16 Gatling Sentry
+DamageInfo,125,A/G-16 Gatling Sentry - Gatling Turret
+DamageInfo,125,A/G-16 Gatling Sentry - Power Generated Gatling Turret
+DamageInfo,125,A/G-16 Gatling Sentry - Tutorial Turret
+DamageInfo,125,A/MG-43 Machine Gun Sentry
+DamageInfo,125,A/MG-43 Machine Gun Sentry - Turret Machinegun Gpmg
+DamageInfo,125,Combat Walker Turret
+DamageInfo,125,Combat Walker Turret - Entry 0456
+DamageInfo,125,EXO-45 Patriot Exosuit
+DamageInfo,125,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,125,Gatling Sentry - Entry 0777
+DamageInfo,125,MG-43 Machine Gun
+DamageInfo,125,Target Turret
+DamageInfo,125,content/fac_helldivers/hellpod/turret/gatling_turret
+DamageInfo,125,content/fac_helldivers/hellpod/turret/power_generated_gatling_turret
+DamageInfo,125,content/fac_helldivers/hellpod/turret/tutorial_turret
+DamageInfo,125,content/fac_helldivers/hellpod/turret_machinegun_gpmg/turret_machinegun_gpmg
+DamageInfo,125,content/fac_super_earth/tutorial/safety_turret
+DamageInfo,125,content/fac_super_earth/tutorial/target_turret
+DamageInfo,125,unnamed entity
+DamageInfo,127,M-1000 Maxigun
+DamageInfo,130,R-72 Censor
+DamageInfo,132,AR/GL-21 One-Two
+DamageInfo,133,AR-11 Arbitrator
+DamageInfo,134,BR-14 Adjudicator
+DamageInfo,135,AR-61 Tenderizer
+DamageInfo,136,MA5C Assault Rifle
+DamageInfo,137,R-2124 Constitution
+DamageInfo,138,R-2 Amendment
+DamageInfo,139,R-6 Deadeye
+DamageInfo,141,R-63 Diligence
+DamageInfo,142,R-4 Hyena
+DamageInfo,143,R-63CS Diligence Counter Sniper
+DamageInfo,149,R-36 Eruptor
+DamageInfo,153,JAR-5 Dominator
+DamageInfo,156,P/40-K Bolt Pistol
+DamageInfo,157,M90A Shotgun
+DamageInfo,158,SG-97 Sweeper
+DamageInfo,159,DBS-2 Double Freedom
+DamageInfo,161,AR-11 Arbitrator
+DamageInfo,163,SG-22 Bushwhacker
+DamageInfo,163,SG-8 Punisher
+DamageInfo,164,SG-451 Cookout
+DamageInfo,166,SG-20 Halt
+DamageInfo,169,SG-88 Break-Action Shotgun
+DamageInfo,175,SG-20 Halt
+DamageInfo,176,SG-8S Slugger
+DamageInfo,178,SG-225SP Breaker Spray&Pray
+DamageInfo,179,SG-225 Breaker
+DamageInfo,182,SG-225IE Breaker Incendiary
+DamageInfo,188,Combat Walker Flak Cannon
+DamageInfo,188,EXO-55 Breakthrough Exosuit
+DamageInfo,188,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+DamageInfo,189,A/M-12 Mortar Sentry - Mortar Turret
+DamageInfo,189,Eagle Storm - Eagle Gunpods
+DamageInfo,189,G-6 Frag
+DamageInfo,189,G/SH-39 Shield - Energy Shield Grenade
+DamageInfo,189,TM-1 Lure Mine
+DamageInfo,189,TM-1 Lure Mine - Luring Mine
+DamageInfo,190,Orbital Airburst Strike
+DamageInfo,197,ARC-3 Arc Thrower
+DamageInfo,199,ARC-12 Blitzer
+DamageInfo,200,AX/ARC-3 K-9
+DamageInfo,200,Drone Stun
+DamageInfo,201,GL-52 De-Escalator
+DamageInfo,202,AC-8 Autocannon
+DamageInfo,203,Annihilator Tank - Tank Heavycannon
+DamageInfo,203,Bunker Turret - Turret Command Bunker HMG
+DamageInfo,203,Command Bunker
+DamageInfo,203,Command Bunker Side
+DamageInfo,203,Emplacement HMG
+DamageInfo,203,Fusion Autocannon - Tank Turret Autocannons
+DamageInfo,203,Gunship
+DamageInfo,203,Heavy Fusion Repeater - Entry 0680
+DamageInfo,203,Hulk - Lieutenant Base
+DamageInfo,203,Hulk Bruiser - Entry 0235
+DamageInfo,203,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,203,Reinforced Scout Strider - Entry 0654
+DamageInfo,203,Scout Strider - Walker Scout
+DamageInfo,203,Shredder Tank - Tank Autocannons
+DamageInfo,203,Unidentified Damageable Entity - Entry 0186
+DamageInfo,204,E/MG-101 HMG Emplacement
+DamageInfo,204,E/MG-101 HMG Emplacement - Manned Turret
+DamageInfo,204,E/MG-101 HMG Emplacement - Manned Turret Discoverable
+DamageInfo,205,FRV (Super Earth variant)
+DamageInfo,205,FRV (Super Earth variant) (slot 0)
+DamageInfo,205,M-102 Gunner FRV
+DamageInfo,205,M-102 Gunner Frv - Frv
+DamageInfo,205,M-102 Gunner Frv - Frv Superearth
+DamageInfo,205,MG-206 Heavy Machine Gun
+DamageInfo,205,TD-110 Maelstrom
+DamageInfo,205,TD-110 Maelstrom - Tank Storm
+DamageInfo,205,TD-220 Bastion MK XVI
+DamageInfo,205,TD-220 Bastion MK XVI (slot 1)
+DamageInfo,205,TD-220 Bastion Mk XVI - Tank
+DamageInfo,205,Unidentified Damageable Entity - Entry 0981
+DamageInfo,205,unnamed entity
+DamageInfo,206,APW-1 Anti-Materiel Rifle
+DamageInfo,208,CB-9 Exploding Crossbow
+DamageInfo,209,CB-9 Exploding Crossbow
+DamageInfo,209,CB-9 Exploding Crossbow (impact)
+DamageInfo,210,Integrated Explosives death blast
+DamageInfo,211,A/ARC-3 Tesla Tower
+DamageInfo,211,A/ARC-3 Tesla Tower - Tesla Turret
+DamageInfo,212,G-31 Arc
+DamageInfo,213,AC-8 Autocannon
+DamageInfo,213,Eagle Storm - Eagle Gunpods
+DamageInfo,215,Combat Walker Autocannon Left
+DamageInfo,215,Combat Walker Autocannon Left - Entry 0234
+DamageInfo,215,Combat Walker Autocannon Left - Entry 0643
+DamageInfo,215,Combat Walker Autocannon Left - Entry 0887
+DamageInfo,215,Combat Walker Autocannon Right
+DamageInfo,215,Combat Walker Autocannon Right - Entry 0043
+DamageInfo,215,Combat Walker Autocannon Right - Entry 0289
+DamageInfo,215,EXO-49 Emancipator Exosuit
+DamageInfo,215,EXO-49 Emancipator Exosuit (slot 0)
+DamageInfo,215,EXO-49 Emancipator Exosuit (slot 1)
+DamageInfo,215,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+DamageInfo,215,unnamed entity
+DamageInfo,216,A/AC-8 Autocannon Sentry
+DamageInfo,216,A/AC-8 Autocannon Sentry - Entry 0414
+DamageInfo,216,GATER Oil Rig
+DamageInfo,216,Ground All-terrain Extraction Rig - Entry 0029
+DamageInfo,216,Ground All-terrain Extraction Rig - Oil Rig
+DamageInfo,216,Lav Autocannon
+DamageInfo,216,Lav Autocannon - Entry 1031
+DamageInfo,216,Shuttle
+DamageInfo,216,Shuttle Dropship
+DamageInfo,216,Shuttle Gunship Turret HMG
+DamageInfo,216,Shuttle Transport
+DamageInfo,216,Unidentified Damageable Entity - Entry 0686
+DamageInfo,216,content/fac_helldivers/vehicles/lav/armaments/lav_autocannon/lav_autocannon
+DamageInfo,216,content/fac_helldivers/vehicles/shuttle_gunship/turrets/shuttle_gunship_turret_hmg
+DamageInfo,216,unnamed entity
+DamageInfo,218,Eagle Storm - Eagle Airstrike
+DamageInfo,218,Eagle Storm - Eagle Airstrike Smoke
+DamageInfo,218,Eagle Storm - Eagle Base
+DamageInfo,218,Eagle Storm - Eagle Bomb
+DamageInfo,218,Eagle Storm - Eagle Gunpods
+DamageInfo,218,Eagle Storm - Eagle Missile
+DamageInfo,218,Eagle Storm - Eagle Napalm
+DamageInfo,218,Eagle Storm - Eagle Rocket
+DamageInfo,218,Eagle Storm - Entry 0709
+DamageInfo,218,Eagle Storm - Entry 1013
+DamageInfo,218,Eagle Strafing Run
+DamageInfo,218,Orbital Gatling Barrage
+DamageInfo,220,AA Emplacement - Turret Autocannons
+DamageInfo,220,Bunker Turret - Turret Small Autocannon
+DamageInfo,220,Command Bunker
+DamageInfo,220,Command Bunker Spawner
+DamageInfo,220,Heavy Fusion Repeater - Entry 0600
+DamageInfo,220,Heavy Fusion Repeater - Entry 0698
+DamageInfo,220,War Strider - Assault Walker
+DamageInfo,222,Agitator - Elite
+DamageInfo,222,Agitator - Elite Female
+DamageInfo,222,Radical - Elite Rusher
+DamageInfo,222,Radical - Elite Rusher Female
+DamageInfo,225,AR/GL-21 One-Two
+DamageInfo,225,GP-31 Grenade Pistol
+DamageInfo,226,Combat Walker Anti Tank Cannon
+DamageInfo,226,E/AT-12 Anti-Tank Emplacement
+DamageInfo,226,E/AT-12 Anti-Tank Emplacement - Antitank Emplacement
+DamageInfo,226,EXO-51 Lumberer Exosuit
+DamageInfo,226,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+DamageInfo,226,content/fac_helldivers/hellpod/antitank_emplacement/antitank_emplacement
+DamageInfo,227,EAT-17 Expendable Anti-Tank
+DamageInfo,228,GR-8 Recoilless Rifle
+DamageInfo,232,A/MLS-4X Rocket Sentry
+DamageInfo,232,A/MLS-4X Rocket Sentry - Rocket Turret
+DamageInfo,232,Manned Turret - Entry 1090
+DamageInfo,234,Eagle Airstrike
+DamageInfo,234,Eagle Cluster Bomb
+DamageInfo,234,Eagle Gas Airstrike
+DamageInfo,234,Eagle Napalm Airstrike
+DamageInfo,234,Eagle Smoke Strike
+DamageInfo,234,Eagle Storm - Eagle Airstrike
+DamageInfo,234,Eagle Storm - Eagle Airstrike Smoke
+DamageInfo,234,Eagle Storm - Eagle Napalm
+DamageInfo,234,Eagle Storm - Entry 0709
+DamageInfo,234,Eagle Storm - Entry 1013
+DamageInfo,235,GR-8 Recoilless Rifle
+DamageInfo,235,TD-110 Maelstrom - Tank Storm
+DamageInfo,235,TD-110 Maelstrom slot 2
+DamageInfo,235,TD-220 Bastion MK XVI attach_tank_gun
+DamageInfo,235,TD-220 Bastion Mk XVI - Tank
+DamageInfo,235,Unidentified Damageable Entity - Entry 0141
+DamageInfo,235,Unidentified Damageable Entity - Entry 0274
+DamageInfo,237,MLS-4X Commando
+DamageInfo,237,TD-110 Maelstrom - Tank Storm
+DamageInfo,237,Unidentified Damageable Entity - Entry 0640
+DamageInfo,239,Combat Walker Missle Launcher
+DamageInfo,239,EXO-45 Patriot Exosuit
+DamageInfo,239,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,240,Combat Walker Missle Launcher - Entry 0594
+DamageInfo,244,StA-X3 W.A.S.P. Launcher
+DamageInfo,245,FAF-14 Spear
+DamageInfo,248,Eagle 110mm Rocket Pods
+DamageInfo,248,Eagle Storm - Eagle Missile
+DamageInfo,248,Eagle Storm - Eagle Rocket
+DamageInfo,249,SAM Launcher - Idle SAM Site
+DamageInfo,249,SAM Launcher - SAM Site
+DamageInfo,251,Eagle 500kg Bomb
+DamageInfo,251,Eagle Storm - Eagle Bomb
+DamageInfo,252,Bile Spewer - Boomer
+DamageInfo,252,Bile Spewer - Boomer Tier 2
+DamageInfo,252,Nursing Spewer - Boomer Nurser
+DamageInfo,252,Nursing Spewer - Boomer Nurser Mission
+DamageInfo,252,Rupture Spewer - Boomer Burrower
+DamageInfo,254,Annihilator Tank - Tank Base
+DamageInfo,254,Annihilator Tank - Tank Heavycannon
+DamageInfo,254,Cannon Turret - Big Walker Turret Cannon
+DamageInfo,254,Cannon Turret - Entry 0673
+DamageInfo,254,Cannon Turret - Turret Base
+DamageInfo,254,Cannon Turret - Turret Heavycannon
+DamageInfo,254,Factory Strider - Spawner
+DamageInfo,254,Heavy Fusion Cannon - Tank Turret Heavycannon
+DamageInfo,254,Tank Turret Base
+DamageInfo,255,Vox Engine - Entry 0459
+DamageInfo,255,Vox Engine - Siege Engine
+DamageInfo,260,Leviathan bomb ball detonation
+DamageInfo,260,Unidentified Damageable Entity - Entry 0502
+DamageInfo,260,Warmachine Bombball
+DamageInfo,261,Orbital Airburst Strike
+DamageInfo,261,Orbital EMS Strike
+DamageInfo,261,Orbital Gas Strike
+DamageInfo,261,Orbital Smoke Strike
+DamageInfo,262,Orbital 120mm HE Barrage
+DamageInfo,263,Orbital 380mm HE Barrage
+DamageInfo,263,Orbital Walking Barrage
+DamageInfo,263,SEAF Artillery - SEAF Gun
+DamageInfo,263,Unidentified Damageable Entity - Entry 0340
+DamageInfo,264,Orbital Precision Strike
+DamageInfo,265,Orbital Napalm Barrage
+DamageInfo,266,Orbital Napalm Barrage
+DamageInfo,266,Orbital Napalm Barrage (secondary shell impact)
+DamageInfo,266,Orbital Napalm Barrage (shell impact)
+DamageInfo,267,Orbital Railcannon Strike
+DamageInfo,270,City Cannon
+DamageInfo,270,Destroy Counter-orbital Cannon - Orbital Cannon
+DamageInfo,272,Stingray - Attack Ship
+DamageInfo,274,EAT-700 Expendable Napalm
+DamageInfo,276,"EAT-700 Expendable Napalm (impact, shrapnel impact)"
+DamageInfo,277,RL-77 Airburst Rocket Launcher
+DamageInfo,277,RL-77 Airburst Rocket Launcher (function expiry)
+DamageInfo,277,RL-77 Airburst Rocket Launcher (impact)
+DamageInfo,279,G-23 Stun
+DamageInfo,279,G-23 Stun (detonation)
+DamageInfo,280,G-109 Urchin
+DamageInfo,280,G-109 Urchin (detonation)
+DamageInfo,281,GP-20 Ultimatum
+DamageInfo,281,GP-20 Ultimatum (impact)
+DamageInfo,281,Vox Engine death explosion
+DamageInfo,288,Bile Spewer burst
+DamageInfo,289,Rupture Spewer inventory detonation
+DamageInfo,291,Bile Spitter death burst
+DamageInfo,291,Bile Titan - Strider
+DamageInfo,291,Bile Titan bile spray impact
+DamageInfo,291,Bile Warrior death burst
+DamageInfo,292,SEAF medic inventory detonation
+DamageInfo,293,Spore Burst Scavenger death burst
+DamageInfo,294,Spore Burst Hunter death burst
+DamageInfo,295,Spore Burst Warrior death burst
+DamageInfo,296,Spore Burst Bile Titan spore burst
+DamageInfo,297,Bile Titan and Hulk stomp
+DamageInfo,298,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,298,Spore Burst Bile Titan spray impact
+DamageInfo,300,turret_autocannons (ability) #5
+DamageInfo,300,turret_autocannons (ability) #6
+DamageInfo,303,P/40-K Bolt Pistol
+DamageInfo,303,P/40-K Bolt Pistol (impact)
+DamageInfo,305,PLAS-15 Loyalist
+DamageInfo,305,PLAS-15 Loyalist (impact)
+DamageInfo,306,AA Turret - Entry 0616
+DamageInfo,306,PLAS-1 Scorcher
+DamageInfo,306,PLAS-1 Scorcher (impact)
+DamageInfo,308,PLAS-39 Accelerator Rifle
+DamageInfo,309,PLAS-39 Accelerator Rifle
+DamageInfo,309,PLAS-39 Accelerator Rifle (impact)
+DamageInfo,311,SG-8P Punisher Plasma
+DamageInfo,311,SG-8P Punisher Plasma (impact)
+DamageInfo,312,PLAS-101 Purifier (charge 1 impact)
+DamageInfo,313,PLAS-101 Purifier
+DamageInfo,313,PLAS-101 Purifier (impact)
+DamageInfo,314,PLAS-15 Loyalist (charge 1 impact)
+DamageInfo,315,PLAS-15 Loyalist (charge 2 impact)
+DamageInfo,316,EAT-700 Expendable Napalm
+DamageInfo,316,EAT-700 Expendable Napalm (impact)
+DamageInfo,318,Combat Walker Missle Launcher
+DamageInfo,318,Combat Walker Missle Launcher - Entry 0594
+DamageInfo,318,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,318,MLS-4X Commando (backblast)
+DamageInfo,319,A/MLS-4X Rocket Sentry - Rocket Turret
+DamageInfo,319,EAT-17 Expendable Anti-Tank (backblast)
+DamageInfo,319,Eagle Storm - Eagle Missile
+DamageInfo,320,Ballistic Missile - Tank Turret Rocketlauncher
+DamageInfo,320,Barrager Tank - Tank Rocketlauncher
+DamageInfo,320,GR-8 Recoilless Rifle (backblast)
+DamageInfo,320,Large launcher backblast
+DamageInfo,320,SAM Launcher - Idle SAM Site
+DamageInfo,320,SAM Launcher - SAM Site
+DamageInfo,321,Helldiver Dummy pop
+DamageInfo,324,Nuclear Missile launch blast
+DamageInfo,325,Unidentified Damageable Entity - Entry 0112
+DamageInfo,325,Unidentified Damageable Entity - Entry 0202
+DamageInfo,325,Unidentified Damageable Entity - Entry 0501
+DamageInfo,325,Unidentified Damageable Entity - Entry 0617
+DamageInfo,325,Unidentified Damageable Entity - Entry 0746
+DamageInfo,326,Unidentified Damageable Entity - Entry 0918
+DamageInfo,327,Chemical backpack explosion
+DamageInfo,327,Explosive Barrel - Canister
+DamageInfo,327,Explosive Barrel - Habs Barrel Fuel
+DamageInfo,327,Flame and laser sentry destruction blast
+DamageInfo,327,Fuel barrel explosion
+DamageInfo,327,Fusion Battery - Carry Battery Core
+DamageInfo,327,Habs Barrel Fuel - Entry 0532
+DamageInfo,327,Illuminate canister explosion
+DamageInfo,327,Larva Container explosion
+DamageInfo,327,Pyro Trooper - Conscript Flamer
+DamageInfo,327,Trooper - Conscript Shotgun
+DamageInfo,327,Trooper shotgun detonation
+DamageInfo,327,Unidentified Damageable Entity - Entry 0426
+DamageInfo,328,Assault Raider - Conscript Jump Melee
+DamageInfo,328,Berserker - Berserker Jumppack
+DamageInfo,328,Commissar - Conscript Commander Jump
+DamageInfo,328,Conscript Backpack Lmg
+DamageInfo,328,Conscript Jumppack
+DamageInfo,328,Devastator - Soldier Jumppack
+DamageInfo,328,Heavy Fusion Repeater - Entry 0600
+DamageInfo,328,Heavy Fusion Repeater - Entry 0698
+DamageInfo,328,Jump pack detonation
+DamageInfo,328,MG Raider - Entry 0034
+DamageInfo,328,MG Raider - Entry 0747
+DamageInfo,328,MG Raider - Entry 0831
+DamageInfo,328,Raider MG backpack detonation
+DamageInfo,328,Soldier Jumppack
+DamageInfo,328,Trooper - Conscript Jump
+DamageInfo,328,War Strider - Assault Walker
+DamageInfo,330,Heavy jetpack detonation
+DamageInfo,330,Hulk Bruiser - Entry 0235
+DamageInfo,330,Hulk Scorcher - Entry 1059
+DamageInfo,330,Lieutenant Jetpack
+DamageInfo,331,Power Generator destruction blast
+DamageInfo,335,G-6 Frag
+DamageInfo,335,G-6 Frag (detonation)
+DamageInfo,335,"RL-77 Airburst Rocket Launcher (function expiry, shrapnel expiry)"
+DamageInfo,336,G-7 Pineapple
+DamageInfo,336,G-7 Pineapple (detonation)
+DamageInfo,337,"G-7 Pineapple (detonation, shrapnel expiry)"
+DamageInfo,338,Automaton incendiary grenade detonation
+DamageInfo,338,G-10 Incendiary
+DamageInfo,338,G-10 Incendiary (detonation)
+DamageInfo,339,G-8 Immolation
+DamageInfo,339,G-8 Immolation (detonation)
+DamageInfo,340,G-13 Incendiary Impact
+DamageInfo,340,G-13 Incendiary Impact (detonation)
+DamageInfo,341,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,341,Hulk Firebomber incendiary bomb impact
+DamageInfo,342,G-123 Thermite
+DamageInfo,342,G-123 Thermite (detonation)
+DamageInfo,342,P-34 Breacher
+DamageInfo,342,P-34 Breacher (fired detonation)
+DamageInfo,343,Hive Lord debris burst (20 m)
+DamageInfo,344,G-50 Seeker
+DamageInfo,344,G-50 Seeker (detonation)
+DamageInfo,345,G-60 Anti-Tank Seeker
+DamageInfo,345,G-60 Anti-Tank Seeker (detonation)
+DamageInfo,346,AC-8 Autocannon (function impact)
+DamageInfo,347,R-36 Eruptor
+DamageInfo,347,R-36 Eruptor (impact)
+DamageInfo,348,Gunship and shuttle destruction blast
+DamageInfo,348,Hulk and turret death blast
+DamageInfo,348,Tank turret destruction blast
+DamageInfo,348,Warp Ship (invasion) blast
+DamageInfo,349,Crusher melee impact
+DamageInfo,350,Barrager Tank death explosion
+DamageInfo,351,Gunship engine explosion
+DamageInfo,352,ARC-3 Arc Thrower
+DamageInfo,352,Manned Turret - Entry 0159
+DamageInfo,352,PLAS-101 Purifier
+DamageInfo,352,PLAS-15 Loyalist
+DamageInfo,352,PLAS-39 Accelerator Rifle
+DamageInfo,352,RS-422 Railgun
+DamageInfo,352,Railgun overcharge blast
+DamageInfo,352,Watcher - Observer
+DamageInfo,352,Watcher weapon (slot 0)
+DamageInfo,352,Weapon overcharge blast
+DamageInfo,353,G/SH-39 Shield (detonation)
+DamageInfo,353,G/SH-39 Shield - Energy Shield Grenade
+DamageInfo,355,Bile Titan - Strider
+DamageInfo,355,Dragonroach - Dragon
+DamageInfo,355,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,355,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+DamageInfo,355,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+DamageInfo,355,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+DamageInfo,355,Small wreck debris impact
+DamageInfo,355,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,356,A/M-23 EMS Mortar Sentry
+DamageInfo,356,A/M-23 EMS Mortar Sentry (impact)
+DamageInfo,356,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+DamageInfo,356,Bile Titan - Strider
+DamageInfo,356,Dragonroach - Dragon
+DamageInfo,356,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,356,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+DamageInfo,356,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+DamageInfo,356,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+DamageInfo,356,Elevated Overseer jetpack explosion
+DamageInfo,356,Hulk vent and jetpack burst
+DamageInfo,356,Medium wreck debris impact
+DamageInfo,356,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,356,War Strider - Assault Walker
+DamageInfo,357,G-12 High Explosive
+DamageInfo,357,G-12 High Explosive (detonation)
+DamageInfo,358,G-16 Impact
+DamageInfo,358,G-16 Impact (detonation)
+DamageInfo,359,War Strider inventory detonation
+DamageInfo,360,TED-63 Dynamite
+DamageInfo,360,TED-63 Dynamite (detonation)
+DamageInfo,362,G-48 Giga Grenade
+DamageInfo,362,G-48 Giga Grenade (detonation)
+DamageInfo,363,B/MD C4 Pack
+DamageInfo,363,B/MD C4 Pack (detonation)
+DamageInfo,363,C4 Pack - C4 Charge
+DamageInfo,364,G-31 Arc
+DamageInfo,364,G-31 Arc (detonation)
+DamageInfo,366,GL-52 De-Escalator
+DamageInfo,366,GL-52 De-Escalator (impact)
+DamageInfo,367,Eagle Storm - Eagle Airstrike
+DamageInfo,367,Eagle Storm - Eagle Airstrike Smoke
+DamageInfo,367,Eagle Storm - Eagle Base
+DamageInfo,367,Eagle Storm - Eagle Bomb
+DamageInfo,367,Eagle Storm - Eagle Gunpods
+DamageInfo,367,Eagle Storm - Eagle Missile
+DamageInfo,367,Eagle Storm - Eagle Napalm
+DamageInfo,367,Eagle Storm - Eagle Rocket
+DamageInfo,367,Eagle Storm - Entry 0709
+DamageInfo,367,Eagle Storm - Entry 1013
+DamageInfo,367,Eagle Storm gun pods (impact)
+DamageInfo,367,Eagle Storm gun pods (magazine impact)
+DamageInfo,367,Eagle Strafing Run
+DamageInfo,367,Orbital Gatling Barrage
+DamageInfo,367,Orbital Gatling Barrage (shell impact)
+DamageInfo,370,AC-8 Autocannon
+DamageInfo,370,AC-8 Autocannon (impact)
+DamageInfo,370,Eagle Storm - Eagle Gunpods
+DamageInfo,371,Combat Walker Autocannon Left
+DamageInfo,371,Combat Walker Autocannon Left - Entry 0234
+DamageInfo,371,Combat Walker Autocannon Left - Entry 0643
+DamageInfo,371,Combat Walker Autocannon Left - Entry 0887
+DamageInfo,371,Combat Walker Autocannon Right
+DamageInfo,371,Combat Walker Autocannon Right - Entry 0043
+DamageInfo,371,Combat Walker Autocannon Right - Entry 0289
+DamageInfo,371,EXO-49 Emancipator Exosuit
+DamageInfo,371,EXO-49 Emancipator Exosuit (autocannon impact)
+DamageInfo,371,EXO-49 Emancipator Exosuit (slot 0)
+DamageInfo,371,EXO-49 Emancipator Exosuit (slot 1)
+DamageInfo,371,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+DamageInfo,371,unnamed entity
+DamageInfo,373,A/AC-8 Autocannon Sentry
+DamageInfo,373,A/AC-8 Autocannon Sentry (impact)
+DamageInfo,373,A/AC-8 Autocannon Sentry - Entry 0414
+DamageInfo,373,GATER Oil Rig
+DamageInfo,373,Ground All-terrain Extraction Rig - Entry 0029
+DamageInfo,373,Ground All-terrain Extraction Rig - Oil Rig
+DamageInfo,373,Lav Autocannon
+DamageInfo,373,Lav Autocannon - Entry 1031
+DamageInfo,373,Shuttle
+DamageInfo,373,Shuttle Dropship
+DamageInfo,373,Shuttle Gunship Turret HMG
+DamageInfo,373,Shuttle Transport
+DamageInfo,373,Unidentified Damageable Entity - Entry 0686
+DamageInfo,373,content/fac_helldivers/vehicles/lav/armaments/lav_autocannon/lav_autocannon
+DamageInfo,373,content/fac_helldivers/vehicles/shuttle_gunship/turrets/shuttle_gunship_turret_hmg
+DamageInfo,373,unnamed entity
+DamageInfo,374,AR/GL-21 One-Two
+DamageInfo,374,AR/GL-21 One-Two / underbarrel (impact)
+DamageInfo,374,GP-31 Grenade Pistol
+DamageInfo,375,E/GL-21 Grenadier Battlement - Expandable Cover Grenade Launcher
+DamageInfo,375,GL-21 Grenade Launcher
+DamageInfo,375,GL-21 Grenade Launcher (impact)
+DamageInfo,376,GL-15 Evictor
+DamageInfo,376,GL-15 Evictor (impact)
+DamageInfo,379,A/M-12 Mortar Sentry
+DamageInfo,379,A/M-12 Mortar Sentry (impact)
+DamageInfo,379,A/M-12 Mortar Sentry - Mortar Turret
+DamageInfo,380,RL-77 Airburst Rocket Launcher
+DamageInfo,381,GR-8 Recoilless Rifle
+DamageInfo,381,GR-8 Recoilless Rifle (impact)
+DamageInfo,382,Combat Walker Anti Tank Cannon
+DamageInfo,382,E/AT-12 Anti-Tank Emplacement
+DamageInfo,382,E/AT-12 Anti-Tank Emplacement (impact)
+DamageInfo,382,E/AT-12 Anti-Tank Emplacement - Antitank Emplacement
+DamageInfo,382,EAT-17 Expendable Anti-Tank
+DamageInfo,382,EAT-17 Expendable Anti-Tank (impact)
+DamageInfo,382,EXO-51 Lumberer Exosuit
+DamageInfo,382,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+DamageInfo,382,content/fac_helldivers/hellpod/antitank_emplacement/antitank_emplacement
+DamageInfo,383,LAS-99 Quasar Cannon
+DamageInfo,384,LAS-99 Quasar Cannon
+DamageInfo,384,LAS-99 Quasar Cannon (impact)
+DamageInfo,388,Eagle Cluster Bomb
+DamageInfo,388,Eagle Cluster Bomb (payload expiry)
+DamageInfo,388,"Eagle Cluster Bomb (payload expiry, shrapnel impact)"
+DamageInfo,388,Eagle Storm - Entry 0709
+DamageInfo,388,Orbital Airburst Strike
+DamageInfo,388,Orbital Airburst Strike (shell expiry)
+DamageInfo,388,"Orbital Airburst Strike (shell expiry, shrapnel impact)"
+DamageInfo,390,Eagle Napalm Airstrike
+DamageInfo,390,Eagle Napalm Airstrike (payload impact)
+DamageInfo,390,Eagle Storm - Eagle Napalm
+DamageInfo,390,Explosive gas chimney blast
+DamageInfo,391,Eagle Gas Airstrike
+DamageInfo,391,Eagle Gas Airstrike (payload impact)
+DamageInfo,391,Eagle Storm - Entry 1013
+DamageInfo,392,MLS-4X Commando
+DamageInfo,392,MLS-4X Commando (impact)
+DamageInfo,392,TD-110 Maelstrom - Tank Storm
+DamageInfo,392,Unidentified Damageable Entity - Entry 0640
+DamageInfo,394,MS-11 Solo Silo - Entry 0962
+DamageInfo,394,TD-110 Maelstrom
+DamageInfo,394,TD-110 Maelstrom slot 3 (fired explosive 40)
+DamageInfo,395,Combat Walker Missle Launcher
+DamageInfo,395,EXO-45 Patriot Exosuit
+DamageInfo,395,EXO-45 Patriot Exosuit (rocket impact)
+DamageInfo,395,EXO-45 Patriot Exosuit - Combat Walker
+DamageInfo,396,Combat Walker Missle Launcher - Entry 0594
+DamageInfo,397,StA-X3 W.A.S.P. Launcher
+DamageInfo,397,StA-X3 W.A.S.P. Launcher (function impact)
+DamageInfo,397,StA-X3 W.A.S.P. Launcher (impact)
+DamageInfo,398,FAF-14 Spear
+DamageInfo,398,FAF-14 Spear (impact)
+DamageInfo,401,A/MLS-4X Rocket Sentry
+DamageInfo,401,A/MLS-4X Rocket Sentry (impact)
+DamageInfo,401,A/MLS-4X Rocket Sentry - Rocket Turret
+DamageInfo,401,Manned Turret - Entry 1090
+DamageInfo,401,Rocket Devastator backpack explosion
+DamageInfo,403,Eagle 110mm Rocket Pods
+DamageInfo,403,Eagle 110mm Rocket Pods (magazine impact)
+DamageInfo,403,Eagle 110mm Rocket Pods (payload impact)
+DamageInfo,403,Eagle Storm - Eagle Rocket
+DamageInfo,404,Agitator - Elite
+DamageInfo,404,Agitator - Elite Female
+DamageInfo,404,Agitator and Radical shot impact
+DamageInfo,404,Radical - Elite Rusher
+DamageInfo,404,Radical - Elite Rusher Female
+DamageInfo,406,MD-6 Anti-Personnel Minefield
+DamageInfo,406,MD-6 Anti-Personnel Minefield (mine)
+DamageInfo,406,MD-6 Anti-Personnel Minefield - Mine Launcher
+DamageInfo,407,MD-I4 Incendiary Mines
+DamageInfo,407,MD-I4 Incendiary Mines (mine)
+DamageInfo,407,Md-i4 Incendiary Mines - Mine Launcher Incendiary
+DamageInfo,408,Caltrops grenade (detonation)
+DamageInfo,409,MD-17 Anti-Tank Mines
+DamageInfo,409,MD-17 Anti-Tank Mines (mine)
+DamageInfo,409,MD-17 Anti-tank Mines - Entry 0169
+DamageInfo,410,G/40-K Melta Mine
+DamageInfo,410,G/40-K Melta Mine (detonation)
+DamageInfo,410,G/40-K Melta Mine - Mine Shark
+DamageInfo,411,TM-1 Lure Mine
+DamageInfo,411,TM-1 Lure Mine (detonation)
+DamageInfo,411,TM-1 Lure Mine - Luring Mine
+DamageInfo,413,Cannon Turret - Entry 0673
+DamageInfo,413,Gazer destruction blast
+DamageInfo,413,Illuminate adept circle detonation
+DamageInfo,413,Nexus Machine explosion
+DamageInfo,413,Obtruder - Entry 0246
+DamageInfo,413,Small Illuminate wreck blast
+DamageInfo,413,Unidentified Damageable Entity - Entry 0365
+DamageInfo,413,Watcher - Observer
+DamageInfo,413,Watcher explosion
+DamageInfo,415,Elevated Overseer grenade detonation
+DamageInfo,416,Bile Titan - Strider
+DamageInfo,416,Charger
+DamageInfo,416,Charger Behemoth - Charger Bull
+DamageInfo,416,Charger Behemoth - Charger Tier2
+DamageInfo,416,Charger Behemoth - Entry 1169
+DamageInfo,416,Dragonroach - Dragon
+DamageInfo,416,Factory Strider - Spawner
+DamageInfo,416,Factory Strider - Spawner Jammer
+DamageInfo,416,Factory Strider wreck impact
+DamageInfo,416,Heavy enemy ragdoll impact
+DamageInfo,416,Impaler
+DamageInfo,416,Leviathan - War Machine
+DamageInfo,416,Leviathan debris impact
+DamageInfo,416,Leviathan wreck impact
+DamageInfo,416,Rupture Charger - Charger Burrower
+DamageInfo,416,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,416,Spore Charger - Charger Acid
+DamageInfo,416,War Strider - Assault Walker
+DamageInfo,418,Riot gun round impact
+DamageInfo,419,GR-8 Recoilless Rifle (function impact)
+DamageInfo,419,TD-110 Maelstrom - Tank Storm
+DamageInfo,419,TD-220 Bastion Mk XVI - Tank
+DamageInfo,419,Unidentified Damageable Entity - Entry 0141
+DamageInfo,419,Unidentified Damageable Entity - Entry 0274
+DamageInfo,421,Eagle 500kg Bomb
+DamageInfo,421,Eagle 500kg Bomb (payload impact)
+DamageInfo,421,Eagle Storm - Eagle Bomb
+DamageInfo,422,Eagle Airstrike
+DamageInfo,422,Eagle Airstrike (payload impact)
+DamageInfo,422,Eagle Storm - Eagle Airstrike
+DamageInfo,424,Eagle Storm - Eagle Missile
+DamageInfo,424,Eagle missile impact
+DamageInfo,425,Automaton rocket impact
+DamageInfo,425,Gunship
+DamageInfo,425,Hulk Bruiser - Entry 0235
+DamageInfo,425,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,425,Hulk Obliterator - Lieutenant Artillery
+DamageInfo,425,Rocket Devastator - Soldier RPG
+DamageInfo,425,Rocket Devastator - Soldier RPG Assassinate
+DamageInfo,425,Rocket Devastator - Soldier RPG Ivory Legion
+DamageInfo,427,Firebomb Hellpods
+DamageInfo,428,Stun Pods
+DamageInfo,431,Impaler tentacle strike
+DamageInfo,432,Dropship
+DamageInfo,432,Dropship - Entry 0684
+DamageInfo,432,Dropship debris impact
+DamageInfo,432,Dropship wreck impact
+DamageInfo,432,Gunship
+DamageInfo,432,Gunship debris impact
+DamageInfo,432,Gunship wreck impact
+DamageInfo,432,Hive Lord shell debris impact
+DamageInfo,432,Stingray - Attack Ship
+DamageInfo,432,Stingray debris impact
+DamageInfo,432,Stingray wreck impact
+DamageInfo,433,Vox Engine sarcophagus debris
+DamageInfo,433,Vox Engine sarcophagus door debris
+DamageInfo,435,Illuminate light spear impact
+DamageInfo,436,Gatekeeper - Exomech Ranged
+DamageInfo,436,Gatekeeper light shot impact
+DamageInfo,437,Gatekeeper - Exomech Ranged
+DamageInfo,437,Gatekeeper and Harvester shot impact
+DamageInfo,437,Harvester - Tripod
+DamageInfo,437,Harvester - Tripod Tier 2
+DamageInfo,438,Crescent Overseer direct shot impact
+DamageInfo,438,Crescent Overseer shot impact
+DamageInfo,439,Stingray - Attack Ship
+DamageInfo,439,Stingray shot impact
+DamageInfo,442,Automaton Mortar Emplacement - Turret Mortar
+DamageInfo,442,Automaton grenade detonation
+DamageInfo,442,Mortar Emplacement shell impact
+DamageInfo,442,War Strider - Assault Walker
+DamageInfo,442,War Strider shot impact
+DamageInfo,443,Orbital Railcannon Strike
+DamageInfo,443,Orbital Railcannon Strike (orbital expiry)
+DamageInfo,444,City Cannon
+DamageInfo,444,City Cannon shell impact
+DamageInfo,444,Destroy Counter-orbital Cannon - Orbital Cannon
+DamageInfo,444,Orbital 380mm HE Barrage
+DamageInfo,444,Orbital 380mm HE Barrage (shell impact)
+DamageInfo,444,Orbital Walking Barrage
+DamageInfo,444,Orbital barrage shell impact
+DamageInfo,444,SEAF Artillery - SEAF Gun
+DamageInfo,444,SEAF Artillery shell impact
+DamageInfo,444,TD-220 Bastion and TD-110 Maelstrom (destruction)
+DamageInfo,444,Unidentified Damageable Entity - Entry 0340
+DamageInfo,445,Orbital 120mm HE Barrage
+DamageInfo,445,Orbital 120mm HE Barrage (shell impact)
+DamageInfo,445,Orbital 120mm HE Barrage (strike shell impact)
+DamageInfo,446,Orbital Precision Strike
+DamageInfo,446,Orbital Precision Strike (shell impact)
+DamageInfo,447,Orbital Gas Strike
+DamageInfo,447,Orbital Gas Strike (shell impact)
+DamageInfo,448,A/GM-17 Gas Mortar Sentry
+DamageInfo,448,A/GM-17 Gas Mortar Sentry (impact)
+DamageInfo,448,A/GM-17 Gas Mortar Sentry - Entry 0182
+DamageInfo,449,G-4 Gas
+DamageInfo,449,G-4 Gas (detonation)
+DamageInfo,449,MD-8 Gas Mines
+DamageInfo,449,MD-8 Gas Mines (mine)
+DamageInfo,449,MD-8 Gas Mines - Mine Launcher Gas
+DamageInfo,451,A/M-23 EMS Mortar Sentry
+DamageInfo,451,A/M-23 EMS Mortar Sentry (expiry)
+DamageInfo,451,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+DamageInfo,451,Orbital EMS Strike
+DamageInfo,451,Orbital EMS Strike (shell impact)
+DamageInfo,453,Eagle 500kg Bomb
+DamageInfo,453,Eagle 500kg Bomb (payload expiry)
+DamageInfo,453,Eagle Storm - Eagle Bomb
+DamageInfo,453,M-104 Incinerator FRV (destruction blast)
+DamageInfo,453,M-104 Incinerator FRV (first destruction blast)
+DamageInfo,454,EAT-411 Leveller
+DamageInfo,455,EAT-411 Leveller
+DamageInfo,455,EAT-411 Leveller (impact)
+DamageInfo,456,MS-11 Solo Silo
+DamageInfo,456,MS-11 Solo Silo (detonation)
+DamageInfo,457,MS-11 Solo Silo
+DamageInfo,457,MS-11 Solo Silo (explosive 40)
+DamageInfo,458,MS-11 Solo Silo (ability)
+DamageInfo,459,Automaton cannon shot impact
+DamageInfo,459,Bunker Turret - Turret Small Autocannon
+DamageInfo,459,Command Bunker
+DamageInfo,459,Command Bunker Spawner
+DamageInfo,459,Heavy Fusion Repeater - Entry 0600
+DamageInfo,459,Heavy Fusion Repeater - Entry 0698
+DamageInfo,459,War Strider - Assault Walker
+DamageInfo,460,Ballistic Missile - Tank Turret Rocketlauncher
+DamageInfo,460,Barrager Tank - Tank Rocketlauncher
+DamageInfo,460,Barrager Tank rocket impact
+DamageInfo,460,Reinforced Scout Strider - Entry 0654
+DamageInfo,460,Reinforced Scout Strider rocket explosion
+DamageInfo,461,Annihilator Tank - Tank Base
+DamageInfo,461,Annihilator Tank - Tank Heavycannon
+DamageInfo,461,Automaton tank cannon impact
+DamageInfo,461,Cannon Turret - Big Walker Turret Cannon
+DamageInfo,461,Cannon Turret - Turret Base
+DamageInfo,461,Cannon Turret - Turret Heavycannon
+DamageInfo,461,Factory Strider - Spawner
+DamageInfo,461,Factory Strider cannon turret shell impact
+DamageInfo,461,Heavy Fusion Cannon - Tank Turret Heavycannon
+DamageInfo,461,Tank Turret Base
+DamageInfo,462,Vox Engine - Entry 0459
+DamageInfo,462,Vox Engine - Siege Engine
+DamageInfo,462,Vox Engine shell impact
+DamageInfo,464,Vox Engine - Siege Engine
+DamageInfo,464,Vox Engine heavy shell impact
+DamageInfo,466,Mounted weapon destruction blast
+DamageInfo,466,Vox Engine death chain blasts
+DamageInfo,466,Vox Engine death mid blast
+DamageInfo,467,Dropship crash explosion
+DamageInfo,467,FRV and rig destruction blast
+DamageInfo,467,Oilrig Tank
+DamageInfo,467,Vox Engine side blast
+DamageInfo,468,Vox Engine death opening blast
+DamageInfo,470,Bile Spewer - Boomer
+DamageInfo,470,Bile Spewer - Boomer Tier 2
+DamageInfo,470,Bile Spewer artillery impact
+DamageInfo,470,Nursing Spewer - Boomer Nurser
+DamageInfo,470,Nursing Spewer - Boomer Nurser Mission
+DamageInfo,470,Rupture Spewer - Boomer Burrower
+DamageInfo,471,Hive Lord
+DamageInfo,471,Hive Lord projectile impact
+DamageInfo,473,Hive Lord debris shrapnel impact
+DamageInfo,479,B-100 Portable Hellbomb (detonation)
+DamageInfo,479,Exospire Core destruction blast
+DamageInfo,479,NUX-223 Hellbomb (detonation)
+DamageInfo,480,LIFT-182 Warp Pack (displacement)
+DamageInfo,483,turret_autocannons (ability) #7
+DamageInfo,484,SAM Launcher - Idle SAM Site
+DamageInfo,484,SAM Launcher - SAM Site
+DamageInfo,484,SAM Launcher missile impact
+DamageInfo,490,Decoy Overseer vanish pop
+DamageInfo,492,Exospire Core pulse
+DamageInfo,497,Cyborg Production Unit (ability)
+DamageInfo,500,LAS-7 Dagger
+DamageInfo,501,Drone Base
+DamageInfo,501,LAS-22 Shear
+DamageInfo,501,LAS-5 Scythe
+DamageInfo,503,AX/LAS-5 Rover
+DamageInfo,503,Drone Laser Rifle
+DamageInfo,507,A/LAS-98 Laser Sentry
+DamageInfo,507,A/LAS-98 Laser Sentry - Laser Cannon Turret
+DamageInfo,507,LAS-98 Laser Cannon
+DamageInfo,507,Manned Turret - Entry 0111
+DamageInfo,508,LAS-13 Trident
+DamageInfo,509,40-K Meltagun
+DamageInfo,510,R/40-K Hot-Shot Marksman Rifle
+DamageInfo,513,Orbital Laser
+DamageInfo,519,Fire
+DamageInfo,520,Lava
+DamageInfo,521,Thermite
+DamageInfo,522,Acid Splash
+DamageInfo,523,Acid Stream
+DamageInfo,524,Cyborg Fire
+DamageInfo,525,Pure Damage
+DamageInfo,526,BurningHeavy
+DamageInfo,527,RadiationLight
+DamageInfo,528,RadiationHeavy
+DamageInfo,529,Electric
+DamageInfo,530,Barbwire
+DamageInfo,530,Thornbush
+DamageInfo,531,Cactus
+DamageInfo,532,Gas (gas 2)
+DamageInfo,532,Gas (gas)
+DamageInfo,532,Gloom
+DamageInfo,534,Harvester - Tripod
+DamageInfo,534,Harvester - Tripod Tier 2
+DamageInfo,535,Leviathan - War Machine
+DamageInfo,535,Turret Wm Cannon
+DamageInfo,535,Turret Wm Cannon Head L
+DamageInfo,535,Turret Wm Cannon Head R
+DamageInfo,536,Gazer - Turret 01
+DamageInfo,537,Gazer Spire - Orbital Cannon
+DamageInfo,537,Gazer Spire - Turret Tactical Obj
+DamageInfo,538,Harvester - Tripod
+DamageInfo,538,Harvester - Tripod Tier 2
+DamageInfo,540,Bleed
+DamageInfo,541,Dead Sprint
+DamageInfo,541,Death March
+DamageInfo,542,Hotshot Laser Rifle (hotshot laser rifle)
+DamageInfo,542,LAS-17 Double-Edge Sickle
+DamageInfo,543,Hotshot Laser Rifle (hotshot laser rifle 2)
+DamageInfo,543,LAS-17 Double-Edge Sickle
+DamageInfo,544,Hotshot Laser Rifle (hotshot laser rifle 3)
+DamageInfo,544,LAS-17 Double-Edge Sickle
+DamageInfo,545,Constitution
+DamageInfo,546,Poison
+DamageInfo,548,40-K Meltagun
+DamageInfo,548,AC-8 Autocannon
+DamageInfo,548,APW-1 Anti-Materiel Rifle
+DamageInfo,548,AR-11 Arbitrator
+DamageInfo,548,AR-2 Coyote
+DamageInfo,548,AR-23 Liberator
+DamageInfo,548,AR-23A Liberator Carbine
+DamageInfo,548,AR-23C Liberator Concussive
+DamageInfo,548,AR-23P Liberator Penetrator
+DamageInfo,548,AR-32 Pacifier
+DamageInfo,548,AR-59 Suppressor
+DamageInfo,548,AR-61 Tenderizer
+DamageInfo,548,AR/GL-21 One-Two
+DamageInfo,548,ARC-12 Blitzer
+DamageInfo,548,ARC-3 Arc Thrower
+DamageInfo,548,B/FLAM-80 Cremator
+DamageInfo,548,BR-14 Adjudicator
+DamageInfo,548,CB-9 Exploding Crossbow
+DamageInfo,548,DBS-2 Double Freedom
+DamageInfo,548,EAT-17 Expendable Anti-Tank
+DamageInfo,548,EAT-411 Leveller
+DamageInfo,548,EAT-700 Expendable Napalm
+DamageInfo,548,FAF-14 Spear
+DamageInfo,548,FLAM-40 Flamethrower
+DamageInfo,548,FLAM-66 Torcher
+DamageInfo,548,GL-15 Evictor
+DamageInfo,548,GL-21 Grenade Launcher
+DamageInfo,548,GL-28 Belt-Fed Grenade Launcher
+DamageInfo,548,GL-52 De-Escalator
+DamageInfo,548,GP-20 Ultimatum
+DamageInfo,548,GP-31 Grenade Pistol
+DamageInfo,548,GR-8 Recoilless Rifle
+DamageInfo,548,JAR-5 Dominator
+DamageInfo,548,LAS-12 Sai
+DamageInfo,548,LAS-13 Trident
+DamageInfo,548,LAS-16 Sickle
+DamageInfo,548,LAS-17 Double-Edge Sickle
+DamageInfo,548,LAS-5 Scythe
+DamageInfo,548,LAS-58 Talon
+DamageInfo,548,LAS-7 Dagger
+DamageInfo,548,LAS-98 Laser Cannon
+DamageInfo,548,LAS-99 Quasar Cannon
+DamageInfo,548,M-1000 Maxigun
+DamageInfo,548,M-105 Stalwart
+DamageInfo,548,M6C/SOCOM Pistol
+DamageInfo,548,M7S SMG
+DamageInfo,548,M90A Shotgun
+DamageInfo,548,MA5C Assault Rifle
+DamageInfo,548,MG-206 Heavy Machine Gun
+DamageInfo,548,MG-43 Machine Gun
+DamageInfo,548,MGX-42 Bullet Storm
+DamageInfo,548,MLS-4X Commando
+DamageInfo,548,MP-98 Knight
+DamageInfo,548,P-11 Stim Pistol
+DamageInfo,548,P-113 Verdict
+DamageInfo,548,P-19 Redeemer
+DamageInfo,548,P-2 Peacemaker
+DamageInfo,548,P-33 Missile Pistol
+DamageInfo,548,P-34 Breacher
+DamageInfo,548,P-35 Re-Educator
+DamageInfo,548,P-4 Senator
+DamageInfo,548,P-69 Veto
+DamageInfo,548,P-72 Crisper
+DamageInfo,548,P-92 Warrant
+DamageInfo,548,P/40-K Bolt Pistol
+DamageInfo,548,PLAS-1 Scorcher
+DamageInfo,548,PLAS-101 Purifier
+DamageInfo,548,PLAS-15 Loyalist
+DamageInfo,548,PLAS-39 Accelerator Rifle
+DamageInfo,548,PLAS-45 Epoch
+DamageInfo,548,R-2 Amendment
+DamageInfo,548,R-2124 Constitution
+DamageInfo,548,R-36 Eruptor
+DamageInfo,548,R-4 Hyena
+DamageInfo,548,R-6 Deadeye
+DamageInfo,548,R-63 Diligence
+DamageInfo,548,R-63CS Diligence Counter Sniper
+DamageInfo,548,R-72 Censor
+DamageInfo,548,R/40-K Hot-Shot Marksman Rifle
+DamageInfo,548,RL-77 Airburst Rocket Launcher
+DamageInfo,548,RS-422 Railgun
+DamageInfo,548,S-11 Speargun
+DamageInfo,548,SG-20 Halt
+DamageInfo,548,SG-22 Bushwhacker
+DamageInfo,548,SG-225 Breaker
+DamageInfo,548,SG-225IE Breaker Incendiary
+DamageInfo,548,SG-225SP Breaker Spray&Pray
+DamageInfo,548,SG-451 Cookout
+DamageInfo,548,SG-8 Punisher
+DamageInfo,548,SG-88 Break-Action Shotgun
+DamageInfo,548,SG-8P Punisher Plasma
+DamageInfo,548,SG-8S Slugger
+DamageInfo,548,SG-97 Sweeper
+DamageInfo,548,SMG-203 Gallant
+DamageInfo,548,SMG-32 Reprimand
+DamageInfo,548,SMG-37 Defender
+DamageInfo,548,SMG-72 Pummeler
+DamageInfo,548,SMG/FLAM-34 Stoker
+DamageInfo,548,StA-11 SMG
+DamageInfo,548,StA-52 Assault Rifle
+DamageInfo,548,StA-X3 W.A.S.P. Launcher
+DamageInfo,548,TX-41 Sterilizer
+DamageInfo,548,VG-70 Variable
+DamageInfo,550,CQC-9 Defoliation Tool
+DamageInfo,551,CQC-5 Combat Hatchet
+DamageInfo,552,CQC-2 Saber
+DamageInfo,553,CQC-42 Machete
+DamageInfo,554,CQC-73 Entrenchment Tool
+DamageInfo,557,CQC-1 One True Flag
+DamageInfo,558,CQC-19 Stun Lance
+DamageInfo,559,CQC-30 Stun Baton
+DamageInfo,560,CQC-20 Breaching Hammer
+DamageInfo,562,CQC-20 Breaching Hammer
+DamageInfo,562,CQC-20 Breaching Hammer (ability)
+DamageInfo,563,P-33 Missile Pistol
+DamageInfo,563,P-33 Missile Pistol (impact)
+DamageInfo,564,Alpha Commander - Warrior Big Tier2
+DamageInfo,564,Brood Commander - Warrior Big
+DamageInfo,565,Alpha Commander - Warrior Big Tier2
+DamageInfo,565,Brood Commander - Warrior Big
+DamageInfo,565,Veracitor - Exomech Melee
+DamageInfo,567,Charger
+DamageInfo,567,Charger Behemoth - Charger Bull
+DamageInfo,567,Charger Behemoth - Charger Tier2
+DamageInfo,567,Charger Behemoth - Entry 1169
+DamageInfo,567,Rupture Charger - Charger Burrower
+DamageInfo,567,Spore Charger - Charger Acid
+DamageInfo,568,Charger
+DamageInfo,568,Charger Behemoth - Charger Bull
+DamageInfo,568,Charger Behemoth - Charger Tier2
+DamageInfo,568,Charger Behemoth - Entry 1169
+DamageInfo,568,Rupture Charger - Charger Burrower
+DamageInfo,568,Spore Charger - Charger Acid
+DamageInfo,569,Charger
+DamageInfo,569,Charger Behemoth - Charger Bull
+DamageInfo,569,Charger Behemoth - Charger Tier2
+DamageInfo,569,Charger Behemoth - Entry 1169
+DamageInfo,569,Rupture Charger - Charger Burrower
+DamageInfo,569,Spore Charger - Charger Acid
+DamageInfo,570,Charger
+DamageInfo,570,Charger Behemoth - Charger Bull
+DamageInfo,570,Charger Behemoth - Charger Tier2
+DamageInfo,570,Charger Behemoth - Entry 1169
+DamageInfo,570,Rupture Charger - Charger Burrower
+DamageInfo,570,Spore Charger - Charger Acid
+DamageInfo,571,Charger
+DamageInfo,571,Charger Behemoth - Charger Bull
+DamageInfo,571,Charger Behemoth - Charger Tier2
+DamageInfo,571,Charger Behemoth - Entry 1169
+DamageInfo,571,Rupture Charger - Charger Burrower
+DamageInfo,571,Spore Charger - Charger Acid
+DamageInfo,573,Annihilator Tank - Tank Base
+DamageInfo,573,Annihilator Tank - Tank Heavycannon
+DamageInfo,573,Barrager Tank - Tank Rocketlauncher
+DamageInfo,573,Factory Strider - Spawner
+DamageInfo,573,Factory Strider - Spawner Jammer
+DamageInfo,573,Shredder Tank - Tank Autocannons
+DamageInfo,573,Vox Engine - Siege Engine
+DamageInfo,574,Hunter - Hunter Base
+DamageInfo,574,Hunter - Hunter Tier 1
+DamageInfo,574,Hunter - Hunter Tier 2
+DamageInfo,574,Predator Hunter - Hunter Tier 3
+DamageInfo,574,Spore Burst Hunter - Hunter Gloom
+DamageInfo,575,Hunter - Hunter Base
+DamageInfo,575,Hunter - Hunter Tier 1
+DamageInfo,575,Hunter - Hunter Tier 2
+DamageInfo,575,Predator Hunter - Hunter Tier 3
+DamageInfo,575,Spore Burst Hunter - Hunter Gloom
+DamageInfo,576,Hunter - Hunter Base
+DamageInfo,576,Hunter - Hunter Tier 1
+DamageInfo,576,Hunter - Hunter Tier 2
+DamageInfo,576,Predator Hunter - Hunter Tier 3
+DamageInfo,576,Spore Burst Hunter - Hunter Gloom
+DamageInfo,578,Impaler
+DamageInfo,578,Rupture burrow eruption
+DamageInfo,579,Dragonroach - Dragon
+DamageInfo,580,War Strider - Assault Walker
+DamageInfo,582,Alpha Commander - Warrior Big Tier2
+DamageInfo,582,Bile Spewer - Boomer
+DamageInfo,582,Bile Spewer - Boomer Tier 2
+DamageInfo,582,Bile Warrior - Warrior Acid
+DamageInfo,582,Brood Commander - Warrior Big
+DamageInfo,582,Hive Guard - Warrior Plus
+DamageInfo,582,Hunter - Hunter Base
+DamageInfo,582,Hunter - Hunter Tier 1
+DamageInfo,582,Hunter - Hunter Tier 2
+DamageInfo,582,Nursing Spewer - Boomer Nurser
+DamageInfo,582,Nursing Spewer - Boomer Nurser Mission
+DamageInfo,582,Predator Hunter - Hunter Tier 3
+DamageInfo,582,Predator Stalker - Entry 0957
+DamageInfo,582,Rupture Spewer - Boomer Burrower
+DamageInfo,582,Rupture Warrior - Warrior Burrower
+DamageInfo,582,Spore Burst Hunter - Hunter Gloom
+DamageInfo,582,Spore Burst Warrior - Warrior Gloom
+DamageInfo,582,Stalker
+DamageInfo,582,Warrior - Warrior Base
+DamageInfo,582,Warrior - Warrior Tier 1
+DamageInfo,582,Warrior - Warrior Tier 1 Captive
+DamageInfo,582,Warrior - Warrior Tier 2
+DamageInfo,582,Warrior - Warrior Tier 2 Guard
+DamageInfo,585,Pouncer - Scavenger Predator
+DamageInfo,585,Scavenger - Scavenger Base
+DamageInfo,585,Scavenger - Scavenger Tier 1
+DamageInfo,585,Scavenger - Scavenger Tier 1 Captive
+DamageInfo,585,Scavenger - Scavenger Tier 2
+DamageInfo,585,Spore Burst Scavenger - Scavenger Gloom
+DamageInfo,586,Shrieker
+DamageInfo,586,Shrieker - Shrieker Gloom
+DamageInfo,586,Unidentified Enemy - Entry 0216
+DamageInfo,588,Predator Stalker - Entry 0957
+DamageInfo,588,Stalker
+DamageInfo,589,Stalker
+DamageInfo,591,Bile Titan - Strider
+DamageInfo,591,Spore Burst Bile Titan - Strider Gloom
+DamageInfo,593,MG Raider - Entry 0034
+DamageInfo,593,MG Raider - Entry 0747
+DamageInfo,593,MG Raider - Entry 0831
+DamageInfo,593,Marauder - Conscript Tier 3
+DamageInfo,593,Pyro Trooper - Conscript Flamer
+DamageInfo,593,Raider - Conscript Ivory Legion Tier 2
+DamageInfo,593,Raider - Conscript Tier 2
+DamageInfo,593,Rocket Raider - Entry 0185
+DamageInfo,593,Scout Raider - Conscript Scout
+DamageInfo,593,Trooper - Conscript Ivory Legion
+DamageInfo,593,Trooper - Conscript Shotgun
+DamageInfo,593,Trooper - Conscript Tier 1
+DamageInfo,593,Trooper - Entry 0040
+DamageInfo,593,Trooper - Entry 0396
+DamageInfo,593,Trooper - Entry 0790
+DamageInfo,593,Trooper - Entry 0806
+DamageInfo,594,Assault Raider - Conscript Jump Melee
+DamageInfo,594,Brawler - Conscript Melee
+DamageInfo,594,Commissar - Conscript Commander
+DamageInfo,594,Commissar - Conscript Commander Jump
+DamageInfo,594,Commissar - Entry 0121
+DamageInfo,595,Hulk - Lieutenant Base
+DamageInfo,595,Hulk Bruiser - Entry 0235
+DamageInfo,595,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,595,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,596,Hulk - Lieutenant Base
+DamageInfo,596,Hulk Bruiser - Entry 0235
+DamageInfo,596,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,596,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,596,Hulk Scorcher - Entry 1059
+DamageInfo,596,Hulk Scorcher - Lieutenant Assault
+DamageInfo,596,Hulk Scorcher - Lieutenant Ivory Legion Assault
+DamageInfo,597,Hulk - Lieutenant Base
+DamageInfo,597,Hulk Bruiser - Entry 0235
+DamageInfo,597,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,597,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,597,Hulk Obliterator - Lieutenant Artillery
+DamageInfo,597,Hulk Scorcher - Entry 1059
+DamageInfo,597,Hulk Scorcher - Lieutenant Assault
+DamageInfo,597,Hulk Scorcher - Lieutenant Ivory Legion Assault
+DamageInfo,598,Hulk - Lieutenant Base
+DamageInfo,598,Hulk Bruiser - Entry 0235
+DamageInfo,598,Hulk Bruiser - Lieutenant Suppressor
+DamageInfo,598,Hulk Firebomber - Lieutenant Ivory Legion
+DamageInfo,598,Hulk Obliterator - Lieutenant Artillery
+DamageInfo,598,Hulk Scorcher - Entry 1059
+DamageInfo,598,Hulk Scorcher - Lieutenant Assault
+DamageInfo,598,Hulk Scorcher - Lieutenant Ivory Legion Assault
+DamageInfo,599,Agitator - Elite
+DamageInfo,599,Agitator - Elite Female
+DamageInfo,599,Conflagration Devastator - Soldier Shotgun Ivory Legion
+DamageInfo,599,Crescent Overseer - Beamer Champion
+DamageInfo,599,Devastator - Entry 0658
+DamageInfo,599,Devastator - Entry 1166
+DamageInfo,599,Devastator - Soldier
+DamageInfo,599,Devastator - Soldier Iron Fleet
+DamageInfo,599,Devastator - Soldier Ivory Legion
+DamageInfo,599,Devastator - Soldier Jumppack
+DamageInfo,599,Heavy Devastator - Soldier MG
+DamageInfo,599,Heavy Devastator - Soldier MG Assassinate
+DamageInfo,599,Incendiary MG Devastator - Soldier MG Ivory Legion
+DamageInfo,599,Radical - Elite Rusher
+DamageInfo,599,Radical - Elite Rusher Female
+DamageInfo,599,Rocket Devastator - Soldier RPG
+DamageInfo,599,Rocket Devastator - Soldier RPG Assassinate
+DamageInfo,599,Rocket Devastator - Soldier RPG Ivory Legion
+DamageInfo,600,Agitator - Elite
+DamageInfo,600,Agitator - Elite Female
+DamageInfo,600,Radical - Elite Rusher
+DamageInfo,600,Radical - Elite Rusher Female
+DamageInfo,601,Berserker
+DamageInfo,601,Berserker - Berserker Iron Fleet
+DamageInfo,601,Berserker - Berserker Ivory Legion
+DamageInfo,601,Berserker - Berserker Jumppack
+DamageInfo,602,Berserker
+DamageInfo,602,Berserker - Berserker Iron Fleet
+DamageInfo,602,Berserker - Berserker Ivory Legion
+DamageInfo,602,Berserker - Berserker Jumppack
+DamageInfo,602,Conflagration Devastator - Soldier Shotgun Ivory Legion
+DamageInfo,602,Crescent Overseer - Beamer Champion
+DamageInfo,602,Devastator - Entry 0658
+DamageInfo,602,Devastator - Entry 1166
+DamageInfo,602,Devastator - Soldier
+DamageInfo,602,Devastator - Soldier Iron Fleet
+DamageInfo,602,Devastator - Soldier Ivory Legion
+DamageInfo,602,Devastator - Soldier Jumppack
+DamageInfo,602,Heavy Devastator - Soldier MG
+DamageInfo,602,Heavy Devastator - Soldier MG Assassinate
+DamageInfo,602,Incendiary MG Devastator - Soldier MG Ivory Legion
+DamageInfo,602,Reinforced Scout Strider - Entry 0654
+DamageInfo,602,Rocket Devastator - Soldier RPG
+DamageInfo,602,Rocket Devastator - Soldier RPG Assassinate
+DamageInfo,602,Rocket Devastator - Soldier RPG Ivory Legion
+DamageInfo,602,Scout Strider - Walker Scout
+DamageInfo,609,Voteless - Corrupted
+DamageInfo,609,Voteless - Corrupted V2
+DamageInfo,609,Voteless - Corrupted V3
+DamageInfo,611,Overseer - Guy Staff
+DamageInfo,611,Overseer - Guy Staff Fake
+DamageInfo,611,Xenobite Ardent - Guy Staff Tier 2
+DamageInfo,612,Overseer - Guy Staff
+DamageInfo,612,Xenobite Ardent - Guy Staff Tier 2
+DamageInfo,615,Fleshmob - Meatglue
+DamageInfo,616,Crusher - Bodyhorror Helmetguy
+DamageInfo,617,Crusher - Bodyhorror Helmetguy
+DamageInfo,618,Crusher - Bodyhorror Helmetguy
+DamageInfo,619,Fleshmob - Meatglue
+DamageInfo,620,Fleshmob - Meatglue
+DamageInfo,621,Fleshmob - Meatglue
+DamageInfo,626,Gatekeeper - Exomech Ranged
+DamageInfo,627,Gatekeeper - Exomech Ranged
+DamageInfo,627,Veracitor - Exomech Melee
+DamageInfo,628,Veracitor - Exomech Melee
+DamageInfo,629,Veracitor - Exomech Melee
+DamageInfo,636,K-2 Throwing Knife
+DamageInfo,641,Tactical Video Camera - Shoulder Mounted Camera
+DamageInfo,643,TD-220 Bastion MK XVI
+DamageInfo,643,TD-220 Bastion Mk XVI - Tank
+DamageInfo,643,Unidentified Damageable Entity - Entry 0141
+DamageInfo,644,BurningLight
+DamageInfo,645,TD-220 Bastion MK XVI
+DamageInfo,645,TD-220 Bastion MK XVI (cannon impact)
+DamageInfo,645,TD-220 Bastion Mk XVI - Tank
+DamageInfo,645,Unidentified Damageable Entity - Entry 0141
+DamageInfo,646,Caltrops grenade (mine detonation)
+DamageInfo,647,Wretch - Bodyhorror Bladed
+DamageInfo,648,Wretch - Bodyhorror Bladed
+DamageInfo,649,Aquifer Drill hellbomb blast
+ExplosionSettings,6,Bile Spewer - Boomer
+ExplosionSettings,6,Bile Spewer - Boomer Tier 2
+ExplosionSettings,6,Bile Spewer artillery impact
+ExplosionSettings,6,Nursing Spewer - Boomer Nurser
+ExplosionSettings,6,Nursing Spewer - Boomer Nurser Mission
+ExplosionSettings,6,Rupture Spewer - Boomer Burrower
+ExplosionSettings,8,G-7 Pineapple
+ExplosionSettings,8,G-7 Pineapple (detonation)
+ExplosionSettings,9,Cannon Turret - Big Walker Turret Cannon
+ExplosionSettings,9,Factory Strider - Spawner
+ExplosionSettings,9,Factory Strider cannon turret shell impact
+ExplosionSettings,11,MS-11 Solo Silo - Entry 0962
+ExplosionSettings,11,TD-110 Maelstrom
+ExplosionSettings,11,TD-110 Maelstrom slot 3 (fired explosive 40)
+ExplosionSettings,19,CQC-20 Breaching Hammer
+ExplosionSettings,19,CQC-20 Breaching Hammer (ability)
+ExplosionSettings,28,G-3 Smoke
+ExplosionSettings,28,G-3 Smoke (detonation)
+ExplosionSettings,32,G-8 Immolation
+ExplosionSettings,32,G-8 Immolation (detonation)
+ExplosionSettings,35,Gunship
+ExplosionSettings,35,Gunship wreck impact
+ExplosionSettings,41,GL-52 De-Escalator
+ExplosionSettings,41,GL-52 De-Escalator (impact)
+ExplosionSettings,42,SEAF Artillery - SEAF Gun
+ExplosionSettings,42,SEAF Artillery shell impact
+ExplosionSettings,46,Combat Walker Anti Tank Cannon
+ExplosionSettings,46,E/AT-12 Anti-Tank Emplacement
+ExplosionSettings,46,E/AT-12 Anti-Tank Emplacement (impact)
+ExplosionSettings,46,E/AT-12 Anti-Tank Emplacement - Antitank Emplacement
+ExplosionSettings,46,EXO-51 Lumberer Exosuit
+ExplosionSettings,46,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+ExplosionSettings,46,content/fac_helldivers/hellpod/antitank_emplacement/antitank_emplacement
+ExplosionSettings,47,Explosive Barrel - Canister
+ExplosionSettings,47,Illuminate canister explosion
+ExplosionSettings,50,Eagle Storm - Eagle Airstrike
+ExplosionSettings,50,Eagle Storm - Eagle Airstrike Smoke
+ExplosionSettings,50,Eagle Storm - Eagle Base
+ExplosionSettings,50,Eagle Storm - Eagle Bomb
+ExplosionSettings,50,Eagle Storm - Eagle Gunpods
+ExplosionSettings,50,Eagle Storm - Eagle Missile
+ExplosionSettings,50,Eagle Storm - Eagle Napalm
+ExplosionSettings,50,Eagle Storm - Eagle Rocket
+ExplosionSettings,50,Eagle Storm - Entry 0709
+ExplosionSettings,50,Eagle Storm - Entry 1013
+ExplosionSettings,50,Eagle Storm gun pods (impact)
+ExplosionSettings,50,Eagle Strafing Run
+ExplosionSettings,52,Orbital Railcannon Strike
+ExplosionSettings,52,Orbital Railcannon Strike (orbital expiry)
+ExplosionSettings,58,Stingray - Attack Ship
+ExplosionSettings,58,Stingray debris impact
+ExplosionSettings,59,CB-9 Exploding Crossbow
+ExplosionSettings,59,CB-9 Exploding Crossbow (impact)
+ExplosionSettings,67,LAS-99 Quasar Cannon
+ExplosionSettings,67,LAS-99 Quasar Cannon (impact)
+ExplosionSettings,69,G-13 Incendiary Impact
+ExplosionSettings,69,G-13 Incendiary Impact (detonation)
+ExplosionSettings,72,MD-I4 Incendiary Mines
+ExplosionSettings,72,MD-I4 Incendiary Mines (mine)
+ExplosionSettings,72,Md-i4 Incendiary Mines - Mine Launcher Incendiary
+ExplosionSettings,72,entity-consumer:39ae6eb3dec19606
+ExplosionSettings,75,Eagle Smoke Strike
+ExplosionSettings,75,Eagle Smoke Strike (payload impact)
+ExplosionSettings,75,Eagle Storm - Eagle Airstrike Smoke
+ExplosionSettings,75,Orbital Smoke Strike
+ExplosionSettings,80,TED-63 Dynamite
+ExplosionSettings,80,TED-63 Dynamite (detonation)
+ExplosionSettings,81,Dropship
+ExplosionSettings,81,Dropship - Entry 0684
+ExplosionSettings,81,Dropship debris impact
+ExplosionSettings,82,Orbital Gas Strike
+ExplosionSettings,82,Orbital Gas Strike (shell impact)
+ExplosionSettings,83,Firebomb Hellpods
+ExplosionSettings,86,"Seeking Missile, unit 6C23 (detonation)"
+ExplosionSettings,86,Unidentified Damageable Entity - Entry 0112
+ExplosionSettings,86,Unidentified Damageable Entity - Entry 0202
+ExplosionSettings,86,Unidentified Damageable Entity - Entry 0501
+ExplosionSettings,86,Unidentified Damageable Entity - Entry 0617
+ExplosionSettings,86,Unidentified Damageable Entity - Entry 0746
+ExplosionSettings,91,Automaton rocket impact
+ExplosionSettings,91,Gunship
+ExplosionSettings,91,Hulk Bruiser - Entry 0235
+ExplosionSettings,91,Hulk Bruiser - Lieutenant Suppressor
+ExplosionSettings,91,Hulk Obliterator - Lieutenant Artillery
+ExplosionSettings,91,Rocket Devastator - Soldier RPG
+ExplosionSettings,91,Rocket Devastator - Soldier RPG Assassinate
+ExplosionSettings,91,Rocket Devastator - Soldier RPG Ivory Legion
+ExplosionSettings,93,Leviathan - War Machine
+ExplosionSettings,93,Leviathan wreck impact
+ExplosionSettings,96,G-48 Giga Grenade
+ExplosionSettings,96,G-48 Giga Grenade (detonation)
+ExplosionSettings,97,S-11 Speargun
+ExplosionSettings,97,S-11 Speargun (expiry)
+ExplosionSettings,99,Gatekeeper - Exomech Ranged
+ExplosionSettings,99,Gatekeeper and Harvester shot impact
+ExplosionSettings,99,Harvester - Tripod
+ExplosionSettings,99,Harvester - Tripod Tier 2
+ExplosionSettings,100,Conscript Backpack Lmg
+ExplosionSettings,100,MG Raider - Entry 0034
+ExplosionSettings,100,MG Raider - Entry 0831
+ExplosionSettings,100,Raider MG backpack detonation
+ExplosionSettings,107,Vox Engine - Entry 0459
+ExplosionSettings,107,Vox Engine - Siege Engine
+ExplosionSettings,107,Vox Engine shell impact
+ExplosionSettings,109,Eagle 110mm Rocket Pods (magazine impact)
+ExplosionSettings,109,Eagle Storm - Eagle Rocket
+ExplosionSettings,117,TM-1 Lure Mine
+ExplosionSettings,117,TM-1 Lure Mine (detonation)
+ExplosionSettings,117,TM-1 Lure Mine - Luring Mine
+ExplosionSettings,118,Bile Titan - Strider
+ExplosionSettings,118,Bile Titan bile spray impact
+ExplosionSettings,119,Bile Titan - Strider
+ExplosionSettings,119,Dragonroach - Dragon
+ExplosionSettings,119,EXO-45 Patriot Exosuit - Combat Walker
+ExplosionSettings,119,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+ExplosionSettings,119,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+ExplosionSettings,119,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+ExplosionSettings,119,Small wreck debris impact
+ExplosionSettings,119,Spore Burst Bile Titan - Strider Gloom
+ExplosionSettings,127,P-34 Breacher
+ExplosionSettings,127,P-34 Breacher (fired detonation)
+ExplosionSettings,131,Pyro Trooper - Conscript Flamer
+ExplosionSettings,131,Trooper - Conscript Shotgun
+ExplosionSettings,131,Trooper shotgun detonation
+ExplosionSettings,131,Unidentified Damageable Entity - Entry 0426
+ExplosionSettings,132,Heavy jetpack detonation
+ExplosionSettings,132,Hulk Bruiser - Entry 0235
+ExplosionSettings,132,Hulk Scorcher - Entry 1059
+ExplosionSettings,132,Lieutenant Jetpack
+ExplosionSettings,133,Assault Raider - Conscript Jump Melee
+ExplosionSettings,133,Berserker - Berserker Jumppack
+ExplosionSettings,133,Commissar - Conscript Commander Jump
+ExplosionSettings,133,Conscript Jumppack
+ExplosionSettings,133,Devastator - Soldier Jumppack
+ExplosionSettings,133,Heavy Fusion Repeater - Entry 0600
+ExplosionSettings,133,Heavy Fusion Repeater - Entry 0698
+ExplosionSettings,133,Jump pack detonation
+ExplosionSettings,133,MG Raider - Entry 0747
+ExplosionSettings,133,Soldier Jumppack
+ExplosionSettings,133,Trooper - Conscript Jump
+ExplosionSettings,133,War Strider - Assault Walker
+ExplosionSettings,135,MS-11 Solo Silo
+ExplosionSettings,135,MS-11 Solo Silo (detonation)
+ExplosionSettings,148,MLS-4X Commando
+ExplosionSettings,148,MLS-4X Commando (impact)
+ExplosionSettings,148,TD-110 Maelstrom - Tank Storm
+ExplosionSettings,148,Unidentified Damageable Entity - Entry 0640
+ExplosionSettings,150,A/M-23 EMS Mortar Sentry (impact)
+ExplosionSettings,150,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+ExplosionSettings,154,P-33 Missile Pistol
+ExplosionSettings,154,P-33 Missile Pistol (impact)
+ExplosionSettings,155,AA Turret - Entry 0616
+ExplosionSettings,155,PLAS-1 Scorcher
+ExplosionSettings,155,PLAS-1 Scorcher (impact)
+ExplosionSettings,157,G-31 Arc
+ExplosionSettings,157,G-31 Arc (detonation)
+ExplosionSettings,158,R-36 Eruptor
+ExplosionSettings,158,R-36 Eruptor (impact)
+ExplosionSettings,159,G/SH-39 Shield (detonation)
+ExplosionSettings,159,G/SH-39 Shield - Energy Shield Grenade
+ExplosionSettings,161,Explosive Barrel - Habs Barrel Fuel
+ExplosionSettings,161,Fuel barrel explosion
+ExplosionSettings,161,Habs Barrel Fuel - Entry 0532
+ExplosionSettings,162,"Eagle Cluster Bomb (payload expiry, shrapnel impact)"
+ExplosionSettings,162,Eagle Storm - Entry 0709
+ExplosionSettings,166,B/MD C4 Pack
+ExplosionSettings,166,B/MD C4 Pack (detonation)
+ExplosionSettings,166,C4 Pack - C4 Charge
+ExplosionSettings,174,Leviathan bomb ball detonation
+ExplosionSettings,174,Unidentified Damageable Entity - Entry 0502
+ExplosionSettings,174,Warmachine Bombball
+ExplosionSettings,175,G-12 High Explosive
+ExplosionSettings,175,G-12 High Explosive (detonation)
+ExplosionSettings,177,G-4 Gas
+ExplosionSettings,177,G-4 Gas (detonation)
+ExplosionSettings,178,MD-17 Anti-Tank Mines
+ExplosionSettings,178,MD-17 Anti-Tank Mines (mine)
+ExplosionSettings,178,MD-17 Anti-tank Mines - Entry 0169
+ExplosionSettings,179,FRV and rig destruction blast
+ExplosionSettings,179,Oilrig Tank
+ExplosionSettings,180,A/M-23 EMS Mortar Sentry (expiry)
+ExplosionSettings,180,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+ExplosionSettings,184,EAT-411 Leveller
+ExplosionSettings,184,EAT-411 Leveller (impact)
+ExplosionSettings,185,A/GM-17 Gas Mortar Sentry
+ExplosionSettings,185,A/GM-17 Gas Mortar Sentry (impact)
+ExplosionSettings,185,A/GM-17 Gas Mortar Sentry - Entry 0182
+ExplosionSettings,187,Manned Turret - Entry 1090
+ExplosionSettings,187,Rocket Devastator backpack explosion
+ExplosionSettings,188,Orbital EMS Strike
+ExplosionSettings,188,Orbital EMS Strike (shell impact)
+ExplosionSettings,191,PLAS-101 Purifier
+ExplosionSettings,191,PLAS-101 Purifier (impact)
+ExplosionSettings,193,Eagle 500kg Bomb (payload impact)
+ExplosionSettings,193,Eagle Storm - Eagle Bomb
+ExplosionSettings,194,Eagle Airstrike
+ExplosionSettings,194,Eagle Airstrike (payload impact)
+ExplosionSettings,194,Eagle Storm - Eagle Airstrike
+ExplosionSettings,201,G-123 Thermite
+ExplosionSettings,201,G-123 Thermite (detonation)
+ExplosionSettings,202,Leviathan - War Machine
+ExplosionSettings,202,Leviathan debris impact
+ExplosionSettings,204,A/MLS-4X Rocket Sentry - Rocket Turret
+ExplosionSettings,204,EAT-17 Expendable Anti-Tank (backblast)
+ExplosionSettings,204,Eagle Storm - Eagle Missile
+ExplosionSettings,206,Cannon Turret - Entry 0673
+ExplosionSettings,206,Cannon Turret shell impact
+ExplosionSettings,220,G-23 Stun
+ExplosionSettings,220,G-23 Stun (detonation)
+ExplosionSettings,224,G-10 Incendiary
+ExplosionSettings,224,G-10 Incendiary (detonation)
+ExplosionSettings,227,PLAS-45 Epoch
+ExplosionSettings,227,PLAS-45 Epoch (impact)
+ExplosionSettings,228,Stingray - Attack Ship
+ExplosionSettings,228,Stingray wreck impact
+ExplosionSettings,229,Eagle 110mm Rocket Pods
+ExplosionSettings,229,Eagle 110mm Rocket Pods (payload impact)
+ExplosionSettings,229,Eagle Storm - Eagle Rocket
+ExplosionSettings,232,Eagle Storm - Eagle Missile
+ExplosionSettings,232,Eagle missile impact
+ExplosionSettings,234,A/AC-8 Autocannon Sentry
+ExplosionSettings,234,A/AC-8 Autocannon Sentry (impact)
+ExplosionSettings,234,A/AC-8 Autocannon Sentry - Entry 0414
+ExplosionSettings,234,GATER Oil Rig
+ExplosionSettings,234,Ground All-terrain Extraction Rig - Entry 0029
+ExplosionSettings,234,Ground All-terrain Extraction Rig - Oil Rig
+ExplosionSettings,234,Lav Autocannon
+ExplosionSettings,234,Lav Autocannon - Entry 1031
+ExplosionSettings,234,Shuttle
+ExplosionSettings,234,Shuttle Dropship
+ExplosionSettings,234,Shuttle Gunship Turret HMG
+ExplosionSettings,234,Shuttle Transport
+ExplosionSettings,234,Unidentified Damageable Entity - Entry 0686
+ExplosionSettings,234,content/fac_helldivers/vehicles/lav/armaments/lav_autocannon/lav_autocannon
+ExplosionSettings,234,content/fac_helldivers/vehicles/shuttle_gunship/turrets/shuttle_gunship_turret_hmg
+ExplosionSettings,234,unnamed entity
+ExplosionSettings,235,Combat Walker Autocannon Left
+ExplosionSettings,235,Combat Walker Autocannon Left - Entry 0234
+ExplosionSettings,235,Combat Walker Autocannon Left - Entry 0643
+ExplosionSettings,235,Combat Walker Autocannon Left - Entry 0887
+ExplosionSettings,235,Combat Walker Autocannon Right
+ExplosionSettings,235,Combat Walker Autocannon Right - Entry 0043
+ExplosionSettings,235,Combat Walker Autocannon Right - Entry 0289
+ExplosionSettings,235,EXO-49 Emancipator Exosuit
+ExplosionSettings,235,EXO-49 Emancipator Exosuit (autocannon impact)
+ExplosionSettings,235,EXO-49 Emancipator Exosuit (slot 0)
+ExplosionSettings,235,EXO-49 Emancipator Exosuit (slot 1)
+ExplosionSettings,235,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+ExplosionSettings,235,unnamed entity
+ExplosionSettings,237,G-89 Smokescreen
+ExplosionSettings,237,G-89 Smokescreen (detonation)
+ExplosionSettings,248,GR-8 Recoilless Rifle
+ExplosionSettings,248,GR-8 Recoilless Rifle (impact)
+ExplosionSettings,252,Hulk Firebomber - Lieutenant Ivory Legion
+ExplosionSettings,252,Hulk Firebomber incendiary bomb impact
+ExplosionSettings,257,G-6 Frag
+ExplosionSettings,257,G-6 Frag (detonation)
+ExplosionSettings,264,Combat Walker Missle Launcher
+ExplosionSettings,264,Combat Walker Missle Launcher - Entry 0594
+ExplosionSettings,264,EXO-45 Patriot Exosuit - Combat Walker
+ExplosionSettings,264,MLS-4X Commando (backblast)
+ExplosionSettings,266,Orbital Gatling Barrage
+ExplosionSettings,266,Orbital Gatling Barrage (shell impact)
+ExplosionSettings,267,TD-220 Bastion MK XVI
+ExplosionSettings,267,TD-220 Bastion MK XVI (cannon impact)
+ExplosionSettings,267,TD-220 Bastion Mk XVI - Tank
+ExplosionSettings,267,Unidentified Damageable Entity - Entry 0141
+ExplosionSettings,268,GL-15 Evictor
+ExplosionSettings,268,GL-15 Evictor (impact)
+ExplosionSettings,269,Manned Turret - Entry 0159
+ExplosionSettings,269,Watcher - Observer
+ExplosionSettings,269,Weapon overcharge blast
+ExplosionSettings,270,MD-8 Gas Mines
+ExplosionSettings,270,MD-8 Gas Mines (mine)
+ExplosionSettings,270,MD-8 Gas Mines - Mine Launcher Gas
+ExplosionSettings,270,entity-consumer:3e7a3fe964d2b95d
+ExplosionSettings,277,Eagle 500kg Bomb (payload expiry)
+ExplosionSettings,277,Eagle Storm - Eagle Bomb
+ExplosionSettings,283,Seeking Missile 0xC8D6 (detonation)
+ExplosionSettings,283,Unidentified Damageable Entity - Entry 0918
+ExplosionSettings,287,City Cannon
+ExplosionSettings,287,City Cannon shell impact
+ExplosionSettings,290,SG-8P Punisher Plasma
+ExplosionSettings,290,SG-8P Punisher Plasma (impact)
+ExplosionSettings,291,Ballistic Missile - Tank Turret Rocketlauncher
+ExplosionSettings,291,Barrager Tank - Tank Rocketlauncher
+ExplosionSettings,291,Large launcher backblast
+ExplosionSettings,291,SAM Launcher - Idle SAM Site
+ExplosionSettings,291,SAM Launcher - SAM Site
+ExplosionSettings,292,Reinforced Scout Strider - Entry 0654
+ExplosionSettings,292,Reinforced Scout Strider rocket explosion
+ExplosionSettings,294,GR-8 Recoilless Rifle (function impact)
+ExplosionSettings,294,TD-110 Maelstrom - Tank Storm
+ExplosionSettings,294,TD-220 Bastion Mk XVI - Tank
+ExplosionSettings,294,Unidentified Damageable Entity - Entry 0141
+ExplosionSettings,294,Unidentified Damageable Entity - Entry 0274
+ExplosionSettings,301,Destroy Counter-orbital Cannon - Orbital Cannon
+ExplosionSettings,301,Orbital barrage shell impact
+ExplosionSettings,301,Unidentified Damageable Entity - Entry 0340
+ExplosionSettings,303,Combat Walker Missile Launcher (impact)
+ExplosionSettings,303,Combat Walker Missle Launcher - Entry 0594
+ExplosionSettings,304,FAF-14 Spear
+ExplosionSettings,304,FAF-14 Spear (impact)
+ExplosionSettings,306,Gunship
+ExplosionSettings,306,Gunship debris impact
+ExplosionSettings,314,Automaton Mortar Emplacement - Turret Mortar
+ExplosionSettings,314,Mortar Emplacement shell impact
+ExplosionSettings,315,A/MLS-4X Rocket Sentry
+ExplosionSettings,315,A/MLS-4X Rocket Sentry (impact)
+ExplosionSettings,315,A/MLS-4X Rocket Sentry - Rocket Turret
+ExplosionSettings,316,EAT-700 Expendable Napalm
+ExplosionSettings,316,EAT-700 Expendable Napalm (impact)
+ExplosionSettings,319,Gatekeeper - Exomech Ranged
+ExplosionSettings,319,Gatekeeper light shot impact
+ExplosionSettings,321,40-K Meltagun
+ExplosionSettings,321,40-K Meltagun (overcharge)
+ExplosionSettings,321,PLAS-45 Epoch
+ExplosionSettings,325,RL-77 Airburst Rocket Launcher
+ExplosionSettings,325,RL-77 Airburst Rocket Launcher (impact)
+ExplosionSettings,326,PLAS-39 Accelerator Rifle
+ExplosionSettings,326,RS-422 Railgun
+ExplosionSettings,326,Railgun overcharge blast
+ExplosionSettings,327,AR/GL-21 One-Two
+ExplosionSettings,327,AR/GL-21 One-Two / underbarrel (impact)
+ExplosionSettings,327,GP-31 Grenade Pistol
+ExplosionSettings,331,Eagle Gas Airstrike
+ExplosionSettings,331,Eagle Gas Airstrike (payload impact)
+ExplosionSettings,331,Eagle Storm - Entry 1013
+ExplosionSettings,332,Obtruder - Entry 0246
+ExplosionSettings,332,Small Illuminate wreck blast
+ExplosionSettings,332,Watcher - Observer
+ExplosionSettings,334,SAM Launcher - Idle SAM Site
+ExplosionSettings,334,SAM Launcher - SAM Site
+ExplosionSettings,334,SAM Launcher missile impact
+ExplosionSettings,335,Stun Pods
+ExplosionSettings,341,GP-20 Ultimatum
+ExplosionSettings,341,GP-20 Ultimatum (impact)
+ExplosionSettings,342,G-16 Impact
+ExplosionSettings,342,G-16 Impact (detonation)
+ExplosionSettings,343,Orbital Precision Strike
+ExplosionSettings,343,Orbital Precision Strike (shell impact)
+ExplosionSettings,344,Stingray - Attack Ship
+ExplosionSettings,344,Stingray shot impact
+ExplosionSettings,345,Spore Burst Bile Titan - Strider Gloom
+ExplosionSettings,345,Spore Burst Bile Titan spray impact
+ExplosionSettings,351,G-60 Anti-Tank Seeker
+ExplosionSettings,351,G-60 Anti-Tank Seeker (detonation)
+ExplosionSettings,352,Bile Titan - Strider
+ExplosionSettings,352,Charger
+ExplosionSettings,352,Charger Behemoth - Charger Bull
+ExplosionSettings,352,Charger Behemoth - Charger Tier2
+ExplosionSettings,352,Charger Behemoth - Entry 1169
+ExplosionSettings,352,Dragonroach - Dragon
+ExplosionSettings,352,Heavy enemy ragdoll impact
+ExplosionSettings,352,Impaler
+ExplosionSettings,352,Rupture Charger - Charger Burrower
+ExplosionSettings,352,Spore Burst Bile Titan - Strider Gloom
+ExplosionSettings,352,Spore Charger - Charger Acid
+ExplosionSettings,352,War Strider - Assault Walker
+ExplosionSettings,355,PLAS-15 Loyalist
+ExplosionSettings,355,PLAS-15 Loyalist (impact)
+ExplosionSettings,356,Hive Lord
+ExplosionSettings,356,Hive Lord projectile impact
+ExplosionSettings,357,Agitator - Elite
+ExplosionSettings,357,Agitator - Elite Female
+ExplosionSettings,357,Agitator and Radical shot impact
+ExplosionSettings,357,Radical - Elite Rusher
+ExplosionSettings,357,Radical - Elite Rusher Female
+ExplosionSettings,359,Eagle Napalm Airstrike
+ExplosionSettings,359,Eagle Napalm Airstrike (payload impact)
+ExplosionSettings,359,Eagle Storm - Eagle Napalm
+ExplosionSettings,360,A/M-12 Mortar Sentry
+ExplosionSettings,360,A/M-12 Mortar Sentry (impact)
+ExplosionSettings,360,A/M-12 Mortar Sentry - Mortar Turret
+ExplosionSettings,361,E/GL-21 Grenadier Battlement - Expandable Cover Grenade Launcher
+ExplosionSettings,361,GL-21 Grenade Launcher
+ExplosionSettings,361,GL-21 Grenade Launcher (impact)
+ExplosionSettings,366,MD-6 Anti-Personnel Minefield
+ExplosionSettings,366,MD-6 Anti-Personnel Minefield (mine)
+ExplosionSettings,366,MD-6 Anti-Personnel Minefield - Mine Launcher
+ExplosionSettings,366,entity-consumer:fbaf984102942a47
+ExplosionSettings,368,G/40-K Melta Mine
+ExplosionSettings,368,G/40-K Melta Mine (detonation)
+ExplosionSettings,368,G/40-K Melta Mine - Mine Shark
+ExplosionSettings,369,G-109 Urchin
+ExplosionSettings,369,G-109 Urchin (detonation)
+ExplosionSettings,372,War Strider - Assault Walker
+ExplosionSettings,372,War Strider shot impact
+ExplosionSettings,373,StA-X3 W.A.S.P. Launcher
+ExplosionSettings,373,StA-X3 W.A.S.P. Launcher (impact)
+ExplosionSettings,374,Eagle Storm - Eagle Airstrike
+ExplosionSettings,374,Eagle Storm - Eagle Airstrike Smoke
+ExplosionSettings,374,Eagle Storm - Eagle Base
+ExplosionSettings,374,Eagle Storm - Eagle Bomb
+ExplosionSettings,374,Eagle Storm - Eagle Gunpods
+ExplosionSettings,374,Eagle Storm - Eagle Missile
+ExplosionSettings,374,Eagle Storm - Eagle Napalm
+ExplosionSettings,374,Eagle Storm - Eagle Rocket
+ExplosionSettings,374,Eagle Storm - Entry 0709
+ExplosionSettings,374,Eagle Storm - Entry 1013
+ExplosionSettings,374,Eagle Storm gun pods (magazine impact)
+ExplosionSettings,376,EAT-17 Expendable Anti-Tank
+ExplosionSettings,376,EAT-17 Expendable Anti-Tank (impact)
+ExplosionSettings,381,Annihilator Tank - Tank Base
+ExplosionSettings,381,Annihilator Tank - Tank Heavycannon
+ExplosionSettings,381,Automaton tank cannon impact
+ExplosionSettings,381,Cannon Turret - Turret Base
+ExplosionSettings,381,Cannon Turret - Turret Heavycannon
+ExplosionSettings,381,Heavy Fusion Cannon - Tank Turret Heavycannon
+ExplosionSettings,381,Tank Turret Base
+ExplosionSettings,385,G-50 Seeker
+ExplosionSettings,385,G-50 Seeker (detonation)
+ExplosionSettings,386,Dropship
+ExplosionSettings,386,Dropship - Entry 0684
+ExplosionSettings,386,Dropship wreck impact
+ExplosionSettings,388,P/40-K Bolt Pistol
+ExplosionSettings,388,P/40-K Bolt Pistol (impact)
+ExplosionSettings,391,Vox Engine - Siege Engine
+ExplosionSettings,391,Vox Engine heavy shell impact
+ExplosionSettings,393,GL-28 Belt-Fed Grenade Launcher
+ExplosionSettings,393,GL-28 Belt-Fed Grenade Launcher (impact)
+ExplosionSettings,397,Automaton cannon shot impact
+ExplosionSettings,397,Bunker Turret - Turret Small Autocannon
+ExplosionSettings,397,Command Bunker
+ExplosionSettings,397,Command Bunker Spawner
+ExplosionSettings,397,Heavy Fusion Repeater - Entry 0600
+ExplosionSettings,397,Heavy Fusion Repeater - Entry 0698
+ExplosionSettings,397,War Strider - Assault Walker
+ExplosionSettings,398,Harvester side blast
+ExplosionSettings,398,Unidentified Damageable Entity - Entry 0365
+ExplosionSettings,400,Concealed Insertion
+ExplosionSettings,402,Factory Strider - Spawner
+ExplosionSettings,402,Factory Strider - Spawner Jammer
+ExplosionSettings,402,Factory Strider wreck impact
+ExplosionSettings,404,AC-8 Autocannon
+ExplosionSettings,404,AC-8 Autocannon (impact)
+ExplosionSettings,404,Eagle Storm - Eagle Gunpods
+ExplosionSettings,407,PLAS-45 Epoch
+ExplosionSettings,407,PLAS-45 Epoch (charge 2 expiry)
+ExplosionSettings,408,Ballistic Missile - Tank Turret Rocketlauncher
+ExplosionSettings,408,Barrager Tank - Tank Rocketlauncher
+ExplosionSettings,408,Barrager Tank rocket impact
+ExplosionSettings,409,G-142 Pyrotech
+ExplosionSettings,409,G-142 Pyrotech (detonation)
+ExplosionSettings,410,Fusion Battery (detonation)
+ExplosionSettings,410,Fusion Battery - Carry Battery Core
+ExplosionSettings,413,PLAS-39 Accelerator Rifle
+ExplosionSettings,413,PLAS-39 Accelerator Rifle (impact)
+ExplosionSettings,416,Combat Walker Missle Launcher
+ExplosionSettings,416,EXO-45 Patriot Exosuit
+ExplosionSettings,416,EXO-45 Patriot Exosuit (rocket impact)
+ExplosionSettings,416,EXO-45 Patriot Exosuit - Combat Walker
+ExplosionSettings,417,Eagle Cluster Bomb (payload expiry)
+ExplosionSettings,417,Eagle Storm - Entry 0709
+ExplosionSettings,420,MS-11 Solo Silo
+ExplosionSettings,420,MS-11 Solo Silo (explosive 40)
+ExplosionSettings,422,Bile Titan - Strider
+ExplosionSettings,422,Dragonroach - Dragon
+ExplosionSettings,422,EXO-45 Patriot Exosuit - Combat Walker
+ExplosionSettings,422,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+ExplosionSettings,422,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+ExplosionSettings,422,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+ExplosionSettings,422,Medium wreck debris impact
+ExplosionSettings,422,Spore Burst Bile Titan - Strider Gloom
+ExplosionSettings,422,War Strider - Assault Walker
+ProjectileSettings,3,SMG-37 Defender
+ProjectileSettings,7,AR-23P Liberator Penetrator
+ProjectileSettings,7,AX/AR-23 Guard Dog
+ProjectileSettings,7,AX/AR-23 Guard Dog (slot 0)
+ProjectileSettings,7,Drone MG
+ProjectileSettings,7,M-103 Supply FRV
+ProjectileSettings,7,M-103 Supply FRV (slot 0)
+ProjectileSettings,7,M-103 Supply FRV - Frv Supply
+ProjectileSettings,7,unnamed entity
+ProjectileSettings,11,Orbital Airburst Strike
+ProjectileSettings,11,Orbital Airburst Strike (shell expiry)
+ProjectileSettings,13,TD-220 Bastion MK XVI
+ProjectileSettings,13,TD-220 Bastion Mk XVI - Tank
+ProjectileSettings,13,Unidentified Damageable Entity - Entry 0141
+ProjectileSettings,15,P-113 Verdict
+ProjectileSettings,16,Eagle Storm - Eagle Airstrike
+ProjectileSettings,16,Eagle Storm - Eagle Airstrike Smoke
+ProjectileSettings,16,Eagle Storm - Eagle Base
+ProjectileSettings,16,Eagle Storm - Eagle Bomb
+ProjectileSettings,16,Eagle Storm - Eagle Gunpods
+ProjectileSettings,16,Eagle Storm - Eagle Missile
+ProjectileSettings,16,Eagle Storm - Eagle Napalm
+ProjectileSettings,16,Eagle Storm - Eagle Rocket
+ProjectileSettings,16,Eagle Storm - Entry 0709
+ProjectileSettings,16,Eagle Storm - Entry 1013
+ProjectileSettings,16,Eagle Strafing Run
+ProjectileSettings,18,AA Emplacement - Turret Autocannons
+ProjectileSettings,24,Automaton Mortar Emplacement - Turret Mortar
+ProjectileSettings,25,LAS-17 Double-Edge Sickle
+ProjectileSettings,27,Eagle Storm - Eagle Airstrike
+ProjectileSettings,27,Eagle Storm - Eagle Airstrike Smoke
+ProjectileSettings,27,Eagle Storm - Eagle Base
+ProjectileSettings,27,Eagle Storm - Eagle Bomb
+ProjectileSettings,27,Eagle Storm - Eagle Gunpods
+ProjectileSettings,27,Eagle Storm - Eagle Missile
+ProjectileSettings,27,Eagle Storm - Eagle Napalm
+ProjectileSettings,27,Eagle Storm - Eagle Rocket
+ProjectileSettings,27,Eagle Storm - Entry 0709
+ProjectileSettings,27,Eagle Storm - Entry 1013
+ProjectileSettings,32,Vox Engine - Entry 0249
+ProjectileSettings,32,Vox Engine - Entry 1123
+ProjectileSettings,32,Vox Engine - Siege Engine
+ProjectileSettings,33,Nursing Spewer - Boomer Nurser
+ProjectileSettings,33,Nursing Spewer - Boomer Nurser Mission
+ProjectileSettings,34,EAT-411 Leveller
+ProjectileSettings,36,GR-8 Recoilless Rifle
+ProjectileSettings,36,TD-110 Maelstrom - Tank Storm
+ProjectileSettings,36,TD-110 Maelstrom slot 2
+ProjectileSettings,36,TD-220 Bastion MK XVI attach_tank_gun
+ProjectileSettings,36,TD-220 Bastion Mk XVI - Tank
+ProjectileSettings,36,Unidentified Damageable Entity - Entry 0141
+ProjectileSettings,36,Unidentified Damageable Entity - Entry 0274
+ProjectileSettings,38,SMG/FLAM-34 Stoker
+ProjectileSettings,39,Gatekeeper - Exomech Ranged
+ProjectileSettings,40,R-36 Eruptor
+ProjectileSettings,41,Annihilator Tank - Tank Heavycannon
+ProjectileSettings,41,Bunker Turret - Turret Command Bunker HMG
+ProjectileSettings,41,Command Bunker
+ProjectileSettings,41,Command Bunker Side
+ProjectileSettings,41,Emplacement HMG
+ProjectileSettings,41,Fusion Autocannon - Tank Turret Autocannons
+ProjectileSettings,41,Gunship
+ProjectileSettings,41,Heavy Fusion Repeater - Entry 0680
+ProjectileSettings,41,Hulk - Lieutenant Base
+ProjectileSettings,41,Hulk Bruiser - Entry 0235
+ProjectileSettings,41,Hulk Bruiser - Lieutenant Suppressor
+ProjectileSettings,41,Reinforced Scout Strider - Entry 0654
+ProjectileSettings,41,Scout Strider - Walker Scout
+ProjectileSettings,41,Shredder Tank - Tank Autocannons
+ProjectileSettings,41,Unidentified Damageable Entity - Entry 0186
+ProjectileSettings,42,Orbital Gatling Barrage
+ProjectileSettings,43,StA-X3 W.A.S.P. Launcher (function impact)
+ProjectileSettings,44,AR-61 Tenderizer
+ProjectileSettings,50,Hulk Firebomber - Lieutenant Ivory Legion
+ProjectileSettings,50,Hulk Scorcher - Entry 1059
+ProjectileSettings,50,Hulk Scorcher - Lieutenant Assault
+ProjectileSettings,50,Hulk Scorcher - Lieutenant Ivory Legion Assault
+ProjectileSettings,51,Reinforced Scout Strider - Entry 0654
+ProjectileSettings,52,Hulk Firebomber - Lieutenant Ivory Legion
+ProjectileSettings,54,Gatekeeper - Exomech Ranged
+ProjectileSettings,54,Harvester - Tripod
+ProjectileSettings,54,Harvester - Tripod Tier 2
+ProjectileSettings,57,SG-8P Punisher Plasma
+ProjectileSettings,60,Manned Turret - Entry 1047
+ProjectileSettings,61,MGX-42 Bullet Storm
+ProjectileSettings,62,M90A Shotgun
+ProjectileSettings,64,Annihilator Tank - Tank Base
+ProjectileSettings,64,Annihilator Tank - Tank Heavycannon
+ProjectileSettings,64,Devastator - Entry 1166
+ProjectileSettings,64,Devastator - Soldier
+ProjectileSettings,64,Devastator - Soldier Iron Fleet
+ProjectileSettings,64,Devastator - Soldier Ivory Legion
+ProjectileSettings,64,Devastator - Soldier Jumppack
+ProjectileSettings,64,Factory Strider - Entry 0126
+ProjectileSettings,64,Factory Strider - Entry 0266
+ProjectileSettings,64,Factory Strider - Entry 0279
+ProjectileSettings,64,Factory Strider - Entry 0343
+ProjectileSettings,64,Factory Strider - Entry 0495
+ProjectileSettings,64,Factory Strider - Spawner
+ProjectileSettings,64,Factory Strider - Spawner Jammer
+ProjectileSettings,64,Fusion Repeater - Entry 0251
+ProjectileSettings,64,Fusion Repeater - Entry 0394
+ProjectileSettings,64,Fusion Repeater - Tank Hull MG
+ProjectileSettings,64,Heavy Fusion Cannon - Tank Turret Heavycannon
+ProjectileSettings,64,Rocket Devastator - Soldier RPG
+ProjectileSettings,64,Rocket Devastator - Soldier RPG Assassinate
+ProjectileSettings,64,Rocket Devastator - Soldier RPG Ivory Legion
+ProjectileSettings,65,Cannon Turret - Entry 0673
+ProjectileSettings,68,Combat Walker Flak Cannon
+ProjectileSettings,68,EXO-55 Breakthrough Exosuit
+ProjectileSettings,68,EXO-55 Breakthrough Exosuit - Combat Walker Breacher
+ProjectileSettings,71,SEAF Artillery - SEAF Gun
+ProjectileSettings,74,Orbital EMS Strike
+ProjectileSettings,75,Eagle Storm - Eagle Airstrike
+ProjectileSettings,75,Eagle Storm - Eagle Airstrike Smoke
+ProjectileSettings,75,Eagle Storm - Eagle Base
+ProjectileSettings,75,Eagle Storm - Eagle Bomb
+ProjectileSettings,75,Eagle Storm - Eagle Gunpods
+ProjectileSettings,75,Eagle Storm - Eagle Missile
+ProjectileSettings,75,Eagle Storm - Eagle Napalm
+ProjectileSettings,75,Eagle Storm - Eagle Rocket
+ProjectileSettings,75,Eagle Storm - Entry 0709
+ProjectileSettings,75,Eagle Storm - Entry 1013
+ProjectileSettings,76,SMG-203 Gallant
+ProjectileSettings,77,Orbital Gatling Barrage
+ProjectileSettings,78,RL-77 Airburst Rocket Launcher (impact)
+ProjectileSettings,79,Bile Titan - Strider
+ProjectileSettings,80,Orbital 380mm HE Barrage
+ProjectileSettings,80,Orbital Walking Barrage
+ProjectileSettings,80,Unidentified Damageable Entity - Entry 0340
+ProjectileSettings,82,Eagle 110mm Rocket Pods
+ProjectileSettings,82,Eagle Storm - Eagle Rocket
+ProjectileSettings,83,E/MG-101 HMG Emplacement
+ProjectileSettings,83,E/MG-101 HMG Emplacement - Manned Turret
+ProjectileSettings,83,E/MG-101 HMG Emplacement - Manned Turret Discoverable
+ProjectileSettings,86,R/40-K Hot-Shot Marksman Rifle
+ProjectileSettings,89,GL-28 Belt-Fed Grenade Launcher
+ProjectileSettings,94,VG-70 Variable
+ProjectileSettings,96,RL-77 Airburst Rocket Launcher
+ProjectileSettings,98,AR-32 Pacifier
+ProjectileSettings,100,Orbital Precision Strike
+ProjectileSettings,102,Hive Lord
+ProjectileSettings,103,GP-20 Ultimatum
+ProjectileSettings,106,Vox Engine - Entry 0459
+ProjectileSettings,106,Vox Engine - Siege Engine
+ProjectileSettings,107,A/G-16 Gatling Sentry - Tutorial Turret
+ProjectileSettings,110,Combat Walker Anti Tank Cannon
+ProjectileSettings,110,E/AT-12 Anti-Tank Emplacement
+ProjectileSettings,110,E/AT-12 Anti-Tank Emplacement - Antitank Emplacement
+ProjectileSettings,110,EXO-51 Lumberer Exosuit
+ProjectileSettings,110,EXO-51 Lumberer Exosuit - Combat Walker Lumberer
+ProjectileSettings,110,content/fac_helldivers/hellpod/antitank_emplacement/antitank_emplacement
+ProjectileSettings,115,AC-8 Autocannon
+ProjectileSettings,115,Eagle Storm - Eagle Gunpods
+ProjectileSettings,119,MA5C Assault Rifle
+ProjectileSettings,120,A/AC-8 Autocannon Sentry
+ProjectileSettings,120,A/AC-8 Autocannon Sentry - Entry 0414
+ProjectileSettings,120,GATER Oil Rig
+ProjectileSettings,120,Ground All-terrain Extraction Rig - Entry 0029
+ProjectileSettings,120,Ground All-terrain Extraction Rig - Oil Rig
+ProjectileSettings,120,Lav Autocannon
+ProjectileSettings,120,Lav Autocannon - Entry 1031
+ProjectileSettings,120,Shuttle
+ProjectileSettings,120,Shuttle Dropship
+ProjectileSettings,120,Shuttle Gunship Turret HMG
+ProjectileSettings,120,Shuttle Transport
+ProjectileSettings,120,Unidentified Damageable Entity - Entry 0686
+ProjectileSettings,120,content/fac_helldivers/vehicles/lav/armaments/lav_autocannon/lav_autocannon
+ProjectileSettings,120,content/fac_helldivers/vehicles/shuttle_gunship/turrets/shuttle_gunship_turret_hmg
+ProjectileSettings,120,unnamed entity
+ProjectileSettings,121,Conflagration Devastator - Soldier Shotgun Ivory Legion
+ProjectileSettings,123,SMG-32 Reprimand
+ProjectileSettings,125,S-11 Speargun
+ProjectileSettings,128,Combat Walker Missle Launcher
+ProjectileSettings,128,EXO-45 Patriot Exosuit - Combat Walker
+ProjectileSettings,130,Eagle Smoke Strike
+ProjectileSettings,130,Eagle Storm - Eagle Airstrike Smoke
+ProjectileSettings,131,Eagle Cluster Bomb
+ProjectileSettings,131,Eagle Cluster Bomb (payload expiry)
+ProjectileSettings,131,Eagle Storm - Entry 0709
+ProjectileSettings,131,Primary_Cluster
+ProjectileSettings,132,EAT-17 Expendable Anti-Tank
+ProjectileSettings,133,LAS-99 Quasar Cannon
+ProjectileSettings,135,BR-14 Adjudicator
+ProjectileSettings,137,Orbital 120mm HE Barrage
+ProjectileSettings,138,AR-2 Coyote
+ProjectileSettings,139,AR-59 Suppressor
+ProjectileSettings,140,Bile Spewer - Boomer
+ProjectileSettings,140,Bile Spewer - Boomer Tier 2
+ProjectileSettings,140,Predator Hunter - Hunter Tier 3
+ProjectileSettings,140,Rupture Spewer - Boomer Burrower
+ProjectileSettings,141,Eagle Napalm Airstrike
+ProjectileSettings,141,Eagle Storm - Eagle Napalm
+ProjectileSettings,142,AA Turret - Entry 0616
+ProjectileSettings,142,PLAS-1 Scorcher
+ProjectileSettings,144,LAS-58 Talon
+ProjectileSettings,146,Eagle Storm - Eagle Rocket
+ProjectileSettings,148,A/G-16 Gatling Sentry
+ProjectileSettings,148,A/G-16 Gatling Sentry - Gatling Turret
+ProjectileSettings,148,A/G-16 Gatling Sentry - Power Generated Gatling Turret
+ProjectileSettings,148,A/G-16 Gatling Sentry - Tutorial Turret
+ProjectileSettings,148,A/MG-43 Machine Gun Sentry
+ProjectileSettings,148,A/MG-43 Machine Gun Sentry - Turret Machinegun Gpmg
+ProjectileSettings,148,Combat Walker Turret
+ProjectileSettings,148,Combat Walker Turret - Entry 0456
+ProjectileSettings,148,EXO-45 Patriot Exosuit
+ProjectileSettings,148,EXO-45 Patriot Exosuit - Combat Walker
+ProjectileSettings,148,Gatling Sentry - Entry 0777
+ProjectileSettings,148,MG-43 Machine Gun
+ProjectileSettings,148,Target Turret
+ProjectileSettings,148,content/fac_helldivers/hellpod/turret/gatling_turret
+ProjectileSettings,148,content/fac_helldivers/hellpod/turret/power_generated_gatling_turret
+ProjectileSettings,148,content/fac_helldivers/hellpod/turret/tutorial_turret
+ProjectileSettings,148,content/fac_helldivers/hellpod/turret_machinegun_gpmg/turret_machinegun_gpmg
+ProjectileSettings,148,content/fac_super_earth/tutorial/safety_turret
+ProjectileSettings,148,content/fac_super_earth/tutorial/target_turret
+ProjectileSettings,148,unnamed entity
+ProjectileSettings,149,LAS-16 Sickle
+ProjectileSettings,149,LAS-17 Double-Edge Sickle
+ProjectileSettings,152,P-33 Missile Pistol
+ProjectileSettings,153,GR-8 Recoilless Rifle
+ProjectileSettings,154,A/M-23 EMS Mortar Sentry
+ProjectileSettings,154,A/M-23 EMS Mortar Sentry - Mortar Turret Staticfield
+ProjectileSettings,155,PLAS-39 Accelerator Rifle
+ProjectileSettings,157,SMG-72 Pummeler
+ProjectileSettings,158,Orbital Airburst Strike
+ProjectileSettings,159,Spore Burst Bile Titan - Strider Gloom
+ProjectileSettings,164,A/G-16 Gatling Sentry - Tutorial Turret
+ProjectileSettings,165,PLAS-45 Epoch
+ProjectileSettings,169,Annihilator Tank - Tank Base
+ProjectileSettings,169,Annihilator Tank - Tank Heavycannon
+ProjectileSettings,169,Cannon Turret - Turret Base
+ProjectileSettings,169,Cannon Turret - Turret Heavycannon
+ProjectileSettings,169,Heavy Fusion Cannon - Tank Turret Heavycannon
+ProjectileSettings,169,Tank Turret Base
+ProjectileSettings,170,Eagle Airstrike
+ProjectileSettings,170,Eagle Storm - Eagle Airstrike
+ProjectileSettings,171,PLAS-15 Loyalist
+ProjectileSettings,172,Emplacement MG
+ProjectileSettings,172,Heavy Devastator - Soldier MG
+ProjectileSettings,172,Heavy Devastator - Soldier MG Assassinate
+ProjectileSettings,174,SG-225SP Breaker Spray&Pray
+ProjectileSettings,176,Hive Lord debris burst (20 m)
+ProjectileSettings,176,Hive Lord debris burst (40 m)
+ProjectileSettings,177,JAR-5 Dominator
+ProjectileSettings,179,SG-225 Breaker
+ProjectileSettings,180,Hive Lord debris burst (12 m)
+ProjectileSettings,181,Destroy Counter-orbital Cannon - Orbital Cannon
+ProjectileSettings,183,SG-20 Halt
+ProjectileSettings,185,LAS-17 Double-Edge Sickle
+ProjectileSettings,186,Manned Turret - Entry 0159
+ProjectileSettings,186,RS-422 Railgun
+ProjectileSettings,188,Eagle Gas Airstrike
+ProjectileSettings,188,Eagle Storm - Entry 1013
+ProjectileSettings,191,SG-20 Halt
+ProjectileSettings,193,PLAS-45 Epoch
+ProjectileSettings,194,Orbital 120mm HE Barrage
+ProjectileSettings,197,Orbital Gas Strike
+ProjectileSettings,198,AR-11 Arbitrator
+ProjectileSettings,201,A/M-12 Mortar Sentry - Mortar Turret
+ProjectileSettings,201,AC-8 Autocannon (function impact)
+ProjectileSettings,201,Eagle Storm - Eagle Gunpods
+ProjectileSettings,201,G-6 Frag
+ProjectileSettings,201,G-6 Frag (detonation)
+ProjectileSettings,201,G/SH-39 Shield - Energy Shield Grenade
+ProjectileSettings,201,R-36 Eruptor (impact)
+ProjectileSettings,201,TM-1 Lure Mine
+ProjectileSettings,201,TM-1 Lure Mine (detonation)
+ProjectileSettings,201,TM-1 Lure Mine - Luring Mine
+ProjectileSettings,202,P/40-K Bolt Pistol
+ProjectileSettings,203,SAM Launcher - Idle SAM Site
+ProjectileSettings,203,SAM Launcher - SAM Site
+ProjectileSettings,207,R-4 Hyena
+ProjectileSettings,209,Vox Engine - Siege Engine
+ProjectileSettings,210,G-7 Pineapple
+ProjectileSettings,210,G-7 Pineapple (detonation)
+ProjectileSettings,215,MP-98 Knight
+ProjectileSettings,215,StA-11 SMG
+ProjectileSettings,217,SG-88 Break-Action Shotgun
+ProjectileSettings,219,LAS-17 Double-Edge Sickle
+ProjectileSettings,222,GL-52 De-Escalator
+ProjectileSettings,224,EAT-700 Expendable Napalm (impact)
+ProjectileSettings,225,FAF-14 Spear
+ProjectileSettings,226,APW-1 Anti-Materiel Rifle
+ProjectileSettings,228,StingerMissile
+ProjectileSettings,233,RL-77 Airburst Rocket Launcher (function expiry)
+ProjectileSettings,234,Orbital Napalm Barrage
+ProjectileSettings,235,Dragonroach - Dragon
+ProjectileSettings,236,LAS-12 Sai
+ProjectileSettings,237,P-69 Veto
+ProjectileSettings,238,Orbital Napalm Barrage
+ProjectileSettings,239,Eagle 500kg Bomb
+ProjectileSettings,239,Eagle Storm - Eagle Bomb
+ProjectileSettings,240,SG-8S Slugger
+ProjectileSettings,241,R-63CS Diligence Counter Sniper
+ProjectileSettings,242,A/G-16 Gatling Sentry - Gatling Turret
+ProjectileSettings,242,A/G-16 Gatling Sentry - Power Generated Gatling Turret
+ProjectileSettings,242,A/MG-43 Machine Gun Sentry - Turret Machinegun Gpmg
+ProjectileSettings,242,Gatling Sentry - Entry 0777
+ProjectileSettings,242,Target Turret
+ProjectileSettings,245,MLS-4X Commando
+ProjectileSettings,245,TD-110 Maelstrom - Tank Storm
+ProjectileSettings,245,Unidentified Damageable Entity - Entry 0640
+ProjectileSettings,246,Gunship
+ProjectileSettings,246,Hulk Bruiser - Entry 0235
+ProjectileSettings,246,Hulk Bruiser - Lieutenant Suppressor
+ProjectileSettings,246,Hulk Obliterator - Lieutenant Artillery
+ProjectileSettings,246,Rocket Devastator - Soldier RPG
+ProjectileSettings,246,Rocket Devastator - Soldier RPG Assassinate
+ProjectileSettings,246,Rocket Devastator - Soldier RPG Ivory Legion
+ProjectileSettings,247,Orbital Smoke Strike
+ProjectileSettings,249,CB-9 Exploding Crossbow
+ProjectileSettings,251,TD-110 Maelstrom
+ProjectileSettings,251,TD-110 Maelstrom - Tank Storm
+ProjectileSettings,251,Unidentified Damageable Entity - Entry 0981
+ProjectileSettings,253,Devastator - Entry 0658
+ProjectileSettings,253,Incendiary MG Devastator - Soldier MG Ivory Legion
+ProjectileSettings,256,City Cannon
+ProjectileSettings,259,EAT-700 Expendable Napalm
+ProjectileSettings,260,SG-22 Bushwhacker
+ProjectileSettings,260,SG-8 Punisher
+ProjectileSettings,261,Combat Walker Autocannon Left
+ProjectileSettings,261,Combat Walker Autocannon Left - Entry 0234
+ProjectileSettings,261,Combat Walker Autocannon Left - Entry 0643
+ProjectileSettings,261,Combat Walker Autocannon Left - Entry 0887
+ProjectileSettings,261,Combat Walker Autocannon Right
+ProjectileSettings,261,Combat Walker Autocannon Right - Entry 0043
+ProjectileSettings,261,Combat Walker Autocannon Right - Entry 0289
+ProjectileSettings,261,EXO-49 Emancipator Exosuit
+ProjectileSettings,261,EXO-49 Emancipator Exosuit (slot 0)
+ProjectileSettings,261,EXO-49 Emancipator Exosuit (slot 1)
+ProjectileSettings,261,EXO-49 Emancipator Exosuit - Combat Walker Obsidian
+ProjectileSettings,261,unnamed entity
+ProjectileSettings,262,SG-97 Sweeper
+ProjectileSettings,263,AR/GL-21 One-Two
+ProjectileSettings,263,GP-31 Grenade Pistol
+ProjectileSettings,266,Orbital 380mm HE Barrage
+ProjectileSettings,266,Orbital Walking Barrage
+ProjectileSettings,268,Cannon Turret - Big Walker Turret Cannon
+ProjectileSettings,268,Factory Strider - Spawner
+ProjectileSettings,269,Stingray - Attack Ship
+ProjectileSettings,274,Obtruder - Entry 0246
+ProjectileSettings,275,FRV (Super Earth variant)
+ProjectileSettings,275,FRV (Super Earth variant) (slot 0)
+ProjectileSettings,275,M-102 Gunner FRV
+ProjectileSettings,275,M-102 Gunner Frv - Frv
+ProjectileSettings,275,M-102 Gunner Frv - Frv Superearth
+ProjectileSettings,275,MG-206 Heavy Machine Gun
+ProjectileSettings,275,TD-110 Maelstrom - Tank Storm
+ProjectileSettings,275,TD-220 Bastion MK XVI
+ProjectileSettings,275,TD-220 Bastion MK XVI (slot 1)
+ProjectileSettings,275,TD-220 Bastion Mk XVI - Tank
+ProjectileSettings,275,Unidentified Damageable Entity - Entry 0981
+ProjectileSettings,275,unnamed entity
+ProjectileSettings,276,AR-23 Liberator
+ProjectileSettings,276,AR-23A Liberator Carbine
+ProjectileSettings,276,Drone Assault Rifle
+ProjectileSettings,276,M-105 Stalwart
+ProjectileSettings,276,StA-52 Assault Rifle
+ProjectileSettings,277,Orbital Railcannon Strike
+ProjectileSettings,279,Flare shell burst
+ProjectileSettings,280,E/GL-21 Grenadier Battlement - Expandable Cover Grenade Launcher
+ProjectileSettings,280,GL-21 Grenade Launcher
+ProjectileSettings,282,R-2124 Constitution
+ProjectileSettings,284,AC-8 Autocannon
+ProjectileSettings,286,Eagle Cluster Bomb
+ProjectileSettings,286,Eagle Storm - Entry 0709
+ProjectileSettings,288,AR-11 Arbitrator
+ProjectileSettings,291,P-19 Redeemer
+ProjectileSettings,296,PLAS-101 Purifier
+ProjectileSettings,297,GL-15 Evictor
+ProjectileSettings,298,Eagle Storm - Eagle Missile
+ProjectileSettings,299,R-6 Deadeye
+ProjectileSettings,301,Bunker Turret - Turret Small Autocannon
+ProjectileSettings,301,Command Bunker
+ProjectileSettings,301,Command Bunker Spawner
+ProjectileSettings,301,Heavy Fusion Repeater - Entry 0600
+ProjectileSettings,301,Heavy Fusion Repeater - Entry 0698
+ProjectileSettings,301,War Strider - Assault Walker
+ProjectileSettings,303,War Strider - Assault Walker
+ProjectileSettings,304,Manned Turret - Entry 1090
+ProjectileSettings,305,R-63 Diligence
+ProjectileSettings,306,M-1000 Maxigun
+ProjectileSettings,308,M6C/SOCOM Pistol
+ProjectileSettings,309,P-4 Senator
+ProjectileSettings,310,AR-23C Liberator Concussive
+ProjectileSettings,310,Drone MG - Entry 0007
+ProjectileSettings,310,Drone MG - Entry 1143
+ProjectileSettings,311,Agitator - Elite
+ProjectileSettings,311,Agitator - Elite Female
+ProjectileSettings,311,Radical - Elite Rusher
+ProjectileSettings,311,Radical - Elite Rusher Female
+ProjectileSettings,312,RL-77 Airburst Rocket Launcher
+ProjectileSettings,314,SG-225IE Breaker Incendiary
+ProjectileSettings,317,DBS-2 Double Freedom
+ProjectileSettings,318,P-11 Stim Pistol
+ProjectileSettings,320,A/MLS-4X Rocket Sentry
+ProjectileSettings,320,A/MLS-4X Rocket Sentry - Rocket Turret
+ProjectileSettings,324,TD-110 Maelstrom
+ProjectileSettings,324,TD-110 Maelstrom - Tank Storm
+ProjectileSettings,324,Unidentified Damageable Entity - Entry 0274
+ProjectileSettings,325,R-72 Censor
+ProjectileSettings,326,P-92 Warrant
+ProjectileSettings,327,R-2 Amendment
+ProjectileSettings,329,Ballistic Missile - Tank Turret Rocketlauncher
+ProjectileSettings,329,Barrager Tank - Tank Rocketlauncher
+ProjectileSettings,334,AR/GL-21 One-Two
+ProjectileSettings,337,P-2 Peacemaker
+ProjectileSettings,340,M7S SMG
+ProjectileSettings,342,A/GM-17 Gas Mortar Sentry
+ProjectileSettings,342,A/GM-17 Gas Mortar Sentry - Entry 0182
+ProjectileSettings,343,P-35 Re-Educator
+ProjectileSettings,344,Bile Spewer - Boomer
+ProjectileSettings,344,Bile Spewer - Boomer Tier 2
+ProjectileSettings,344,Nursing Spewer - Boomer Nurser
+ProjectileSettings,344,Nursing Spewer - Boomer Nurser Mission
+ProjectileSettings,344,Rupture Spewer - Boomer Burrower
+ProjectileSettings,346,A/M-12 Mortar Sentry
+ProjectileSettings,346,A/M-12 Mortar Sentry - Mortar Turret
+ProjectileSettings,347,SG-451 Cookout
+ProjectileSettings,348,Bile Spitter - Scavenger Spitter
+ProjectileSettings,349,Combat Walker Missle Launcher - Entry 0594
+StatusEffectSettings,5,A/FLAM-40 Flame Sentry
+StatusEffectSettings,5,A/LAS-98 Laser Sentry
+StatusEffectSettings,5,B/FLAM-80 Cremator
+StatusEffectSettings,5,EAT-700 Expendable Napalm
+StatusEffectSettings,5,Eagle Napalm Airstrike
+StatusEffectSettings,5,FLAM-40 Flamethrower
+StatusEffectSettings,5,Fire
+StatusEffectSettings,5,G-10 Incendiary
+StatusEffectSettings,5,G-13 Incendiary Impact
+StatusEffectSettings,5,G-142 Pyrotech
+StatusEffectSettings,5,G-8 Immolation
+StatusEffectSettings,5,LAS-98 Laser Cannon
+StatusEffectSettings,5,MD-I4 Incendiary Mines
+StatusEffectSettings,5,Orbital Napalm Barrage
+StatusEffectSettings,29,Experimental Infusion
+StatusEffectSettings,29,Stim Combat Drugs
+StatusEffectSettings,32,BurningHeavy
+StatusEffectSettings,32,EAT-700 Expendable Napalm
+StatusEffectSettings,37,A/ARC-3 Tesla Tower
+StatusEffectSettings,37,ARC-3 Arc Thrower
+StatusEffectSettings,37,CQC-9 Defoliation Tool
+StatusEffectSettings,37,G-31 Arc
+StatusEffectSettings,37,GL-52 De-Escalator
+StatusEffectSettings,37,Stun Small
+StatusEffectSettings,38,A/M-23 EMS Mortar Sentry
+StatusEffectSettings,38,Orbital EMS Strike
+StatusEffectSettings,38,Stun Medium
+StatusEffectSettings,39,G-109 Urchin
+StatusEffectSettings,39,G-23 Stun
+StatusEffectSettings,39,Stun Large
+StatusEffectSettings,42,Gas (gas)
+StatusEffectSettings,42,S-11 Speargun
+StatusEffectSettings,43,Gas (gas 2)
+StatusEffectSettings,43,TX-41 Sterilizer
+StatusEffectSettings,44,Gas Confusion (gas confusion)
+StatusEffectSettings,44,S-11 Speargun
+StatusEffectSettings,45,Gas Confusion (gas confusion 2)
+StatusEffectSettings,45,TX-41 Sterilizer
+StatusEffectSettings,60,Hotshot Laser Rifle (hotshot laser rifle)
+StatusEffectSettings,60,LAS-17 Double-Edge Sickle
+StatusEffectSettings,61,Hotshot Laser Rifle (hotshot laser rifle 2)
+StatusEffectSettings,61,LAS-17 Double-Edge Sickle
+StatusEffectSettings,62,Hotshot Laser Rifle (hotshot laser rifle 3)
+StatusEffectSettings,62,LAS-17 Double-Edge Sickle
+StatusEffectSettings,67,40-K Meltagun
+StatusEffectSettings,67,B/FLAM-80 Cremator
+StatusEffectSettings,67,FLAM-40 Flamethrower
+StatusEffectSettings,67,FlamerSlowed

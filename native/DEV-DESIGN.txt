@@ -1,0 +1,7 @@
+0.7.9 Developer Studio
+Open F7, then F9. In Arrange, drag tabs, column headers, item rows, section entries or tuner rows onto a sibling. The other entries make room. Drag a gap between column headers to change relative widths. Free edit controls individual geometry and appearance. Undo and Redo include structural moves.
+Save writes expansion-dev-design-v4.txt to session settings and Downloads. Settings > Export logs also includes the current working design, even before Save.
+Enable the separate HellForge Expansion Developer Studio mod to edit. Save writes the design to settings and Downloads. To publish, replace assets/expansion-design.txt in the runtime ZIP with that export. The packaged DLL stays identical.
+
+Free edit supports grid sizes of 1, 4 and 8 units. Use arrow keys to nudge the selected element by the grid interval. The inspector displays the portable element ID.
+Choose Layers in the inspector to search the names, types and stable IDs of components on the active page. Picking a result opens its Layout inspector, including components underneath another control.

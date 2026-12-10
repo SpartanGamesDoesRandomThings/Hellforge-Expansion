@@ -1,0 +1,26 @@
+0.9.4 December integration (experimental)
+Interface: selected buttons and tuner controls recess slightly, moving the label and illuminated trim with the face while preserving the original hit area. Search fields remain stationary and opaque.
+Interface: selected tabs, items and tuner labels use edge-only selection; accent trims and selected binary rails have a subtle UI-only glow, without scene post-processing.
+Interface: remove global search only from Presets, make search fields opaque black, and make Yes/No and On/Off faces translucent while retaining selection indicators.
+Live game background: live blur temporarily removed; 32% full-viewport dim automatically applies whenever opaque background is off; no separate blur/dim toggle. No capture callback or loader update required. In-game verification pending.
+Tuner labels no longer show [EXT] for external provenance alone. Ownership evidence remains in stat details and Mod conflicts; actual conflict and unattributed-difference warnings are unchanged.
+Shared local diagnostic journal, automatic checkpoints and recovery ZIP, identical manual exports to session logs and Downloads, and opt-in raw log tails. The Windows reader preserves the first complete line when the tail starts at a line boundary.
+Integrated weapon profiles and ammunition slots, mapped support, offensive, defensive and vehicle equipment, FPV and HUD state handling, and JSON persistence fixes. Gameplay verification remains pending.
+Helldiver: dedicated Climbing & vaulting controls, Health / Armor zones, grouped movement, stamina, detection, supplies and unified extra armor passives. Stat search spans all Helldiver sections and opens collapsed results. Model size requests live solo root scaling after Apply/Reset, with readback status; collision radius remains spawn-time. First- and third-person camera framing adapts to measured model size and returns to native framing at normal size.
+Development — Helldriver (experimental)
+Second hidden arcade game: four-lane driving, three enemy factions, SEAF and debris avoidance, score multipliers, hull damage and rising threat. Switch arcade games with 1/2 or the page buttons. Shared chiptune and audio controls. In-game validation pending.
+
+Development — Hellpod Runner (experimental)
+Original retro-metal chiptune with quieter music and effects defaults, optional local music override, varied hazards, slide, pause, reset, threat levels and refreshed arcade visuals. Existing best score is session-only. In-game verification pending.
+
+0.9.3
+Independent camera height and forward offset, optional upright body alignment and per-class vehicle views. Boot-time stat resets release the saved entry after loader acceptance.
+
+0.9.2
+Added primary, secondary, throwable, melee, field pickup and difficulty artwork, faction tab emblems and support weapon dividers. Reload assistance moved to HF Expansion. Camera acquisition persists through native chase-pose submissions. Added ammo survives delayed asset loads. Reset checks scalar readback and clears saved aliases of the same record.
+
+0.9.1
+HF Expansion opens first in Settings and includes the host mission timer. Named accent colors, directional keyboard navigation and muted hover on first use. Packaged icons for stratagem equipment, vehicles and armor passives. Separate factory, underbarrel and flame sections. Extra rounds use a compatible weapon function automatically. Reset releases HFE scalar overrides. The camera can identify the active world camera on loaders missing named methods.
+
+0.9.0
+Separate Settings sections, shared record users, first-person shortcut, runner sound levels and restore diagnostics.

@@ -20,16 +20,16 @@ static bool matchesField(const Field& f,const std::string& query){
 }
 
 static bool matchesItemWords(const std::vector<std::string>& words,const char* name,
-                             const char* workspace,const std::string& group,const std::string& id){
+                             const char* workspace,const std::string& group,const std::string& id,const char* metadata=""){
     return std::all_of(words.begin(),words.end(),[&](const auto& word){
         return containsQuery(name,word)||containsQuery(workspace,word)||
                containsQuery(group.c_str(),word)||containsQuery(id.c_str(),word)||
-               containsQuery(shodan_aliases::forObject(id),word);
+               containsQuery(shodan_aliases::forObject(id),word)||containsQuery(metadata,word);
     });
 }
 static bool matchesGlobalField(const Field& field,const std::vector<std::string>& words){
     return std::all_of(words.begin(),words.end(),[&](const auto& word){
-        if(containsQuery(field.label,word)||containsQuery(field.key,word)||containsQuery(field.component,word))return true;
+        if(containsQuery(field.label,word)||containsQuery(field.key,word)||containsQuery(field.component,word)||containsQuery(field.help,word))return true;
         if(containsQuery(diver_workspace::section(field.key?field.key:"",field.native&&field.native->object?field.native->object->id:""),word))return true;
         if(!field.ref || !isdigit((unsigned char)word.front()))return false;
         char hex[20];snprintf(hex,sizeof hex,"0x%llx",(unsigned long long)field.ref);

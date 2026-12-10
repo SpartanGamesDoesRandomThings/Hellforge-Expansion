@@ -3,6 +3,7 @@
 #include "ammo_ui.h"
 #include "../../src/page_history.h"
 #include "../../src/section_copy.h"
+#include "../../src/shodan_metadata.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
@@ -29,6 +30,16 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    assert(shodan_metadata::sourceRound(3)=="12x25mm Full Metal Jacket");
+    assert(shodan_metadata::sourceRound(0).empty());
+    assert(shodan_metadata::find(shodan_metadata::weapons,0xA8A91EB54892B6B2ULL));
+    assert(matchesItemWords({"source name"},"fixture","","","", "source name"));
+    catalog::Object imported; imported.id="primary/test"; imported.category="primary";
+    catalog::Row mapped; mapped.component="WeaponReloadComponentData"; mapped.ref=0xA8A91EB54892B6B2ULL;
+    imported.rows.push_back(&mapped); shodan_metadata::annotate(imported);
+    assert(imported.search.find("AR-11 Arbitrator")!=std::string::npos);
+    assert(imported.sourceDetail.find("underbarrel shotgun")!=std::string::npos);
+    assert(mapped.ref==0xA8A91EB54892B6B2ULL);
     static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
     const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);
     assert(rr && shodan_reload::seconds(*rr,0)==2.75);

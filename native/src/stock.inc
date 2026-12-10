@@ -40,11 +40,13 @@ static void stockOptions(const catalog::Row& r,Field& f){
 #include "mod_content.inc"
 #include "spray_profiles.h"
 #include "booster_names.inc"
+#include "shodan_metadata.h"
 static void importStock(const std::wstring& folder){
     std::string why;
     if(!catalog::Load(folder,&nativeCatalog,&why)||nativeCatalog.build!=api->build_id()){
         stockStatus="Expansion catalog unavailable: "+(why.empty()?"game build mismatch":why);nativeCatalog={};return;
     }
+    shodan_metadata::enrich(nativeCatalog);
     if(!stoker_fuel::add(nativeCatalog))api->log(owner,"Stoker underbarrel fuel mapping unavailable.");
     if(spray_profiles::addStandard(nativeCatalog)!=3)api->log(owner,"Some standard spray profiles could not be mapped.");
     auto all=AllContent(api);

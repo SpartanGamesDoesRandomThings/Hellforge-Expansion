@@ -95,6 +95,7 @@ struct Object
     std::string group;                        /* the filter chip it is under, where the line under its name (subtitle) is not it */
     std::string notOffered;                   /* why HD2R Editor offers no projectile swap for it, or "" */
     std::string modOwner, modDescription, modIconResource, modIconPixels;
+    std::string sourceDetail; // SHODAN source reference; never a persistence identity.
     std::string sprite, detail;               /* its icon by another name (an armor perk's passive); what it is */
     std::vector<Category> page;
     std::vector<Row*> rows;

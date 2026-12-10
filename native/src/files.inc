@@ -212,6 +212,10 @@ static void combinePages(){
                     auto r=o.rows.front();if(o.category=="damage"||o.category=="statuses"||o.category=="explosions"||o.category=="projectiles")
                         mapped=recordNames.GetString(r->category+"/"+std::to_string(r->ref));}
                 if(!mapped.empty()&&title.find(mapped)==std::string::npos)title=mapped+"  ("+title+")";
+                if(o.category=="projectiles"&&!o.rows.empty()){
+                    auto name=shodan_metadata::sourceRound(o.rows.front()->ref);
+                    if(!name.empty()&&title.find(name)==std::string::npos)title+=" / "+name+" [4.6 ref]";
+                }
             }
             merged.push_back({keep(title),start,(int)rows.size()-start,index});
         }

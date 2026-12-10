@@ -428,7 +428,7 @@ static void filter(void){
             std::vector<std::string> words;
             for(std::string word;input>>word;)words.push_back(word);
             auto obj=pageObjects.find(i);
-            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id);
+            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str());
         }
         if(match)filtered[matches++]=i;
     }
@@ -968,7 +968,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                             auto obj=pageObjects.find(i);
                             const auto& r=pageRoutes[i];
                             if(!matchesItemWords(words,pages[i].name,workspaces[r.area],r.sub+" "+r.group,
-                                obj==pageObjects.end()?"":obj->second->id))continue;
+                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))continue;
                             itemMatches[i]=true;hits.emplace_back(i,-1);
                         }
                         std::stable_partition(hits.begin(),hits.end(),[&](const auto& hit){
@@ -987,7 +987,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     std::vector<std::string> fieldWords;
                     for(const auto& word:words)
                         if(!matchesItemWords({word},p.name,workspaces[route.area],route.sub+" "+route.group,
-                            obj==pageObjects.end()?"":obj->second->id))fieldWords.push_back(word);
+                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))fieldWords.push_back(word);
                     for(int n=p.first;n<p.first+p.count;n++)
                         if(matchesGlobalField(fields[n],fieldWords))hits.emplace_back(i,n);
                 }
@@ -1885,6 +1885,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             std::string record=related.first+" #"+std::to_string(related.second);
             description=record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.  ":".  ")+description;
         }
+        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
+            description+="  Source reference: "+info->native->object->sourceDetail;
         if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
         if(const auto* reload=shodan_reload::field(info->component,info->ref,info->offset)){
             HfLiveValue sample{};auto staged=pending.find(identity(*info));

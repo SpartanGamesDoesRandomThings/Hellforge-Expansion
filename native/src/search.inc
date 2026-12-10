@@ -29,7 +29,7 @@ static bool matchesItemWords(const std::vector<std::string>& words,const char* n
 }
 static bool matchesGlobalField(const Field& field,const std::vector<std::string>& words){
     return std::all_of(words.begin(),words.end(),[&](const auto& word){
-        if(containsQuery(field.label,word)||containsQuery(field.key,word)||containsQuery(field.component,word)||containsQuery(field.help,word))return true;
+        if(containsQuery(field.label,word)||containsQuery(field.key,word)||containsQuery(field.component,word))return true;
         if(containsQuery(diver_workspace::section(field.key?field.key:"",field.native&&field.native->object?field.native->object->id:""),word))return true;
         if(!field.ref || !isdigit((unsigned char)word.front()))return false;
         char hex[20];snprintf(hex,sizeof hex,"0x%llx",(unsigned long long)field.ref);

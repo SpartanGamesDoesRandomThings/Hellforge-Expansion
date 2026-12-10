@@ -1,7 +1,7 @@
 # Project status — December 6, 2026
 
 The unified December 0.9.3 experimental candidate, branch inventory and owner testing guide are documented in [December integration](docs/DECEMBER-INTEGRATION.md).
-Repository is private. The owner confirms 0.9.2 as the current stable native build, 0.9.3 remains untested, and 0.8.0 is the last tested standalone executable. The older native 0.7.x build is a visual reference, not a rollback target for current FPV or organization.
+Historical development originally took place in the private archive. The owner confirms 0.9.2 as the current stable native build, 0.9.3 remains untested, and 0.8.0 is the last tested standalone executable. The older native 0.7.x build is a visual reference, not a rollback target for current FPV or organization.
 
 Recovered files (local copies; not yet committed in full):
 - 0.9.2 and 0.9.3 player and development ZIPs; both include SDK 17 target build 25480438.
@@ -17,7 +17,7 @@ Current priority: preserve the exact stable baseline, test 0.9.3, restore richer
 Original native 0.9.2 development snapshot imported under `native/`; original archives and reference source on `archive`, experimental Studio on `dev-studio`. Import does not perform in-game tests. Historical notes above describe pre-import state.
 
 ## Candidate branch
-This branch contains 0.9.3, untested. Main remains stable 0.9.2. No promotion until owner validation.
+Historical candidate state: 0.9.3, untested. Stable player release remains 0.9.2. No promotion until owner validation.
 
 ## Offensive workspace candidate
 20 offensive pages reorganized; 96 existing mapped explosion/payload fields surfaced. Cone-angle request awaits verified SDK mapping. See native/docs/OFFENSIVE-WORKSPACE.md. No stable promotion.
@@ -35,3 +35,6 @@ Grenadier follow-up: 1210 total defensive rows; 53 additional shared controls an
 - Size-aware camera candidate: native chase submissions and FPV offsets adapt to measured root scale, normal-size reset restores native framing; Windows and gameplay validation pending.
 
 - December 8: live blur temporarily removed at owner request; 32% live dimming is automatic whenever opaque background is off; the separate blur/dim toggle is removed. Host/Windows CI and gameplay verification pending; no stable promotion.
+
+## Public baseline — December 10, 2026
+The active development starting point is public Hellforge-Expansion `develop`, with native manifest version 0.9.4 (experimental). The historical archive may contain later work; selectively import reviewed changes when required rather than mirroring it automatically. The latest archived successful candidate is a reference, not proof that this migrated branch builds. Restore missing generated data from verified parts before full tests; build a fresh DLL rather than importing the stale binary. Full public Windows/host/package CI is enabled for develop pushes. New baseline CI and gameplay validation are pending. No stable promotion or release publication.

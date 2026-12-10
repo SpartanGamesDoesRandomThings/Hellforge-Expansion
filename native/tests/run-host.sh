@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 tools/restore-runtime-data.py
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 c++ -std=c++17 -O1 -Itests/host tests/host/apply.cpp src/json.cpp -o "$tmp/apply"

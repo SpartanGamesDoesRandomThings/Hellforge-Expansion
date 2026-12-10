@@ -99,6 +99,7 @@ def ammo_preflight(zig, work):
 def main():
     if sys.platform != "win32":
         raise SystemExit("Run this script on Windows x64.")
+    run([sys.executable, ROOT / "tools" / "restore-runtime-data.py"], cwd=ROOT)
     zig = compiler()
     source = source_label()
     sources = sorted((ROOT / "src").glob("*.cpp"))

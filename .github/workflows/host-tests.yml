@@ -6,11 +6,12 @@ on:
         description: Run all Windows compatibility checks and both DLL profiles
         type: boolean
         default: true
-  # Temporary manual-only mode: owner-confirmed hosted Actions quota exhausted.
-  # Restore automatic push and pull_request triggers after quota reset.
+  push:
+    branches: [develop]
+  # Public standard-runner CI; external pull requests do not trigger this workflow.
 permissions:
   contents: read
-# Automatic triggers are temporarily paused; manual builds remain available.
+# Public develop is the active build baseline.
 concurrency:
   group: hfe-native-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
@@ -52,6 +53,8 @@ jobs:
           actual="$(git rev-parse HEAD)"
           echo "Checked out: $actual"
           test "$actual" = "$GITHUB_SHA"
+      - name: Verify and restore exact runtime data
+        run: python3 native/tools/restore-runtime-data.py
       - name: Verify host test prerequisites
         shell: bash
         run: |
@@ -110,6 +113,8 @@ jobs:
           unset auth GH_TOKEN
           git checkout --detach "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Verify and restore exact runtime data
+        run: python native/tools/restore-runtime-data.py
       - name: Select relevant Windows checks
         id: scope
         shell: pwsh
@@ -159,7 +164,7 @@ jobs:
         working-directory: native
         run: |
           $ErrorActionPreference = 'Stop'
-          Remove-Item -LiteralPath 'hfe_field_console.dll' -Force
+          if (Test-Path -LiteralPath 'hfe_field_console.dll') { Remove-Item -LiteralPath 'hfe_field_console.dll' -Force }
           $sources = @(Get-ChildItem -LiteralPath src -Filter '*.cpp' -File | ForEach-Object { $_.FullName })
           & $env:ZIG c++ -DHFE_RELEASE_UI -DHFE_DEV_CAPTURE=1 -std=c++17 -target x86_64-windows-gnu -shared -O2 -s -Wall -Werror -Wno-unused-parameter -Isdk @sources -o hfe_field_console.dll
           if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath 'hfe_field_console.dll')) { throw 'Native build failed' }
@@ -252,6 +257,8 @@ jobs:
           actual="$(git rev-parse HEAD)"
           echo "Checked out: $actual"
           test "$actual" = "$GITHUB_SHA"
+      - name: Verify and restore exact runtime data
+        run: python3 native/tools/restore-runtime-data.py
       - name: Download fresh DLL from Windows
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -263,7 +270,7 @@ jobs:
           HFE_CI_WINDOWS_ICONS: ${{ needs.windows-native.outputs.icons }}
           HFE_CI_STABLE_PROFILE: ${{ needs.windows-native.outputs.stable }}
         run: python3 native/tools/package-ci.py
-      - name: Upload private experimental candidate (not a release)
+      - name: Upload public experimental candidate (not a release)
         if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -288,7 +295,7 @@ jobs:
   codex-repair:
     name: Investigate failed develop CI with Codex
     needs: [host-tests, windows-native]
-    if: ${{ always() && github.event_name == 'push' && github.ref == 'refs/heads/develop' && github.run_attempt == 1 && ((needs.host-tests.result == 'failure' && needs.host-tests.outputs.checkout == 'success') || (needs.windows-native.result == 'failure' && needs.windows-native.outputs.checkout == 'success')) }}
+    if: ${{ always() && vars.HFE_ENABLE_CODEX_REPAIR == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/develop' && github.run_attempt == 1 && ((needs.host-tests.result == 'failure' && needs.host-tests.outputs.checkout == 'success') || (needs.windows-native.result == 'failure' && needs.windows-native.outputs.checkout == 'success')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:

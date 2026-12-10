@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+python3 tools/restore-runtime-data.py
 : "${ZIG:=zig}"
 # Release defaults to refined diagnostics. Explicitly select development capture for private builds.
 : "${HFE_DEV_CAPTURE:=0}"

@@ -16,3 +16,9 @@
 
 ## Mandatory session diagnostics
 - Every future HFE development build must include detailed local session diagnostics by default (`HFE_DEV_CAPTURE=1`); every future stable build must retain the refined baseline profile (`HFE_DEV_CAPTURE=0`). Never remove diagnostics to fix a build. Preserve SDK session logging, periodic crash-recovery ZIP and byte-identical manual session/Downloads exports. Keep collection bounded, local-only and raw external log content opt-in. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention in gameplay before stable promotion.
+
+## Public development baseline (2026-12-10)
+- `develop` in Hellforge-Expansion is the active starting baseline; the private Historical Archives repository is a reference for selective, reviewed future imports, not an automatic synchronization target. Do not overwrite public work merely because archives advance.
+- Read docs/CI-LESSONS.md. Investigate the first causal failure, document the evidence and prevention, and rerun the unchanged tests; no repetitive blind retry or skipped-check claims.
+- Evaluate LuaJIT, Lua, SDK interfaces and other relevant technologies alongside C++ when warranted. Preserve existing UI, mappings, settings and behavior; record research, provenance and alternatives. No official online service or anti-cheat interference.
+- Run `python native/tools/restore-runtime-data.py` before builds. Recovered data chunks retain exact archived byte identities; regenerate manifest and parts together for intentional mapping changes. Do not commit stale DLLs or private logs/personal information. Standard hosted public CI runs on develop pushes; experimental artifacts only; stable promotion needs owner gameplay approval.

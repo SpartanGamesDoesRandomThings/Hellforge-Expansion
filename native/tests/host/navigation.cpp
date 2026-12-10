@@ -5,6 +5,16 @@
 #include "../../src/section_copy.h"
 #include "../../src/shodan_metadata.h"
 #include "../../src/shodan_record_controls.h"
+// This translation unit uses the weapon-options descriptor. Keep the stub local:
+// the separate apply harness already declares its own SDK fixture.
+struct HfField {
+    const char* component;
+    uint32_t layout;
+    uint16_t offset;
+    uint16_t size;
+    uint32_t type;
+    uint32_t line;
+};
 #include "../../src/shodan_weapon_options.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"

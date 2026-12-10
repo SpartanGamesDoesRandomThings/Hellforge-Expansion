@@ -1,6 +1,7 @@
 #include "json.h"
 #include "catalog.h"
 #include "ammo_ui.h"
+#include "../../src/page_history.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
 #include <cassert>
@@ -26,6 +27,17 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    page_history::History history;
+    assert(history.back()==-1 && history.forward()==-1);
+    history.visit(3);history.visit(3);history.visit(7);history.visit(8);
+    assert(history.back()==7 && history.back()==3 && history.back()==-1);
+    assert(history.forward()==7);history.visit(9);
+    assert(!history.canForward() && history.back()==7 && history.forward()==9);
+    history.clear();assert(!history.canBack() && !history.canForward());
+    for(int i=0;i<140;++i)history.visit(i);
+    int countHistory=0;while(history.canBack()){history.back();++countHistory;}assert(countHistory==127);
+    assert(matchesItemWords({"E8F19A0AA958E46D"},"fixture","","","enemies/beamer_champion"));
+    assert(!matchesItemWords({"E8F19A0AA958E46D"},"fixture","","","unknown/object"));
     assert(shodan_groups::fallback("Primary","AR-23 Liberator","")=="Assault Rifle");
     assert(shodan_groups::fallback("Primary","AR-23 Liberator","Existing HFE group")=="Existing HFE group");
     assert(shodan_groups::fallback("Primary","Unknown mod item","").empty());

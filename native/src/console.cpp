@@ -25,6 +25,7 @@
 #include "weapon_workspace.h"
 #include "click_selection.h"
 #include "settings_navigation.h"
+#include "page_history.h"
 #include "support_equipment.h"
 #include "support_ammo.h"
 #include "ammo_ui.h"
@@ -382,11 +383,12 @@ static ExpansionPanel expansionPanel=ExpansionPanel::Gameplay;
 static bool followHover=true,rememberNavigation=true;
 #include "navigation.inc"
 static std::vector<Route> pageRoutes;
+static page_history::History browseHistory;
 static std::map<int,std::string> lastGroup;
 static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
-    pageRoutes.clear();for(auto& v:subgroups)v.clear();
+    browseHistory.clear();pageRoutes.clear();for(auto& v:subgroups)v.clear();
     for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
@@ -457,6 +459,15 @@ static void filter(void){
         if(hit!=filtered.begin()+matches){page=*hit;firstPage=std::min((int)(hit-filtered.begin()),matches-1);}
     }
     arrange();
+}
+static void browseTo(int target){
+    if(target<0 || target>=(int)pageRoutes.size())return;
+    const auto& route=pageRoutes[target];
+    area=route.area;sub=lastGroup[area]=route.sub;lastItem[{area,sub}]=target;
+    search[0]=0;searching=editing=picking=0;typingField=false;fieldQuery.clear();
+    filter();
+    auto it=std::find(filtered.begin(),filtered.begin()+matches,target);
+    if(it!=filtered.begin()+matches){page=target;firstPage=int(it-filtered.begin());arranged=-2;arrange();}
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
 #include "apply.inc"
@@ -1308,6 +1319,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         }
         d->text(left,980,message,19,0,0,PAPER);hoverFinish();return 1;
     }
+    if(!searching && !editing && !typingField && !picking && !modal && page>=0)browseHistory.visit(page);
     auto categoryGroup="categories/"+std::to_string(area);
     const auto subs=flowList(categoryGroup,subgroups[area]);
     static int subTop=0,lastArea=-1;static std::string lastSub;
@@ -1361,8 +1373,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         colX+=width+16;
     }
     char text[384];snprintf(text,sizeof text,"%s",*search?search:(searching?"":"Search: type a page or weapon name"));
-    if(namedButton(d,in,x,y,side,text,searching,"search/items","search")){typingField=false;searching=1;editing=picking=0;}
-    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({x,y,side,40},devStyle("search/items","search"))))searching=0;
+    float searchX=x,searchWidth=side;
+    if(side>=240 && !devMode){
+        const bool canBack=browseHistory.canBack()&&!modal&&!picking&&!editing&&!typingField;
+        const bool canForward=browseHistory.canForward()&&!modal&&!picking&&!editing&&!typingField;
+        if(button(d,in,x,y,36,"<",canBack?0:-1,"history/back")&&canBack){browseTo(browseHistory.back());return 1;}
+        if(button(d,in,x+39,y,36,">",canForward?0:-1,"history/forward")&&canForward){browseTo(browseHistory.forward());return 1;}
+        searchX+=78;searchWidth-=78;
+    }
+    if(namedButton(d,in,searchX,y,searchWidth,text,searching,"search/items","search")){typingField=false;searching=1;editing=picking=0;}
+    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({searchX,y,searchWidth,40},devStyle("search/items","search"))))searching=0;
     auto itemGroup=[&](int i){auto& g=pageRoutes[filtered[i]].group;return g.empty()?sub:g;};
     auto statGroup=[&](int i){return sectionName(fields[pages[page].first+shown[i]]);};
     for(unsigned i=0;i<in->key_count;i++){

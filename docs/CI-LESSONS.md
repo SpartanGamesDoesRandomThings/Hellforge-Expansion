@@ -13,3 +13,6 @@ Read before coding changes and update after investigating failures. Historical l
 | Private latest run | Windows and host jobs passed, packaging failed; logs unavailable | Do not claim full success; inspect first package error on next run. |
 
 Record date, commit, job and step, first causal error, reproduction, confirmed cause, fix, prevention, rerun results and remaining checks. Keep private logs, credentials and personal identifiers out of public commits.
+
+## 2026-12-10 SHODAN integration CI
+Run [48673930410](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/48673930410), commit `2fe6de8098c3e8cee65a775ba61a5a16b94b479e`. Host navigation failed because the minimal SDK test stub lacked the real `HfField` descriptor used by the merged weapon-options header. Windows compile failed because the new navigation function used `fs` before its alias declaration and merged history navigation declared a second `searchWidth` in the same scope. Fixes: mirror the actual SDK descriptor in the host stub, explicitly qualify `std::filesystem::path`, and name the global-search width separately. Do not skip the existing tests; verify both native and host jobs on the next commit. No runtime/packaging success claimed.

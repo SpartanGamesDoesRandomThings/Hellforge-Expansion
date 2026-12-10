@@ -486,7 +486,7 @@ static void restoreNavigation(){
     wchar_t key[1025]{};
     auto length=GetPrivateProfileStringW(L"screen",L"lastCatalogPage",L"",key,1025,pref);
     if(!length||length>=1024)return;
-    storedNavigationKey=fs::path(key).u8string();
+    storedNavigationKey=std::filesystem::path(key).u8string();
     const int target=savedNavigationPage(storedNavigationKey);
     if(target<0||target>=(int)pageRoutes.size())return;
     const auto& route=pageRoutes[target];
@@ -936,10 +936,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(arcadeGame==0)drawRunner(d,in,dt);else drawHellDriver(d,in,dt);
         return 1;
     }
-    float searchWidth=std::min(d->width*.41f,d->width-2*left);
-    if(!activeName.empty())devLabel(d,"header/preset",activeName.c_str(),tab==1?left:left+searchWidth+20,106,18,PAPER);
+    float globalSearchWidth=std::min(d->width*.41f,d->width-2*left);
+    if(!activeName.empty())devLabel(d,"header/preset",activeName.c_str(),tab==1?left:left+globalSearchWidth+20,106,18,PAPER);
     if(tab!=1){
-    auto globalBox=devBox({left,86,searchWidth,40},devStyle("search/global","search"));
+    auto globalBox=devBox({left,86,globalSearchWidth,40},devStyle("search/global","search"));
     bool focusGlobal=(in->pressed&HF_MOUSE_LEFT)&&devHit(in,globalBox)&&!devClickClaimed;
     if(focusGlobal){enter(8);typing=true;typingField=false;}
     if((tab==0 || tab==8) && (GetKeyState(VK_CONTROL)&0x8000)){
@@ -950,9 +950,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     }
     if(tab==8)textKeys(in,query,48,typing);
     const char* prompt=query.empty()&&!(tab==8&&typing)?"Search all editors, items and stats...":query.c_str();
-    namedButton(d,in,left,86,searchWidth,prompt,tab==8&&typing,"search/global","search");
-    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({left,86,searchWidth,40},devStyle("search/global","search"))))typing=false;
-    if(!query.empty() && namedButton(d,in,left+searchWidth+5,86,75,"Clear",0,"search/clear","utility")){query.clear();enter(8);typing=true;}
+    namedButton(d,in,left,86,globalSearchWidth,prompt,tab==8&&typing,"search/global","search");
+    if((in->pressed&HF_MOUSE_LEFT)&&!devHit(in,devBox({left,86,globalSearchWidth,40},devStyle("search/global","search"))))typing=false;
+    if(!query.empty() && namedButton(d,in,left+globalSearchWidth+5,86,75,"Clear",0,"search/clear","utility")){query.clear();enter(8);typing=true;}
     }else typing=false; // Presets has no global search or invisible search hit target.
     if(!tab || tab==8){
         auto order=flowList("workspaces",{"1","2","3","5","6","0","7","8"});

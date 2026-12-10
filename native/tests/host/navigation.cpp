@@ -81,6 +81,13 @@ int main(int argc,char** argv){
         if(std::string(c)=="WeaponDataComponentData"&&o==400){v=3;return true;}
         return false;
     })==2);
+    assert(shodan_weapon_options::fill(weaponFixture,{},[](const char* c,uint64_t,unsigned o,unsigned,double& v){
+        if(std::string(c)=="EquipmentComponentData"&&o==28){v=shodan_weapon_options::back;return true;}
+        return false;
+    })==1);
+    const auto* holster=weaponFixture.objects.front()->rows.back();
+    assert(holster->choice=="shodan_holster"&&holster->min<holster->max);
+    assert(holster->options.size()==2&&holster->options[0].value==holster->max&&holster->options[1].value==holster->min);
     assert(shodan_weapon_options::fill(weaponFixture)==0);
     static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
     const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);

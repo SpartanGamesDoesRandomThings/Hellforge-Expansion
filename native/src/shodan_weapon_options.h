@@ -88,7 +88,7 @@ inline unsigned fill(catalog::Catalog& cat,const Legacy& legacy={},const Probe& 
         bool holsterFree=true;
         for(unsigned off=28;off<=52;off+=4)if(exists(obj,legacy,equipment,id,off))holsterFree=false;
         if(holsterFree&&probe&&probe(equipment,id,28,HF_TYPE_U32,base)&&base==back)
-            add(equipment,28,HF_TYPE_U32,"holster","Holster position","Loadout",back,hip,
+            add(equipment,28,HF_TYPE_U32,"holster","Holster position","Loadout",hip,back,
                 "Back restores the original node and offsets. Hip uses the pistol node and no offsets.",
                 "shodan_holster",{{double(back),"Back"},{double(hip),"Hip"}});
         double flag=0,noise=0;

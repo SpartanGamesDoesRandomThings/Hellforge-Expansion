@@ -3,6 +3,7 @@
 #include "ammo_ui.h"
 #include "../../src/page_history.h"
 #include "../../src/section_copy.h"
+#include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
 #include <cassert>
@@ -28,6 +29,17 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
+    const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);
+    assert(rr && shodan_reload::seconds(*rr,0)==2.75);
+    assert(shodan_reload::seconds(*rr,2)==2*1.4604);
+    assert(shodan_reload::describe(*rr,0).find("raw value 0")!=std::string::npos);
+    assert(!shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,55));
+    assert(!shodan_reload::field("Other",0x006E44327BB953FEULL,56));
+    assert(!shodan_reload::find(0));
+    std::set<std::uint64_t> reloadIds;unsigned scaled=0;
+    for(const auto& ref:shodan_reload::references){assert(reloadIds.insert(ref.resource).second);assert(ref.animationSeconds>0);if(ref.fullReloadScale!=1)++scaled;}
+    assert(scaled==6);
     section_copy::Clipboard clipboard;
     const section_copy::Key mass{"Vehicle","Mass","Physics",1,"kg"};
     const section_copy::Key speed{"Vehicle","Speed","Physics",1,"m/s"};

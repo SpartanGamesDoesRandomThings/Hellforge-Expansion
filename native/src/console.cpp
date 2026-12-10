@@ -27,6 +27,7 @@
 #include "settings_navigation.h"
 #include "page_history.h"
 #include "section_copy.h"
+#include "shodan_reload.h"
 #include "support_equipment.h"
 #include "support_ammo.h"
 #include "ammo_ui.h"
@@ -421,12 +422,12 @@ static void filter(void){
         const auto& route=pageRoutes[i];
         if(route.area!=area || route.sub!=sub)continue;
         bool match=containsQuery(pages[i].name,search)||(sub=="Vehicle call-ins"&&containsQuery(route.group.c_str(),search));
-        if(((area==1 && weapon_workspace::supportedTab(sub)) || (area==2 && sub=="Defensive")) && !match){
+        if(!match){
             std::istringstream input(search);
             std::vector<std::string> words;
             for(std::string word;input>>word;)words.push_back(word);
             auto obj=pageObjects.find(i);
-            match=matchesItemWords(words,pages[i].name,"",route.group,obj==pageObjects.end()?"":obj->second->id);
+            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id);
         }
         if(match)filtered[matches++]=i;
     }
@@ -1604,6 +1605,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(canReset&&hoverField==f&&(in->pressed&HF_MOUSE_RIGHT)){selected=shown[i];commit(f,1);}
             auto evidence=ownershipFor(*f,&v,ok!=0);
             auto rowLabel=hfe::ownershipPrefix(evidence)+f->label;
+            if(shodan_reload::field(f->component,f->ref,f->offset))rowLabel+=" [reload ref]";
             auto draft=pending.find(identity(*f));bool staged=draft!=pending.end();
             if(staged && !draft->second.reset){v.now.number=draft->second.value;mode=(int)v.now.number;original=false;}
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
@@ -1860,6 +1862,14 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             description=record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.  ":".  ")+description;
         }
         if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
+        if(const auto* reload=shodan_reload::field(info->component,info->ref,info->offset)){
+            HfLiveValue sample{};auto staged=pending.find(identity(*info));
+            if(staged!=pending.end()&&!staged->second.reset)
+                description+="  "+shodan_reload::describe(*reload,staged->second.value);
+            else if(staged==pending.end()&&readScalar(*info,sample))
+                description+="  "+shodan_reload::describe(*reload,sample.now.number);
+            else description+="  SHODAN default animation reference: "+hfe::tunerNumber(reload->animationSeconds)+" s.";
+        }
         if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());

@@ -110,6 +110,20 @@ int main(int argc,char** argv){
     clipboard.add(mass,3);assert(!clipboard.get(mass,0,4,false,copied));
     clipboard.add(mass,4);assert(clipboard.empty());
     clipboard.clear();clipboard.add(mass,4);assert(clipboard.size()==1);
+    // Reordered pages must resolve by exact catalog ID; missing and duplicate IDs fail closed.
+    std::map<int,std::string> savedPages{{4,"primary/ar11"},{17,"secondary/p2"}};
+    auto catalogKey=[](const auto& entry){return entry.second;};
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==4);
+    savedPages={{23,"primary/ar11"},{4,"secondary/p2"}};
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==23);
+    assert(page_history::uniquePage(savedPages,"missing",catalogKey)==-1);
+    savedPages.emplace(9,"primary/ar11");
+    assert(page_history::uniquePage(savedPages,"primary/ar11",catalogKey)==-1);
+    assert(page_history::uniquePage(savedPages,"",catalogKey)==-1);
+    assert(!page_history::validKey("broken\nkey"));
+    assert(!page_history::validKey(std::string(1024,'a')));
+    assert(!page_history::validKey(" trailing "));
+    assert(page_history::validKey("primary/ar11"));
     page_history::History history;
     assert(history.back()==-1 && history.forward()==-1);
     history.visit(3);history.visit(3);history.visit(7);history.visit(8);

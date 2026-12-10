@@ -474,6 +474,35 @@ static void browseTo(int target){
     auto it=std::find(filtered.begin(),filtered.begin()+matches,target);
     if(it!=filtered.begin()+matches){page=target;firstPage=int(it-filtered.begin());arranged=-2;arrange();}
 }
+// SHODAN's remembered item preference, using HFE catalog identities and routes.
+static std::string storedNavigationKey;
+static int savedNavigationPage(const std::string& key){
+    return page_history::uniquePage(pageObjects,key,[](const auto& entry){
+        return entry.second?entry.second->id:std::string{};
+    });
+}
+static void restoreNavigation(){
+    if(!rememberNavigation||!pref[0])return;
+    wchar_t key[1025]{};
+    auto length=GetPrivateProfileStringW(L"screen",L"lastCatalogPage",L"",key,1025,pref);
+    if(!length||length>=1024)return;
+    storedNavigationKey=fs::path(key).u8string();
+    const int target=savedNavigationPage(storedNavigationKey);
+    if(target<0||target>=(int)pageRoutes.size())return;
+    const auto& route=pageRoutes[target];
+    const auto& groups=subgroups[route.area];
+    if(std::find(groups.begin(),groups.end(),route.sub)==groups.end())return;
+    browseTo(target);
+}
+static void saveNavigation(){
+    if(!rememberNavigation||!pref[0]||tab||searching||editing||typingField||picking||search[0]||page<0)return;
+    const auto entry=pageObjects.find(page);
+    if(entry==pageObjects.end()||!entry->second)return;
+    const auto& key=entry->second->id;
+    if(key==storedNavigationKey||savedNavigationPage(key)!=page)return;
+    if(WritePrivateProfileStringW(L"screen",L"lastCatalogPage",hfjson::Wide(key).c_str(),pref))
+        storedNavigationKey=key;
+}
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
 #include "apply.inc"
 static void commit(const Field* f,int reset){
@@ -835,7 +864,7 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "scale.inc"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
-    struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;}} designScope{in->closing!=0};
+    struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
     if(sentRequest && bindingWire && bindingWire[4]==sentRequest){
         if(bindingWire[5]==1){rememberKey(requestedKey);strcpy(message,"Binding saved in Mod Bindings Menu.");}
         else strcpy(message,"Bingus declined that button. The previous binding remains active.");
@@ -1248,7 +1277,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             settingSwitch(220,"Opaque background",[&]{return coverHud;},[&](bool v){coverHud=v;preference(L"opaqueBackdropV2",v);});
             settingSwitch(277,"Show menu logo",[&]{return devLogoVisible;},[&](bool v){devLogoVisible=v;preference(L"userLogo",v);});
             settingSwitch(334,"Show help on hover",[&]{return followHover;},[&](bool v){followHover=v;preference(L"hoverHelp",v);});
-            settingSwitch(391,"Remember last tuner",[&]{return rememberNavigation;},[&](bool v){rememberNavigation=v;preference(L"rememberTuner",v);});
+            settingSwitch(391,"Remember last tuner",[&]{return rememberNavigation;},[&](bool v){rememberNavigation=v;preference(L"rememberTuner",v);if(!v&&pref[0]){WritePrivateProfileStringW(L"screen",L"lastCatalogPage",nullptr,pref);storedNavigationKey.clear();}});
             if(button(d,in,left,465,320,("Interface scale   "+std::to_string(scalePercent)+"%").c_str(),0)){
                 scalePercent=scalePercent==100?75:std::min(100,scalePercent+5);preference(L"scale",scalePercent);
             }

@@ -1,0 +1,100 @@
+0.8.0 • Game build 25480438
+• Game options > Planet enemy spawn rules > All planets sets or clears one enemy group on 272 planets. Choose Custom planets in HellForge. The picker shows saved counts and mixed rules. Mission-scripted enemies may still appear.
+• Graphics adds weather particles, clouds and heat haze alongside fog. Apply with the game closed. Restore profile visuals brings back the original values. These controls affect rendering.
+• Unlock items and progression merges the local backend inventory template, warbond purchases and ship/package progress into the chosen profile. Existing customization, settings and earned inventory stay in place. The first operation backs up the profile. HellForge’s ownership and supported-content rules apply.
+• F8 provides third-person reticle style on 114 weapon pages. 93 use the stock control. 21 gain an Expansion control. Select style 4 for the assault-rifle crosshair or style 3 to hide it.
+• Shared projectile details skip repeated rows, and Expansion-supplied descriptions on stock fields receive their own teal marker. Programmable ammunition keeps its dedicated section.
+• The experimental solo camera checks additional eye and camera nodes. Opt in to gameplay research when exporting diagnostics to include camera, ammo and settings activity from up to three recent sessions. Add a comment and share the ZIP yourself.
+• Dashboard status checks installed editor and companion hashes so a launcher upgrade can be distinguished from an installed gameplay upgrade.
+
+Previous releases
+
+0.8 RC4 · Existing profiles, HellForge updates and editor cleanup
+• Add missing unlock-all items uses HellForge’s additive backend command in the chosen existing profile. The app keeps a before-unlock copy of profile.json. Play with this profile lets RC3 users return to their original profile. Game settings and campaign progress stay separate from an inventory grant.
+• Launch game opens the launcher and starts a session. Launch HellForge opens the launcher alone. The dashboard automatically checks numbered releases on the official repository and shows Update HellForge when a newer Windows setup is available. Compatibility is checked again after update.
+• Game options reads saved per-planet enemy overrides and preselects the corresponding spawn rule. Map obscuration, cooldown penalties, call-in penalties and environmental conditions still have no verified native filter in this build.
+• Motion blur also updates its numeric amount in the current profile’s account settings. Bloom and supported fog switches are written wherever the selected profile stores them. Restore profile visuals preserves unrelated edits and restores previously changed values.
+• Typed numbers outside their allowed limits clamp at the boundary. The original unlimited sentinel and option-list validation remain. Dedicated ammo and grenade sections share the same values as before and redundant entries are removed. Stock row labels retain their stock color.
+• The first alternate projectile is now applied on the shot path for supported weapons, including the Stalwart. One missed descriptor or function-state read no longer resets the ammo selection. The experimental camera can recognize a camera by its engine component and supports alternative head-node names. In-game confirmation of both changes is pending.
+
+0.8 RC3 · Session updates, faction controls and launcher
+• After F9, the solo gameplay companion reads the running session's change journal, including resets. Earlier builds read the saved file updated on exit. The diagnostics distinguish journal consumption from camera and reaction resolution.
+• The first-person camera now resolves the older Unit API on supported build 25480438. The diver hit-reaction lookup accepts matching tables of different lengths. Separate knockback and massive-hit enable switches and updated threshold descriptions are in F8. Camera, response to hits and individual equipment effects still need live Windows verification.
+• Open All Terminids, All Automatons or All Illuminate at the top of its faction. Each field shares the individual enemy’s record. On eligible fields choose a percentage of each enemy’s original value, click Stage, then F9. Native stat priority and cross-faction exclusions apply to bulk scaling.
+• Programmable ammunition now comes first on compatible weapons. Grenade arming and spin are grouped for Thermite and Urchin. Guaranteed attachment on impact remains unimplemented.
+• Dashboard adds Launch HellForge and play, manual update ZIP selection, and an optional note with diagnostic exports. The desktop app owns its taskbar window and uses a DPI-aware manifest. The mod includes a thumbnail and is moved to the front of the saved order on first installation or upgrade from RC2.
+• Game options adds a separate local unlock-all profile, reversible fog/bloom/motion blur settings and per-planet enemy spawn rules for Custom planets. Profile graphics apply at launch. Weather and operation penalties are outside the spawn rule.
+
+0.8 RC2 • F8 visibility and controls
+• Rebuilt the F8 sidebar after the addon catalog loads and fixed grouped Helldiver fields collapsing to a single visible row. All 14 passive slots are reachable. Expansion sections, shared field views and added navigation use teal.
+• Added direct Expansion pages for passive stacking, individual equipment effects, slide tuning, movement and knockback/stagger. Apply with F9. Right-click and apply to restore.
+• Programmable ammunition groups on 88 compatible weapon pages bring the original and alternate selectors together where the weapon exposes them. Four expendable launcher groups include capacity. Shared fields on 1,345 pages point back to existing records; a changed value uses the native preset identity.
+• Armor Sets has 116 SHODAN-named weight class controls; each targets matching kit pieces and restores individual weights on reset. Re-equip or respawn. This is separate from diver-wide passive stacking.
+• Added experimental solo mission first-person camera and eye forward offset under Camera and visuals. Camera defaults off. No model hiding, dedicated vehicle camera or alternate aim rig in this preview. Firing camera-shake radius fields on 91 weapon pages require a firing shake asset.
+• 431 of 649 damage pages now display an SDK name or mapped source alongside the original ID. Both names and IDs are searchable. 218 have no mapping in the available records.
+• Ammo, passive and camera hooks activate when requested. Ammo/movement descriptor reads now validate through the SDK. The reported main-thread exception could not be attributed to a module from the available logs.
+• 3,502 addon fields in the supported stock catalog. Compared per-object field identities with 0.6, 0.7 and 0.8 RC1. Game behavior and third-party compatibility require a Windows mission test.
+
+0.8 RC1 • Gameplay and launcher update
+
+• 101 additional F8 rows over 0.7. The new HELLFORGE EXPANSION category holds reload assistance and the global stratagem beacon rule. Primary and secondary reload assistance have independent Off, Empty, 10% and 25% options. They request a normal game reload after a shot crosses the selected threshold.
+• Beacon landing controls on 71 stratagem pages let you keep the original rule, follow the global rule or explicitly require or relax the walkable-surface check. This targets the mapped navigation-mesh flag. Moving enemy attachment and sticky-grenade mechanics use other systems.
+• 25 additional diver movement settings and two knockback duration bounds. Helldiver fields now appear in expandable groups for sliding, traversal, hit reactions, individual equipment effects and passive slots. Existing preset keys are preserved.
+• Projectile pages keep their numeric IDs and gain native reference labels where available. The used-by subtitle lists mapped stock weapon consumers when the source is high confidence.
+• New per-user Windows installer, launcher icon and artwork, local ZIP discovery, hash-checked updates, install status, diagnostic exports, feature inventory and update history. Users can remove archived Expansion settings separately after uninstall.
+• Catalog and filesystem tests passed. Game behavior and the Windows user interface need local testing.
+
+0.7 RC1 • HellForge F8 Editor Expansion • Windows x64
+Supports HellForge 0.5.0-beta and game build 25480438.
+
+Helldiver → Extended controls
+• Six action-slide settings control speed and duration individually on flat ground, uphill and downhill. They edit the diver movement data directly, with any armor. The overall slide multiplier from 0.6 presets now scales the original six values. A terrain-specific value takes priority over that multiplier. Right-click to reset a field, then apply with F9.
+• Steep slopes have separate controls for entry delay, slide speed, gravity multiplier and minimum slide time. Airborne climb height, automatic step-up height and step-up cooldown are also adjustable.
+• Received push force multiplier, push force cap and knockback force threshold tune how hard a hit can launch the diver. Ragdoll on knockback controls the knockback reaction. Massive-hit stagger has a separate trigger threshold, duration and cooldown. Higher thresholds require a stronger hit. Hit-reaction changes require the local diver’s identifiable, uniquely owned reaction record on the supported build. A replaced or incompatible table is skipped.
+• 23 individual equipment effects can be granted on the diver. Examples include knockdown resistance, explosive damage resistance, grenade capacity, stim capacity, melee damage, recoil and throw range. Select the effect and its value. The worn gear has first priority, then the individual effect, then the extra passive slots. An effect only applies where the game queries that attribute. Equipment and spawn-time effects can require re-equipping or a fresh diver. Oxygenator's equipment settings stay on the armor.
+• The gameplay companion operates in solo play. It leaves water movement and drowning settings alone.
+
+Expendable launchers
+• Open EAT-17, EAT-411, EAT-700 or MLS-4X Commando and select Expendable launcher. This section links to the same Capacity, left/right function, and two programmable rounds used elsewhere in F8. Capacity has the HellForge limit of 2,047 rounds.
+• Bind Programmable ammunition to one side, select a first alternate projectile and optionally a second. Apply with F9 and call in a fresh launcher. Hold reload and toggle that side to cycle ammunition. Reset the binding to recover the original launcher function.
+• The companion handles shots with an explicit projectile argument as well as shots using the standard round resolver. For a newly equipped disposable with increased capacity, it can fill the added rounds once if the native magazine still has its stock count. Picking up the same launcher again does not grant another refill. The game controls empty-launcher disposal. Actual cycling and discard timing on these four launchers need an in-game check.
+
+Research and build references
+• SHODAN-HORAI/SHODAN-Stat-Editor, offline stat editor 1072b9b, hit reaction records.
+• RojoMojo666/mods, Hellsliders, directional slide behavior reference.
+• xypwn/filediver, datalibrary/avatar_component.go, named movement fields.
+• Darctor/Helldivers2_RawData, AvatarComponentData and HitReactComponentData, exported player data.
+• SkyeShade/HD2Runtime and SkyeShade/HellForge, SDK and equipment modifier mappings for build 25480438.
+
+HellForge Extended 0.6 • Windows x64 release candidate
+HellForge 0.5.0-beta • game build 25480438
+
+0.6 — Weapons and ammunition
+• In F8, open the projectile picker section to see fields for the selected round. Flight and direct-hit values lead to the corresponding HellForge record. For example, the AR-23 Liberator and M-105 Stalwart both point to projectile 276 and damage record 108. Their projectile-swap bindings remain independent.
+• The Shared fields section adds 316 links across 21 pages where HellForge explicitly lists another consumer and that page previously lacked the field. A link edits the original setting. Similar labels or equal values alone never create a link.
+• Second programmable round appears on 88 primary, secondary and support weapon pages with a mapped programmable projectile and binding. Set the first round using the native or Extended picker, select a different second round, assign Programmable ammunition to one side, apply with F9 and equip a fresh weapon. In solo play the same reload-menu toggle cycles normal → first alternate → second alternate → normal on compatible firing paths. Normal follows the weapon's own ammo edit.
+• Reset Second programmable round to return to the ordinary two-position selector. Reset the binding to restore the original function. Donor packages with known mappings are requested on equip.
+• Where the HellForge runtime supports in-game XAML overlays (SDK 19+), changing ammo displays a brief HUD caption. The game’s wheel art itself stays native.
+
+0.6 — Helldiver and armor
+• F8 → Helldiver → Extended controls includes slope slide start and end angles (degrees), maximum climb height (meters), and a slide speed/duration multiplier. Use armor releases the multiplier. An existing armor attribute wins. Slope angles and climb height apply when the game exposes the active solo diver’s private movement record. Reset releases the override.
+• Fourteen extra armor passive slots are available for the active solo diver. Choose among 19 mapped attribute-based passives, including Engineering Kit, Med-Kit and Fortified. The worn armor and helmet take priority. Additional slots are consulted in order, so an overlapping attribute is supplied once. Package-dependent and spawn-only effects require separate support. These slots follow the diver across outfit changes.
+• These water-independent movement controls leave deep-water and drowning settings to the game and water mods.
+
+0.6 — Vehicle and sentry editing
+• Select a numeric component or stratagem field on a vehicle or sentry and choose COPY FIELD. Open another vehicle or another sentry and choose PASTE FIELD. It looks for the same field key, component, offset and storage type and stages its value. Review Changes and press F9. Repeat Paste on another destination if needed.
+• For an FRV armor change, start with Armor on the M-102 Gunner FRV and paste on the M-103 Supply FRV. If they already use the exact same field, the editor tells you. It also reports an incompatible, locked or ambiguous destination.
+
+Earlier releases included in 0.6
+• Integrated the Extended catalog in F8. Added teal field labels, descriptions on hover, click-to-keep help, and source indicators. Existing HellForge fields and help take priority.
+• Added mapped weapon, projectile, handling, reload, entity and stratagem controls. Added selectable programmable ammo and a live refresh for eligible local walk, jog and sprint edits.
+• Added the visible Restore control for weapon functions. A reset can recover an empty slot or a previously occupied native slot.
+• Added SCALE FACTION for supported Terminid, Automaton and Illuminate fields, including health, armor, movement, senses and some status responses. Review staged changes before applying.
+• Added extra-stratagem choices on 86 pages and Allow another vehicle on nine vehicle entries.
+• Added the Windows installer, in-place updates, original editor backups, and split preset storage. Uninstall restores supported original editor files and preserves native preset entries. Reinstall reconnects add-on entries for surviving presets in the same HellForge installation.
+
+Coverage and release status
+• The package contains 3,058 add-on F8 rows on the pinned stock catalog. Shared links display existing fields and are counted separately.
+• SHODAN-control-index.csv indexes literal and generated control definitions found in the offline panel source. Label matches are leads for comparison. Dynamic game-data rows require enumeration on the game build.
+• Full SHODAN Offline parity is still open, including per-outfit passive transmog, name editing, full mission and status coverage, recipient push/stagger, separate stim sprint speed and deep-water tuning.
+• Built for Windows x64. Catalog, package and installer checks were run outside the game. In-game ammo cycling, caption rendering, movement and passive effects still need gameplay confirmation on this build.

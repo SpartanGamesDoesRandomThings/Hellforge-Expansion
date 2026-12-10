@@ -1,0 +1,2 @@
+native/docs/*.parts/* -text
+native/docs/evidence/*.parts/* -text

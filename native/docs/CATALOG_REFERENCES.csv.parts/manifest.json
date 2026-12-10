@@ -1,0 +1,23 @@
+{
+  "original_path": "native/docs/CATALOG_REFERENCES.csv",
+  "source_git_blob_sha256": "01082ecf8c610ede01d0d5dd1bbddf235eaf46340f4fe9743163670ba1a24ebc",
+  "original_bytes": 10942847,
+  "parts": [
+    "part-001.csv",
+    "part-002.csv",
+    "part-003.csv",
+    "part-004.csv",
+    "part-005.csv",
+    "part-006.csv",
+    "part-007.csv",
+    "part-008.csv",
+    "part-009.csv",
+    "part-010.csv",
+    "part-011.csv",
+    "part-012.csv",
+    "part-013.csv",
+    "part-014.csv",
+    "part-015.csv"
+  ],
+  "reconstruction": "Concatenate parts byte-for-byte in listed order; only part 001 contains the original header. Do not normalize CRLF."
+}

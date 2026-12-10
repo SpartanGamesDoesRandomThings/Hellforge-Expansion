@@ -1,0 +1,18 @@
+# Research-driven improvement backlog
+
+These are starting points from historical evidence, not newly confirmed defects in the current build. Review current code and test status before implementation. Status definitions: research needed, evidence available, implementation candidate, verified by CI, owner-tested, blocked, superseded.
+
+| Area | Current evidence / next investigation | Acceptance criteria |
+|---|---|---|
+| Supported LuaJIT/native hybrid | SDK Lua bridge header and optional binding script; inspect upstream APIs and supported runtime versions | Demonstrated capability check, safe fallback, script/ABI tests; owner local gameplay verification |
+| Mapping provenance and shared fields | Catalog references, historical parity, record users and SHODAN coverage | Confirm exact target/type/ownership/timing; preserve identities; effective readback and independent gameplay checks |
+| Adaptive ammo wheel | Historical design and native regression suite | Verify supported ammo and input/render integration, fallback, persistence and transitions; preserve existing tests |
+| Preset persistence and reset | Architecture, stat ownership, historical owner review | No unrelated reset, preserve unknown data and existing presets; external layer ownership accurately reported |
+| UI fidelity and responsiveness | 0.7.9 visual reference, Crimson design, icon restoration, overlay lab | Keep 0.9.4 navigation and art; measurable/observable smoothness and readable layout; no regression |
+| FPV and movement | Historical playtest and ship movement research | Verify on-foot and vehicle transitions, body alignment, effective gameplay behavior; avoid unsupported assumptions |
+| Remaining mechanic mappings | Weapon/support/vehicle workspaces, owner review and historical inventory | Verify SDK and current catalog evidence before exposing controls; no placeholder or invented mappings |
+| Runtime dependency and CI completeness | Public CI and CI lessons | Review redistributable dependencies; full host, Windows and asset tests genuinely pass; do not label partial runs full |
+| Diagnostics and catalog completeness | Session capture and sanitized playtest | Preserve development/stable diagnostic profiles; distinguish mapped rows, unique identities, observed values and factory defaults |
+| Documentation and provenance | Research coverage and source policy | Update investigation log, source/version/license evidence, implementation status and test results for every new finding |
+
+For each item, append a dated research log entry, add a focused regression test when possible, and update status only with evidence. Do not introduce an unnecessary rewrite or stable promotion.

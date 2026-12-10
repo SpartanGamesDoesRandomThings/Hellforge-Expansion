@@ -1,0 +1,573 @@
+{
+  "date": "2026-12-10",
+  "source": "Historical Archives develop documentation and research snapshot",
+  "records": [
+    {
+      "source": "PROJECT-STATE.md",
+      "destination": "research/historical/PROJECT-STATE.md",
+      "disposition": "copied",
+      "bytes": 3516,
+      "source_blob_sha256": "844561cea87504ae9bb59bf931895afa971a5fbcdd0183adbf51842e899d1895"
+    },
+    {
+      "source": "ROADMAP.md",
+      "destination": "research/historical/ROADMAP.md",
+      "disposition": "copied",
+      "bytes": 913,
+      "source_blob_sha256": "a0c085f5e94a9f5cbe83324771c9940caaebf94b3b4ff05f2a2160f4d0a8043d"
+    },
+    {
+      "source": "docs/AUTOMATED-CI-REPAIR.md",
+      "destination": "docs/AUTOMATED-CI-REPAIR.md",
+      "disposition": "copied",
+      "bytes": 1931,
+      "source_blob_sha256": "db29877d9cb7e92bd1da19a9c6457f01f81860fb491f24c6e172ce97ddfec04f"
+    },
+    {
+      "source": "docs/AUTOMATED-OVERLAY-LAB.md",
+      "destination": "docs/AUTOMATED-OVERLAY-LAB.md",
+      "disposition": "copied",
+      "bytes": 3239,
+      "source_blob_sha256": "210f533d26de11604308c1bcab7928473b0edd245c394eb604875098fa8cf601"
+    },
+    {
+      "source": "docs/BRANDING.md",
+      "destination": "docs/BRANDING.md",
+      "disposition": "copied",
+      "bytes": 679,
+      "source_blob_sha256": "f736ae529a354db42aafcaf89deeb634577822b9236e036272537f1cf52ff549"
+    },
+    {
+      "source": "docs/BUILD-AND-TEST.md",
+      "destination": "docs/BUILD-AND-TEST.md",
+      "disposition": "annotated/redacted",
+      "bytes": 3734,
+      "source_blob_sha256": "f637a1c57c2a41066a31218c45599d5c6e34d653f65946b16dbe7dd7a7fb8c96"
+    },
+    {
+      "source": "docs/DECEMBER-INTEGRATION.md",
+      "destination": "docs/DECEMBER-INTEGRATION.md",
+      "disposition": "copied",
+      "bytes": 14711,
+      "source_blob_sha256": "93ce762aba8cd5b318979a2f11d37959bec388ff61ca4dde2b8052ac9684659e"
+    },
+    {
+      "source": "docs/DEV-STUDIO-WORKFLOW.md",
+      "destination": "docs/DEV-STUDIO-WORKFLOW.md",
+      "disposition": "copied",
+      "bytes": 4796,
+      "source_blob_sha256": "1a9fa218176c9e8fc67be59b942aac1f7e638ec6a8a6147e4de2e5c6599773fc"
+    },
+    {
+      "source": "docs/DEVELOPMENT_PIPELINE.md",
+      "destination": "docs/DEVELOPMENT_PIPELINE.md",
+      "disposition": "copied",
+      "bytes": 6108,
+      "source_blob_sha256": "647ecc6383950bce240b87715feb29fd38ffdf193f98d4d595f931e78fb6d426"
+    },
+    {
+      "source": "docs/HFE-SESSION-CAPTURE.md",
+      "destination": "docs/HFE-SESSION-CAPTURE.md",
+      "disposition": "copied",
+      "bytes": 3702,
+      "source_blob_sha256": "2a03f32c5d51d734348c4c8e3970e966cad621248edcfbe826571ac8d082c46b"
+    },
+    {
+      "source": "docs/ICON-RESTORATION-07X.md",
+      "destination": "docs/ICON-RESTORATION-07X.md",
+      "disposition": "copied",
+      "bytes": 3403,
+      "source_blob_sha256": "20d2c85c37a0a9ed8e2284658b5afd7957cfffeff04c5ef8cc7620242b3dcffc"
+    },
+    {
+      "source": "docs/ICON-RESTORATION.md",
+      "destination": "docs/ICON-RESTORATION.md",
+      "disposition": "copied",
+      "bytes": 907,
+      "source_blob_sha256": "8f9b7e74e381339fbce248ca2fc03777182e31ff2ab890de9424faf9407e946b"
+    },
+    {
+      "source": "docs/ISSUE-36-DIAGNOSTICS.md",
+      "destination": "docs/ISSUE-36-DIAGNOSTICS.md",
+      "disposition": "copied",
+      "bytes": 2474,
+      "source_blob_sha256": "936f9461b1500c58d1386992c26c77bf111270425641fff2e7646219de2e771d"
+    },
+    {
+      "source": "docs/LOCAL_EXPERIMENTAL_BUILDS.md",
+      "destination": "docs/LOCAL_EXPERIMENTAL_BUILDS.md",
+      "disposition": "copied",
+      "bytes": 4917,
+      "source_blob_sha256": "3f2fbf96d29028beac5b1338e58fc6c3ccca616628632e739a5f3370b3a2ad3f"
+    },
+    {
+      "source": "docs/REGRESSION-TESTS.md",
+      "destination": "docs/REGRESSION-TESTS.md",
+      "disposition": "copied",
+      "bytes": 2249,
+      "source_blob_sha256": "516463eaf1ab9494c707468a036b7d2d002cf1e9e0ffbfc11c74c0c28dec7956"
+    },
+    {
+      "source": "docs/RELEASE-POLICY.md",
+      "destination": "docs/RELEASE-POLICY.md",
+      "disposition": "copied",
+      "bytes": 2868,
+      "source_blob_sha256": "b89f5c5c3880b013d89ec739c0e1be37fa574393c501e05511f0a2e8638fbabb"
+    },
+    {
+      "source": "docs/upstream/LIVE-BACKDROP.md",
+      "destination": "docs/upstream/LIVE-BACKDROP.md",
+      "disposition": "copied",
+      "bytes": 1371,
+      "source_blob_sha256": "a64a6142d89e2c274b5ae37fe246d39a6eeefe26345e811242036aa10e20d1f2"
+    },
+    {
+      "source": "docs/upstream/hellforge-live-backdrop.patch",
+      "destination": null,
+      "disposition": "withheld",
+      "bytes": 13651,
+      "source_blob_sha256": "b69e31e4b0509d9e6514b44437d77c19c7c0c15cf10a35fa2b8fe77772ad628a"
+    },
+    {
+      "source": "native/docs/ADAPTIVE-AMMO-WHEEL.md",
+      "destination": "native/docs/ADAPTIVE-AMMO-WHEEL.md",
+      "disposition": "annotated/redacted",
+      "bytes": 45132,
+      "source_blob_sha256": "9be5b4b068b3c7ebc2f93a151684c1033977264009687c8e4e0e97a3296e9c74"
+    },
+    {
+      "source": "native/docs/ARCHITECTURE.md",
+      "destination": "native/docs/ARCHITECTURE.md",
+      "disposition": "copied",
+      "bytes": 4225,
+      "source_blob_sha256": "73eabece279bf40a2bed730aefdc87404d1221a40ab95033044b045ff00f9187"
+    },
+    {
+      "source": "native/docs/CATALOG_REFERENCES.csv",
+      "destination": "native/docs/CATALOG_REFERENCES.csv.parts/",
+      "disposition": "split",
+      "bytes": 10942847,
+      "source_blob_sha256": "01082ecf8c610ede01d0d5dd1bbddf235eaf46340f4fe9743163670ba1a24ebc"
+    },
+    {
+      "source": "native/docs/CHANGELOG.md",
+      "destination": "native/docs/CHANGELOG.md",
+      "disposition": "copied",
+      "bytes": 13843,
+      "source_blob_sha256": "d22441e3eb7508ed46033f2fbec25858ad630b2deca12d687c326281a7e169e7"
+    },
+    {
+      "source": "native/docs/CRIMSON-RESEARCH.md",
+      "destination": "native/docs/CRIMSON-RESEARCH.md",
+      "disposition": "copied",
+      "bytes": 5828,
+      "source_blob_sha256": "9c99e28a3e7900c472f7d17fa94d8e41a5a97e7d69ec8102606fb308934f690a"
+    },
+    {
+      "source": "native/docs/CRIMSON-THEME-RECOVERY.txt",
+      "destination": "native/docs/CRIMSON-THEME-RECOVERY.txt",
+      "disposition": "copied",
+      "bytes": 606,
+      "source_blob_sha256": "e9b69b3aa66c2afc576e3a13e2c93404290c2bd5139410d7db667f80f20857ea"
+    },
+    {
+      "source": "native/docs/CRIMSON-VERIFICATION.md",
+      "destination": "native/docs/CRIMSON-VERIFICATION.md",
+      "disposition": "copied",
+      "bytes": 5001,
+      "source_blob_sha256": "78014c54bb36fb58b1aea34be731db77da28015643c5bf2f4fcbdb038beec0df"
+    },
+    {
+      "source": "native/docs/DEFENSIVE-WORKSPACE.md",
+      "destination": "native/docs/DEFENSIVE-WORKSPACE.md",
+      "disposition": "copied",
+      "bytes": 4232,
+      "source_blob_sha256": "a815b51bec54e8730f048505015e37920ab5ab626071d47137031206d5930041"
+    },
+    {
+      "source": "native/docs/DEVELOPMENT_HANDOVER.md",
+      "destination": "native/docs/DEVELOPMENT_HANDOVER.md",
+      "disposition": "copied",
+      "bytes": 2977,
+      "source_blob_sha256": "5a72323b483039e5ce30864c1ea8a10148695371ef3bb633f8daf091493a9a57"
+    },
+    {
+      "source": "native/docs/Equipment-art.tsv",
+      "destination": "native/docs/Equipment-art.tsv",
+      "disposition": "copied",
+      "bytes": 9111,
+      "source_blob_sha256": "9d563b64c18b7b130b679b5a73286a026897bae4402cacedc5f3f5de4581c5e2"
+    },
+    {
+      "source": "native/docs/FEATURE_INVENTORY.csv",
+      "destination": "native/docs/FEATURE_INVENTORY.csv.parts/",
+      "disposition": "split",
+      "bytes": 2283461,
+      "source_blob_sha256": "60dceb5bc1a26ec8259520a867e57b3370c36613264b74da7d3be61d5c9cb3c8"
+    },
+    {
+      "source": "native/docs/HELLDIVER-WORKSPACE.md",
+      "destination": "native/docs/HELLDIVER-WORKSPACE.md",
+      "disposition": "copied",
+      "bytes": 4704,
+      "source_blob_sha256": "afc7282c405d9e721465cfadbaf9eca21ebec7df0fb2ae7f98a2a2923c20a468"
+    },
+    {
+      "source": "native/docs/HISTORICAL_FILES.csv",
+      "destination": "native/docs/HISTORICAL_FILES.csv",
+      "disposition": "copied",
+      "bytes": 51885,
+      "source_blob_sha256": "39501b46968a69117bed502c7114968f82bfc9b82c8932885394e02908edc598"
+    },
+    {
+      "source": "native/docs/HISTORICAL_PARITY.csv",
+      "destination": "native/docs/HISTORICAL_PARITY.csv",
+      "disposition": "copied",
+      "bytes": 548267,
+      "source_blob_sha256": "f47ff85afb300e9be135b370daf2c8885d3c17a53bbdafc0a57c0b1f5b6b9d00"
+    },
+    {
+      "source": "native/docs/HUD-STATE.md",
+      "destination": "native/docs/HUD-STATE.md",
+      "disposition": "copied",
+      "bytes": 5657,
+      "source_blob_sha256": "cdd0e1218c37a0f3c2fa72b327ad38ecdd9bd366c844d6bccf60d1e2e9f3c808"
+    },
+    {
+      "source": "native/docs/ISSUE-32-HELLDIVER-READBACK.md",
+      "destination": "native/docs/ISSUE-32-HELLDIVER-READBACK.md",
+      "disposition": "copied",
+      "bytes": 2196,
+      "source_blob_sha256": "44fcdd6b31bc7506f8844d31bd38fe40f55b2fc0251a96d89b79abc55a515b61"
+    },
+    {
+      "source": "native/docs/KNOWN_BUGS.md",
+      "destination": "native/docs/KNOWN_BUGS.md",
+      "disposition": "copied",
+      "bytes": 2396,
+      "source_blob_sha256": "e95da48ee4884bf9305e6116247645b673a66854eee3102ded8f0aeddd7728a2"
+    },
+    {
+      "source": "native/docs/MENU-BACKDROP.md",
+      "destination": "native/docs/MENU-BACKDROP.md",
+      "disposition": "copied",
+      "bytes": 2479,
+      "source_blob_sha256": "b786990af33ff9154531eaf21af087d4437386b2d0af9e751d1a5c8ea8483ca4"
+    },
+    {
+      "source": "native/docs/MOD-CONTENT-INTEGRATION.md",
+      "destination": "native/docs/MOD-CONTENT-INTEGRATION.md",
+      "disposition": "copied",
+      "bytes": 3203,
+      "source_blob_sha256": "fccdc9b047bce1347c81b90be4454441d4c9ce9b0d23617bb1186d00e8da6290"
+    },
+    {
+      "source": "native/docs/OFFENSIVE-WORKSPACE.md",
+      "destination": "native/docs/OFFENSIVE-WORKSPACE.md",
+      "disposition": "copied",
+      "bytes": 4991,
+      "source_blob_sha256": "293de64fb38c29d799fb65d6ff4977646ba8fd28ae781633e697f4dedd39b372"
+    },
+    {
+      "source": "native/docs/PROJECT_MASTER.md",
+      "destination": "native/docs/PROJECT_MASTER.md",
+      "disposition": "copied",
+      "bytes": 34381,
+      "source_blob_sha256": "85422b66130668de1550c53d74284eaefe6a1be35213ff79815b68d7eb1c6b18"
+    },
+    {
+      "source": "native/docs/RESEARCH_COVERAGE.csv",
+      "destination": "native/docs/RESEARCH_COVERAGE.csv",
+      "disposition": "copied",
+      "bytes": 63289,
+      "source_blob_sha256": "f032b31d422d1d71f7caa101b7f80df218d670dd982769b14e4a9e519b15e88f"
+    },
+    {
+      "source": "native/docs/RESEARCH_LIBRARY.md",
+      "destination": "native/docs/RESEARCH_LIBRARY.md",
+      "disposition": "copied",
+      "bytes": 2710,
+      "source_blob_sha256": "89d1eabae24c163749942fa4fb1cd2b5a4647b2a56cf66206643ca1ba5488b35"
+    },
+    {
+      "source": "native/docs/ROADMAP.md",
+      "destination": "native/docs/ROADMAP.md",
+      "disposition": "copied",
+      "bytes": 1268,
+      "source_blob_sha256": "05d57222620f204f1c82f16141b5551f600713d73b5c0e55fc9710c7a7115d49"
+    },
+    {
+      "source": "native/docs/Record-users-0.9.0.csv",
+      "destination": "native/docs/Record-users-0.9.0.csv",
+      "disposition": "copied",
+      "bytes": 105440,
+      "source_blob_sha256": "36adbef1af65f88a60bd23f5b336b612c0621bc2a493bcc6c0e8376e9d682c09"
+    },
+    {
+      "source": "native/docs/Release-0.9.0.md",
+      "destination": "native/docs/Release-0.9.0.md",
+      "disposition": "copied",
+      "bytes": 5768,
+      "source_blob_sha256": "4f6f8d7179a811c40f4e9c2ea1135c1a1b6562dc53e3752bab5726c8318eed9f"
+    },
+    {
+      "source": "native/docs/Release-0.9.1.md",
+      "destination": "native/docs/Release-0.9.1.md",
+      "disposition": "copied",
+      "bytes": 2971,
+      "source_blob_sha256": "cb6ef1781123a49ea1da0ce790bc004f10ad7594c50e2965b162737b6e3ac30b"
+    },
+    {
+      "source": "native/docs/Release-0.9.2.md",
+      "destination": "native/docs/Release-0.9.2.md",
+      "disposition": "copied",
+      "bytes": 2377,
+      "source_blob_sha256": "877780c9547fabe2a8ea4b839342bc3711ef72f0ce57d7d4f4983e45ec50f014"
+    },
+    {
+      "source": "native/docs/Release-0.9.3.md",
+      "destination": "native/docs/Release-0.9.3.md",
+      "disposition": "copied",
+      "bytes": 5351,
+      "source_blob_sha256": "d558e38daddafbebc6cdb51fe0612025e794dd6b9c4c31db3e005859c2a685fc"
+    },
+    {
+      "source": "native/docs/Repositories-0.9.0.csv",
+      "destination": "native/docs/Repositories-0.9.0.csv",
+      "disposition": "copied",
+      "bytes": 4465,
+      "source_blob_sha256": "70c652ef0e848c1e67f3afcae87d4d9b272f0c6ffd53da5e6afb71e3dcc60719"
+    },
+    {
+      "source": "native/docs/Research-links.txt",
+      "destination": "native/docs/Research-links.txt",
+      "disposition": "copied",
+      "bytes": 8813,
+      "source_blob_sha256": "d8a0abaa42b2c8ac236f9ccd18fab169cdf4389e15dd3784e6a6e3cd73a753eb"
+    },
+    {
+      "source": "native/docs/SHODAN-0.9.0.csv",
+      "destination": "native/docs/SHODAN-0.9.0.csv",
+      "disposition": "copied",
+      "bytes": 26051,
+      "source_blob_sha256": "05d4e9b225f410d4ca2f4032248ad9d8d25727e4866554e619924546efeec1cd"
+    },
+    {
+      "source": "native/docs/SHODAN_COVERAGE.csv",
+      "destination": "native/docs/SHODAN_COVERAGE.csv",
+      "disposition": "copied",
+      "bytes": 54025,
+      "source_blob_sha256": "94a93e246e7e0d1ec11c086eae5060c2b676916fb555241d58fd381af35a00be"
+    },
+    {
+      "source": "native/docs/SOURCE_SHA256.txt",
+      "destination": "native/docs/SOURCE_SHA256.txt",
+      "disposition": "copied",
+      "bytes": 8064,
+      "source_blob_sha256": "cc783e0928343dde49267328224ecec1cff67efc690b239e6c5e806c34ff4680"
+    },
+    {
+      "source": "native/docs/STANDARD-AMMO.md",
+      "destination": "native/docs/STANDARD-AMMO.md",
+      "disposition": "copied",
+      "bytes": 10136,
+      "source_blob_sha256": "9fcdd7d95b2cd5389a02ecfd3554d15aeb13586bcb33aa3bc38fe5ea46351d20"
+    },
+    {
+      "source": "native/docs/STAT-OWNERSHIP.md",
+      "destination": "native/docs/STAT-OWNERSHIP.md",
+      "disposition": "copied",
+      "bytes": 4663,
+      "source_blob_sha256": "06c33523624cd1a9ec7f168be1c2835bcafe59118d4da1c3ad62c00a52dad563"
+    },
+    {
+      "source": "native/docs/SUPPORT-EQUIPMENT.md",
+      "destination": "native/docs/SUPPORT-EQUIPMENT.md",
+      "disposition": "copied",
+      "bytes": 4280,
+      "source_blob_sha256": "69d683c0217f001430026955cb4215bc474ac02160f94f4087ed9a6dec64065f"
+    },
+    {
+      "source": "native/docs/TACTICAL-MINIMAP.md",
+      "destination": "native/docs/TACTICAL-MINIMAP.md",
+      "disposition": "copied",
+      "bytes": 3675,
+      "source_blob_sha256": "5e1e9fbf37fa3d494ef1448136ed745c32806f536814ec522f9c80f9b872b1a4"
+    },
+    {
+      "source": "native/docs/TEST_RESULTS.md",
+      "destination": "native/docs/TEST_RESULTS.md",
+      "disposition": "copied",
+      "bytes": 4031,
+      "source_blob_sha256": "01b481140d56e14097175729791c4c0ea8a41680ae5302db32a5fb2bbab93cc4"
+    },
+    {
+      "source": "native/docs/TUNER-ISOLATION.md",
+      "destination": "native/docs/TUNER-ISOLATION.md",
+      "disposition": "copied",
+      "bytes": 3884,
+      "source_blob_sha256": "8fadf805c6e771644b7aea655eb19b6186b2808d2ba92c8f128db21c0f9f61c4"
+    },
+    {
+      "source": "native/docs/UI_STANDARD.md",
+      "destination": "native/docs/UI_STANDARD.md",
+      "disposition": "copied",
+      "bytes": 960,
+      "source_blob_sha256": "2ba36224046987732b5bc7696b86021fdb3fa80612cb30cc8c640a7a51628e0c"
+    },
+    {
+      "source": "native/docs/VEHICLE-ORGANIZATION.md",
+      "destination": "native/docs/VEHICLE-ORGANIZATION.md",
+      "disposition": "copied",
+      "bytes": 2604,
+      "source_blob_sha256": "9a54234bba3c059a6b4b8a50e2da59101db148b4f91b5d3393dae75b297cef09"
+    },
+    {
+      "source": "native/docs/Verification-0.9.0.txt",
+      "destination": "native/docs/Verification-0.9.0.txt",
+      "disposition": "copied",
+      "bytes": 1010,
+      "source_blob_sha256": "02ed0bfd635e8336d0930260cb4a4a173572b145739edb227dc5e4d7d0259468"
+    },
+    {
+      "source": "native/docs/Verification-0.9.1.txt",
+      "destination": "native/docs/Verification-0.9.1.txt",
+      "disposition": "copied",
+      "bytes": 768,
+      "source_blob_sha256": "b52fad48514e751b3fa18e2f1e16664a02a2b136ca2924850708de51442b3b64"
+    },
+    {
+      "source": "native/docs/Verification-0.9.2.txt",
+      "destination": "native/docs/Verification-0.9.2.txt",
+      "disposition": "copied",
+      "bytes": 914,
+      "source_blob_sha256": "db504252524b422daffc4093612ded97cbeb862c1321e3f06e5bba78dc3e0c5c"
+    },
+    {
+      "source": "native/docs/Verification-0.9.3.txt",
+      "destination": "native/docs/Verification-0.9.3.txt",
+      "disposition": "copied",
+      "bytes": 914,
+      "source_blob_sha256": "db504252524b422daffc4093612ded97cbeb862c1321e3f06e5bba78dc3e0c5c"
+    },
+    {
+      "source": "native/docs/WEAPON-WORKSPACE.md",
+      "destination": "native/docs/WEAPON-WORKSPACE.md",
+      "disposition": "copied",
+      "bytes": 3884,
+      "source_blob_sha256": "c280988ecc0324d1097aa346d2d33c9b3b6683df9c261478f21730d08be7a6e2"
+    },
+    {
+      "source": "native/docs/evidence/HISTORICAL_IMPLEMENTATION.md",
+      "destination": "native/docs/evidence/HISTORICAL_IMPLEMENTATION.md",
+      "disposition": "copied",
+      "bytes": 11529,
+      "source_blob_sha256": "273d5b1c682eb6bd46ab76d1484f16031d4fdf71083eb88c44c30860d9fb53af"
+    },
+    {
+      "source": "native/docs/evidence/HISTORICAL_INVENTORY.tsv",
+      "destination": "native/docs/evidence/HISTORICAL_INVENTORY.tsv.parts/",
+      "disposition": "split",
+      "bytes": 1365085,
+      "source_blob_sha256": "dd3da369ef96966024e545065a0af580306e24fa185eade891c2e3f07f953e32"
+    },
+    {
+      "source": "native/docs/evidence/ORIGINAL_USER_REVIEW.txt",
+      "destination": "native/docs/evidence/ORIGINAL_USER_REVIEW.txt",
+      "disposition": "annotated/redacted",
+      "bytes": 55538,
+      "source_blob_sha256": "80198bb6b448e88d36e6ec6c0c6d1d7acd8cb90d455497927b8df2c86e731551"
+    },
+    {
+      "source": "native/docs/evidence/RESEARCH_SOURCES.csv",
+      "destination": "native/docs/evidence/RESEARCH_SOURCES.csv",
+      "disposition": "copied",
+      "bytes": 51820,
+      "source_blob_sha256": "808bac637ad4d78f24e16dd7d91f039917814b78600b026811fb5fe230384ab7"
+    },
+    {
+      "source": "native/docs/evidence/SHODAN-control-index.csv",
+      "destination": "native/docs/evidence/SHODAN-control-index.csv",
+      "disposition": "copied",
+      "bytes": 139616,
+      "source_blob_sha256": "35aa0976387d69fc75a99d06dae6ee83764d3f99b323e1deb599ad904daf5658"
+    },
+    {
+      "source": "native/docs/recovered-expansion-dev-design-v2.txt",
+      "destination": "native/docs/recovered-expansion-dev-design-v2.txt",
+      "disposition": "copied",
+      "bytes": 9386,
+      "source_blob_sha256": "f70c7a2479ede07e836d0b2368c9ed0d846785df67e850e0c53a0095729178e6"
+    },
+    {
+      "source": "research/historical-handover.md",
+      "destination": "research/historical-handover.md",
+      "disposition": "copied",
+      "bytes": 34479,
+      "source_blob_sha256": "0c01d83a9e4798925a50bf725f79f999a5d4d557efd801874ddc506c836dbcef"
+    },
+    {
+      "source": "research/links.txt",
+      "destination": "research/links.txt",
+      "disposition": "copied",
+      "bytes": 8813,
+      "source_blob_sha256": "d8a0abaa42b2c8ac236f9ccd18fab169cdf4389e15dd3784e6a6e3cd73a753eb"
+    },
+    {
+      "source": "research/original/HellForge-Expansion-Master-Prompt.md",
+      "destination": "research/original/HellForge-Expansion-Master-Prompt.md",
+      "disposition": "copied",
+      "bytes": 34381,
+      "source_blob_sha256": "85422b66130668de1550c53d74284eaefe6a1be35213ff79815b68d7eb1c6b18"
+    },
+    {
+      "source": "research/original/HellForge-Expansion-Research-Links.txt",
+      "destination": "research/original/HellForge-Expansion-Research-Links.txt",
+      "disposition": "copied",
+      "bytes": 8813,
+      "source_blob_sha256": "d8a0abaa42b2c8ac236f9ccd18fab169cdf4389e15dd3784e6a6e3cd73a753eb"
+    },
+    {
+      "source": "research/original/HellForge-Expansion-Research-Sources.csv",
+      "destination": "research/original/HellForge-Expansion-Research-Sources.csv",
+      "disposition": "copied",
+      "bytes": 51820,
+      "source_blob_sha256": "808bac637ad4d78f24e16dd7d91f039917814b78600b026811fb5fe230384ab7"
+    },
+    {
+      "source": "research/playtests/2026-12-08-develop-session-18644.md",
+      "destination": "research/playtests/2026-12-08-technical-summary.md",
+      "disposition": "sanitized summary",
+      "bytes": 6455,
+      "source_blob_sha256": "58ceceb28185595e9b98f90184a8f395452ff7eb4689e8aa392ce1acff70273d"
+    },
+    {
+      "source": "research/ship-movement.md",
+      "destination": "research/ship-movement.md",
+      "disposition": "copied",
+      "bytes": 5958,
+      "source_blob_sha256": "a37e766cf0ef47753cc26b0853214b4eb6a600d348dd2fff3e665288b74ba5f8"
+    }
+  ],
+  "additional_archive_material": [
+    "research/historical/dev-studio/README.txt",
+    "research/historical/dev-studio/STATUS.md",
+    "research/historical/native-0.7.9/CREDITS.txt",
+    "research/historical/native-0.7.9/README.txt",
+    "research/historical/native-0.7.9/UPDATE-LOG.txt",
+    "research/historical/native-0.7.9/ammo-index.json",
+    "research/historical/native-0.7.9/docs/ARCHITECTURE.md",
+    "research/historical/native-0.7.9/docs/CHANGELOG.md",
+    "research/historical/native-0.7.9/docs/SOURCE_SHA256.txt",
+    "research/historical/standalone-0.8.0-source/app/FEATURES.txt",
+    "research/historical/standalone-0.8.0-source/app/INVENTORY.tsv",
+    "research/historical/standalone-0.8.0-source/app/README.txt",
+    "research/historical/standalone-0.8.0-source/app/TESTING.txt",
+    "research/historical/standalone-0.8.0-source/app/UPDATE-LOG.txt",
+    "research/historical/standalone-0.8.0-source/app/planet-picker.json",
+    "research/historical/standalone-0.8.0-source/app/research/implementation-status.md",
+    "research/historical/standalone-0.8.0-source/app/research/source-coverage.csv",
+    "research/historical/standalone-0.8.0-source/app/source/BUILD.txt"
+  ],
+  "notes": "Private raw playtest identifiers and progression snapshots withheld. Upstream patch and generated historical runtime catalog remain in authorized archives pending distribution review. Historical branch policies and duplicate documents are not separate current instructions."
+}

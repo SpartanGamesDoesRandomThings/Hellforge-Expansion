@@ -1,0 +1,67 @@
+0.8.0 • Game build 25480438
+• Game options > Planet enemy spawn rules > All planets sets or clears one enemy group on 272 planets. Choose Custom planets in HellForge. The picker shows saved counts and mixed rules. Mission-scripted enemies may still appear.
+• Graphics adds weather particles, clouds and heat haze alongside fog. Apply with the game closed. Restore profile visuals brings back the original values. These controls affect rendering.
+• Unlock items and progression merges the local backend inventory template, warbond purchases and ship/package progress into the chosen profile. Existing customization, settings and earned inventory stay in place. The first operation backs up the profile. HellForge’s ownership and supported-content rules apply.
+• F8 provides third-person reticle style on 114 weapon pages. 93 use the stock control. 21 gain an Expansion control. Select style 4 for the assault-rifle crosshair or style 3 to hide it.
+• Shared projectile details skip repeated rows, and Expansion-supplied descriptions on stock fields receive their own teal marker. Programmable ammunition keeps its dedicated section.
+• The experimental solo camera checks additional eye and camera nodes. Opt in to gameplay research when exporting diagnostics to include camera, ammo and settings activity from up to three recent sessions. Add a comment and share the ZIP yourself.
+• Dashboard status checks installed editor and companion hashes so a launcher upgrade can be distinguished from an installed gameplay upgrade.
+
+Previous releases
+
+0.8 RC4 · Existing profiles, HellForge updates and editor cleanup
+• Add missing unlock-all items uses HellForge’s additive backend command in the chosen existing profile. The app keeps a before-unlock copy of profile.json. Play with this profile lets RC3 users return to their original profile. Game settings and campaign progress stay separate from an inventory grant.
+• Launch game opens the launcher and starts a session. Launch HellForge opens the launcher alone. The dashboard automatically checks numbered releases on the official repository and shows Update HellForge when a newer Windows setup is available. Compatibility is checked again after update.
+• Game options reads saved per-planet enemy overrides and preselects the corresponding spawn rule. Map obscuration, cooldown penalties, call-in penalties and environmental conditions still have no verified native filter in this build.
+• Motion blur also updates its numeric amount in the current profile’s account settings. Bloom and supported fog switches are written wherever the selected profile stores them. Restore profile visuals preserves unrelated edits and restores previously changed values.
+• Typed numbers outside their allowed limits clamp at the boundary. The original unlimited sentinel and option-list validation remain. Dedicated ammo and grenade sections share the same values as before and redundant entries are removed. Stock row labels retain their stock color.
+• The first alternate projectile is now applied on the shot path for supported weapons, including the Stalwart. One missed descriptor or function-state read no longer resets the ammo selection. The experimental camera can recognize a camera by its engine component and supports alternative head-node names. In-game confirmation of both changes is pending.
+
+0.8 RC3 · Session updates, faction controls and launcher
+• After F9, the solo gameplay companion reads the running session's change journal, including resets. Earlier builds read the saved file updated on exit. The diagnostics distinguish journal consumption from camera and reaction resolution.
+• The first-person camera now resolves the older Unit API on supported build 25480438. The diver hit-reaction lookup accepts matching tables of different lengths. Separate knockback and massive-hit enable switches and updated threshold descriptions are in F8. Camera, response to hits and individual equipment effects still need live Windows verification.
+• Open All Terminids, All Automatons or All Illuminate at the top of its faction. Each field shares the individual enemy’s record. On eligible fields choose a percentage of each enemy’s original value, click Stage, then F9. Native stat priority and cross-faction exclusions apply to bulk scaling.
+• Programmable ammunition now comes first on compatible weapons. Grenade arming and spin are grouped for Thermite and Urchin. Guaranteed attachment on impact remains unimplemented.
+• Dashboard adds Launch HellForge and play, manual update ZIP selection, and an optional note with diagnostic exports. The desktop app owns its taskbar window and uses a DPI-aware manifest. The mod includes a thumbnail and is moved to the front of the saved order on first installation or upgrade from RC2.
+• Game options adds a separate local unlock-all profile, reversible fog/bloom/motion blur settings and per-planet enemy spawn rules for Custom planets. Profile graphics apply at launch. Weather and operation penalties are outside the spawn rule.
+
+F8 expansion inventory
+3,502 additional property rows across 422 item and settings pages in the supported stock catalog. A row is one editable setting on one page. Shared links, help-text additions and native options are counted separately.
+
+General gameplay
+• Normal empty-magazine or tactical reload assistance for primary and secondary weapons.
+• Beacon landing policy for mapped stratagems. Per-stratagem choices include an opt-out from the global rule.
+
+Helldiver
+• Flat, uphill and downhill slide speed and duration; forced-slide angles, slope response and terrain slowdown.
+• Climb reach, vault stamina, throw power, stance turning, movement noise and stance-specific detection.
+• Received knockback impulse, force and duration limits; massive-hit stagger duration, threshold and cooldown.
+• Fourteen extra passive slots and 23 individual equipment-effect controls.
+
+Equipment and encounters
+• Two programmable ammo choices on supported weapons. Dedicated disposable-launcher controls, shared projectile navigation and a reload-wheel HUD caption where supported.
+• Linked stratagems, additional uses where available, faction properties, vehicle and sentry field transfers.
+• Reference labels alongside 94 projectile IDs, with high-confidence stock weapon associations on 31 pages.
+
+Armor sets and camera
+• Armor weight on 116 named sets, experimental solo on-foot first-person camera and eye offset, and firing shake radii on 91 weapon pages.
+• 431 damage pages have mapped names or consumers. The other 218 retain their numeric identifiers.
+
+Rows by catalog category
+• automatons: 929
+• backpacks: 67
+• defensive: 124
+• helldiver: 88
+• hfe-armor: 116
+• hfe-general: 5
+• illuminate: 224
+• mission: 1
+• offensive: 49
+• primary: 558
+• secondary: 234
+• support: 398
+• terminids: 576
+• throwables: 4
+• vehicles: 129
+
+INVENTORY.tsv lists every contributed row.

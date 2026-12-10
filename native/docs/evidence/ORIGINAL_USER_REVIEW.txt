@@ -1,0 +1,1678 @@
+HISTORICAL OWNER DEVELOPMENT REQUIREMENTS — dated evidence, not current instructions. Review against current AGENTS.md, current source and validation status before implementation.
+
+# HELLFORGE EXPANSION — COMPREHENSIVE DEVELOPMENT REVIEW, BUG REPORT & FEATURE REQUEST
+
+## 1. Current development direction
+
+We have successfully transitioned HellForge Expansion from a standalone application into a native mod installed through the HellForge launcher and its mod loader.
+
+The previous standalone application was a success, both visually and functionally. However, our current development direction is to bring everything we accomplished with that application, alongside considerably more functionality, into the new native HellForge Expansion mod.
+
+The current mod is working, and certain features, including tuning and applying presets, are already functional. However, there are still numerous issues, missing features, organizational problems and areas that require further refinement.
+
+Use our previous successful application versions, previous development conversations, existing source code, research files and development history as references.
+
+Do not abandon functionality that we previously developed simply because we have transitioned to a different implementation method.
+
+This update should focus heavily on:
+
+- Functionality.
+- Reliability.
+- Native HellForge integration.
+- Independence from the base HellForge editor.
+- Compatibility with other mods.
+- Real-time stat application.
+- Organization and navigation.
+- Visual presentation.
+- Comprehensive stat descriptions.
+- Research and feature expansion.
+- Preset management.
+- Performance optimization.
+
+Continue building upon the existing working mod rather than unnecessarily starting over.
+
+All gameplay modifications should remain within the local HellForge environment.
+
+---
+
+# PART I — CRITICAL FUNCTIONALITY AND BUG FIXES
+
+## 2. HellForge Expansion and the base HellForge editor
+
+This is currently one of the most important issues.
+
+It appears that properties previously modified through the base HellForge editor cannot always be successfully modified through Expansion.
+
+For example, I previously changed my Helldiver's health using version 0.8.0 of our standalone Expansion application.
+
+Even though that application has since been uninstalled, the modified health value remains.
+
+When attempting to change the value through the current Expansion mod, the following occurs:
+
+- Changing the health value and clicking Apply causes it to revert to the previously modified value.
+- Resetting the health value to default does not actually restore the original default.
+- Expansion appears unable to override certain values previously modified by another editor.
+
+My suspicion is that there may be a conflict involving the base HellForge editor, saved configurations, previously applied overrides or shared stat definitions.
+
+This is only a possible explanation. Investigate the actual cause rather than assuming it.
+
+### Required behavior
+
+HellForge Expansion must have authority over changes made and applied through its own editor.
+
+If both editors expose the same underlying property:
+
+- Changes made through HellForge Expansion should update the shared property.
+- The base HellForge editor should reflect the newly applied value.
+- Changes made through the base HellForge editor should also be reflected within Expansion.
+- Both editors should remain synchronized.
+- Previously saved values should not continuously overwrite newly applied values.
+- Resetting a property should correctly restore its intended default value.
+
+The two editors should not constantly fight over the same property or maintain contradictory versions of the same stat.
+
+Investigate the existing configuration system, persistence mechanisms, preset handling, runtime behavior and shared data definitions.
+
+Implement a reliable synchronization and conflict-resolution system.
+
+The objective is bidirectional compatibility, not simply allowing one editor to permanently overwrite the other.
+
+## 3. Independence from the base HellForge editor
+
+HellForge Expansion must remain fully functional regardless of whether the base HellForge editor is enabled or disabled in the HellForge mod loader.
+
+The following configurations should all work correctly:
+
+| Base HellForge Editor | HellForge Expansion | Expected behavior |
+|---|---|---|
+| Enabled | Enabled | Both editors work and shared properties synchronize without conflicts. |
+| Disabled | Enabled | Expansion remains fully functional and loses no features. |
+| Enabled | Disabled | The original HellForge editor functions normally. |
+| Disabled | Disabled | Neither editor applies its own modifications. |
+
+Expansion must not depend on the base editor being enabled to access its own features.
+
+It may use supported shared data, APIs and infrastructure, but its functionality should remain independently accessible.
+
+Additionally, Expansion-exclusive features should remain inside the Expansion interface.
+
+Do not unnecessarily insert Expansion-exclusive menus, tuners or interface elements into the base HellForge editor.
+
+The base editor should remain untouched except for supported synchronization of shared values and configurations.
+
+## 4. Real-time stat application
+
+This is an extremely important defining feature of HellForge Expansion.
+
+When a user changes a property within Expansion and clicks Apply, the change should take effect immediately wherever technically possible.
+
+Users should not need to:
+
+- Die.
+- Respawn.
+- Restart a mission.
+- Return to the ship.
+- Reopen the editor.
+- Relaunch HellForge.
+- Restart the game.
+- Unequip and reequip equipment unnecessarily.
+
+The goal is for users to edit their gameplay experience while actively playing.
+
+For example, changing the Helldiver's running speed, health, stamina or sliding behavior should immediately affect the currently active Helldiver where supported.
+
+The same principle should apply to weapons, vehicles, enemies, equipment, stratagems and other applicable systems.
+
+### Important distinction between the editors
+
+Real-time application should be a HellForge Expansion feature.
+
+If a user modifies a shared property through the base HellForge editor, it should continue following the base editor's normal application behavior.
+
+If the base editor normally requires a respawn for a particular change, Expansion should not automatically change that behavior merely because both editors are installed.
+
+However, if the same property is changed and applied through Expansion, Expansion should use its own live-application functionality.
+
+Investigate runtime instances, cached values, shared definitions, component refresh mechanisms and existing historical implementations to achieve this.
+
+Do not simply update the displayed value while leaving the actual active gameplay property unchanged.
+
+If a property genuinely cannot be applied live, clearly explain its limitation in the description.
+
+## 5. Reset and tuning reliability
+
+Investigate all existing tuners and reset functionality.
+
+Several properties currently appear to be impossible to tune, while others revert to previously saved values after clicking Apply.
+
+Ensure that every displayed tuner has a functioning implementation.
+
+Default/reset controls must restore the appropriate underlying value rather than reapply an existing override.
+
+Distinguish between:
+
+- The original vanilla default.
+- The default supplied by an active content mod.
+- The currently applied value.
+- An unapplied pending value.
+- A saved preset value.
+
+Do not allow stale configurations to repeatedly overwrite newly applied changes.
+
+Test resetting individual properties, applying new values, changing presets and synchronizing shared values between the editors.
+
+---
+
+# PART II — INTERFACE, ORGANIZATION AND VISUAL IMPROVEMENTS
+
+## 6. Main navigation and category organization
+
+The current far-left category menu is considerably too cluttered.
+
+Features appear sprawled across numerous categories, including duplicate categories and separate sections containing functionality imported from the base HellForge editor.
+
+Instead of placing native HellForge properties and Expansion properties into separate competing sections, properly integrate them into their respective categories within Expansion.
+
+For example:
+
+- All primary weapon properties should appear under Primary Weapons.
+- All support weapon properties should appear under Support Weapons.
+- All Helldiver properties should appear under Helldiver.
+- All vehicle properties should appear under Vehicles.
+- All sentry properties should appear under Sentries.
+- All orbital properties should appear under Orbitals.
+- All Eagle-related properties should appear under Eagles.
+- All grenade properties should appear under Grenades.
+- All armor properties should appear under Armor.
+- All booster properties should appear under Boosters.
+- All difficulty-related properties should appear under one appropriate difficulty section.
+
+Do not create duplicate categories simply because properties originated from different research sources.
+
+The current interface contains two difficulty sections, which is one example of this problem.
+
+Review the entire navigation structure and consolidate overlapping categories.
+
+Expansion should feel like one complete, professionally organized editor rather than several editors combined without proper integration.
+
+## 7. Headers, subheaders, dividers and sections
+
+Add proper visual organization throughout the entire interface.
+
+Use the organizational approaches seen in SHODAN and the original HellForge editor as references, without displaying unnecessary SHODAN branding.
+
+Add clear headers and subheaders that divide related functionality.
+
+For example, a weapon's editor could contain sections such as:
+
+### General
+
+- Weapon information.
+- Basic properties.
+- Weapon functionality.
+
+### Damage
+
+- Standard damage.
+- Durable damage.
+- Armor penetration.
+- Damage types.
+- Stagger.
+- Push force.
+
+### Handling
+
+- Recoil.
+- Spread.
+- Accuracy.
+- Ergonomics.
+- Weapon sway.
+
+### Ammunition
+
+- Magazine capacity.
+- Reserve ammunition.
+- Base ammunition.
+- Selectable ammunition.
+- Projectile definitions.
+
+### Reloading
+
+- Reload duration.
+- Tactical reload behavior.
+- Reload speed.
+- Automatic reload settings.
+
+### Special mechanics
+
+- Heat.
+- Charge time.
+- Spin-up time.
+- Weapon-specific functionality.
+
+Apply the same organizational philosophy to every applicable category.
+
+Vehicles could have movement, handling, durability and weapon sections.
+
+Stratagems could have cooldown, deployment, charges, targeting, damage and projectile sections.
+
+Helldiver could have movement, stamina, sliding, health, physics, resistance and interaction sections.
+
+These are examples, not a restriction on how many sections can be created.
+
+Use dividers and appropriate spacing so that related properties are easy to identify without overwhelming the user.
+
+## 8. Icons and logos
+
+The current implementation appears to include icons for properties and categories originating from the base HellForge editor, but many Expansion-specific additions lack equivalent icons.
+
+Improve visual consistency throughout the entire editor.
+
+Add appropriate icons to:
+
+- Main navigation categories.
+- Subcategories.
+- Expansion-specific categories.
+- Equipment entries.
+- Appropriate tuners and property groups.
+- Enemies.
+- Vehicles.
+- Stratagems.
+- Mission-related categories.
+- Other applicable interface elements.
+
+Use existing in-game icons wherever appropriate and available.
+
+Where a suitable icon does not exist, create a consistent original icon that matches HellForge's existing visual language.
+
+Do not leave Expansion-specific features visually unfinished compared to native features.
+
+## 9. Replace text-based checkboxes with proper switches
+
+The current checkbox implementation looks unfinished.
+
+At present, some options appear as simple text indicators:
+
+[X]
+
+[ ]
+
+Replace these with proper visually designed toggle switches.
+
+The desired style should be closer to:
+
+[ ON ] / [ OFF ]
+
+Use a clean, compact HellForge-inspired switch design.
+
+Enabled and disabled states should be immediately distinguishable.
+
+Ensure that switches:
+
+- Have appropriate visual feedback.
+- Clearly show their current state.
+- Match Expansion's existing interface.
+- Respond correctly to clicks.
+- Have appropriate hover behavior.
+- Correctly reflect applied and pending values.
+- Do not visually resemble unfinished text placeholders.
+
+Use the crimson-and-black HellForge aesthetic where appropriate.
+
+## 10. Proper dropdown menus
+
+Currently, selecting certain dropdown controls changes the entire page.
+
+This makes navigation unnecessarily cumbersome because the user must press a Back button to return to the previous screen.
+
+Replace this behavior with actual dropdown menus.
+
+A dropdown should:
+
+- Open directly beside or beneath its associated control.
+- Display available options without leaving the current page.
+- Allow users to select an option immediately.
+- Close after a selection is made.
+- Close when the user clicks outside the dropdown.
+- Close when Escape is pressed.
+- Remain within the visible screen area.
+- Support scrolling for larger option lists.
+- Support searching when the list contains many options.
+
+Avoid forcing users to navigate to another page merely to select ammunition, a projectile, a status effect or another property value.
+
+## 11. Improve numeric tuner controls
+
+Currently, some increase, decrease and default/reset controls are located at the bottom of the menu rather than beside their respective tuners.
+
+Move these controls directly beside each applicable numeric property.
+
+A typical numeric tuner should resemble:
+
+Damage    [ − ] [ 150 ] [ + ] [ Default ]
+
+Each tuner should have its own appropriate controls.
+
+Also fix the current issue where clicking a numeric input causes its displayed value to disappear until the user clicks outside of the input.
+
+The existing value should remain visible while editing.
+
+Users should be able to:
+
+- Click and directly type a value.
+- Select existing text.
+- Increase the value.
+- Decrease the value.
+- Restore the default value.
+- Use keyboard controls where appropriate.
+- Clearly see the value while editing.
+
+Apply consistent behavior across the entire editor.
+
+## 12. Applied, pending and unchanged value indicators
+
+Change the text color of properties that have already been modified so users can immediately distinguish them from untouched properties.
+
+Use a consistent visual system.
+
+Suggested states:
+
+- Normal white or gray: Unchanged/default value.
+- Crimson or another distinct accent: Applied modified value.
+- Yellow: Pending modification that has not yet been applied.
+- Muted or disabled appearance: Property currently unavailable.
+
+The specific colors may be refined to match the interface and existing themes.
+
+The important requirement is that modified, pending and unchanged values are easily distinguishable.
+
+Do not rely exclusively on users remembering which properties they changed.
+
+## 13. Dedicated modified properties section
+
+Add a dedicated Modified Properties or Changed Stats tab, similar to the functionality available in the base HellForge editor.
+
+This section should display every relevant property that differs from its appropriate default.
+
+Include:
+
+- Item or equipment name.
+- Property name.
+- Original value.
+- Currently applied value.
+- Pending value, where applicable.
+- Associated category.
+- Appropriate reset controls.
+
+Allow users to edit and reset properties directly from this section.
+
+They should not need to navigate through numerous categories to find a property they previously modified.
+
+Include searching, filtering and logical grouping.
+
+Provide a clear indication of whether a property was modified through Expansion, synchronized from another editor or supplied by an active content mod where that distinction is relevant.
+
+## 14. Search functionality
+
+Add comprehensive search functionality throughout Expansion.
+
+### Master search
+
+Create a global search bar that searches the entire Expansion editor.
+
+It should search across:
+
+- Categories.
+- Subcategories.
+- Equipment names.
+- Weapon names.
+- Stat names.
+- Descriptions.
+- Projectiles.
+- Ammunition.
+- Status effects.
+- Enemies.
+- Vehicles.
+- Stratagems.
+- Internal IDs.
+- Mod-added content.
+- Other relevant definitions.
+
+Search results should allow users to directly navigate to the relevant item or property.
+
+### Category search
+
+Add individual search bars to major categories.
+
+For example, the Weapons category should have its own search functionality.
+
+### Subcategory search
+
+Where appropriate, provide search functionality within individual subcategories and large property lists.
+
+Users should be able to quickly locate a specific property without manually scrolling through hundreds of entries.
+
+## 15. Scrollbars
+
+Add proper visible and draggable scrollbars to applicable menus.
+
+Currently, navigation relies too heavily on scrolling with the mouse wheel.
+
+Users should be able to:
+
+- Scroll using the mouse wheel.
+- Click and drag the scrollbar.
+- Click the scrollbar track.
+- Quickly move through large lists.
+
+Preserve mouse wheel functionality.
+
+Ensure that scrollbar appearance matches the overall interface.
+
+For very large categories, optimize list rendering where practical to prevent performance issues.
+
+---
+
+# PART III — PRESET SYSTEM
+
+## 16. Rework preset management
+
+The current preset system needs substantial improvement.
+
+There are currently five predefined presets displayed in the interface.
+
+These are not new presets I created, and I do not want Expansion to artificially populate five preset slots.
+
+Some of their names appear strange, and only the currently highlighted preset displays a Changed indicator.
+
+There is also no proper way to create, rename or delete presets.
+
+Applying existing presets appears to work, which is good. Preserve that functionality while improving the entire management system.
+
+### Initial preset behavior
+
+Expansion should start with:
+
+- No presets, if none exist.
+- Existing compatible HellForge presets, if they are available.
+- Existing Expansion presets from previous versions, where compatible.
+
+Do not artificially create five predefined preset slots.
+
+### Dynamic preset creation
+
+Add a New Preset or Save New Preset button.
+
+Every time the user creates a new preset, add another preset dynamically.
+
+Do not limit the system to five presets.
+
+The user should be able to create as many presets as the storage system reasonably supports.
+
+If the user does not provide a name, automatically use sensible numerical naming:
+
+- Preset 1
+- Preset 2
+- Preset 3
+- Preset 4
+
+Continue this pattern as additional presets are created.
+
+Do not create duplicate default names.
+
+### Preset management controls
+
+Add the following functionality:
+
+- Create new preset.
+- Save current configuration as a preset.
+- Load preset.
+- Apply preset.
+- Rename preset.
+- Duplicate preset.
+- Delete preset.
+- Import preset.
+- Export preset.
+- Share preset.
+- Update an existing preset.
+- View preset information.
+
+Allow users to create new presets based on existing presets without overwriting the original.
+
+### Preset naming
+
+Do not display the .json filename extension in the interface.
+
+Display understandable user-facing preset names.
+
+For example:
+
+Heavy Weapons Build
+
+Not:
+
+heavy_weapons_build.json
+
+Preserve the actual file format internally.
+
+### Active preset indicator
+
+Clearly display which preset is currently active.
+
+The active preset should remain identifiable even when the user is browsing another category.
+
+If the user modifies properties after loading a preset, clearly indicate that the current configuration differs from the saved preset.
+
+For example:
+
+Active Preset: Heavy Weapons Build
+
+Status: Modified
+
+Distinguish between:
+
+- Selected preset.
+- Active preset.
+- Unsaved changes to the active preset.
+- Pending gameplay modifications.
+- Saved preset configuration.
+
+### Apply and Discard behavior
+
+Apply and Discard should primarily be used for changes that require committing gameplay tuners.
+
+Do not unnecessarily require Apply or Discard for ordinary interface actions such as:
+
+- Renaming a preset.
+- Creating a preset.
+- Deleting a preset.
+- Changing interface preferences.
+- Navigating menus.
+
+Loading a gameplay preset must apply its contained gameplay changes reliably.
+
+Saving a preset and applying gameplay modifications should have clearly distinguishable behavior.
+
+Ensure that the preset page contains the necessary dedicated controls rather than depending on unrelated global buttons.
+
+### Preset compatibility
+
+Investigate how the original HellForge editor stores and loads presets.
+
+Where technically supported, allow Expansion and the original editor to share compatible preset information without losing Expansion-exclusive properties.
+
+Do not silently discard unsupported properties.
+
+Preserve existing user presets when updating Expansion.
+
+---
+
+# PART IV — SETTINGS AND SOUND DESIGN
+
+## 17. Reorganize the settings interface
+
+The current settings layout requires too much unnecessary navigation.
+
+Clicking sections such as History, Updates or Credits takes the user to an entirely different page, requiring the Back button to return.
+
+Instead, redesign Settings using a persistent navigation structure.
+
+The primary Settings interface should prominently display commonly used settings such as:
+
+- Keybinds.
+- Sound settings.
+- General interface preferences.
+
+Provide a settings navigation menu on the left.
+
+Selecting a settings subsection should open its content in the panel to the right of that navigation menu.
+
+For example:
+
+SETTINGS
+
+- General
+- Keybinds
+- Sounds
+- Appearance
+- Dependencies
+- Research
+- Compatibility
+- Diagnostics
+- Update History
+- Updates
+- Credits
+- About
+
+The navigation should remain visible while moving between sections.
+
+Do not force users to repeatedly press Back.
+
+## 18. Sound effects
+
+Currently, there is no sound at all.
+
+Our previous application versions had sound effects, and I want the native Expansion mod to have a polished sound design as well.
+
+Use Helldivers 2's existing terminal and interface sound design as the primary reference.
+
+### Opening the editor
+
+When opening the Expansion editor, play a sound resembling the sound heard when interacting with a terminal in Helldivers 2.
+
+### Hovering
+
+When the cursor enters an applicable tab or interactive button, play a subtle, short hover sound.
+
+This should be considerably quieter and less pronounced than the actual click sound.
+
+Do not repeatedly play the sound every frame while the cursor remains over the same button.
+
+### Clicking
+
+When a user actually selects a button, tab or control, play a slightly different confirmation click.
+
+The hover and click sounds must be distinct.
+
+Do not accidentally play both sounds simultaneously whenever the user simply hovers over something.
+
+### Apply and Discard
+
+Applying gameplay modifications should have its own satisfying confirmation sound.
+
+Discarding pending modifications should have a separate, appropriately distinguishable sound.
+
+### Additional sounds
+
+Consider appropriate sound feedback for:
+
+- Opening the editor.
+- Closing the editor.
+- Hovering.
+- Clicking.
+- Enabling a switch.
+- Disabling a switch.
+- Applying changes.
+- Discarding changes.
+- Resetting a property.
+- Saving a preset.
+- Loading a preset.
+- Successful operations.
+- Failed operations.
+
+Use existing local game audio resources through supported methods where permitted, or create appropriately styled original alternatives.
+
+Do not unnecessarily bundle copyrighted audio assets.
+
+### Sound settings
+
+Provide settings for:
+
+- Master interface sound volume.
+- Hover sound volume.
+- Click sound volume.
+- Notification sound volume.
+- Opening and closing sounds.
+- Apply and Discard sounds.
+- Enable or disable individual sound categories.
+- Disable all interface sounds.
+
+Keep sounds tasteful and subtle.
+
+The objective is a responsive interface that feels native to Helldivers 2, not an excessively loud collection of sound effects.
+
+## 19. Update history and credits
+
+I really like the little individual titles currently assigned to updates in the Updates and History sections.
+
+Please preserve this feature.
+
+Continue giving major updates their own descriptive titles alongside their version numbers.
+
+Improve the organization of both sections without removing that personality.
+
+The Credits section currently contains numerous duplicate entries.
+
+Clean up and reorganize it.
+
+Separate relevant categories such as:
+
+- Expansion development.
+- Supporting frameworks.
+- Technical research.
+- Community contributions.
+- Source-code acknowledgments.
+- Required licenses.
+- Special thanks.
+
+Remove unnecessary duplicated credit entries.
+
+Additionally, remove the repetitive Source: HellForge Editor text currently displayed beneath numerous properties.
+
+Many of these underlying game properties and discoveries exist independently of the HellForge editor, and displaying that label everywhere creates unnecessary visual clutter.
+
+Retain all legally required attribution, license notices and appropriate acknowledgments in the dedicated Credits or documentation sections.
+
+There is no need to repeatedly display unnecessary source labels beneath every shared property.
+
+---
+
+# PART V — DEPENDENCIES AND MOD COMPATIBILITY
+
+## 20. Bingus Shared Loader integration
+
+Clarify how Expansion currently handles Bingus Shared Loader (BSL).
+
+I am uncertain whether:
+
+- Expansion already includes the necessary BSL functionality.
+- Users must install BSL separately.
+- Expansion automatically detects an existing BSL installation.
+- Expansion currently integrates with BSL's settings interface.
+
+I already have the HellForge-compatible version of BSL installed.
+
+However, HellForge Expansion does not currently appear within the Bingus settings.
+
+Investigate why.
+
+### Required dependency behavior
+
+Where BSL is necessary:
+
+- Automatically detect whether it is installed.
+- Detect its version.
+- Confirm that it is the HellForge-compatible release.
+- Confirm compatibility with Expansion.
+- Avoid installing duplicate copies.
+- Avoid overwriting newer compatible versions.
+- Avoid installing the normal live Helldivers 2 version by mistake.
+
+If the correct dependency is missing, provide an appropriate installation option using supported HellForge dependency management.
+
+With the user's permission, install or guide them through installing the correct supported dependency.
+
+Do not silently download and execute unverified files.
+
+### BSL registration
+
+Investigate the proper way to register Expansion with BSL.
+
+Where supported, Expansion should appear in relevant BSL interfaces, including applicable:
+
+- Mod settings.
+- Configuration options.
+- Keybind management.
+- Mod identification.
+- Compatibility information.
+
+Do not merely include BSL without actually integrating its useful functionality.
+
+Use the HellForge-specific version and supported integration mechanisms.
+
+## 21. Automatic discovery of other mods
+
+Expansion should automatically discover compatible additional game content supplied by other active HellForge mods.
+
+This includes, but is not limited to:
+
+- Custom primary weapons.
+- Custom secondary weapons.
+- Custom support weapons.
+- Custom melee weapons.
+- Custom stratagems.
+- Custom grenades.
+- Custom ammunition.
+- Custom projectiles.
+- Custom armor.
+- Custom armor passives.
+- Custom backpacks.
+- Custom vehicles.
+- Custom exosuits.
+- Custom sentries.
+- Custom enemies.
+- Custom status effects.
+- Backported warbond content.
+- Other newly registered equipment and gameplay definitions.
+
+Automatically organize discovered content into the appropriate existing Expansion categories.
+
+Do not place all mod-added equipment into one miscellaneous section.
+
+For example, a custom support weapon should appear alongside existing support weapons.
+
+A custom vehicle should appear within Vehicles.
+
+A custom armor set should appear within Armor.
+
+Where practical, dynamically expose all compatible tuners for discovered equipment.
+
+Avoid requiring a new Expansion update every time another mod adds a new compatible item.
+
+## 22. Mod identification and compatibility indicators
+
+Provide a small visual identifier for equipment originating from another active mod.
+
+For example:
+
+AR-23 Liberator — Vanilla
+
+Custom Heavy Rifle — [Mod Name]
+
+Backported Weapon — [Warbond Name]
+
+The identifier should help users understand where the equipment originated without cluttering the interface.
+
+Consider appropriate icons, labels or subtle badges.
+
+Provide additional mod information through a hover description or details panel where useful.
+
+Investigate how BSL and HellForge's supported mod registration infrastructure can assist with identifying and organizing mod-added content.
+
+Ensure Expansion remains compatible with other mods that modify or add gameplay content.
+
+Avoid duplicate equipment entries and unnecessary conflicts.
+
+When a user disables another content mod, gracefully handle its missing equipment definitions without corrupting existing presets or configurations.
+
+---
+
+# PART VI — GAMEPLAY FEATURE EXPANSION
+
+## 23. Restore and expand the dedicated HellForge Expansion category
+
+In previous versions, we had a dedicated HellForge Expansion category containing general functionality that did not naturally belong to specific equipment categories.
+
+Restore this category and expand it appropriately.
+
+Examples include:
+
+- General stratagem landing behavior.
+- Sticky stratagem ball controls.
+- First-person gameplay.
+- General camera behavior.
+- Optional local content availability.
+- General gameplay modifications.
+- One-person bunker functionality.
+- Accessibility features.
+- Automatic driving assistance.
+- Following behavior.
+- General interaction modifications.
+- Mission timer controls.
+- Other general gameplay systems.
+
+Do not scatter these features randomly throughout unrelated categories.
+
+Features that belong to a particular weapon, vehicle, stratagem or equipment item should remain within that item's respective category.
+
+For example, Thermite's sticky attachment settings should appear within Thermite's own editor, while general sticky stratagem ball behavior belongs within the general Expansion section.
+
+Use all of our previous development conversations and application versions to recover any missing general gameplay features.
+
+## 24. Expand selectable ammunition
+
+Improve our existing selectable ammunition system.
+
+The weapon's base ammunition should remain independently editable.
+
+Additionally, provide a setting that determines how many selectable ammunition modes the weapon should have.
+
+For example:
+
+Base Ammunition: Standard Projectile
+
+Selectable Ammunition Modes: 3
+
+Selecting three additional ammunition modes should dynamically expand the submenu to provide three independent configuration sections.
+
+### Example structure
+
+BASE AMMUNITION
+
+- Ammunition selection.
+- Applicable ammunition properties.
+
+SELECTABLE AMMUNITION
+
+Number of additional modes: 3
+
+AMMUNITION MODE 1
+
+- Ammunition type.
+- Display name.
+- Assigned weapon function.
+
+AMMUNITION MODE 2
+
+- Ammunition type.
+- Display name.
+- Assigned weapon function.
+
+AMMUNITION MODE 3
+
+- Ammunition type.
+- Display name.
+- Assigned weapon function.
+
+### Weapon function assignments
+
+Allow the user to determine which available weapon function controls each selectable ammunition mode.
+
+Where technically supported, allow multiple ammunition modes to be assigned to the same weapon function.
+
+If several ammunition modes are assigned to one function, using that function in-game should cycle through the configured ammunition types.
+
+For example:
+
+Standard Ammunition → Incendiary Ammunition → Explosive Ammunition → Armor-Piercing Ammunition → Standard Ammunition
+
+Preserve or improve the ammunition mode identification system we previously developed.
+
+The player should be able to clearly see which ammunition mode is currently selected through the in-game weapon function interface or an appropriate supported indicator.
+
+### Additional requirements
+
+- Allow the base ammunition to be changed independently.
+- Allow zero additional ammunition modes.
+- Allow additional modes to be added or removed dynamically.
+- Do not arbitrarily restrict users to a small fixed number of slots if the game supports more.
+- Preserve existing native weapon functions unless the user explicitly replaces or reassigns them.
+- Restore original ammunition and weapon functions when reset.
+- Avoid unintended changes to unrelated weapons sharing the same ammunition definition.
+- Support compatible mod-added and backported weapons.
+- Ensure ammunition changes apply live where technically possible.
+- Validate supported mode counts and document genuine engine limitations.
+
+## 25. Damage types, projectiles and status effect identification
+
+Damage types are currently no longer properly named.
+
+This is a regression compared to our previous development work.
+
+Restore their understandable names.
+
+Continue expanding the identification of:
+
+- Damage types.
+- Projectiles.
+- Ammunition definitions.
+- Status effects.
+- Explosion definitions.
+- Armor effects.
+- Enemy attacks.
+- Special equipment effects.
+- Other numbered or unidentified definitions.
+
+Do not display only raw numbers when a meaningful verified name is available.
+
+Where possible, display the name, internal identifier and associated equipment.
+
+For example:
+
+Projectile 0187 — Verified Projectile Name
+
+Used by:
+
+- Weapon A
+- Weapon B
+- Compatible Sentry C
+
+Description:
+
+Explanation of the projectile's verified behavior.
+
+Build comprehensive reverse-reference mappings so users can identify which equipment uses a particular definition.
+
+Preserve internal IDs for technical research and searching.
+
+If a definition remains unidentified, display it as unidentified rather than inventing a misleading name.
+
+## 26. Stat descriptions
+
+Descriptions still require considerable work.
+
+Review every existing property and improve its description wherever necessary.
+
+Include:
+
+- What the property actually controls.
+- How it affects gameplay.
+- Its default value.
+- Its units, where known.
+- Whether increasing the value strengthens or weakens the effect.
+- What setting it to zero does.
+- Whether it affects shared definitions.
+- Which equipment uses it.
+- Whether it applies immediately.
+- Whether it requires a refresh or respawn.
+- Potential conflicts.
+- Important limitations.
+
+Expand descriptions for both existing shared properties and Expansion-exclusive properties.
+
+Avoid vague placeholder descriptions.
+
+Use research and testing to verify their actual behavior.
+
+The objective is for users to understand the editor without requiring extensive knowledge of Helldivers 2's internal data structures.
+
+Preserve useful hover descriptions and information panels from our previous versions.
+
+## 27. Difficulty editor
+
+The current Difficulty Editor only supports difficulties up to 9.
+
+Difficulty 10 and HellForge's additional Difficulty 11 are missing.
+
+Investigate the complete difficulty system.
+
+Support all applicable difficulties, including:
+
+- Difficulty 1 through 9.
+- Difficulty 10.
+- HellForge Difficulty 11.
+- Additional compatible difficulty definitions registered by mods, where available.
+
+Do not hardcode the editor to an outdated difficulty list.
+
+There are also currently two difficulty categories.
+
+Consolidate them into one properly organized difficulty editor.
+
+## 28. Mission modifier tuners
+
+Restore and expand mission modifier editing.
+
+Research all available mission modifiers and expose their configurable properties.
+
+Examples include:
+
+- Stratagem call-in delays.
+- Stratagem cooldown modifiers.
+- Visibility modifiers.
+- Atmospheric effects.
+- Spore-related modifiers.
+- Environmental interference.
+- Enemy-related mission modifiers.
+- Equipment restrictions.
+- Other existing mission conditions.
+
+Allow supported modifiers to be enabled, disabled and independently tuned.
+
+Where possible, display clear descriptions identifying what each modifier does.
+
+Do not limit the editor to the few modifiers currently implemented.
+
+Research all available definitions and compatible mod-added modifiers.
+
+## 29. Weather and environmental modifiers
+
+Add and expand weather and environmental tuning.
+
+Investigate:
+
+- Fog.
+- Smoke.
+- Rain.
+- Snow.
+- Atmospheric visibility.
+- Sandstorms.
+- Environmental hazards.
+- Lighting.
+- Day and night conditions.
+- Weather intensity.
+- Weather duration.
+- Environmental visibility.
+- Additional discovered biome-specific effects.
+
+Provide individual controls wherever technically supported.
+
+Users should be able to adjust specific environmental properties rather than being limited to one universal clear-weather toggle.
+
+Preserve any previously developed Clear Sight, Clear Visibility and related functionality.
+
+## 30. Mission timer controls
+
+Add optional mission timer controls.
+
+These should be accessible through an appropriate mission section or the dedicated HellForge Expansion category.
+
+Investigate implementing:
+
+- Enable mission timer.
+- Disable mission timer.
+- Pause mission timer.
+- Resume mission timer.
+- Reset mission timer.
+- Modify remaining mission time.
+- Modify total mission duration.
+
+The user should be able to enable or disable applicable mission timer functionality while aboard the ship or during an active local mission.
+
+Where supported, toggling the feature during a mission should immediately affect the active mission timer.
+
+Define clear behavior when re-enabling a paused or disabled timer.
+
+For example, distinguish between resuming the remaining time and resetting to the original mission duration.
+
+Do not require restarting a mission merely to change a supported timer property.
+
+Investigate potential interactions with extraction, mission completion and other timer-dependent systems.
+
+## 31. Restore previous gameplay features
+
+Review all previously successful application versions and earlier Expansion releases.
+
+Recover, preserve and improve every compatible feature we previously developed.
+
+This includes, but is not limited to:
+
+- Complete SHODAN Offline stat editing.
+- Independent Helldiver movement controls.
+- Sliding controls.
+- Independent ragdoll controls.
+- Independent stagger resistance.
+- Independent pushback resistance.
+- Armor passive stacking.
+- Individual armor passive effects.
+- First-person mode.
+- Optional local content availability.
+- Selectable ammunition.
+- Projectile editing.
+- Shared projectile controls.
+- Weapon function editing.
+- Sticky grenades.
+- Thermite attachment behavior.
+- Urchin attachment behavior.
+- Sticky stratagem balls.
+- Vehicle editing.
+- Sentry editing.
+- Orbital editing.
+- Eagle editing.
+- Backpack editing.
+- Enemy editing.
+- Enemy faction controls.
+- Booster editing.
+- Mission modifier editing.
+- Planet editing.
+- Weather editing.
+- Visibility controls.
+- Automatic driving.
+- Vehicle following.
+- One-person bunker interaction.
+- Accessibility functionality.
+- Backported warbond compatibility.
+- Other previously discovered and implemented functionality.
+
+Do not consider this an exhaustive feature list.
+
+Review the entire development history and recover functionality that may have been lost during the transition from the standalone application to the native mod.
+
+---
+
+# PART VII — PLANET EDITOR IMPROVEMENTS
+
+## 32. Planet menu organization
+
+The current Planet menu is confusing.
+
+The previous All Planets tab appears to be missing.
+
+There is currently an All Fields option, but it is unclear what this does or how it differs from All Planets.
+
+Investigate and clarify the existing implementation.
+
+Restore an appropriate All Planets category.
+
+The Planet editor should contain:
+
+- All Planets.
+- Individual planets.
+- Appropriate faction filters.
+- Appropriate biome filters.
+- Global planet properties.
+- Individual planet properties.
+- Mission modifiers.
+- Weather and environmental properties.
+- Other applicable planet definitions.
+
+Clearly distinguish editing every planet from displaying every available property.
+
+If All Fields is useful, retain it under a more understandable name with an appropriate description.
+
+## 33. Dynamic planet icon color coding
+
+I really like the circular planet logos currently implemented.
+
+I think they could be improved further by dynamically color-coding them according to their current faction or occupation status.
+
+Use the Galactic War table as the visual and data reference where supported.
+
+Suggested colors:
+
+- Automatons: Red.
+- Terminids: Yellow.
+- Illuminate: Purple.
+- Unoccupied, uncontested or otherwise neutral planets: Blue.
+
+Investigate the actual planet ownership and occupation data available within HellForge.
+
+The displayed planet icon colors should automatically reflect changes in the local War Table data.
+
+If a planet changes faction ownership, its icon should update accordingly rather than remaining permanently assigned to its original faction.
+
+Consider additional states where appropriate, including contested planets and unknown occupation data.
+
+Include an understandable color legend or faction indicator.
+
+Do not rely entirely on color; retain textual faction identification for accessibility.
+
+Use supported local HellForge data rather than requiring unauthorized access to official online game services.
+
+---
+
+# PART VIII — RESEARCH, DIAGNOSTICS AND CONTINUED DEVELOPMENT
+
+## 34. Comprehensive continued research
+
+Continue researching every GitHub repository, mod, technical document and community research source we have previously collected.
+
+Use the complete existing research library, previous conversations, local research files and additional sources discovered during development.
+
+This includes, but is not limited to:
+
+- HellForge.
+- SHODAN Offline.
+- Historical SHODAN runtime editors.
+- HD2Runtime.
+- Bingus Shared Loader.
+- Other scripting frameworks.
+- Helldivers 2 game-data research.
+- Stingray engine research.
+- Gameplay Reforged.
+- BYOG.
+- Helldivers Ammunition Reworked.
+- HELLSLIDERS.
+- Super Earth Armory Forge.
+- Armor Workbench.
+- Modular Armor Passives.
+- Moddiver Laboratory.
+- Little Enemy Kontrol.
+- Enemy Spawn Multiplier.
+- Pick Your Bots, Bugs, Squids.
+- Hell Driver OS.
+- Expendable Carry.
+- Personal Ship Support.
+- Solo Buddy Bunkers.
+- Booster Buster.
+- SHODAN First Person.
+- Clear Sight.
+- Clear Visibility.
+- Faster Ragdoll Recovery.
+- Codester's Anti Ragdoll.
+- Primed Sure Footed.
+- Auto Reload.
+- Auto Tactical Reload.
+- Full Auto Assist.
+- NoMoFoMo.
+- Cut Content Mod Unlocker.
+- Historical and discontinued gameplay mods.
+- Every other source in our existing research library.
+
+Do not stop at the features explicitly requested in this report.
+
+The research library exists so that we can discover additional functionality, properties, bug fixes and implementation techniques that I may not even know exist.
+
+Investigate additional repositories, forks, historical releases, dependencies and technical discussions.
+
+Research the actual files and implementations where accessible and permitted.
+
+Respect applicable licenses and redistribution restrictions.
+
+Only integrate implementations compatible with the supported local HellForge environment.
+
+## 35. Advanced research mode
+
+Expand our existing research functionality.
+
+Add a dedicated Research section within Settings.
+
+Provide an optional Advanced Research Mode that can collect useful technical information from the local HellForge environment.
+
+The objective is to help us discover additional editable properties, identify missing mappings, improve compatibility and investigate bugs through user-submitted research reports.
+
+Where supported, investigate collecting:
+
+- Available game definitions.
+- Registered equipment.
+- Compatible custom content.
+- Previously unidentified properties.
+- Property names and IDs.
+- Projectile mappings.
+- Ammunition mappings.
+- Status effect mappings.
+- Damage type mappings.
+- Equipment references.
+- Shared definitions.
+- Missing descriptions.
+- Unsupported or unidentified properties.
+- Relevant runtime application errors.
+- Compatible mod registrations.
+- Dependency versions.
+- HellForge version and build information.
+- Expansion initialization results.
+- Conflicting configurations.
+- Failed tuner operations.
+- Preset synchronization errors.
+
+Keep this functionality optional.
+
+Provide clear controls for:
+
+- Enable research mode.
+- Disable research mode.
+- Run a supported discovery scan.
+- View research results.
+- Export research results.
+- Clear collected research data.
+
+Research mode should not unnecessarily reduce gameplay performance.
+
+Prefer supported APIs and controlled, read-only discovery mechanisms.
+
+Do not continuously collect unnecessary information or include unrelated personal data.
+
+This feature should help us continue mapping the game and expanding the editor in future updates.
+
+## 36. Logs and diagnostics
+
+Ensure that all Expansion logs are saved to an easily accessible location.
+
+Users should not need to search through obscure folders to find information required for bug reporting.
+
+Provide a dedicated Diagnostics section.
+
+Include options such as:
+
+- Open Logs Folder.
+- Export Logs.
+- Export Research Report.
+- View Recent Errors.
+- View Dependency Information.
+- View Compatibility Information.
+- Clear Logs, with confirmation.
+
+Where practical, organize diagnostic information into separate categories:
+
+- General logs.
+- Initialization logs.
+- Runtime errors.
+- Dependency logs.
+- Compatibility logs.
+- Preset logs.
+- Stat application logs.
+- Research logs.
+
+Provide an easy-to-export diagnostic package that users can send to us when reporting bugs.
+
+Include relevant version and compatibility information.
+
+Avoid including credentials, account information, unrelated personal data or unnecessary files.
+
+Logs should help identify problems such as:
+
+- A stat reverting after being applied.
+- A reset failing.
+- An unsupported property.
+- A dependency failing to load.
+- BSL registration failing.
+- Presets not synchronizing.
+- Duplicate categories.
+- Missing mod-added equipment.
+- Live application failing.
+- Configuration conflicts.
+
+The objective is to make future development and troubleshooting considerably easier.
+
+---
+
+# PART IX — QUALITY, PERFORMANCE AND TESTING
+
+## 37. Remove duplicate features and categories
+
+Perform a complete audit of the current editor.
+
+There appear to be numerous duplicate categories, tuners and overlapping implementations.
+
+Identify duplicates by their actual underlying functionality and property definitions, not merely by matching display names.
+
+Consolidate equivalent properties into one appropriate tuner.
+
+Where similarly named properties actually control different mechanics, retain them with clearly distinguishable names and descriptions.
+
+Do not delete legitimate functionality simply because two properties appear similar.
+
+Review:
+
+- Duplicate difficulty categories.
+- Duplicate equipment categories.
+- Duplicate tuners.
+- Duplicate property definitions.
+- Duplicate descriptions.
+- Duplicate credits.
+- Duplicate dependency registrations.
+- Duplicate configuration entries.
+- Duplicate gameplay implementations.
+
+The objective is to improve organization and reliability without reducing genuine feature coverage.
+
+## 38. Optimize the entire mod
+
+Review the current architecture for unnecessary overhead.
+
+Optimize:
+
+- Menu rendering.
+- Large equipment lists.
+- Search functionality.
+- Property lookups.
+- Category navigation.
+- Mod-added content discovery.
+- Runtime stat application.
+- Preset loading.
+- Configuration synchronization.
+- Dependency integration.
+- Research functionality.
+- Logging.
+- Sound playback.
+- Memory usage.
+
+Avoid unnecessarily performing expensive discovery operations every frame.
+
+Use appropriate caching, event-driven updates and supported runtime mechanisms.
+
+Ensure caches are correctly refreshed when equipment, configurations or active mods change.
+
+Expansion should remain responsive even when thousands of additional tuners and definitions are available.
+
+## 39. Comprehensive regression testing
+
+Before delivering the next release, test the existing and newly implemented functionality.
+
+Pay particular attention to the issues reported in this review.
+
+Required tests include:
+
+### Editor functionality
+
+- Applying individual tuners.
+- Resetting individual tuners.
+- Editing previously modified properties.
+- Restoring original values.
+- Real-time stat application.
+- Shared property synchronization.
+- Base editor enabled and disabled.
+- Expansion enabled and disabled.
+- Both editors enabled simultaneously.
+
+### Presets
+
+- Starting without presets.
+- Importing existing presets.
+- Creating new presets.
+- Renaming presets.
+- Deleting presets.
+- Duplicating presets.
+- Loading presets.
+- Saving presets.
+- Identifying the active preset.
+- Creating more than five presets.
+- Preserving existing configurations.
+
+### Interface
+
+- Toggle switches.
+- Dropdown menus.
+- Clicking outside dropdown menus.
+- Numeric input editing.
+- Plus and minus controls.
+- Individual reset controls.
+- Modified property colors.
+- Pending modification colors.
+- Changed Stats section.
+- Category organization.
+- Global search.
+- Category search.
+- Draggable scrollbars.
+- Settings navigation.
+- Icons.
+- Sound effects.
+
+### Gameplay
+
+- Helldiver health.
+- Movement.
+- Sliding.
+- Ragdoll recovery.
+- Armor passives.
+- Selectable ammunition.
+- Weapon functions.
+- Damage types.
+- Projectile selection.
+- Status effects.
+- Mission timer.
+- Mission modifiers.
+- Weather modifiers.
+- Difficulty 10.
+- HellForge Difficulty 11.
+- Planet controls.
+- Dynamic planet faction colors.
+- Previously implemented gameplay features.
+
+### Compatibility
+
+- Correct HellForge BSL installation.
+- Missing BSL dependency.
+- Existing compatible BSL dependency.
+- Incompatible dependency version.
+- Expansion registration with BSL.
+- Mod-added weapons.
+- Mod-added armor.
+- Mod-added vehicles.
+- Mod-added stratagems.
+- Backported warbonds.
+- Presets containing mod-added equipment.
+- Removing an optional content mod.
+
+### Research and diagnostics
+
+- Research mode.
+- Research discovery.
+- Exporting research reports.
+- Exporting logs.
+- Accessing the logs folder.
+- Recording failed stat applications.
+- Recording dependency errors.
+- Recording preset errors.
+
+Do not present an untested feature as confirmed working.
+
+Clearly identify functionality that requires additional in-game testing.
+
+## 40. Installation and distribution
+
+Remember that our current development direction is a native HellForge mod.
+
+The final release should be packaged appropriately for installation through HellForge's existing mod loader.
+
+Do not revert to the standalone application installation workflow.
+
+Ensure that:
+
+- The mod can be installed through HellForge's supported mod-management system.
+- The mod can be enabled and disabled normally.
+- Updates correctly replace or migrate the previous Expansion version.
+- Existing user settings and presets are preserved.
+- Required dependency information is clearly provided.
+- The mod displays its correct version.
+- The mod displays its proper thumbnail and branding.
+- Disabling Expansion does not permanently damage the base editor.
+- Removing Expansion does not delete unrelated files or configurations.
+
+Preserve our existing HellForge Expansion identity, artwork, crimson-and-black styling and update naming conventions.
+
+---
+
+# FINAL DEVELOPMENT DIRECTION
+
+You did very well with the previous standalone application versions.
+
+I want the native HellForge Expansion mod to eventually exceed those versions in every meaningful way.
+
+The current mod is a good foundation, but it still needs considerable work in its functionality, presentation, organization and compatibility.
+
+I want this update to focus on both fixing existing problems and substantially expanding the overall feature set.
+
+Do not simply add more features while leaving the current bugs unresolved.
+
+Do not simply add more categories while making navigation increasingly cluttered.
+
+Do not simply copy properties from the base HellForge editor into separate duplicate menus.
+
+Instead:
+
+- Integrate everything properly.
+- Organize everything logically.
+- Make every supported tuner genuinely functional.
+- Improve real-time application.
+- Restore missing functionality.
+- Preserve all previously successful features.
+- Improve synchronization.
+- Improve mod compatibility.
+- Expand research.
+- Improve descriptions.
+- Improve visual consistency.
+- Improve sound design.
+- Improve preset management.
+- Improve performance.
+- Improve every applicable aspect of the user experience.
+
+Research every previously collected source and continue discovering new ones.
+
+Use our complete development history as a reference, particularly the features we successfully implemented in the standalone application.
+
+Prioritize actual working implementations over placeholder controls and inflated feature counts.
+
+Work methodically through the entire report.
+
+Maintain a clear implementation and testing ledger identifying completed features, remaining issues, research findings and technical limitations.
+
+Do not arbitrarily restrict development to only the examples I mentioned. Independently identify additional improvements wherever appropriate.
+
+The objective is to make HellForge Expansion a comprehensive, independent, polished, feature-packed and reliable gameplay editor that works naturally alongside HellForge and its modding ecosystem.
+
+Make this our biggest and most refined native Expansion update yet.
+
+also. make srolling with the mouse wheel more smooth, right now, when srolling, instead of smoothly going up or down, the menu looks like its skips to a lower or higher section.
+with the export lods, make sure the exported log zip goes into the download folder. make sure the lod export contains both our mod lod alond with that current session lod form hellforge as well into one zip.

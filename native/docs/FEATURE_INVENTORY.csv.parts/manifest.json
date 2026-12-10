@@ -1,0 +1,12 @@
+{
+  "original_path": "native/docs/FEATURE_INVENTORY.csv",
+  "source_git_blob_sha256": "60dceb5bc1a26ec8259520a867e57b3370c36613264b74da7d3be61d5c9cb3c8",
+  "original_bytes": 2283461,
+  "parts": [
+    "part-001.csv",
+    "part-002.csv",
+    "part-003.csv",
+    "part-004.csv"
+  ],
+  "reconstruction": "Concatenate parts byte-for-byte in listed order; only part 001 contains the original header. Do not normalize line endings."
+}

@@ -1,0 +1,29 @@
+0.8.0 validation
+Real stock catalog: 3,525 added rows, 21 new reticle rows and 93 native reticle rows. All 88 ammo sections, 116 armor sets, both reported duplicate pages and 30,438 existing descriptions checked. Automated fixtures cover manager transactions, all-planets rules, profile merge, weather restoration and opt-in research. Gameplay rendering, ADS transitions and offline ownership presentation require a Windows session.
+
+RC4 checks
+Compared the merged stock catalog against RC3 and found all 96,130 unique page/field identities in both. Verified both screenshot items have no repeated row pointers and 88 ammo pages remain. Replayed an official release response and tested rejecting a bad installer checksum before calling setup. Tested profile backend arguments, profile and account-level graphics edits and restoration, and local release checks. Windows installation, sustained Stalwart fire, first-person camera and ADS transitions need a live mission. The reported session had zero camera pose applications and ten active journal refreshes.
+
+RC3 checks
+Four supplied F8 session journals replayed through the shipped C++ reader. All 49 value changes and 31 resets were recovered. The stock catalog browser harness checked all three faction overview pages against the exact native rows, the two new reaction switches, and all 88 programmable ammunition sections. In total it loaded 3,504 additional fields, 116 armor sets and 1,345 shared-field pages. The manager tests covered RC2 upgrade, saved presets, rollback, repeated install and uninstall. Launcher fixtures checked profile and planet command arguments, comment export, graphics restoration and dashboard bindings. The Windows GUI and the running game were unavailable on the build host. A replay proves the reader resolves the journal, not that the player camera moved or a specific enemy attack lost its knockback.
+RC2 checks
+• The production F8 navigation builder and category/part rendering path were compiled against the stock catalog and RC2 overlay. The harness expands every group and verifies the two weapon examples, passive slots, named damage, shared fields and both new navigation entries. It does not draw pixels or launch the game.
+• The armor traversal ran on a two-body synthetic kit with different piece weights. It restored original values on exit, preserved a conflicting edit, and skipped a malformed kit.
+• The RC1 crash export contains no stack or dump capable of identifying the failing code. Native hook stability, first-person pose submission, mesh clipping, ammo firing and armor behavior need in-game verification. Try Camera and visuals separately after checking a known-good mission with the camera off.
+
+Checked on the build host
+• Cross-compiled Windows x64 F8 and gameplay DLLs; compiled the per-user Windows launcher and setup executable.
+• Loaded the stock editor catalog, appended Expansion twice and checked duplicate suppression, preserved native help, launcher control aliases, scoped reload options and hit/movement field presence.
+• Tested upgrading a managed 0.7 fixture, repeating the update, clean uninstall and reinstall, preservation of native edits and mixed presets, management of an existing Expansion ZIP and restoration of original editor files.
+• Injected a mid-install file-write failure and verified full rollback, retry and byte-for-byte restoration. All referenced dashboard controls resolved in the XAML binding check.
+• Tested local metadata, checksum failures, unsafe ZIP paths, wrong build, unchanged payloads after rejection and privacy of diagnostic export. These are filesystem and catalog tests. The fixture does not launch the game.
+
+Focused Windows/game checks before a public release
+1. Install with the supplied setup. Open each shortcut; confirm the dashboard recognizes your HellForge folder, build 25480438 and your existing 0.7 installation. Use Install expansion. Reopen the same preset in F8.
+2. In a solo mission, set primary reload assistance to On empty. Empty a magazine with reserves, then repeat without reserves. Verify secondary stays manual. Switch to 25%, fire to the threshold, disable it, and retest.
+3. Set global beacon placement to allow off-navmesh. Set one support stratagem to Use original landing rule. Compare their throws on the same restricted ledge. Right-click and apply to restore. Repeat in a fresh mission.
+4. Wear ordinary armor and change one flat-slide setting, one uphill setting and one throw power. Confirm the two slides behave differently and a right-click reset followed by F9 restores each. Check pushback separately from stagger.
+5. Open a numbered projectile page and check its reference name and related weapons. For shared definitions, compare both weapon pages. Test expendable cycling with a fresh three-round EAT and check the final discard.
+6. Load a representative backported warbond, faction or vehicle mod. Verify native edits still win and the relevant F8 page still opens. Universal backport coverage is unverified.
+7. Export diagnostics. Uninstall only the add-on, reopen base F8 and load the native portion of your preset. Reinstall and load the same preset again. Separately check Windows Installed apps removes the launcher shortcuts.
+8. Unsupported or delegated systems (grenade attachment, content unlocks and driver automation) have no active Expansion toggle in this build. See research/implementation-status.md.

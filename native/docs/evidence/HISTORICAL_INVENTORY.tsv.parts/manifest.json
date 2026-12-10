@@ -1,0 +1,10 @@
+{
+  "original_path": "native/docs/evidence/HISTORICAL_INVENTORY.tsv",
+  "source_git_blob_sha256": "dd3da369ef96966024e545065a0af580306e24fa185eade891c2e3f07f953e32",
+  "original_bytes": 1365085,
+  "parts": [
+    "part-001.tsv",
+    "part-002.tsv"
+  ],
+  "reconstruction": "Concatenate parts byte-for-byte in listed order; only part 001 contains the original header. Do not normalize line endings."
+}

@@ -1,0 +1,240 @@
+Source line,Archived key,Control,Source key or label matched,Current mapping evidence
+20016,damage,Damage,True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20016,durable,Durable damage,True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20017,ap_direct,Armor pen. (direct),True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20017,ap_slight,Armor pen. (slight angle),True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20018,ap_large,Armor pen. (large angle),True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20018,ap_extreme,Armor pen. (extreme angle),True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20019,demolition,Demolition force,True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20019,stagger,Stagger force,True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20020,push,Push force,True,DamageInfo catalog field and SHODAN damage table agree on byte offset; gameplay timing depends on consumer
+20696,prefix .. 'cone',Cone angle (deg),True,Archived mapping candidate; requires semantic and gameplay review
+20806,pre .. m[2],m[3],True,Archived mapping candidate; requires semantic and gameplay review
+21127,r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+21141,walk,Walk speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21141,jog,Jog speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21142,sprint,Sprint speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21143,sprint_exerted,"Sprint speed, out of stamina (m/s)",True,Archived mapping candidate; requires semantic and gameplay review
+21144,aim,Speed while aiming (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21145,crouch_walk,Crouched walk speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21146,crouch_jog,Crouched jog speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21147,crouch_sprint,Crouched sprint speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21148,crouch_aim,Crouched speed while aiming (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21149,prone,Prone speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21149,swim,Swim speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21150,reversing,Walking backwards (multiplier),True,Archived mapping candidate; requires semantic and gameplay review
+21151,sprint_drain,Sprinting empties it in (s),True,Archived mapping candidate; requires semantic and gameplay review
+21152,jog_drain,Jogging empties it in (s),True,Archived mapping candidate; requires semantic and gameplay review
+21153,recover_stand,Refills standing in (s),True,Archived mapping candidate; requires semantic and gameplay review
+21154,recover_crouch,Refills crouched in (s),True,Archived mapping candidate; requires semantic and gameplay review
+21155,recover_prone,Refills prone in (s),True,Archived mapping candidate; requires semantic and gameplay review
+21156,recover_delay,Refill starts after (s),True,Archived mapping candidate; requires semantic and gameplay review
+21157,cost_jump,Jump cost (share of stamina),True,Archived mapping candidate; requires semantic and gameplay review
+21158,cost_dive,Dive cost (share of stamina),True,Archived mapping candidate; requires semantic and gameplay review
+21160,slide_enter,Slope slide starts at (degrees),True,Archived mapping candidate; requires semantic and gameplay review
+21161,slide_exit,Slope slide ends at (degrees),True,Archived mapping candidate; requires semantic and gameplay review
+21162,climb_height,Highest ledge it climbs (m),True,Archived mapping candidate; requires semantic and gameplay review
+21169,'health',Health,True,Archived mapping candidate; requires semantic and gameplay review
+21171,'health_regen',Regeneration (health/s),True,Archived mapping candidate; requires semantic and gameplay review
+21179,id,label .. ' health',True,Archived mapping candidate; requires semantic and gameplay review
+21183,'zone' .. z .. '_to_body',Head hits: damage to your health (x),True,Archived mapping candidate; requires semantic and gameplay review
+21193,f[2],f[3],True,Archived mapping candidate; requires semantic and gameplay review
+21200,'danger_radius',Enemy shots count within (m),True,Archived mapping candidate; requires semantic and gameplay review
+21202,'danger_max',Most suppression,True,Archived mapping candidate; requires semantic and gameplay review
+21204,'danger_miss',Near misses suppress you,True,Archived mapping candidate; requires semantic and gameplay review
+21212,drown_time,Time before drowning (s),True,Archived mapping candidate; requires semantic and gameplay review
+21217,f[1],f[2],True,Archived mapping candidate; requires semantic and gameplay review
+21229,height,Spawn height (m),True,Archived mapping candidate; requires semantic and gameplay review
+21229,speed,Starting speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21230,brake_height,Braking height (m),True,Archived mapping candidate; requires semantic and gameplay review
+21230,brake_speed,Braking speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+21231,brake_time,Braking time (s),True,Archived mapping candidate; requires semantic and gameplay review
+21236,prefix .. f[1],f[2],True,Archived mapping candidate; requires semantic and gameplay review
+21244,'weapon_sway',Weapon sway (x),True,Archived mapping candidate; requires semantic and gameplay review
+21258,damage,Damage,True,Archived mapping candidate; requires semantic and gameplay review
+21258,durable,Durable damage,True,Archived mapping candidate; requires semantic and gameplay review
+21259,ap,Armor penetration,True,Archived mapping candidate; requires semantic and gameplay review
+21259,stagger,Stagger force,True,Archived mapping candidate; requires semantic and gameplay review
+21260,push,Push force,True,Archived mapping candidate; requires semantic and gameplay review
+21261,prefix .. s[1],s[2],True,Archived mapping candidate; requires semantic and gameplay review
+21287,id,"spec.MODS[with or m.id] or string.format('Modifier %08X', m.id)",True,Archived mapping candidate; requires semantic and gameplay review
+21296,id,spec.STATS[st.stat] or ('Stat ' .. st.stat),True,Archived mapping candidate; requires semantic and gameplay review
+21309,id,(named and what) and (what .. ' ' .. r[2]:lower()) or r[2],True,Archived mapping candidate; requires semantic and gameplay review
+21379,key .. '_strength',name .. ' applied per ' .. per,True,Archived mapping candidate; requires semantic and gameplay review
+21382,key .. '_duration',name .. ' duration (s)',True,Archived mapping candidate; requires semantic and gameplay review
+21392,id,'Status effect ' .. (i + 1) .. ' (choice)',True,Archived mapping candidate; requires semantic and gameplay review
+21397,id .. '_strength','Status effect ' .. (i + 1) .. ' strength per ' .. per,True,Archived mapping candidate; requires semantic and gameplay review
+21444,f[1],f[2],True,Archived mapping candidate; requires semantic and gameplay review
+21452,'lock_range',Lock-on range (m),True,Archived mapping candidate; requires semantic and gameplay review
+21557,'beam_range',Beam range (m),True,Archived mapping candidate; requires semantic and gameplay review
+21562,'beam_ticks',Damage ticks per minute,True,Archived mapping candidate; requires semantic and gameplay review
+21570,'beam_count',Beams per barrel,True,Archived mapping candidate; requires semantic and gameplay review
+21572,'beam_stay',Beam stays after the shot (s),True,Archived mapping candidate; requires semantic and gameplay review
+21576,'arc_range',Range (m),True,Archived mapping candidate; requires semantic and gameplay review
+21578,'arc_chain',Chain length,True,Archived mapping candidate; requires semantic and gameplay review
+21580,'arc_split',Chain split,True,Archived mapping candidate; requires semantic and gameplay review
+21584,'arc_rpm',Fire rate (RPM),True,Archived mapping candidate; requires semantic and gameplay review
+21609,idp .. id,label,True,Archived mapping candidate; requires semantic and gameplay review
+21612,idp .. 'pellets',Projectiles per shot,True,Archived mapping candidate; requires semantic and gameplay review
+21629,idp .. id,label,True,Archived mapping candidate; requires semantic and gameplay review
+21640,fuse_proximity,Blast proximity (m),True,Archived mapping candidate; requires semantic and gameplay review
+21641,fuse_delay,Blast delay (s),True,Archived mapping candidate; requires semantic and gameplay review
+21642,idp .. f[1],f[2],True,Archived mapping candidate; requires semantic and gameplay review
+21647,idp .. 'blast_angle',Blast angle (deg),True,Archived mapping candidate; requires semantic and gameplay review
+21682,rid,r[2],True,Archived mapping candidate; requires semantic and gameplay review
+21694,pre .. 'range',Range (m),True,Archived mapping candidate; requires semantic and gameplay review
+21696,pre .. 'chain',Chain length,True,Archived mapping candidate; requires semantic and gameplay review
+21698,pre .. 'split',Chain split,True,Archived mapping candidate; requires semantic and gameplay review
+21828,'charge_' .. s,'Stage ' .. s .. ' charge time (s)',True,Archived mapping candidate; requires semantic and gameplay review
+21834,'charge_limit',Overcharge limit (s),True,Archived mapping candidate; requires semantic and gameplay review
+21841,'charge_explodes',Blows up when overcharged,True,Archived mapping candidate; requires semantic and gameplay review
+21847,id,m[2] .. ' multiplier' .. at[2],True,Archived mapping candidate; requires semantic and gameplay review
+21874,parts[1].id,Fire rate (RPM),True,Archived mapping candidate; requires semantic and gameplay review
+21880,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+21913,pre .. id,label,True,Archived mapping candidate; requires semantic and gameplay review
+21932,capacity,Magazine size,True,Archived mapping candidate; requires semantic and gameplay review
+21933,mags_start,Starting magazines,True,Archived mapping candidate; requires semantic and gameplay review
+21934,mags_supply,Magazines from supply,True,Archived mapping candidate; requires semantic and gameplay review
+21935,mags_max,Max spare magazines,True,Archived mapping candidate; requires semantic and gameplay review
+21959,'reload_move',Move while reloading,True,Archived mapping candidate; requires semantic and gameplay review
+22009,'rounds_capacity',"tubes and 'Rounds loaded, first tube' or 'Rounds loaded'",True,Archived mapping candidate; requires semantic and gameplay review
+22012,'rounds_capacity2',"Rounds loaded, second tube",True,Archived mapping candidate; requires semantic and gameplay review
+22016,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+22023,'rounds_per_reload',Rounds per reload,True,Archived mapping candidate; requires semantic and gameplay review
+22029,'rounds_per_clip','Rounds per ' .. clip.name .. ' (empty)',True,Archived mapping candidate; requires semantic and gameplay review
+22034,'reload_below',Reload allowed below (rounds),True,Archived mapping candidate; requires semantic and gameplay review
+22055,id .. 'at',Starts at heat,True,Archived mapping candidate; requires semantic and gameplay review
+22064,id .. 'self',Damage to you,True,Archived mapping candidate; requires semantic and gameplay review
+22069,id .. 'self_burn',Burning applied to you,True,Archived mapping candidate; requires semantic and gameplay review
+22083,'heat_ramp',Double-Edge Sickle heat ramp,True,Archived mapping candidate; requires semantic and gameplay review
+22108,'recoil_h',Recoil (horizontal),True,Archived mapping candidate; requires semantic and gameplay review
+22109,'recoil_v',Recoil (vertical),True,Archived mapping candidate; requires semantic and gameplay review
+22110,'spread_h',Spread (horizontal),True,Archived mapping candidate; requires semantic and gameplay review
+22111,'spread_v',Spread (vertical),True,Archived mapping candidate; requires semantic and gameplay review
+22112,'sway',Sway multiplier,True,Archived mapping candidate; requires semantic and gameplay review
+22113,'ergonomics',Ergonomics,True,Archived mapping candidate; requires semantic and gameplay review
+22119,'suppressed',Suppressed,True,Archived mapping candidate; requires semantic and gameplay review
+22139,'no_bolt',No bolt pull,True,Archived mapping candidate; requires semantic and gameplay review
+22150,'no_knockdown',No knockdown when standing,True,Archived mapping candidate; requires semantic and gameplay review
+22158,'infinite_ammo',Infinite ammo,True,Archived mapping candidate; requires semantic and gameplay review
+22190,'sight_zoom',Aim zoom (x),True,Archived mapping candidate; requires semantic and gameplay review
+22201,'one_handed',One-handed,True,Archived mapping candidate; requires semantic and gameplay review
+22589,prefix .. 'health',Health,True,Archived mapping candidate; requires semantic and gameplay review
+22590,prefix .. 'durable',Durable ratio (0-1),True,Archived mapping candidate; requires semantic and gameplay review
+22594,prefix .. 'armor',Armor,True,Archived mapping candidate; requires semantic and gameplay review
+22626,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+22643,prefix .. id,label,True,Archived mapping candidate; requires semantic and gameplay review
+22670,prefix .. c[1],c[2],True,Archived mapping candidate; requires semantic and gameplay review
+22706,side[2],side[3] .. ' from (1-4)',True,Archived mapping candidate; requires semantic and gameplay review
+22748,'health',Health,True,Archived mapping candidate; requires semantic and gameplay review
+22749,'armor',Armor,True,Archived mapping candidate; requires semantic and gameplay review
+22780,'regen',Regeneration (health/s),True,Archived mapping candidate; requires semantic and gameplay review
+22782,'regen_delay',Regeneration delay after damage (s),True,Archived mapping candidate; requires semantic and gameplay review
+22798,id .. '_health',label .. ' health',True,Archived mapping candidate; requires semantic and gameplay review
+22801,id .. '_armor',label .. ' armor',True,Archived mapping candidate; requires semantic and gameplay review
+22904,'phys_' .. id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23068,s[1],s[2],True,Archived mapping candidate; requires semantic and gameplay review
+23160,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23173,p .. 'health',Health,True,Archived mapping candidate; requires semantic and gameplay review
+23174,p .. 'armor',Armor,True,Archived mapping candidate; requires semantic and gameplay review
+23183,p .. 'durable',Durable ratio (0-1),True,Archived mapping candidate; requires semantic and gameplay review
+23219,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23242,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23257,'bp_agility',Hover agility (acceleration),True,Archived mapping candidate; requires semantic and gameplay review
+23263,'bp_climb_speed',Climb speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23269,'bp_climb_time',Climb time limit (s),True,Archived mapping candidate; requires semantic and gameplay review
+23321,'bp_ammo',Ammo carried,True,Archived mapping candidate; requires semantic and gameplay review
+23346,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23355,c[1],c[2],True,Archived mapping candidate; requires semantic and gameplay review
+23454,'extra',Extra stratagem (choice),True,Archived mapping candidate; requires semantic and gameplay review
+23528,'always',Always bring it,True,Archived mapping candidate; requires semantic and gameplay review
+23609,'code',Call-in code,True,Archived mapping candidate; requires semantic and gameplay review
+23623,'callin',Countdown before delivery (s),True,Archived mapping candidate; requires semantic and gameplay review
+23634,'cooldown',Cooldown (s),True,Archived mapping candidate; requires semantic and gameplay review
+23637,'uses',s.family == 'eagle' and 'Uses per rearm' or 'Uses per mission',True,Archived mapping candidate; requires semantic and gameplay review
+23649,'rearm',Eagle rearm time (s),True,Archived mapping candidate; requires semantic and gameplay review
+23656,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23694,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23709,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23721,'eagle_pattern',Bomb pattern,True,Archived mapping candidate; requires semantic and gameplay review
+23735,'eagle_projectile',payload == 4 and 'Rocket fired (id)' or 'Bomb dropped (id)',True,Archived mapping candidate; requires semantic and gameplay review
+23750,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+23759,'beam_area',Damage area size (m),True,Archived mapping candidate; requires semantic and gameplay review
+23776,id,Velocity (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23778,id,Gravity factor,True,Archived mapping candidate; requires semantic and gameplay review
+23786,id,f[2],True,Archived mapping candidate; requires semantic and gameplay review
+23812,'pod_items',Items per drop,True,Archived mapping candidate; requires semantic and gameplay review
+23832,'unit_lifetime',Time deployed (s),True,Archived mapping candidate; requires semantic and gameplay review
+23875,r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+23877,'throw_distance',Max throw distance (m),True,Archived mapping candidate; requires semantic and gameplay review
+23907,prefix .. r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+23913,'arc_range',Range (m),True,Archived mapping candidate; requires semantic and gameplay review
+23914,'arc_chain',Chain length,True,Archived mapping candidate; requires semantic and gameplay review
+23915,'arc_split',Chain split,True,Archived mapping candidate; requires semantic and gameplay review
+23923,'shrapnel_count',Shrapnel pieces,True,Archived mapping candidate; requires semantic and gameplay review
+23927,'shrapnel_velocity',Velocity (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23929,'shrapnel_gravity',Gravity factor,True,Archived mapping candidate; requires semantic and gameplay review
+23942,'fuse',Fuse time (s),True,Archived mapping candidate; requires semantic and gameplay review
+23949,'burn',Burn time (s),True,Archived mapping candidate; requires semantic and gameplay review
+23961,launch_speed,Launch speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23962,cruise_speed,Cruise speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23963,min_speed,Minimum speed (m/s),True,Archived mapping candidate; requires semantic and gameplay review
+23964,acceleration,Acceleration (m/s2),True,Archived mapping candidate; requires semantic and gameplay review
+23965,turn_cruise,Turn speed at cruise,True,Archived mapping candidate; requires semantic and gameplay review
+23966,turn_slow,Turn speed at slowest,True,Archived mapping candidate; requires semantic and gameplay review
+23967,lost_angle,Loses its target past (deg),True,Archived mapping candidate; requires semantic and gameplay review
+23968,lifetime,Max flight time (s),True,Archived mapping candidate; requires semantic and gameplay review
+23969,guidance_after,Guidance on after (s),True,Archived mapping candidate; requires semantic and gameplay review
+23973,id,r[2],True,Archived mapping candidate; requires semantic and gameplay review
+23982,'missile_weave',Weaves,True,Archived mapping candidate; requires semantic and gameplay review
+23988,'missile_deviation',Deviation,True,Archived mapping candidate; requires semantic and gameplay review
+24029,'silo_health',Health,True,Archived mapping candidate; requires semantic and gameplay review
+24031,'silo_armor',Armor,True,Archived mapping candidate; requires semantic and gameplay review
+24032,'silo_regen',Regeneration (health/s),True,Archived mapping candidate; requires semantic and gameplay review
+24115,'duration',Duration (s),True,Archived mapping candidate; requires semantic and gameplay review
+24116,'speed',Movement speed (multiplier),True,Archived mapping candidate; requires semantic and gameplay review
+24125,'damage_taken',Damage taken (multiplier),True,Archived mapping candidate; requires semantic and gameplay review
+24144,'x_' .. r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+24154,'uses',Uses per mission,True,Archived mapping candidate; requires semantic and gameplay review
+24406,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+24462,id .. '_bleed_time',Bleed-out time (s),True,Archived mapping candidate; requires semantic and gameplay review
+24530,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+24576,slot[2],slot[3],True,Archived mapping candidate; requires semantic and gameplay review
+24681,damage,Damage,True,Archived mapping candidate; requires semantic and gameplay review
+24681,durable,Durable damage,True,Archived mapping candidate; requires semantic and gameplay review
+24682,ap,Armor penetration,True,Archived mapping candidate; requires semantic and gameplay review
+24682,stagger,Stagger force,True,Archived mapping candidate; requires semantic and gameplay review
+24683,push,Push force,True,Archived mapping candidate; requires semantic and gameplay review
+24684,prefix .. s[1],s[2],True,Archived mapping candidate; requires semantic and gameplay review
+24880,prefix .. r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+24892,s[2],s[3],True,Archived mapping candidate; requires semantic and gameplay review
+24912,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+24967,s[2],s[3],True,Archived mapping candidate; requires semantic and gameplay review
+25014,'zoom' .. k,'Zoom level ' .. k .. ' (x)',True,Archived mapping candidate; requires semantic and gameplay review
+25021,'zero' .. k,'Zeroing distance ' .. k .. ' (m)',True,Archived mapping candidate; requires semantic and gameplay review
+25031,'follow' .. k,'Zoom level ' .. k .. ' follow speed',True,Archived mapping candidate; requires semantic and gameplay review
+25044,'cooldown',Cooldown (s),True,Archived mapping candidate; requires semantic and gameplay review
+25057,'unit_lifetime',Time deployed (s),True,Archived mapping candidate; requires semantic and gameplay review
+25079,'arm_health',Arm health,True,Archived mapping candidate; requires semantic and gameplay review
+25080,'arm_armor',Arm armor,True,Archived mapping candidate; requires semantic and gameplay review
+25088,'shield_arm_armor',Shield arm zone armor,True,Archived mapping candidate; requires semantic and gameplay review
+25090,'shield_plate_health',Shield plate health,True,Archived mapping candidate; requires semantic and gameplay review
+25092,'shield_plate_armor',Shield plate armor,True,Archived mapping candidate; requires semantic and gameplay review
+25175,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+25216,'second_toggle',Second ammo replaces (1 or 2),True,Archived mapping candidate; requires semantic and gameplay review
+25418,pre .. '_projectile',Shrapnel projectile (id),True,Archived mapping candidate; requires semantic and gameplay review
+25425,pre .. '_count',Shrapnel pieces,True,Archived mapping candidate; requires semantic and gameplay review
+25434,id,label,True,Archived mapping candidate; requires semantic and gameplay review
+25457,r[1],r[2],True,Archived mapping candidate; requires semantic and gameplay review
+25461,'impact_explosion',Impact explosion (id),True,Archived mapping candidate; requires semantic and gameplay review
+25470,'expiry_explosion',Expiry explosion (id),True,Archived mapping candidate; requires semantic and gameplay review
+25592,'grenade',Grenade fired (choice),True,Archived mapping candidate; requires semantic and gameplay review
+25806,M-104 Incinerator FRV,incinerator_frv,True,Archived mapping candidate; requires semantic and gameplay review
+26409,t[1],t[2],True,Archived mapping candidate; requires semantic and gameplay review
+26414,'stationary',Stops you while firing,True,Archived mapping candidate; requires semantic and gameplay review
+26546,'reinf_regen',Reinforcement regen time (s),True,Archived mapping candidate; requires semantic and gameplay review
+26577,id,Faction,True,Archived mapping candidate; requires semantic and gameplay review
+26671,'pickup_slot',Picked up into,True,Archived mapping candidate; requires semantic and gameplay review
+26693,'slot',Slot (choice),True,Archived mapping candidate; requires semantic and gameplay review
+26715,'pod_twin',Items per drop,True,Archived mapping candidate; requires semantic and gameplay review
+26738,'holster',Holster position (choice),True,Archived mapping candidate; requires semantic and gameplay review

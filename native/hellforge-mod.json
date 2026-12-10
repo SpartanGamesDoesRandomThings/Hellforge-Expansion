@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "id": "hfe.field-console",
+  "name": "HellForge Expansion",
+  "version": "0.9.4",
+  "description": "F7 field editor with grouped tuners, shared projectile and effect records, and instant solo gameplay settings.",
+  "gameplay": true,
+  "code": {
+    "dll": "hfe_field_console.dll",
+    "sdk": 17,
+    "game": "25480438",
+    "prebuilt": true
+  },
+  "icon": "thumbnail.png"
+}

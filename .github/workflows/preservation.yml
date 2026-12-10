@@ -1,0 +1,46 @@
+name: Historical package and Studio verification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/preservation.yml'
+      - 'tools/verify_preservation.py'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out exact event commit with matching Git object format
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          case "$GITHUB_SHA" in
+            *[!0-9a-f]*) echo "::error::Invalid event commit ID"; exit 1 ;;
+          esac
+          case "${#GITHUB_SHA}" in
+            64) object_format=sha256 ;;
+            40) object_format=sha1 ;;
+            *) echo "::error::Unsupported event commit ID length"; exit 1 ;;
+          esac
+          echo "Initializing Git with object format: $object_format"
+          git init --object-format="$object_format" .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          # Scope authentication to this fetch only; do not persist credentials.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin "$GITHUB_REF" refs/heads/archive refs/heads/dev-studio
+          unset auth GH_TOKEN
+          git checkout --detach "$GITHUB_SHA"
+          actual="$(git rev-parse HEAD)"
+          echo "Checked out: $actual"
+          test "$actual" = "$GITHUB_SHA"
+      - name: Verify every archived original and data-only Studio package
+        run: python3 tools/verify_preservation.py

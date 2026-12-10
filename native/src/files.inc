@@ -1,0 +1,642 @@
+namespace fs=std::filesystem;
+using Json=hfjson::Value;
+static int button(const HfDraw*,const HfInput*,float,float,float,const char*,int,const std::string& selectionKey={});
+static std::map<const Row*,int> rowIndices;
+
+static size_t authoredRows,uniqueFields;
+static std::map<std::string,std::vector<std::string>> oldKeys;
+#include "record_users.inc"
+#include "support_ammo.h"
+static void combinePages(){
+    // The same shipped index drives the runtime selector. Do not advertise donors it cannot resolve.
+    Json ammoIndex;std::string ammoRaw,ammoWhy;
+    if(hfjson::ReadFile(ownFolder+L"\\ammo-index.json",&ammoRaw))hfjson::Parse(ammoRaw,&ammoIndex,&ammoWhy);
+    std::set<std::string> supportRecipients;
+    if(auto weapons=ammoIndex.Find("weapons"))for(const auto& e:weapons->members)
+        if(support_ammo::indexedSupport(e.second.Str()))supportRecipients.insert(e.second.Str());
+    int supportChoices=(int)options.size();
+    options.push_back({0,"None (native ammunition)"});
+    if(auto donors=ammoIndex.Find("labels"))for(const auto& e:donors->members){
+        char* end=nullptr;auto id=strtoul(e.first.c_str(),&end,10);
+        if(!end||*end||!id||id>=UINT32_MAX)continue;
+        options.push_back({(double)id,keep(e.second.Str())});
+    }
+    int supportChoiceCount=(int)options.size()-supportChoices;
+    indexConsumers(nativeCatalog);
+    Json notes;std::string raw,why;
+    if(hfjson::ReadFile(ownFolder+L"\\field-help.json",&raw)&&hfjson::Parse(raw,&notes,&why))
+        for(auto &e:notes.members)if(e.second.kind==Json::String)privateHelp.emplace(e.first,std::move(e.second.text));
+    std::map<std::string,std::vector<int>> groups;
+    std::map<std::string,std::string> namesById;std::set<std::string> ambiguousIds;
+    for(const auto& obj:nativeCatalog.objects){
+        auto slash=obj->id.find('/');if(slash==std::string::npos)continue;auto id=obj->id.substr(slash+1);
+        auto found=namesById.emplace(id,obj->name);
+        if(!found.second && found.first->second!=obj->name)ambiguousIds.insert(id);
+    }
+    Json recordNames;
+    if(hfjson::ReadFile(ownFolder+L"\\record-names.json",&raw))hfjson::Parse(raw,&recordNames,&why);
+    std::map<std::string,std::string> perks;
+    auto folded=[](std::string v){for(auto& c:v)c=(char)tolower((unsigned char)c);return v;};
+    for(const auto& obj:nativeCatalog.objects)if(obj->category=="perks")perks[folded(obj->name)]=obj->name;
+    for(int i=0;i<(int)pages.size();i++){
+        std::string name=pages[i].name;auto found=namesById.find(name);
+        if(!fields[pages[i].first].native&&found!=namesById.end()&&!ambiguousIds.count(name))name=found->second;
+        if(!strncmp(name.c_str(),"Difficulty ",11)&&isdigit((unsigned char)name[11])){
+            int level=atoi(name.c_str()+11);for(auto& o:nativeCatalog.objects)
+                if(o->id=="difficulty/"+std::to_string(level)){name=o->name;break;}}
+        if(!_stricmp(cats[pages[i].category],"Armor perks")){
+            auto same=perks.find(folded(name));if(same!=perks.end())name=same->second;
+        }
+        if(const auto* row=fields[pages[i].first].native;row && row->object && diver_workspace::isObject(row->object->id))
+            name=std::string(diver_workspace::pageName(row->object->id,name));
+        groups[name].push_back(i);
+    }
+    std::vector<Page> merged;std::vector<Field> rows;std::vector<const char*> labels;
+    std::set<std::string> unique;std::map<std::string,std::string> aliases;
+    auto address=[](const Field& f){return std::string(f.component)+"|"+std::to_string(f.ref)+"|"+std::to_string(f.offset)+"|"+std::to_string(f.type);};
+    for(auto& group:groups){
+        std::map<int,std::vector<int>> buckets;int nativeCategory=-1;bool ambiguous=false;
+        for(int i:group.second)if(fields[pages[i].first].native){if(nativeCategory>=0&&nativeCategory!=pages[i].category)ambiguous=true;nativeCategory=pages[i].category;}
+        std::map<std::string,int> nativeByCategory;
+        int enemyCategory=-1;
+        for(int i:group.second){
+            const auto& page=pages[i];const auto* native=fields[page.first].native;
+            if(!native)continue;
+            nativeByCategory[folded(cats[page.category])]=page.category;
+            const auto& id=native->object->id;
+            if(id.rfind("enemies/",0)==0)enemyCategory=page.category;
+        }
+        for(int i:group.second){
+            const auto& page=pages[i];int cat=page.category;
+            if(!fields[page.first].native){
+                auto label=folded(cats[cat]);auto same=nativeByCategory.find(label);
+                if(same!=nativeByCategory.end())cat=same->second;
+                else if(enemyCategory>=0 && (label=="enemies"||label=="combat"||label=="illuminate"||label=="automatons"||label=="terminids"))cat=enemyCategory;
+                else if(nativeCategory>=0 && !ambiguous)cat=nativeCategory;
+            }
+            buckets[cat].push_back(i);
+        }
+        for(auto& bucket:buckets){
+            int start=(int)rows.size();int pageIndex=(int)merged.size();
+            std::set<std::string> seen;std::map<std::string,std::string> nativeAddresses;
+            for(int pass=0;pass<2;pass++)for(int i:bucket.second){
+                for(int n=0;n<pages[i].count;n++){
+                    auto f=fields[pages[i].first+n];if((f.native==nullptr)!=(pass==1))continue;
+                    // Retire side assignments before any field, alias, or preset lookup is registered.
+                    if(weapon_workspace::retiredFunctionAlignment(f.key?f.key:"",f.component?f.component:"",f.offset))continue;
+                    if(f.key && (!strncmp(f.key,"extended.beacon.",16) || !strncmp(f.key,"extended.camera.",16)))continue;
+                    auto id=identity(f);
+                    if(f.native){
+                        auto r=f.native;
+                        if(!pageObjects.count(pageIndex) || r->object->id!="helldiver/armor-perks")pageObjects[pageIndex]=r->object;
+                        auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
+                        if(note!=privateHelp.end())f.help=note->second.c_str();
+                        if(!*f.help){
+                            std::string note=r->label+" for "+r->object->name+". ";
+                            if(r->shared)note+="Editing this record affects every item that uses it. ";
+                            note+=r->applies=="now"?"The game reads this value during play.":
+                                  r->applies=="respawn"?"Takes effect when the item or unit is created again.":
+                                  r->applies=="mission"?"Takes effect when the next mission loads.":
+                                  r->applies=="boot"?"Loaded at game startup.":"Timing depends on the active instance.";
+                            f.help=keep(note);
+                        }
+                        if(ammo_ui::factory(ammo_ui::role(*r))){
+                            f.label=keep(ammo_ui::factoryLabel(*r));
+                            f.help="The factory ammunition selector, not an added slot. Reset restores the original projectile. Catalog default is shown when a live reading is unavailable.";
+                        }else if(r->key=="function_ammo.projectile"){
+                            f.label="Custom weapon-function projectile";
+                            f.help="Optional native function binding, not a factory round or one of the three added slots. Zero means not assigned.";
+                        }else if(r->key=="attack.primary.projectile")f.help="The projectile used by the regular attack. Reset restores the weapon's original projectile.";
+                        else if(r->choice=="pod")f.help="Choose what this mount carries on a newly called pod. The vanilla option restores its original pickup. Mounts shared by multiple pods affect each of those pods.";
+                        else if(r->object->id=="helldiver/Helldiver" && r->key=="unit.scale_min"){
+                            f.label="Model size (uniform scale)";
+                            f.help="Apply updates the spawn template and requests a live solo root-model resize. Reset restores the effective template scale. See model status; collision and hit geometry are not live-resized.";
+                        }else if(r->object->id=="helldiver/Helldiver" && r->key=="unit.radius"){
+                            f.label="Unit radius (next spawn)";
+                            f.help="Authored unit radius, separate from visible model size. Existing physics and hit geometry are not guaranteed to refresh; respawn and test.";
+                        }
+                        else if(r->key=="entity.health")f.help=r->object->name=="Helldiver"?"Sets the Helldiver health template. The live reading shows current and maximum health for the active solo Helldiver.":"Sets the health used when this entity spawns.";
+                        if(r->Live()&&r->choice.empty())nativeAddresses.emplace(address(f),id);
+                    }else{
+                        if(auto obj=pageObjects.find(pageIndex);obj!=pageObjects.end()){
+                            auto channel=weapon_workspace::legacyChannelSection(*obj->second,f.ref,
+                                f.component?f.component:"",f.key?f.key:"",f.label?f.label:"",f.target?f.target:"");
+                            if(!channel.empty())f.section=keep(std::move(channel));
+                        }
+                        if(!planetary(f)){authoredRows++;unique.insert(id);}
+                        if(!f.target&&!planetary(f)){auto found=nativeAddresses.find(address(f));if(found!=nativeAddresses.end()){aliases.emplace(id,found->second);continue;}}
+                    }
+                    if(!f.native && f.key && ammo_ui::bindingKey(f.key)){
+                        f.label="Custom weapon-function projectile";
+                        f.help="Optional native function binding, not a factory round or one of the three added slots. Zero means not assigned.";
+                    }
+                    if(f.key && !f.count && (strstr(f.key,"weapon_function_projectile_type") || !strcmp(f.key,"function_ammo.projectile") || !strcmp(f.key,"extended.ammo.third"))){
+                        static const Field* source=[](){for(const auto& v:builtinFields)if(v.key&&!strcmp(v.key,"extended.ammo.third")&&v.count>2)return &v;return (const Field*)nullptr;}();
+                        if(source){f.options=source->options;f.count=source->count;}
+                    }
+                    if(!seen.insert(id).second)continue;
+                    if(!f.native && !f.target && f.ref && !planetary(f)){
+                        auto addr=address(f);auto alias=nativeAddresses.find(addr);if(alias!=nativeAddresses.end()){aliases.emplace(id,alias->second);continue;}
+                        nativeAddresses.emplace(addr,id);
+                    }
+                    if(f.target && f.key && !strcmp(f.key,"extended.diver.passive_1")){
+                        auto count=f;count.key="extended.diver.passive_count";count.label="Number of extra armor passives";count.low=0;count.high=14;
+                        count.help="Choose how many extra passives the Helldiver carries independently of worn armor.";
+                        count.options=(int)options.size();for(int n=0;n<=14;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=15;
+                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
+                    }
+                    if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
+                        auto count=f;count.key="extended.armor.stack_count";count.label="Extra passives on this armor";count.high=5;count.base=0;
+                        count.help="Choose up to five extra passives that follow this armor when equipped.";
+                        count.options=(int)options.size();for(int n=0;n<=5;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=6;
+                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
+                        for(int n=1;n<=5;n++){auto slot=f;slot.key=keep("extended.armor.slot_"+std::to_string(n));slot.label=keep("Extra passive "+std::to_string(n));
+                            slot.help="Adds the selected passive while this armor is worn in solo play. Edit passive opens its shared tuning page.";
+                            lookup.emplace(identity(slot),(int)rows.size());rows.push_back(slot);}
+                    }
+                    if(f.native)rowIndices[f.native]=(int)rows.size();
+                    lookup.emplace(id,(int)rows.size());rows.push_back(f);
+                    if(f.target&&!strcmp(f.key,"extended.ammo.third")&&!supportRecipients.count(group.first)){
+                        auto obj=pageObjects.find(pageIndex);
+                        bool standard=obj!=pageObjects.end()&&(obj->second->category=="primary"||obj->second->category=="secondary");
+                        rows.back().label="Second added projectile";
+                        if(!standard)rows.back().help="Second HFE-added round. Factory projectile choices are separate.";
+                        if(standard)rows.back().help="Optional HFE round 2. F10 cycles added rounds independently of native ammunition.";
+                        auto first=f;first.key="extended.ammo.firstExtra";first.label="First added projectile";
+                        first.help="First added round. The weapon keeps its native projectile choices.";
+                        rows.push_back(first);lookup.emplace(identity(first),(int)rows.size()-1);
+                        if(standard)rows.back().help="Optional HFE round 1. F10 cycles added rounds independently of native ammunition.";
+                        auto count=f;count.label=standard?"Additional HFE ammo slots":"Added ammunition slots";count.key="extended.ammo.slots";count.base=standard?3:2;count.low=0;count.high=3;count.count=0;
+                        count.help=standard?"Zero disables HFE extras; one to three enables optional slots. Native ammunition modes are separate. F10 cycles extras and returns to native.":"Zero leaves ammunition selection to the weapon. One to three enables Expansion cycling. Independently edited weapon bindings and projectile definitions retain their applied settings.";rows.push_back(count);lookup.emplace(identity(count),(int)rows.size()-1);
+                        auto extra=f;extra.label="Third added projectile";extra.key="extended.ammo.fourth";extra.help="Third added round. Choose three slots to include it in the rotation.";if(standard)extra.help="Optional HFE round 3. Native ammunition is not counted against the three slots.";rows.push_back(extra);lookup.emplace(identity(extra),(int)rows.size()-1);
+                    }
+                }
+            }
+            if(auto found=pageObjects.find(pageIndex);found!=pageObjects.end() &&
+                support_equipment::isCallIn(*found->second) && found->second->category=="support" &&
+                supportRecipients.count(found->second->name) && supportChoiceCount>1){
+                const auto& item=*found->second;
+                auto add=[&](Field field){
+                    auto id=identity(field);auto existing=lookup.find(id);
+                    if(existing!=lookup.end()){
+                        if(existing->second>=start&&existing->second<(int)rows.size())rows[existing->second]=field;
+                        return;
+                    }
+                    lookup.emplace(id,(int)rows.size());rows.push_back(field);
+                };
+                Field count{};count.component="";count.target=item.name.c_str();count.type=HF_TYPE_U32;
+                count.key="extended.ammo.slots";count.label="Additional ammunition slots";
+                count.base=support_ammo::maxExtras;count.high=support_ammo::maxExtras;count.timing="now";
+                count.help=support_ammo::nativeAlternate(item)?
+                    "Two factory modes plus up to three additional projectile choices. Native modes stay independent; Cycle selects extras in solo play.":
+                    "Keep native ammunition plus up to three additional projectile choices. Cycle selects extras in solo play.";
+                add(count);
+                for(int j=0;j<support_ammo::maxExtras;++j){
+                    auto slot=count;slot.key=support_ammo::slotKeys[j];
+                    slot.label=keep("Additional ammunition "+std::to_string(j+1));
+                    slot.base=0;slot.high=UINT32_MAX-1;slot.options=supportChoices;slot.count=supportChoiceCount;
+                    slot.help="Optional projectile donor. None disables this slot. Apply first; Use selects it on the matching equipped support weapon.";
+                    add(slot);
+                }
+            }
+            if((int)rows.size()==start)continue;
+            auto cat=cats[bucket.first];auto it=std::find_if(labels.begin(),labels.end(),[&](const char* s){return !_stricmp(cat,s);});
+            int index=(int)(it-labels.begin());if(it==labels.end())labels.push_back(cat);
+            if(!strcmp(cat,"Boosters")&&!pageObjects.count(pageIndex)){
+                for(const auto& o:nativeCatalog.objects)if(o->category=="boosters"&&o->name==group.first){pageObjects[pageIndex]=o.get();break;}
+            }
+            std::string title=group.first;auto obj=pageObjects.find(pageIndex);
+            if(obj!=pageObjects.end()){
+                auto& o=*obj->second;auto mapped=recordNames.GetString(o.id);
+                if(mapped.empty()&&!o.rows.empty()){
+                    auto r=o.rows.front();if(o.category=="damage"||o.category=="statuses"||o.category=="explosions"||o.category=="projectiles")
+                        mapped=recordNames.GetString(r->category+"/"+std::to_string(r->ref));}
+                if(!mapped.empty()&&title.find(mapped)==std::string::npos)title=mapped+"  ("+title+")";
+            }
+            merged.push_back({keep(title),start,(int)rows.size()-start,index});
+        }
+    }
+    for(auto& a:aliases){auto it=lookup.find(a.second);if(it!=lookup.end()&&lookup.emplace(a.first,it->second).second){oldKeys[a.second].push_back(a.first);}}
+    uniqueFields=unique.size();fields.swap(rows);pages.swap(merged);cats.swap(labels);arranged=-2;
+    for(int i=0;i<(int)cats.size();i++)if(!_stricmp(cats[i],"Helldiver"))category=i;
+}
+static fs::path dataHome(){return fs::path(pref).parent_path()/L"HellForge Expansion";}
+static fs::path legacyHome(){
+    wchar_t path[MAX_PATH];auto n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,MAX_PATH);
+    return n&&n<MAX_PATH?fs::path(path):fs::path{};
+}
+static std::vector<fs::path> presetFiles;
+static int presetTop;static std::string presetName,comment;static bool typingName,typingComment,research;
+static fs::path selectedFile;
+static std::string activeName,presetDescription;
+static void rememberPreset(const std::string& name){activeName=name;
+    WritePrivateProfileStringW(L"screen",L"lastPreset",hfjson::Wide(name).c_str(),pref);}
+
+static std::string filename(const fs::path& p){return p.filename().u8string();}
+static fs::path sandboxPresets(){
+    wchar_t path[MAX_PATH];auto n=GetEnvironmentVariableW(L"HELLFORGE_SANDBOX_STATS",path,MAX_PATH);
+    return n && n<MAX_PATH?fs::path(path)/L"presets":fs::path{};
+}
+static fs::path downloadsFolder();
+#include "preset_library.h"
+static fs::path presetHome(){
+    // Keep named presets in the same copy-back storage as the active journal,
+    // independent of the shell's Downloads path and mod installation folder.
+    return pref[0]?dataHome()/L"presets":fs::path{};
+}
+static bool presetScanFailed=false,presetMigrationFailed=false;
+static bool publishMigratedPreset(const fs::path& source,const fs::path& dest){
+    std::string bytes;
+    if(!hfjson::ReadFile(source.wstring(),&bytes))return false;
+    auto tmp=dest;tmp+=L".migration."+std::to_wstring(GetCurrentProcessId())+L".tmp";
+    if(!hfjson::WriteAtomically(tmp.wstring(),bytes))return false;
+    if(MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH))return true;
+    std::error_code ec;fs::remove(tmp,ec);
+    // Another session may have published the same name. Never replace it.
+    return fs::is_regular_file(dest,ec)&&!ec;
+}
+static bool completePresetMigration(const fs::path& marker){
+    return hfjson::WriteAtomically(marker.wstring(),"migration complete\n");
+}
+static void scanFiles(){
+    auto home=presetHome();
+    auto downloads=downloadsFolder();
+    auto legacy=legacyHome();
+    bool migrated=true;
+    if(!home.empty()){
+        if(!downloads.empty())migrated=preset_library::migrate(downloads/L"HellForge Expansion"/L"Presets",home,L".downloads-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
+        if(!legacy.empty())migrated=preset_library::migrate(legacy/L"HellForge Expansion"/L"presets",home,L".local-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
+        if(!planets::path.empty())migrated=preset_library::migrate(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"presets",home,L".install-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
+    }
+    // External editor presets still require explicit Import.
+    presetMigrationFailed=!migrated;
+    presetScanFailed=!preset_library::scan(home,presetFiles);
+    presetTop=limit(presetTop,(int)presetFiles.size()-10);
+    if(!presetScanFailed&&!selectedFile.empty()&&selectedFile.parent_path()==home&&
+       std::find(presetFiles.begin(),presetFiles.end(),selectedFile)==presetFiles.end()){
+        selectedFile.clear();
+    }
+}
+#include "text_input.inc"
+static bool readDoc(const fs::path& p,Json& root){std::string s,why;return hfjson::ReadFile(p.wstring(),&s)&&hfjson::Parse(s,&root,&why)&&root.kind==Json::Object;}
+// Read external saved entries by catalog identity; these are evidence, never stock.
+static std::map<std::string,double> externalValues;
+static std::map<std::string,std::string> externalSources;
+static void readExternalValues(bool force=false){
+    static ULONGLONG next=0;auto now=GetTickCount64();if(!force && now<next)return;next=now+1500;
+    std::map<std::string,double> current;
+    std::map<std::string,std::string> sources;
+    for(const auto& file:{fs::path(stockFolder).parent_path()/L"zz.local.stats"/L"hellforge-stats.json",fs::path(stockFolder)/L"mod-stats.json"}){
+        Json doc;if(stockFolder.empty()||!readDoc(file,doc))continue;
+        for(auto& c:doc.members)for(auto& t:c.second.members)for(auto& f:t.second.members)
+            if(f.second.kind==Json::Number && std::isfinite(f.second.AsNumber())){
+                auto id="F8|"+c.first+"|"+t.first+"|"+f.first;
+                current[id]=f.second.AsNumber();sources[id]=file.filename().u8string();
+            }
+    }
+    auto sandbox=sandboxPresets();Json doc;
+    if(!sandbox.empty()&&readDoc(sandbox.parent_path()/L"changes.json",doc)){
+        auto rows=doc.Find("changes",Json::Array);if(rows)for(auto& r:rows->items){
+            auto id="F8|"+r.GetString("category")+"|"+r.GetString("target")+"|"+r.GetString("key");
+            if(r.GetBool("remove")){current.erase(id);sources.erase(id);}
+            else if(auto value=r.Find("value",Json::Number);value&&std::isfinite(value->AsNumber())){
+                current[id]=value->AsNumber();sources[id]="session changes.json";
+            }
+        }
+    }
+    externalValues.swap(current);externalSources.swap(sources);
+}
+// External editor values are diagnostic only. Do not include the legacy destructive reset helper.
+static bool standard(const Json& j){return j.GetString("format")=="hd2r-editor-preset"&&j.GetNumber("version")==1&&j.Find("fields",Json::Array);}
+static fs::path extras(const fs::path& p){return dataHome()/L"preset-extras"/p.filename();}
+static bool stageField(int i,double v){
+    const auto& f=fields[i];if(!isfinite(v)||v<f.low||v>f.high||(f.type!=HF_TYPE_F32&&v!=trunc(v)))return false;
+    if(f.count&&std::none_of(options.begin()+f.options,options.begin()+f.options+f.count,[&](const Choice& c){return c.value==v;}))return false;
+    pending[identity(f)]={i,v,false};return true;
+}
+static std::string stagedPreset;
+static void prepareBrowser();
+static void loadNamed(const fs::path& path){
+    prepareBrowser();
+    stagedPreset.clear();
+    Json root;if(!readDoc(path,root)){strcpy(message,"Could not read preset.");return;}
+    int ok=0,skip=0;
+    auto fromExtras=[&](const Json& j){for(auto& e:j.members){
+        auto it=lookup.find(e.first);
+        if(it!=lookup.end()&&e.second.kind==Json::Number&&stageField(it->second,e.second.AsNumber()))ok++;else skip++;
+    }};
+    if(standard(root)){
+        for(auto& entry:root.Find("fields")->items){
+            auto key=entry.GetString("key");auto v=entry.Find("value");auto range=nativeCatalog.byHd2r.equal_range(key);bool matched=false;
+            for(auto it=range.first;v&&it!=range.second;it++){
+                auto i=rowIndices.find(it->second);double n;std::string why;
+                if(i!=rowIndices.end()&&PresetValue(it->second,key,*v,&n,&why)&&stageField(i->second,n)){matched=true;ok++;}
+            }
+            if(!matched)skip++;
+        }
+        Json extra;if(auto embedded=root.Find("hellforgeExpansion",Json::Object))fromExtras(*embedded);
+        else if(readDoc(extras(path),extra)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))fromExtras(extra);
+    }else if(path.parent_path()==legacyHome())fromExtras(root);
+    else{strcpy(message,"Unsupported preset format.");return;}
+    if(ok)stagedPreset=presetName;
+    sessionCapture.record("preset_stage","","","mapped entries",ok,ok>0);
+    if(skip)sessionCapture.record("preset_stage","","","unmapped entries",skip,false);
+    snprintf(message,sizeof message,"Staged %d entries. %d unmapped. Select Apply in Expansion.",ok,skip);
+}
+static bool validPresetName(const std::string& n){
+    if(n.empty()||n.size()>64||n.back()==' '||n.front()==' ')return false;
+    if(n.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -_")!=std::string::npos)return false;
+    std::string u=n;for(char& c:u)c=(char)toupper(c);
+    return u!="CON"&&u!="PRN"&&u!="AUX"&&u!="NUL"&&!(u.size()==4&&(u.substr(0,3)=="COM"||u.substr(0,3)=="LPT")&&isdigit(u[3]));
+}
+static void prepareBrowser();
+static void saveNamed(){
+    prepareBrowser();
+
+    if(!validPresetName(presetName)){strcpy(message,"Enter a preset name using letters, numbers, spaces, hyphens or underscores.");return;}
+    if(!pref[0]){strcpy(message,"Expansion settings folder unavailable.");return;}
+    scanFiles();
+    if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Save cancelled to protect existing presets.");return;}
+    auto folder=presetHome();
+    auto dest=folder/(hfjson::Wide(presetName)+L".hd2rpreset.json");
+    // Preserve the actual on-disk casing for an existing selection.
+    if(!selectedFile.empty()&&!_wcsicmp(dest.c_str(),selectedFile.c_str()))dest=selectedFile;
+    std::error_code ec;bool exists=fs::exists(dest,ec);
+    if(ec){strcpy(message,"Could not check preset destination.");return;}
+    if(exists&&dest!=selectedFile){strcpy(message,"That name already exists. Select that preset to update it.");return;}
+    Json root,extra;root.kind=extra.kind=Json::Object;
+    if(!selectedFile.empty()){
+        if(!readDoc(selectedFile,root)||!standard(root)){strcpy(message,"Original preset could not be read. Save cancelled.");return;}
+        if(auto old=root.Find("hellforgeExpansion",Json::Object))extra=*old;
+        else{
+            bool found=false;
+            if(!planets::path.empty())found=readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),extra);
+            if(!found)readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),extra);
+        }
+        if(!root.Find("hellforgeExpansion",Json::Object)&&fs::exists(extras(selectedFile),ec)&&!readDoc(extras(selectedFile),extra)){strcpy(message,"Could not read companion preset.");return;}
+    }
+    root.At("format")=Json::MakeString("hd2r-editor-preset");root.At("version")=Json::MakeNumber(1,true);
+    root.At("description")=Json::MakeString(presetDescription);
+    root.At("name")=Json::MakeString(presetName);auto& list=root.At("fields");list.kind=Json::Array;
+    auto removed= released;
+    for(const auto& item:pending)if(item.second.reset)removed.insert(item.first);
+    for(const auto& key:removed){
+        extra.Erase(key);
+        auto aliases=oldKeys.find(key);
+        if(aliases!=oldKeys.end())for(const auto& alias:aliases->second)extra.Erase(alias);
+        auto it=lookup.find(key);
+        if(it==lookup.end())continue;
+        auto r=fields[it->second].native;if(!r)continue;
+        list.items.erase(std::remove_if(list.items.begin(),list.items.end(),[&](auto& item){
+            return std::find(r->hd2r.begin(),r->hd2r.end(),item.GetString("key"))!=r->hd2r.end();}),list.items.end());
+    }
+    auto snapshot=savedPresetValues();
+    for(const auto& item:pending){if(item.second.reset)snapshot.erase(item.first);else snapshot[item.first]=item.second.value;}
+    for(auto& id:released)if(!pending.count(id))snapshot.erase(id);
+    for(auto& e:snapshot){auto it=lookup.find(e.first);if(it==lookup.end())continue;auto& f=fields[it->second];
+        if(!f.native||f.native->hd2r.empty()){extra.At(e.first)=Json::MakeNumber(e.second,false);continue;}
+        auto r=f.native;auto key=r->hd2r.front();Json val;auto as=r->hd2rAs.find(key);
+        if(as==r->hd2rAs.end())val=PresetEncode(r,e.second);
+        else{std::map<const Row*,double> values;bool complete=true;auto range=nativeCatalog.byHd2r.equal_range(key);
+            for(auto m=range.first;m!=range.second;m++){auto q=m->second;auto fi=rowIndices.find(q);if(fi==rowIndices.end())continue;
+                auto fieldKey=identity(fields[fi->second]);auto v=snapshot.find(fieldKey);
+                if(v!=snapshot.end())values[q]=v->second;
+                else if(q->hasBase && std::isfinite(q->base))values[q]=q->base;
+                else complete=false;}
+            if(complete)val=PresetEncodeStructured(key,as->second,values);}
+        if(val.IsNull()){extra.At(e.first)=Json::MakeNumber(e.second,false);continue;}
+        extra.Erase(e.first);
+        auto aliases=oldKeys.find(e.first);
+        if(aliases!=oldKeys.end())for(const auto& alias:aliases->second)extra.Erase(alias);
+        auto item=std::find_if(list.items.begin(),list.items.end(),[&](const Json& x){return x.GetString("key")==key;});
+        if(item==list.items.end()){list.items.emplace_back();item=list.items.end()-1;}
+        item->kind=Json::Object;item->At("key")=Json::MakeString(key);item->At("value")=val;item->At("label")=Json::MakeString(f.label);
+    }
+    root.At("hellforgeExpansion")=extra;
+    fs::create_directories(folder,ec);
+    if(ec||!hfjson::WriteAtomically(dest.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
+    Json verified;
+    if(!readDoc(dest,verified)||!standard(verified)){strcpy(message,"Preset write could not be verified.");return;}
+    selectedFile=dest;sessionCapture.record("preset_save","","","saved",snapshot.size(),true);if(hoverEnabled)playPending=4;scanFiles();snprintf(message,sizeof message,"Saved %s (%zu values).",presetName.c_str(),snapshot.size());
+}
+static void manageNamed(bool remove){
+    scanFiles();
+    if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Rename or remove cancelled.");return;}
+    if(selectedFile.empty()){strcpy(message,"Select a preset first.");return;}
+    if(selectedFile.parent_path()!=presetHome()){strcpy(message,"Save an Expansion copy before renaming or removing this shared preset.");return;}
+    Json root;if(!readDoc(selectedFile,root)||!standard(root)){strcpy(message,"Select a named HellForge preset.");return;}
+    if(remove && std::find(presetFiles.begin(),presetFiles.end(),selectedFile)==presetFiles.end()){strcpy(message,"Select a listed preset.");return;}
+    if(!remove&&!validPresetName(presetName)){strcpy(message,"Enter a valid new name first.");return;}
+    fs::path old=selectedFile;std::error_code ec;
+    auto dest=remove?dataHome()/L"removed-presets"/std::to_wstring(GetTickCount64())/old.filename():
+        old.parent_path()/(hfjson::Wide(presetName)+L".hd2rpreset.json");
+    if(dest==old||fs::exists(dest,ec)){strcpy(message,"Choose an unused name.");return;}
+    fs::create_directories(dest.parent_path(),ec);
+    auto oldSide=extras(old),newSide=remove?dest.parent_path()/L"expansion-values.json":extras(dest);
+    bool side=!root.Find("hellforgeExpansion",Json::Object)&&fs::exists(oldSide,ec);
+    if(ec){strcpy(message,"Could not check companion preset.");return;}
+    // Older migrated presets may still have a companion in a legacy location.
+    if(!side&&!root.Find("hellforgeExpansion",Json::Object)&&!remove){
+        Json legacyExtra;
+        if((!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/old.filename(),legacyExtra))||
+           (!legacyHome().empty()&&readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/old.filename(),legacyExtra)))
+            root.At("hellforgeExpansion")=legacyExtra;
+    }
+    if(side&&fs::exists(newSide,ec)){strcpy(message,"That companion name already exists.");return;}
+    if(!MoveFileExW(old.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){strcpy(message,"Could not move the selected preset.");return;}
+    if(side&&!MoveFileExW(oldSide.c_str(),newSide.c_str(),MOVEFILE_WRITE_THROUGH)){
+        MoveFileExW(dest.c_str(),old.c_str(),MOVEFILE_WRITE_THROUGH);strcpy(message,"Could not move the preset companion.");scanFiles();return;
+    }
+    if(!remove){
+        root.At("name")=Json::MakeString(presetName);
+        if(!hfjson::WriteAtomically(dest.wstring(),hfjson::Write(root))){if(side)MoveFileExW(newSide.c_str(),oldSide.c_str(),MOVEFILE_WRITE_THROUGH);
+            MoveFileExW(dest.c_str(),old.c_str(),MOVEFILE_WRITE_THROUGH);strcpy(message,"Could not update the preset name.");scanFiles();return;}
+    }
+    if(!_wcsicmp(old.filename().c_str(),(hfjson::Wide(activeName)+L".hd2rpreset.json").c_str()))rememberPreset(remove?"":presetName);
+    sessionCapture.record(remove?"preset_remove":"preset_rename","","","completed",{},true);
+    selectedFile=remove?fs::path():dest;if(remove)presetName.clear();scanFiles();strcpy(message,remove?"Preset moved to removed-presets.":"Preset renamed.");
+}
+static fs::path downloadsFolder();
+
+static bool typingDescription=false;
+static void selectPreset(const fs::path& file){
+    selectedFile=file;presetName=filename(file);
+    if(preset_library::named(file))presetName.resize(presetName.size()-std::string(".hd2rpreset.json").size());
+    Json root;presetDescription=readDoc(file,root)?root.GetString("description"):"";
+    typingName=typingDescription=false;
+}
+static void copyPreset(bool exporting,bool importing){
+    auto downloads=downloadsFolder();
+    if((exporting||importing)&&downloads.empty()){strcpy(message,"Could not locate Downloads.");return;}
+    if(!validPresetName(presetName)){strcpy(message,"Enter a valid preset name first.");return;}
+    auto name=hfjson::Wide(presetName)+L".hd2rpreset.json";
+    auto source=importing?downloads/name:selectedFile;
+    Json root;
+    if(!readDoc(source,root)||!standard(root)){
+        strcpy(message,importing?"No matching v1 preset in Downloads. Enter its filename without .hd2rpreset.json.":"Select a readable v1 preset.");return;
+    }
+    if(!exporting){scanFiles();if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Copy cancelled.");return;}}
+    auto folder=exporting?downloads:presetHome();std::error_code ec;fs::create_directories(folder,ec);
+    if(ec){strcpy(message,"Could not open the destination folder.");return;}
+    std::string targetName=presetName;
+    if(!exporting&&!importing)targetName=presetName.substr(0,59)+" copy";
+    if(!root.Find("hellforgeExpansion",Json::Object)){
+        Json side;
+        if(readDoc(extras(source),side)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))
+           ||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))root.At("hellforgeExpansion")=side;
+    }
+    root.At("name")=Json::MakeString(targetName);
+    auto dest=folder/(hfjson::Wide(targetName)+L".hd2rpreset.json");
+    // Publish a complete temporary file with a no-replace rename, including across simultaneous sessions.
+    auto tmp=dest;tmp+=L"."+std::to_wstring(GetCurrentProcessId())+L".tmp";
+    if(!hfjson::WriteAtomically(tmp.wstring(),hfjson::Write(root))){strcpy(message,"Could not write the preset copy.");return;}
+    if(!MoveFileExW(tmp.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){
+        fs::remove(tmp,ec);strcpy(message,"Copy failed. Choose a new name and check destination permissions.");return;
+    }
+    if(!exporting){scanFiles();selectPreset(dest);}
+    snprintf(message,sizeof message,"%s %s",exporting?"Exported":importing?"Imported":"Duplicated",dest.u8string().c_str());
+    if(hoverEnabled)playPending=4;
+}
+static std::map<unsigned,std::string> presetBindings;
+static std::string keyName(unsigned);
+static std::string presetToken(const fs::path& path){return (path.parent_path()==presetHome()?"private/":"shared/")+filename(path);}
+static void bindPreset(unsigned key,const std::string& token){
+    if(token.empty())presetBindings.erase(key);else presetBindings[key]=token;
+    auto value=hfjson::Wide(token);
+    WritePrivateProfileStringW(L"presetKeys",std::to_wstring(key).c_str(),token.empty()?nullptr:value.c_str(),pref);
+}
+static void forgetBinding(const std::string& token){
+    for(int k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,"");
+}
+static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
+static void presetPanel(const HfDraw*d,const HfInput* in,float x){
+    if(confirmRevert||confirmDelete){
+        d->text(x,180,confirmRevert?"Reset all tracked gameplay changes, including external editor values?":"Move the selected preset to removed-presets?",21,0,0,PAPER);
+        if(button(d,in,x,220,180,"Confirm",0)){if(confirmRevert)revertUserChanges();else{auto token=presetToken(selectedFile);manageNamed(true);if(selectedFile.empty())forgetBinding(token);}confirmRevert=confirmDelete=false;}
+        if(button(d,in,x+195,220,160,"Cancel",0))confirmRevert=confirmDelete=false;return;
+    }
+    if(assigningKey){
+        std::string freeKeys="No detected assignment: ";for(unsigned k=VK_F1;k<=VK_F24;k++)if(!presetKeyConflict(k)&&!presetBindings.count(k))freeKeys+=keyName(k)+" ";
+        d->text(x,230,freeKeys.c_str(),18,0,0,PAPER);
+        d->text(x,180,"Press F1–F24 to bind the selected preset. Escape cancels.",20,0,0,PAPER);
+        for(unsigned i=0;i<in->key_count;i++){unsigned k=in->keys[i];if(k==VK_ESCAPE){assigningKey=false;break;}
+            if(k<VK_F1||k>VK_F24)continue;
+            if(presetKeyConflict(k)||presetBindings.count(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
+            auto token=presetToken(selectedFile);forgetBinding(token);bindPreset(k,token);assigningKey=false;strcpy(message,"Preset shortcut saved.");break;}
+        return;
+    }
+    std::string binding="Bind shortcut";
+    if(!selectedFile.empty())for(const auto& entry:presetBindings)if(entry.second==presetToken(selectedFile))binding="Bound: "+keyName(entry.first);
+    if(button(d,in,x+810,150,180,binding.c_str(),selectedFile.empty()?-1:0)){scanPresetKeys();assigningKey=true;}
+    if(button(d,in,x+1000,150,160,"Remove shortcut",selectedFile.empty()?-1:0))forgetBinding(presetToken(selectedFile));
+    if(button(d,in,x+820,785,220,"Reset all changes",0))confirmRevert=true;
+    textKeys(in,presetName,64,typingName);textKeys(in,presetDescription,150,typingDescription);
+    if(button(d,in,x,150,420,("Name: "+presetName).c_str(),typingName,"preset/name")){typingName=true;typingDescription=false;}
+    if(button(d,in,x+430,150,170,"Save preset",0))saveNamed();
+    if(button(d,in,x+610,150,170,"Add new",0)){
+        scanFiles();std::set<std::wstring> names;
+        for(auto& p:presetFiles){auto n=p.filename().wstring();std::transform(n.begin(),n.end(),n.begin(),towlower);names.insert(n);}
+        int i=1;while(names.count(L"preset "+std::to_wstring(i)+L".hd2rpreset.json"))++i;
+        auto typed=hfjson::Wide(presetName)+L".hd2rpreset.json";std::transform(typed.begin(),typed.end(),typed.begin(),towlower);
+        if(!validPresetName(presetName)||names.count(typed))presetName="Preset "+std::to_string(i);
+        selectedFile.clear();presetDescription.clear();saveNamed();typingName=false;
+    }
+    if(button(d,in,x,712,760,("Description: "+presetDescription).c_str(),typingDescription,"preset/description")){typingDescription=true;typingName=false;}
+    if(button(d,in,x+448,852,150,"Duplicate",0))copyPreset(false,false);
+    if(button(d,in,x+605,852,220,"Import from Downloads",0))copyPreset(false,true);
+    if(button(d,in,x+833,852,220,"Export to Downloads",0))copyPreset(true,false);
+    d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"For import, enter the Downloads filename without .hd2rpreset.json.",18,0,0,PAPER);
+    d->text(x,870,("Last applied preset: "+(activeName.empty()?std::string("None"):activeName)).c_str(),20,0,0,PAPER);
+    if(!pending.empty()&&button(d,in,x,785,190,("Apply ("+std::to_string(pending.size())+")").c_str(),pending.empty()?0:2))applyPending();
+    if(!pending.empty()&&button(d,in,x+200,785,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
+    if(button(d,in,x+375,785,160,"Rename",0)){
+        auto old=selectedFile;auto token=presetToken(old);manageNamed(false);
+        if(!old.empty()&&!selectedFile.empty()&&old!=selectedFile){
+            for(unsigned k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,presetToken(selectedFile));
+        }
+    }
+    if(button(d,in,x+540,785,190,"Remove preset",selectedFile.empty()?-1:0))confirmDelete=true;
+    if(in->wheel)presetTop=limit(presetTop+(in->wheel>0?-3:3),(int)presetFiles.size()-10);
+    for(int j=0;j<10&&j+presetTop<(int)presetFiles.size();j++){
+        auto& p=presetFiles[j+presetTop];auto n=filename(p);if(preset_library::named(p))n.resize(n.size()-std::string(".hd2rpreset.json").size());
+        if(button(d,in,x,220+50*j,510,(p.parent_path()==presetHome()?n:n+"  (shared)").c_str(),p==selectedFile,"preset/select/"+p.u8string())){selectPreset(p);}
+        if(button(d,in,x+520,220+50*j,130,"Stage",0,"preset/stage/"+p.u8string())){selectPreset(p);loadNamed(p);}
+    }
+}
+static Json discovery;static std::string discoverySummary;
+static std::map<std::string,Json> observedContent;
+static size_t discoveryOverflow=0;
+static bool discoveryDirty=false;
+static void discover(){
+    auto previousOverflow=discoveryOverflow;discoveryOverflow=0;
+    size_t added=0,renamed=0;
+    for(auto& c:AllContent(api)){
+        Json row;row.kind=Json::Object;if(c.name)row.At("name")=Json::MakeString(c.name);
+        row.At("id_hex")=Json::MakeString([](uint64_t n){char text[24];snprintf(text,sizeof text,"0x%016llX",(unsigned long long)n);return std::string(text);}(c.id));
+        if(c.mod)row.At("mod")=Json::MakeString(c.mod);
+        row.At("kind")=Json::MakeNumber(c.kind,true);
+        auto id=std::to_string(c.kind)+"/"+row.GetString("id_hex");
+        auto existing=observedContent.find(id);
+        if(existing!=observedContent.end()){
+            if(existing->second.GetString("name")!=row.GetString("name")||existing->second.GetString("mod")!=row.GetString("mod")){existing->second=std::move(row);discoveryDirty=true;++renamed;}
+        }else if(observedContent.size()<20000){observedContent.emplace(id,std::move(row));discoveryDirty=true;++added;}
+        else ++discoveryOverflow;
+    }
+    size_t missing=0,experimental=0;for(auto& f:fields){
+        if(!f.help||!*f.help)missing++;else if(strstr(f.help,"Experimental mapping"))experimental++;
+    }
+    auto summary=std::to_string(observedContent.size())+" content records; "+std::to_string(missing)+" fields without help; "+std::to_string(experimental)+" experimental rows.";
+    if(added||renamed||previousOverflow!=discoveryOverflow||discoverySummary!=summary||discovery.IsNull()){
+        discoveryDirty=true;discovery=Json{};discovery.kind=Json::Object;
+        auto& records=discovery.At("registered_content");records.kind=Json::Array;
+        for(const auto& entry:observedContent)records.items.push_back(entry.second);
+        discovery.At("current_scan_overflow")=Json::MakeNumber(discoveryOverflow,true);
+        discoverySummary=summary;discovery.At("summary")=Json::MakeString(discoverySummary);
+        sessionCapture.record("content_scan","","","new records",added);
+        if(renamed)sessionCapture.record("content_scan","","","changed names or source",renamed);
+    }
+}
+#include "log_export.inc"
+static const wchar_t* researchPreference(){return hfecapture::development?L"devSessionResearch":L"stableSessionResearch";}
+static void setResearch(bool on){
+    if(research==on)return;
+    research=on;sessionCapture.detail(on);
+    WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref);
+    sessionCapture.record("capture","","",on?"detailed research enabled":"basic diagnostics only");
+    captureCheckpoint(true);captureArchive(true);
+}
+static void reportPanel(const HfDraw*d,const HfInput* in,float x){
+    textKeys(in,comment,160,typingComment);
+    if(button(d,in,x,170,690,("Comment: "+comment).c_str(),typingComment,"report/comment"))typingComment=true;
+    d->text(x,253,"Include session research",19,0,0,PAPER);
+    if(button(d,in,x+300,230,90,"No",!research))setResearch(false);
+    if(button(d,in,x+400,230,90,"Yes",research))setResearch(true);
+    d->text(x,352,"Basic diagnostics always run; research adds detailed tuner and content data.",17,0,0,PAPER);
+    if(research && button(d,in,x,380,270,"Scan loaded content",0))discover();
+    if(research && button(d,in,x+280,380,270,"Clear research",0)){discovery=Json{};discoverySummary.clear();observedContent.clear();discoveryDirty=true;sessionCapture.record("research_clear","","","discovery cleared");}
+    if(research && !discoverySummary.empty())d->text(x,460,discoverySummary.c_str(),19,0,0,PAPER);
+    d->text(x,495,captureStatus,17,0,0,PAPER);
+    d->text(x,530,"Include raw HellForge session log tails (local only; may contain private information)",17,0,0,PAPER);
+    for(int i=0;i<2;++i)if(button(d,in,x+300+i*100,555,90,i?"Yes":"No",rawSessionLogs==(i!=0))&&rawSessionLogs!=(i!=0)){
+        rawSessionLogs=i!=0;WritePrivateProfileStringW(L"screen",L"captureRawSessionLogs",rawSessionLogs?L"1":L"0",pref);
+        sessionCapture.record("log_policy","","",rawSessionLogs?"raw local tails enabled":"filtered tails only");captureArchive(true);
+    }
+    d->text(x,625,"Export logs ZIP saves the same bundle to Downloads and HellForge session logs.",17,0,0,PAPER);
+    if(button(d,in,x+270,295,250,"Export logs ZIP",0))exportLogs();
+    if(button(d,in,x,295,250,"Export local report",0)){
+        Json j;j.kind=Json::Object;j.At("version")=Json::MakeString("0.9.4");j.At("build")=Json::MakeString(api->build_id());
+        j.At("session_capture")=sessionCapture.snapshot();
+        j.At("comment")=Json::MakeString(comment);j.At("catalog")=Json::MakeString(stockStatus);j.At("pending")=Json::MakeNumber(pending.size(),true);
+        auto& results=j.At("recent_apply");results.kind=Json::Array;for(auto& s:outcomes)results.items.push_back(Json::MakeString(s));
+        if(research){discover();j.At("unique_expansion_fields")=Json::MakeNumber(uniqueFields,true);j.At("pages")=Json::MakeNumber(pages.size(),true);if(!discovery.IsNull())j.At("discovery")=discovery;j.At("camera")=Json::MakeString(cameraStatus());auto& mods=j.At("mods");mods.kind=Json::Array;HfModInfo m{};m.size=sizeof m;
+            for(unsigned i=0;api->mods(owner,i,&m);i++)if(m.id)mods.items.push_back(Json::MakeString(m.id));
+            // Match ZIP privacy policy: never copy raw loader payloads into a report.
+            j.At("catalog_inventory")=catalogInventory();
+            auto& changes=j.At("applied_values");for(auto& e:edits)changes.At(e.first)=Json::MakeNumber(e.second,false);}
+        auto root=sessionLogsRoot();if(root.empty()){strcpy(message,"HellForge session logs folder unavailable.");return;}
+        auto folder=root/L"expansion-reports";std::error_code ec;fs::create_directories(folder,ec);
+        auto dest=folder/(L"session-"+std::to_wstring(GetTickCount64())+L".json");
+        if(hfjson::WriteAtomically(dest.wstring(),hfjson::Write(j)))snprintf(message,sizeof message,"Saved %s",dest.u8string().c_str());
+        else strcpy(message,"Report write failed.");
+    }
+}

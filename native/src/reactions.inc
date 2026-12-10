@@ -1,0 +1,11 @@
+{"extended.diver.push_scale",4820,20,Fraction},
+{"extended.diver.push_cap",4816,100000,Fraction},
+{"extended.diver.push_gate",4828,100000,Fraction},
+{"extended.diver.massive_gate",44,100000,Integer},
+{"extended.diver.massive_cooldown",52,60,Fraction},
+{"extended.diver.massive_duration",56,30,Fraction},
+{"extended.diver.knock_ragdoll",4805,1,Byte},
+{"extended.diver.push_min_time",4808,30},
+{"extended.diver.push_max_time",4812,60},
+{"extended.diver.massive_enabled",48,1,Byte},
+{"extended.diver.knock_enabled",4804,1,Byte}

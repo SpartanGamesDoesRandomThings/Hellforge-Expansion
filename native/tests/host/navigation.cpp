@@ -1,0 +1,218 @@
+#include "json.h"
+#include "catalog.h"
+#include "ammo_ui.h"
+#include "../../src/settings_navigation.h"
+#include <algorithm>
+#include <cassert>
+#include <cctype>
+#include <cstring>
+#include <iostream>
+#include <set>
+#include <strings.h>
+#define _stricmp strcasecmp
+#define _strnicmp strncasecmp
+using std::string;
+struct Page {const char* name;int first,count,category;};
+struct Field {
+    uint64_t ref;
+    const char *label="",*key="",*component="",*help="";
+    const catalog::Row* native=nullptr;
+};
+#include "../../src/search.inc"
+static std::vector<Page> pages;
+static std::vector<const char*> cats;
+static std::vector<Field> fields={{0}};
+namespace planets {static bool group(unsigned){return false;}}
+#include "../../src/navigation.inc"
+int main(int argc,char** argv){
+    using namespace settings_navigation;
+    static_assert(isSettingsPage(ModLibrary) && !isSettingsPage(WeaponProfile));
+    std::set<int> settingsIds;
+    for(const auto& destination:destinations){
+        assert(settingsIds.insert(destination.id).second);
+        assert(std::string(destination.title)!="Mod conflicts");
+        assert(isSettingsPage(destination.id));
+    }
+    assert(settingsIds.count(ModLibrary)==1 && settingsIds.count(WeaponProfile)==0);
+    assert(panelOnEnter(11,ModLibrary,LibraryPanel::Conflicts)==LibraryPanel::Inventory);
+    assert(panelOnEnter(ModLibrary,ModLibrary,LibraryPanel::Conflicts)==LibraryPanel::Conflicts);
+    assert(panelOnEnter(ModLibrary,2,LibraryPanel::Conflicts)==LibraryPanel::Conflicts);
+
+    assert(argc==2);catalog::Catalog data;std::string why;
+    assert(catalog::Load(hfjson::Wide(argv[1]),&data,&why));
+    using namespace diver_workspace;
+    assert(pageName("helldiver/armor-perks","Armor perks")=="Helldiver");
+    assert(pageName("perks/example","Example")=="Example");
+    for(const char* key:{"climb_height","climb_air","reach_ground","reach_air","climb_speed_reach",
+                         "climb_interp","step_height","step_cooldown","vault_stamina"}){
+        std::string id=std::string("extended.diver.")+key;
+        Field f{0,"",id.c_str(),"","",nullptr};
+        assert(std::string(section(id))=="Climbing & vaulting");
+        assert(matchesField(f,"climbing") && matchesGlobalField(f,{"climbing"}));
+    }
+    assert(sectionRank("Climbing & vaulting")<sectionRank("Movement / Sliding"));
+    assert(fieldRank("passives.armor")<fieldRank("passives.second"));
+    assert(fieldRank("passives.second")<fieldRank("extended.diver.passive_count"));
+    assert(fieldRank("extended.diver.passive_count")<fieldRank("extended.diver.passive_1"));
+    assert(fieldRank("extended.diver.passive_2")<fieldRank("extended.diver.passive_10"));
+    assert(std::string(section("extended.diver.jog_decay"))=="Stamina");
+    assert(std::string(section("extended.diver.short_power"))=="Movement / Aiming & throwing");
+    assert(std::string(section("extended.armor.passive")).empty());
+    int diverRows=0,zoneRows=0,basePassives=0,climbCosts=0;
+    int stalwart=0,meltagun=0,defensive=0;
+    int supports=0,backpacks=0,statusFields=0;
+    int vehiclePages=0,vehicleCallIns=0,vehicleRows=0,alternateRows=0;
+    std::map<std::string,int> families;
+    // Search must be case-insensitive, require all words, and match exact numeric references globally.
+    assert(matchesItemWords({"STALWART","support"},"M-105 Stalwart","Stratagems","Support Weapons","stratagems/M-105 Stalwart"));
+    assert(!matchesItemWords({"stalwart","primary"},"M-105 Stalwart","Stratagems","Support Weapons","stratagems/M-105 Stalwart"));
+    assert(matchesItemWords({},"fixture","","",""));
+    Field fixture{288,"Damage","test.key","ProjectileSettings","Stalwart shared help",nullptr};
+    assert(matchesGlobalField(fixture,{"damage","projectilesettings"}));
+    assert(matchesGlobalField(fixture,{"288"}) && matchesGlobalField(fixture,{"0x120"}));
+    assert(!matchesGlobalField(fixture,{"28"}) && !matchesGlobalField(fixture,{"0x12"}));
+    assert(!matchesGlobalField(fixture,{"stalwart"}));
+    assert(matchesField(fixture,"stalwart")); // local help search is deliberately broader
+    int haltPrimary=0,haltAlternate=0,autocannon=0,recoilless=0,airburst=0,bindings=0,primary=0;
+    for(const auto& object:data.objects)for(auto row:object->rows){
+        auto role=ammo_ui::role(*row);
+        if(role==ammo_ui::Role::Primary)++primary;
+        if(role==ammo_ui::Role::Binding){++bindings;assert(!ammo_ui::factoryId(*row));}
+        if(object->name=="SG-20 Halt"){
+            if(role==ammo_ui::Role::Primary){assert(ammo_ui::factoryId(*row)==183 && ammo_ui::namedRound(*row)=="Flechette");++haltPrimary;}
+            if(role==ammo_ui::Role::Alternate){assert(ammo_ui::factoryId(*row)==191 && ammo_ui::namedRound(*row)=="Stun");++haltAlternate;}
+        }
+        if(role==ammo_ui::Role::Alternate && object->name=="AC-8 Autocannon"){assert(ammo_ui::factoryId(*row)==284);++autocannon;}
+        if(role==ammo_ui::Role::Alternate && object->name=="GR-8 Recoilless Rifle"){assert(ammo_ui::factoryId(*row)==36);++recoilless;}
+        if(role==ammo_ui::Role::Alternate && object->name=="RL-77 Airburst Rocket Launcher"){assert(ammo_ui::factoryId(*row)==96);++airburst;}
+        if(object->name=="SG-8 Punisher")assert(role!=ammo_ui::Role::Alternate);
+    }
+    assert(haltPrimary==1 && haltAlternate==1 && autocannon && recoilless && airburst && bindings && primary>40);
+    assert(ammo_ui::bindingKey("extended.ProjectileWeaponComponentData.weapon_function_projectile_type"));
+    int count=0;for(auto& nav:data.navs){
+        cats={nav.label.c_str()};
+        for(auto* obj:data.Of(nav.id)){
+            pages={{obj->name.c_str(),0,1,0}};pageObjects[0]=obj;
+            auto route=routeOf(0);assert(route.area>=0 && route.area<9 && !route.sub.empty());
+            if(isObject(obj->id)){
+                for(auto* row:obj->rows){
+                    auto group=std::string(section(row->key,obj->id));
+                    assert(!group.empty() && group!="Other Helldiver settings");
+                    ++diverRows;
+                    if(row->key.find(":zone.")!=std::string::npos){assert(group=="Health / Armor zones");++zoneRows;}
+                    if(starts(row->key,"passives.")){assert(group=="Extra armor passives");++basePassives;}
+                    if(row->key=="helldiver.stamina.cost_climb"){
+                        assert(group=="Climbing & vaulting");++climbCosts;
+                        Field f{row->ref,row->label.c_str(),row->key.c_str(),"","",row};
+                        assert(matchesGlobalField(f,{"climbing"}));
+                    }
+                }
+            }
+            if(support_equipment::isCallIn(*obj)){
+                assert(route.area==2);
+                assert(support_equipment::profile(obj->name));
+                assert(!support_equipment::description(*obj).empty());
+                assert(route.group==support_equipment::group(*obj));
+                assert(route.sub==(obj->category=="support"?"Support Weapons":"Backpacks"));
+                if(obj->category=="support")++supports;else ++backpacks;
+                for(const auto* row:obj->rows)if(support_equipment::statusField(*row)){
+                    ++statusFields;
+                    assert(support_equipment::section(*row,"Damage").find("Status effects")!=std::string::npos);
+                    assert(!support_equipment::fieldHelp(*row).empty());
+                }
+            }else if(obj->category=="support")assert(route.area==1);
+            if(obj->id=="weapons/AR-23 Liberator")assert(route.area==1 && route.sub=="Primary" && route.group=="Assault Rifle");
+            if(obj->faction=="terminids" && obj->category=="terminids")assert(route.area==5);
+            if(obj->id.rfind("stratagems/",0)==0)assert(route.area==2);
+            if(obj->category=="defensive"){
+                ++defensive;assert(route.area==2 && route.sub=="Defensive");
+                assert(route.group==defensiveGroup(obj->name,obj->subtitle));
+                assert(defensiveGroupRank(route.group)<4);
+                assert(matchesItemWords({route.group},obj->name.c_str(),workspaces[route.area],route.group,obj->id));
+                if(obj->name=="FX-12 Shield Generator Relay")assert(route.group=="Shield generators");
+            }
+            if(obj->id=="stratagems/M-105 Stalwart")assert(route.sub=="Support Weapons");
+            if(obj->id=="stratagems/EXO-45 Patriot Exosuit")assert(route.group=="Mechs");
+            if(obj->id=="stratagems/TD-220 Bastion MK XVI")assert(route.group=="Tanks");
+            if(obj->id=="stratagems/M-102 Gunner FRV")assert(route.group=="FRVs");
+            if(obj->id=="stratagems/Resupply")assert(route.sub=="Mission support");
+            if(obj->category=="perks")assert(route.area==3 && route.sub=="Extra armor passives");
+            if(obj->category=="secondary" && obj->subtitle=="Melee")assert(route.area==1 && route.sub=="Melee");
+            if(obj->id.rfind("vehicles/",0)==0)assert(route.area==2 && route.sub=="Vehicle call-ins");
+            if(obj->category=="vehicles"){
+                ++vehiclePages;++families[route.group];
+                assert(route.area==2 && route.sub=="Vehicle call-ins");
+                std::set<std::string> slots,identities;
+                bool health=false,motion=false,zones=false,callIn=false;
+                for(const auto* r:obj->rows)if(r->choice=="mount")slots.insert(r->key);
+                for(const auto& group:obj->page)for(const auto& part:group.parts)for(const auto* r:part.rows){
+                    ++vehicleRows;
+                    assert(identities.insert(r->category+"|"+r->target+"|"+r->key).second);
+                    auto raw=group.title+(part.title.empty()||part.title==group.title?"":" / "+part.title);
+                    auto section=vehicle_ui::section(raw,r->key,r->component);
+                    assert(!section.empty());
+                    if(!r->mountSlot.empty())assert(slots.count(r->mountSlot));
+                    if(r->key=="function_ammo.projectile"){
+                        ++alternateRows;assert(section.find(" / Factory alternate")!=std::string::npos);
+                    }
+                    if(obj->name=="TD-110 Maelstrom" && r->target==obj->name+" / slot_4")
+                        assert(r->mountSlot=="mount.slot_4");
+                    health|=section=="Health & Armor";motion|=section=="Mobility and handling";
+                    zones|=section.find("Armor zones / ")==0;callIn|=section=="Call-in";
+                }
+                assert(health&&motion&&zones&&!slots.empty());
+                assert(callIn==(obj->id.rfind("stratagems/",0)==0));
+                if(callIn)++vehicleCallIns;
+            }
+            bool match=matchesItemWords({"stalwart"},obj->name.c_str(),workspaces[route.area],route.sub,obj->id);
+            if(obj->name=="M-105 Stalwart"){assert(match);++stalwart;}
+            if(obj->name=="40-K Meltagun"){
+                assert(!match);++meltagun;
+                for(auto row:obj->rows){
+                    Field f{row->ref,row->label.c_str(),row->key.c_str(),"","Shared with Stalwart",row};
+                    assert(!matchesGlobalField(f,{"stalwart"}));
+                }
+            }
+            ++count;
+        }
+    }
+    catalog::Object added;added.id="mod/test";added.category="support";added.registeredCallIn=true;
+    cats={"Support Weapons"};pages={{"Registered call-in",0,1,0}};pageObjects[0]=&added;
+    assert(routeOf(0).area==2 && routeOf(0).sub=="Support Weapons");
+    assert(stalwart && meltagun && defensive==18);
+    assert(defensiveGroupRank("Sentries")<defensiveGroupRank("Emplacements"));
+    assert(defensiveGroupRank("Emplacements")<defensiveGroupRank("Minefields"));
+    assert(defensiveGroupRank("Minefields")<defensiveGroupRank("Shield generators"));
+    assert(stalwart && meltagun);
+    assert(diverRows>=68 && zoneRows==30 && basePassives==2 && climbCosts==1);
+    assert(routeOf(0).group=="Other support weapons");
+    added.name="CQC-20 Breaching Hammer";
+    assert(routeOf(0).group=="Melee");
+    added.name="GR-8 Recoilless Rifle";
+    assert(routeOf(0).group=="Backpack-fed weapons");
+    added.name="MLS-4X Commando";
+    assert(routeOf(0).group=="Expendables");
+    assert(stalwart && meltagun);
+    assert(supports==33 && backpacks==13 && statusFields>0);
+    added.group="Backpack-fed weapons";
+    assert(routeOf(0).group=="Backpack-fed weapons");
+    catalog::Row status;status.object=&added;status.slot=1;status.slots="damage.primary.";status.pick="status";
+    status.verified=true;status.unverified=true;status.shared=true;
+    assert(support_equipment::evidence(status).find("Unverified in game")==0);
+    assert(support_equipment::section(status,"Factory ammunition / Direct hit")=="Factory ammunition / Direct hit / Status effects");
+    status.pick="";status.key="damage.primary.status_1_strength";
+    assert(support_equipment::statusField(status));
+    assert(support_equipment::fieldHelp(status).find("strength")!=std::string::npos);
+    added.registeredCallIn=false;
+    assert(support_equipment::section(status,"Damage")=="Damage");
+    assert(routeOf(0).sub=="Field pickups");
+    assert(vehiclePages==11 && vehicleCallIns==9 && vehicleRows==2472 && alternateRows==2);
+    assert(families["Mechs"]==4 && families["Tanks"]==2 && families["FRVs"]==4 && families["Other vehicles"]==1);
+    assert(vehicleClass("exo-99 test")== "Mechs");
+    assert(vehicle_ui::familyRank("Mechs")<vehicle_ui::familyRank("Tanks"));
+    assert(vehicle_ui::section("Damage Zones / Front left wheel tire","zone.health","HealthComponentData")=="Armor zones / Mobility");
+    assert(vehicle_ui::section("Weapon · Cannon / Swap · Programmable ammo","function_ammo.projectile","ProjectileWeaponComponentData")=="Cannon / Factory alternate");
+    std::cout<<vehiclePages<<" vehicle pages, "<<vehicleRows<<" vehicle rows and "<<alternateRows<<" factory alternate mappings checked.\n";
+    assert(count>=3400 && naturalLess("D2","D10") && !naturalLess("D11","D1"));
+    std::cout<<count<<" catalog object routes checked.\n";
+}

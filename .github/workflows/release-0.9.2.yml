@@ -1,0 +1,74 @@
+name: Publish stable HFE 0.9.2
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-0.9.2.yml'
+permissions:
+  contents: write
+concurrency:
+  group: hfe-release-v0.9.2
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: v0.9.2
+      STABLE_COMMIT: a44ca5e0a838570d3108bdfcd26afcdd0b2d051d740d0c71e80e75dbd3b84daa
+      ARCHIVE_COMMIT: 3e361fc8a8a9a3c8151573df7c5a209035254ca0c7085a394cc8a576a761f05e
+      ASSET: HellForge-Expansion-0.9.2.zip
+      EXPECTED_SHA256: 018d83b3bb2d8eb292bd5436ae773cf3cfc47d41a7008aa5a82d8eefe1550df9
+    steps:
+      - name: Retrieve exact archived stable package
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+          GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -c protocol.version=2 fetch --no-tags --no-recurse-submodules origin refs/heads/archive refs/heads/main
+          unset auth
+          git cat-file -e "$STABLE_COMMIT^{commit}"
+          git show "$ARCHIVE_COMMIT:archive/original/$ASSET" > "$ASSET"
+          printf '%s  %s\n' "$EXPECTED_SHA256" "$ASSET" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          python3 -m zipfile --test "$ASSET"
+      - name: Publish only the verified stable player package
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Release already exists; no changes made. Inspect existing release before retrying."
+            exit 1
+          fi
+          cat > release-notes.md <<'NOTES'
+          First official stable release of the independent HellForge Expansion native mod.
+
+          **Compatibility:** Windows x64, HellForge SDK 17, local game build 25480438. For authorized local/offline HellForge sessions; not a modification for the official live game.
+
+          **Highlights**
+          - Independent F7 field editor with organized workspaces, search, tuners, presets, and interface customization.
+          - Improved on-foot first-person camera tracking.
+          - Improved extra-round selection, reset feedback and equipment coverage.
+
+          **Installation:** In HellForge, select Mods > Add mods, choose the attached player ZIP, accept Replace if prompted for hfe.field-console, enable the mod, start a session and press F7. Configure a first-person shortcut in Controls. Keep a backup for rollback.
+
+          **Validation:** Owner-tested stable baseline; automated host tests passed. The original tested player ZIP is distributed unchanged, with SHA-256 checksum. Not all live camera modes, vehicle transitions or gameplay combinations have been verified.
+
+          Independent project inspired by SHODAN's editor; not an official HellForge or SHODAN release. Original credits are included in the package.
+
+          Only version 0.9.2 is released. Development candidates, Dev Studio and the retired standalone application are not distributed.
+          NOTES
+          gh release create "$TAG" "$ASSET" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$STABLE_COMMIT" \
+            --title "HellForge Expansion 0.9.2 — Stable" \
+            --notes-file release-notes.md --latest
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,url,assets

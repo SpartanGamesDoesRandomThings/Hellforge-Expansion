@@ -1,0 +1,12 @@
+# Issue #36 — catalog and baseline diagnostics
+
+Target: 0.9.3 integration candidate, authorized local/offline diagnostic use only. No changes to game writes, reset ownership, online services, or anti-cheat.
+
+* Manual research-enabled Export Logs produces catalog-inventory.json (v2 index) and catalog/categories/*.json shards (at most 4,000 rows each). The index lists exact filenames, counts by display category, and total page-row occurrences. A category may have multiple parts. Select the desired category's members from the ZIP rather than sharing the entire archive.
+* Automatic recovery and local catalog checkpoints use a summary-only index with explicit omissions. Existing capture/log privacy controls remain. The count of page-row occurrences is distinct from native catalog objects, fields vector entries, and mapped record groups; it is not a unique tuner count.
+* Configured base is null when metadata does not declare it, including imported rows with hasBase=false. A declared zero stays zero. HFE setting defaults and author-declared mod defaults are labeled separately. Runtime SDK samples are joined by identity from retained diagnostic events only; no bulk live reads. A missing event is not proof the record is missing.
+* Event schema v2 retains baseline_value for legacy consumers but explicitly aliases it to sdk_effective_baseline, with SDK-reported source. A first pre-edit sample is captured once per identity for detailed solo capture, before the existing apply path, and retained across repeated edits and reset. It is an effective session observation, not guaranteed factory stock. Unavailable or evicted observations must not be inferred as zero. Identity-level samples can be shared by aliased rows; no claim of per-instance observation.
+
+Owner validation: enable research capture in solo play; export manually; verify Helldiver is in the category index and every part exists, and sum all shard row counts to exported_rows. Check a real declared zero versus a missing configured default. Compare successive apply and reset events for one identity: the first pre-edit value must remain unchanged; SDK-reported baseline may change. Check auto recovery index explicitly reports summary-only omissions and normal ZIP generation. Compare to issue #2 before any stable promotion.
+
+Automated tests are added to the existing host session capture suite. Windows compilation and actual gameplay verification remain pending until results are available.

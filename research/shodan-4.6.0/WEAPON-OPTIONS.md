@@ -1,0 +1,3 @@
+# SHODAN weapon option integration
+
+Source: SHODAN Offline 4.6.0, 1072b9b8e8263508f700349fd1e209f51bc4275a. Adds one-handed grip, conditional movement while firing, sniper reticle, holster placement, suppression and wind-up/down using existing HFE pages and SDK. Existing native and legacy addresses take precedence. Compound options validate the source record layout and release HFE overrides on reset. One-handed is available only where the SDK can read a valid Equipment record. Other controls are added only when stock values are readable at catalog initialization. Solo writes only. Host tests added; Windows and game validation pending. Not full SHODAN parity.

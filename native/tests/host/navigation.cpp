@@ -5,6 +5,7 @@
 #include "../../src/section_copy.h"
 #include "../../src/shodan_metadata.h"
 #include "../../src/shodan_record_controls.h"
+#include "../../src/shodan_weapon_options.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
@@ -59,6 +60,28 @@ int main(int argc,char** argv){
     assert(shodan_record_controls::fill(recordFixture)==0);
     recordFixture.build="other";
     assert(shodan_record_controls::fill(recordFixture)==0);
+    catalog::Catalog weaponFixture;weaponFixture.build="25480438";
+    auto weapon=std::make_unique<catalog::Object>();
+    weapon->name="AR-11 Arbitrator";weapon->category="primary";weapon->id="primary/ar11";
+    weaponFixture.rows.emplace_back();auto& original=weaponFixture.rows.back();
+    original.object=weapon.get();original.component="WeaponDataComponentData";original.ref=0xA8A91EB54892B6B2ULL;
+    original.offset=104;original.type=HF_TYPE_F32;original.target=weapon->name;original.category="primary";original.key="sway";
+    weapon->rows.push_back(&original);weaponFixture.objects.push_back(std::move(weapon));
+    assert(shodan_weapon_options::fill(weaponFixture)==1);
+    assert(shodan_weapon_options::fill(weaponFixture)==0);
+    assert(weaponFixture.objects.front()->rows.back()->key=="shodan.weapon.one_handed");
+    assert(weaponFixture.objects.front()->rows.back()->offset==196);
+    assert(weaponFixture.objects.front()->rows.back()->ref==original.ref);
+    assert(shodan_weapon_options::noiseFor(0,6,1)==10);
+    assert(shodan_weapon_options::noiseFor(0,0,1)==0);
+    assert(shodan_weapon_options::noiseFor(1,10,0)==7);
+    assert(shodan_weapon_options::noiseFor(0,8,0)==8);
+    assert(shodan_weapon_options::fill(weaponFixture,{},[](const char* c,uint64_t,unsigned o,unsigned,double& v){
+        if(std::string(c)=="WeaponDataComponentData"&&o==387){v=1;return true;}
+        if(std::string(c)=="WeaponDataComponentData"&&o==400){v=3;return true;}
+        return false;
+    })==2);
+    assert(shodan_weapon_options::fill(weaponFixture)==0);
     static_assert(sizeof(shodan_reload::references)/sizeof(shodan_reload::references[0])==42);
     const auto* rr=shodan_reload::field("WeaponReloadComponentData",0x006E44327BB953FEULL,56);
     assert(rr && shodan_reload::seconds(*rr,0)==2.75);

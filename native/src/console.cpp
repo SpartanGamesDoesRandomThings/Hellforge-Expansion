@@ -26,6 +26,7 @@
 #include "click_selection.h"
 #include "settings_navigation.h"
 #include "page_history.h"
+#include "section_copy.h"
 #include "support_equipment.h"
 #include "support_ammo.h"
 #include "ammo_ui.h"
@@ -384,11 +385,13 @@ static bool followHover=true,rememberNavigation=true;
 #include "navigation.inc"
 static std::vector<Route> pageRoutes;
 static page_history::History browseHistory;
+static section_copy::Clipboard vehicleClipboard;
+static std::string vehicleClipboardSection;
 static std::map<int,std::string> lastGroup;
 static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
-    browseHistory.clear();pageRoutes.clear();for(auto& v:subgroups)v.clear();
+    browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();pageRoutes.clear();for(auto& v:subgroups)v.clear();
     for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
@@ -1377,8 +1380,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     if(side>=240 && !devMode){
         const bool canBack=browseHistory.canBack()&&!modal&&!picking&&!editing&&!typingField;
         const bool canForward=browseHistory.canForward()&&!modal&&!picking&&!editing&&!typingField;
-        if(button(d,in,x,y,36,"<",canBack?0:-1,"history/back")&&canBack){browseTo(browseHistory.back());return 1;}
-        if(button(d,in,x+39,y,36,">",canForward?0:-1,"history/forward")&&canForward){browseTo(browseHistory.forward());return 1;}
+        if(button(d,in,x,y,36,"<",canBack?0:-1,"history/back")&&canBack){browseTo(browseHistory.back());hoverFinish();return 1;}
+        if(button(d,in,x+39,y,36,">",canForward?0:-1,"history/forward")&&canForward){browseTo(browseHistory.forward());hoverFinish();return 1;}
         searchX+=78;searchWidth-=78;
     }
     if(namedButton(d,in,searchX,y,searchWidth,text,searching,"search/items","search")){typingField=false;searching=1;editing=picking=0;}
@@ -1768,6 +1771,51 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(editing&&replaceOnKey)editing=0;if(editing)commit(f,0);if(!editing)applyPending();
         }
         if(namedButton(d,in,d->width-326,845,118,"Discard",0,"footer/discard","utility")){pending.clear();stagedPreset.clear();editing=0;}
+        // SHODAN-style section copying using HFE's own staging and typed catalog.
+        // Exclude shared records, choices, references and unreadable fields.
+        auto objectIt=pageObjects.find(page);
+        if(!devMode && objectIt!=pageObjects.end() && objectIt->second->category=="vehicles"
+           && section>=0 && section<(int)sections.size() && x+302<d->width-326){
+            const auto group=sections[section];
+            auto copyable=[&](const Field& field){
+                const auto* row=field.native;
+                return row && row->object && row->object->category=="vehicles" && row->Live()
+                    && !row->shared && !field.shared && !row->Whole() && !row->Valued() && !row->toggle
+                    && row->pick.empty() && row->choice.empty() && !row->code && !field.count
+                    && sectionName(field)==group && field.low<=field.high;
+            };
+            auto copyKey=[&](const Field& field){
+                return section_copy::Key{group,field.label,field.component,field.type,field.native->unit};
+            };
+            const bool ready=!modal&&!picking&&!editing&&!typingField;
+            if(button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready){
+                vehicleClipboard.clear();vehicleClipboardSection=group;
+                for(int j=0;j<p->count;++j){
+                    const auto& source=fields[p->first+j];if(!copyable(source))continue;
+                    HfLiveValue sample{};if(!readScalar(source,sample))continue;
+                    auto draft=pending.find(identity(source));double value=sample.now.number;
+                    if(draft!=pending.end()){if(draft->second.reset){if(!originalValue(source,value,&sample,true))continue;}else value=draft->second.value;}
+                    vehicleClipboard.add(copyKey(source),value);
+                }
+                snprintf(message,sizeof message,"Copied %zu numeric fields from this section.",vehicleClipboard.size());
+            }
+            const bool pasteReady=ready&&!vehicleClipboard.empty()&&vehicleClipboardSection==group;
+            if(button(d,in,x+146,845,150,"Paste section",pasteReady?0:-1,"vehicle/paste-section")&&pasteReady){
+                std::map<section_copy::Key,int> targets;std::set<section_copy::Key> ambiguous;
+                for(int j=0;j<p->count;++j){const auto& target=fields[p->first+j];if(!copyable(target))continue;
+                    auto k=copyKey(target);if(!targets.emplace(k,p->first+j).second)ambiguous.insert(k);}
+                int stagedCount=0;
+                for(const auto& entry:targets){if(ambiguous.count(entry.first))continue;
+                    const auto& target=fields[entry.second];double value;
+                    HfLiveValue sample{};if(!readScalar(target,sample))continue;
+                    if(!vehicleClipboard.get(entry.first,target.low,target.high,target.type!=HF_TYPE_F32,value))continue;
+                    auto id=identity(target);if(pending.count(id))continue; // keep existing staged edits
+                    pending[id]={entry.second,value,false};++stagedCount;
+                    sessionCapture.record("vehicle_section_paste",id,target.label,"staged",value);
+                }
+                snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",stagedCount);
+            }
+        }
         auto info=followHover&&hoverField?hoverField:f;
         auto observed=scalarSummary(*info);auto heading=sectionName(*info);if(info->native)heading+="    "+info->native->object->id;if(!observed.empty())heading+="    "+observed;
         devLabel(d,"heading/detail",heading.c_str(),x,870,20,ACCENT,HF_FACE_TITLE);

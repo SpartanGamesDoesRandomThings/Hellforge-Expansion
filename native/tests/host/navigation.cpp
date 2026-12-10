@@ -2,6 +2,7 @@
 #include "catalog.h"
 #include "ammo_ui.h"
 #include "../../src/page_history.h"
+#include "../../src/section_copy.h"
 #include "../../src/settings_navigation.h"
 #include <algorithm>
 #include <cassert>
@@ -27,6 +28,16 @@ namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
     using namespace settings_navigation;
+    section_copy::Clipboard clipboard;
+    const section_copy::Key mass{"Vehicle","Mass","Physics",1,"kg"};
+    const section_copy::Key speed{"Vehicle","Speed","Physics",1,"m/s"};
+    double copied=0;
+    clipboard.add(mass,2.5);assert(clipboard.get(mass,0,3,false,copied)&&copied==2.5);
+    assert(!clipboard.get(mass,0,2,false,copied)&&!clipboard.get(mass,0,3,true,copied));
+    assert(!clipboard.get(speed,0,3,false,copied));
+    clipboard.add(mass,3);assert(!clipboard.get(mass,0,4,false,copied));
+    clipboard.add(mass,4);assert(clipboard.empty());
+    clipboard.clear();clipboard.add(mass,4);assert(clipboard.size()==1);
     page_history::History history;
     assert(history.back()==-1 && history.forward()==-1);
     history.visit(3);history.visit(3);history.visit(7);history.visit(8);

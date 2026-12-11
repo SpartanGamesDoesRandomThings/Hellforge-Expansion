@@ -1,5 +1,7 @@
 #include "catalog_inventory.h"
 #include "session_privacy.h"
+// Still used by the Helldiver health status panel, not the report.
+std::string healthObservation();
 // Retained exclusively to locate pre-existing presets for read-only migration.
 // Diagnostic reporting has no Downloads destination.
 static fs::path downloadsFolder(){

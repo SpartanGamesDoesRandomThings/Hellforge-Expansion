@@ -21,6 +21,7 @@
 #include <vector>
 #include <atomic>
 #include "state.h"
+#include "stage_field_validation.h"
 #include "catalog.h"
 #include "weapon_workspace.h"
 #include "click_selection.h"

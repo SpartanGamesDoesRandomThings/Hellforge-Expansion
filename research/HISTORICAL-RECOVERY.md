@@ -24,3 +24,6 @@ The archived develop snapshot contains 335 tracked blobs. Public main contains 4
 - `feature/local-ci-runner`: four missing controller/installer/docs/test paths; original private-repo target, develop assumptions and repair automation require redesign for public main and explicit security review. Do not enable automatic writes or execute arbitrary PRs.
 - Ship movement trace and research present; verify log export and UI against archived branch. HUD/minimap, December integration, mod library navigation, overlay replay and menu blur require exact per-feature comparison, not blanket branch merges. Native SDK/host patches require provenance and compatibility review.
 - `feature/adaptive-ammo-wheel-continuation`, `feature/ammo-slot-control-layout`, and selectable-slot additions from `feature/standard-ammo-slots` are excluded. Review mixed branches only for unrelated independent fixes.
+
+## Merge compile repair
+The first main CI after recovery merge passed Linux host checks but failed Windows native compilation on a missing `validStageField` dependency. Shared non-mutating preset validation now backs both import preview and real staging, with host regression cases. No ammo changes or test bypass. Fresh main CI required.

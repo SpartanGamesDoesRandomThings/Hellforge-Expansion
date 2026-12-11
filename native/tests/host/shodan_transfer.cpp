@@ -1,8 +1,26 @@
 #include "shodan_transfer.h"
+#include "stage_field_validation.h"
+#include <limits>
 #include <cassert>
 #include <iostream>
 int main(){
     using namespace shodan_transfer;
+    // Exercise the same non-mutating validator used by native preset staging and transfer preview.
+    struct Field { unsigned type; double low,high; int options,count; };
+    struct Choice { double value; };
+    constexpr unsigned integerType=1,floatType=2;
+    const std::vector<Field> fields={
+        {integerType,0,100,0,0},{floatType,-1,1,0,0},
+        {integerType,0,5,1,2},{integerType,0,5,3,1},
+        {integerType,0,5,-1,1},{integerType,0,5,0,-1}
+    };
+    const std::vector<Choice> choices={{0},{1},{3}};
+    auto allowed=[&](int i,double v){return stage_field::valid(fields,choices,i,v,floatType);};
+    assert(allowed(0,0)&&allowed(0,100)&&!allowed(0,100.1)&&!allowed(0,1.5)&&!allowed(0,-1));
+    assert(allowed(1,0.25)&&!allowed(1,2)&&!allowed(1,std::numeric_limits<double>::quiet_NaN()));
+    assert(!allowed(1,std::numeric_limits<double>::infinity()));
+    assert(allowed(2,1)&&allowed(2,3)&&!allowed(2,0)&&!allowed(2,2));
+    assert(!allowed(3,3)&&!allowed(4,1)&&!allowed(5,1)&&!allowed(-1,1)&&!allowed(6,1));
     Candidate a,b;
     assert(full("\xEF\xBB\xBF# SHODAN\r\nname Old setup\r\nA8A91EB54892B6B2 damage 123 # rifle\r\ndesc Original\r\nrename A8A91EB54892B6B2 name custom\r\n","full","fallback","Live",a));
     assert(full("name Old setup\nA8A91EB54892B6B2 damage 123\ndesc Original\nrename A8A91EB54892B6B2 name custom\n","full","fallback","Offline",b));

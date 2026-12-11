@@ -313,9 +313,12 @@ static void readExternalValues(bool force=false){
 // External editor values are diagnostic only. Do not include the legacy destructive reset helper.
 static bool standard(const Json& j){return j.GetString("format")=="hd2r-editor-preset"&&j.GetNumber("version")==1&&j.Find("fields",Json::Array);}
 static fs::path extras(const fs::path& p){return dataHome()/L"preset-extras"/p.filename();}
+static bool validStageField(int i,double v){
+    return stage_field::valid(fields,options,i,v,HF_TYPE_F32);
+}
 static bool stageField(int i,double v){
-    const auto& f=fields[i];if(!isfinite(v)||v<f.low||v>f.high||(f.type!=HF_TYPE_F32&&v!=trunc(v)))return false;
-    if(f.count&&std::none_of(options.begin()+f.options,options.begin()+f.options+f.count,[&](const Choice& c){return c.value==v;}))return false;
+    if(!validStageField(i,v))return false;
+    const auto& f=fields[i];
     pending[identity(f)]={i,v,false};return true;
 }
 static std::string stagedPreset;

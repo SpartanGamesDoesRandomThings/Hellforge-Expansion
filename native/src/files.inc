@@ -722,13 +722,16 @@ static void reportPanel(const HfDraw*d,const HfInput* in,float x){
     d->text(x,345,"Detailed research mode",19,0,0,PAPER);
     if(button(d,in,x+300,322,90,"Off",!research))setResearch(false);
     if(button(d,in,x+400,322,90,"On",research))setResearch(true);
-    d->text(x,405,"Research adds game mapping IDs, offsets, stock values and typed readbacks.",17,0,0,PAPER);
+    d->text(x,405,"Automatically checks mappings and values while you play.",17,0,0,PAPER);
     d->text(x,445,"Automatically saved in the active HellForge session logs / hfe-capture.",17,0,0,PAPER);
     d->text(x,485,"No Downloads copies, raw logs, personal details or uploads.",17,0,0,PAPER);
     if(research){
         auto progress=std::to_string(researchObserved)+" readable / "+std::to_string(researchUnavailable)+" unavailable samples";
         d->text(x,555,progress.c_str(),17,0,0,PAPER);
-        d->text(x,595,researchPass>=2?"Initial mapping sweep complete.":"Sampling mapped fields in solo play.",17,0,0,PAPER);
+        auto progress2=std::string("Ship: ")+std::to_string(researchSweeps[0].cursor)+" / "+std::to_string(researchOrder.size())+
+            " | Mission: "+std::to_string(researchSweeps[1].cursor)+" / "+std::to_string(researchOrder.size());
+        d->text(x,595,progress2.c_str(),17,0,0,PAPER);
+        d->text(x,675,researchPass>=2?"Both mapping sweeps complete.":"Automatically testing mappings while in solo play.",17,0,0,PAPER);
         if(!discoverySummary.empty())d->text(x,635,discoverySummary.c_str(),17,0,0,PAPER);
     }
 }

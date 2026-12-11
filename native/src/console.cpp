@@ -2027,7 +2027,7 @@ static void captureTick(HfMod* mod,float,void*){
     static ULONGLONG next=0,nextScan=0;
     static unsigned previousState=~0u,previousRole=~0u;
     static std::string previousCamera,previousScale;
-    auto now=GetTickCount64();if(now<next)return;next=now+1000;
+    auto now=GetTickCount64();if(now<next)return;next=now+(research?250:1000);
     std::unique_lock<std::recursive_mutex> lock(editorMutex,std::try_to_lock);
     if(!lock.owns_lock()||!sessionCapture.active())return;
     unsigned scene=api->game_state(mod);HfSession context{};api->session(mod,&context);
@@ -2045,7 +2045,7 @@ static void captureTick(HfMod* mod,float,void*){
             if(!stockAttempted&&scene==HF_STATE_SHIP)prepareBrowser();
             discover();
         }
-        if(research&&stockAttempted){captureCatalogCheckpoint();captureResearchValues();}
+        if(research&&stockAttempted){captureCatalogCheckpoint();captureResearchValues(scene);}
     }
     captureCheckpoint(changed);
     captureReport(changed);

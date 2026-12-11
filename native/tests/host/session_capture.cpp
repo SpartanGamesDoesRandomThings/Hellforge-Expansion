@@ -3,10 +3,29 @@
 #include "log_bundle.h"
 #include "catalog_inventory.h"
 #include "session_privacy.h"
+#include "research_audit.h"
 #include <map>
 #include <cassert>
 #include <limits>
 int main(){
+    using namespace hfecapture;
+    assert(std::string_view(stockAudit(0.,0.,false))=="stock_match");
+    assert(std::string_view(stockAudit(1.1,1.10000002384,false))=="stock_match");
+    assert(std::string_view(stockAudit(1.1,0.,false))=="stock_mismatch");
+    assert(std::string_view(stockAudit(1.1,{},false))=="base_unavailable");
+    assert(std::string_view(stockAudit(1.1,2.,true))=="external_layer_not_factory");
+    assert(std::string_view(stockAudit({},2.,false))=="no_declared_stock");
+    assert(std::string_view(requestAudit(4.,{}))=="readback_unavailable");
+    assert(std::string_view(requestAudit(4.,3.))=="value_mismatch");
+    assert(std::string_view(requestAudit(4.,4.))=="value_match");
+    AuditCounts audit;
+    audit.add(true,true,"stock_match","value_match");
+    audit.add(true,false,"base_unavailable","readback_unavailable");
+    audit.add(false,false,"no_declared_stock","no_hfe_request");
+    audit.add(true,true,"stock_mismatch","value_mismatch");
+    assert(audit.checked==4&&audit.observed==2&&audit.unavailable==1&&audit.metadata==1);
+    assert(audit.stockMatch==1&&audit.stockMismatch==1&&audit.requestMismatch==1);
+
     assert(hfecapture::settingToken("Knockback / ragdoll"));
     assert(!hfecapture::settingToken("private@example.com"));
     hfjson::Value line;line.kind=hfjson::Value::Object;line.At("name")=hfjson::Value::MakeString("a b \"c\"");

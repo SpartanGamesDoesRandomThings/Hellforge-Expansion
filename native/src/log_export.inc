@@ -1,5 +1,6 @@
 #include "catalog_inventory.h"
 #include "session_privacy.h"
+#include "research_audit.h"
 // Still used by the Helldiver health status panel, not the report.
 std::string healthObservation();
 // Retained exclusively to locate pre-existing presets for read-only migration.
@@ -152,49 +153,107 @@ static void captureCatalogCheckpoint(){
     }
     if(ok&&captureWrite(L"catalog-inventory.json",index))written=fields.size();
 }
-static size_t researchCursor=0,researchObserved=0,researchUnavailable=0;
+// Independent phase sweeps, with armor and diver fields first.
+struct ResearchSweep {size_t cursor=0;hfecapture::AuditCounts counts;};
+static ResearchSweep researchSweeps[2];
+static std::vector<size_t> researchOrder;
+static size_t researchCatalogSize=0,researchPriorityCount=0;
+static size_t researchObserved=0,researchUnavailable=0;
 static unsigned researchPass=0;
-static void captureResearchValues(){
-    if(!research||!stockAttempted||fields.empty())return;
-    // Limit work to 24 typed reads and 128 inspected rows per one-second tick.
-    // First pass prioritizes passive and Helldiver controls, second covers other
-    // mapped scalars. Never write, resolve arbitrary memory, or inspect players.
+static unsigned researchPriority(const Field& f){
+    if(f.native&&(f.native->category=="perks"||
+       (f.native->object&&f.native->object->id=="helldiver/Helldiver")))return 0;
+    if(f.target&&std::strcmp(f.target,"Helldiver")==0)return 0;
+    return 1;
+}
+static void prepareResearchSweep(){
+    if(researchCatalogSize==fields.size())return;
+    researchCatalogSize=fields.size();researchOrder.clear();researchPriorityCount=0;
+    researchSweeps[0]=ResearchSweep{};researchSweeps[1]=ResearchSweep{};
+    researchObserved=researchUnavailable=0;researchPass=0;
+    std::set<std::string> seen;
+    for(unsigned priority=0;priority<2;++priority)for(size_t i=0;i<fields.size();++i){
+        const auto& f=fields[i];
+        if(!researchField(f)||researchPriority(f)!=priority||!seen.insert(identity(f)).second)continue;
+        researchOrder.push_back(i);if(!priority)++researchPriorityCount;
+    }
+}
+static Json auditCounts(const ResearchSweep& sweep){
+    const auto& c=sweep.counts;Json row;row.kind=Json::Object;
+    row.At("checked")=Json::MakeNumber(c.checked,true);
+    row.At("observed")=Json::MakeNumber(c.observed,true);
+    row.At("unavailable")=Json::MakeNumber(c.unavailable,true);
+    row.At("metadata_only")=Json::MakeNumber(c.metadata,true);
+    row.At("stock_matches")=Json::MakeNumber(c.stockMatch,true);
+    row.At("stock_mismatches")=Json::MakeNumber(c.stockMismatch,true);
+    row.At("requested_value_mismatches")=Json::MakeNumber(c.requestMismatch,true);
+    row.At("complete")=Json::MakeBool(researchCatalogSize!=0&&sweep.cursor==researchOrder.size());
+    return row;
+}
+static void captureResearchValues(unsigned scene){
+    if(!research||!stockAttempted||fields.empty()||(scene!=HF_STATE_SHIP&&scene!=HF_STATE_MISSION))return;
+    prepareResearchSweep();
+    auto& sweep=researchSweeps[scene==HF_STATE_MISSION?1:0];
+    if(sweep.cursor>=researchOrder.size())return;
     Json batch;batch.kind=Json::Object;
-    batch.At("schema")=Json::MakeString("hfe.research.values.v1");
+    batch.At("schema")=Json::MakeString("hfe.research.audit.v2");
+    batch.At("phase")=Json::MakeString(scene==HF_STATE_MISSION?"mission":"ship");
     auto& rows=batch.At("rows");rows.kind=Json::Array;
-    size_t cursor=researchCursor,observed=0,unavailable=0;
-    unsigned pass=researchPass;
-    for(unsigned visited=0;visited<128&&rows.items.size()<24&&pass<2;++visited){
-        if(cursor>=fields.size()){cursor=0;++pass;if(pass>=2)break;}
-        const auto& f=fields[cursor++];
-        if(!researchField(f)||!basicScalar(f)||!f.component||!*f.component)continue;
-        const bool priority=f.native&&(f.native->category=="perks"||(f.native->object&&f.native->object->id=="helldiver/Helldiver"));
-        if(priority!=(pass==0))continue;
-        HfLiveValue live{};
-        bool readable=readScalar(f,live);
-        Json row;row.kind=Json::Object;
-        row.At("id")=Json::MakeString(identity(f));
-        bool valid=readable&&live.now.type==f.type&&std::isfinite(live.now.number);
-        row.At("status")=Json::MakeString(valid?"observed":"unavailable");
-        if(valid){row.At("observed_value")=Json::MakeNumber(live.now.number,false);++observed;}else ++unavailable;
-        if(readable&&live.base.type==f.type&&std::isfinite(live.base.number)){
-            row.At("sdk_effective_baseline")=Json::MakeNumber(live.base.number,false);
-            row.At("sdk_baseline_source")=Json::MakeString(live.mod?"external_layer":"game_reported");
+    auto cursor=sweep.cursor;auto counts=sweep.counts;
+    auto started=std::chrono::steady_clock::now();
+    // Bounded read-only scan. No edits, resets, inputs or actions.
+    for(unsigned visited=0;cursor<researchOrder.size()&&visited<48;++visited){
+        if(visited&&std::chrono::steady_clock::now()-started>std::chrono::milliseconds(5))break;
+        const auto& f=fields[researchOrder[cursor++]];const auto id=identity(f);
+        const bool mappedScalar=basicScalar(f)&&((f.component&&*f.component)||(f.native&&f.native->Stat()));
+        HfLiveValue live{};MovementReadback movement{};
+        const bool localMovement=f.target&&read_movement_value(f.target,f.key,movement);
+        bool eligible=mappedScalar||localMovement;
+        bool readable=mappedScalar&&readScalar(f,live);
+        std::optional<double> observed,base,declared,requested;
+        bool external=false;
+        if(readable&&live.now.type==f.type&&std::isfinite(live.now.number))observed=live.now.number;
+        if(readable&&live.base.type==f.type&&std::isfinite(live.base.number)){base=live.base.number;external=live.mod&&*live.mod;}
+        if(f.native&&f.native->hasBase&&std::isfinite(f.native->base))declared=f.native->base;
+        if(localMovement){
+            if(movement.available)observed=movement.current;
+            if(movement.stockKnown)base=movement.stock;
+            if(movement.referenceKnown)declared=movement.reference;
         }
-        if(f.native&&f.native->hasBase&&std::isfinite(f.native->base))
-            row.At("catalog_stock")=Json::MakeNumber(f.native->base,false);
-        if(valid)rememberScalarBaseline(f,live);
+        auto edit=edits.find(id);if(eligible&&edit!=edits.end()&&std::isfinite(edit->second))requested=edit->second;
+        Json row;row.kind=Json::Object;
+        row.At("id")=Json::MakeString(id);
+        row.At("status")=Json::MakeString(!eligible?"metadata_only":observed?"observed":"unavailable");
+        row.At("gameplay_status")=Json::MakeString("not_tested");
+        if(observed)row.At("observed_value")=Json::MakeNumber(*observed,false);
+        if(base){
+            row.At("sdk_effective_baseline")=Json::MakeNumber(*base,false);
+            row.At("sdk_baseline_source")=Json::MakeString(external?"external_layer":"game_reported");
+        }
+        if(declared)row.At("catalog_stock")=Json::MakeNumber(*declared,false);
+        if(requested)row.At("hfe_requested_value")=Json::MakeNumber(*requested,false);
+        if(localMovement){
+            row.At("active_record")=Json::MakeBool(movement.activeRecord);
+            if(movement.templateKnown)row.At("template_value")=Json::MakeNumber(movement.templateValue,false);
+        }
+        const auto* stock=hfecapture::stockAudit(declared,base,external);
+        const auto* request=hfecapture::requestAudit(requested,observed);
+        row.At("stock_check")=Json::MakeString(stock);
+        row.At("request_check")=Json::MakeString(request);
+        counts.add(eligible,observed.has_value(),stock,request);
+        if(mappedScalar&&observed)rememberScalarBaseline(f,live);
         rows.items.push_back(std::move(row));
     }
     if(!rows.items.empty()){
         auto root=captureFolder();if(root.empty())return;
         std::error_code ec;fs::create_directories(root,ec);if(ec)return;
-        // JSON lines are independently parseable; a crash can at most truncate
-        // the last line. No other files or destinations are opened.
         std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
         stream<<hfecapture::compactJson(hfjson::Write(batch))<<"\n";stream.flush();if(!stream)return;
     }
-    researchCursor=cursor;researchPass=pass;researchObserved+=observed;researchUnavailable+=unavailable;
+    sweep.cursor=cursor;sweep.counts=counts;
+    researchObserved=researchSweeps[0].counts.observed+researchSweeps[1].counts.observed;
+    researchUnavailable=researchSweeps[0].counts.unavailable+researchSweeps[1].counts.unavailable;
+    researchPass=unsigned(researchSweeps[0].cursor==researchOrder.size())+unsigned(researchSweeps[1].cursor==researchOrder.size());
 }
 static void captureReport(bool force=false){
     static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return;
@@ -212,7 +271,28 @@ static void captureReport(bool force=false){
     report.At("research_observed")=Json::MakeNumber(researchObserved,true);
     report.At("research_unavailable")=Json::MakeNumber(researchUnavailable,true);
     report.At("research_scan_complete")=Json::MakeBool(researchPass>=2);
-    if(research){
+    report.At("research_unique_mappings")=Json::MakeNumber(researchOrder.size(),true);
+    report.At("research_priority_mappings")=Json::MakeNumber(researchPriorityCount,true);
+    report.At("ship_audit")=auditCounts(researchSweeps[0]);
+    report.At("mission_audit")=auditCounts(researchSweeps[1]);
+    HfSession context{};api->session(owner,&context);
+    auto scene=api->game_state(owner);
+    if(research&&context.role==HF_SESSION_SOLO&&(scene==HF_STATE_SHIP||scene==HF_STATE_MISSION)){
+        auto& reactions=report.At("reaction_checks");reactions.kind=Json::Array;
+        for(const char* key:{"extended.diver.push_scale","extended.diver.push_cap","extended.diver.push_gate",
+                             "extended.diver.massive_gate","extended.diver.massive_enabled",
+                             "extended.diver.knock_enabled","extended.diver.knock_ragdoll"}){
+            MovementReadback sample{};read_movement_value("Helldiver",key,sample);
+            Json row;row.kind=Json::Object;
+            row.At("key")=Json::MakeString(key);
+            row.At("status")=Json::MakeString(sample.available?"record_observed":sample.templateKnown?"template_only":"unavailable");
+            if(sample.available)row.At("observed")=Json::MakeNumber(sample.current,false);
+            if(sample.templateKnown)row.At("template")=Json::MakeNumber(sample.templateValue,false);
+            if(sample.referenceKnown)row.At("reference")=Json::MakeNumber(sample.reference,false);
+            if(sample.stockKnown)row.At("sdk_stock")=Json::MakeNumber(sample.stock,false);
+            row.At("gameplay_status")=Json::MakeString("not_tested");
+            reactions.items.push_back(std::move(row));
+        }
         auto& samples=report.At("oxygenator");samples.kind=Json::Array;
         for(const auto& f:fields){
             if(!f.native||f.native->target!="Oxygenator"||!basicScalar(f))continue;

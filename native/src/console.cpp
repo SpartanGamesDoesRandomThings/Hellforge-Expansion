@@ -2049,10 +2049,10 @@ static void captureTick(HfMod* mod,float,void*){
             if(!stockAttempted&&scene==HF_STATE_SHIP)prepareBrowser();
             discover();
         }
-        if(research&&stockAttempted)captureCatalogCheckpoint();
+        if(research&&stockAttempted){captureCatalogCheckpoint();captureResearchValues();}
     }
     captureCheckpoint(changed);
-    captureArchive(false);
+    captureReport(changed);
 }
 HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     if(hf->version<17 || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;
@@ -2082,7 +2082,8 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
             if(!CopyFileW(old.c_str(),file.c_str(),TRUE))CopyFileW(previous.c_str(),file.c_str(),TRUE);
         }wcscpy(pref,file.c_str());}
     }
-    devExportFolder=downloadsFolder;
+    // Studio saves its own local design; diagnostics never copy to Downloads.
+    devExportFolder=nullptr;
     devBundledPath=fs::path(ownFolder)/L"assets"/L"expansion-design.txt";
 #ifdef HFE_RELEASE_UI
     devLoad(true);
@@ -2147,12 +2148,12 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     ammoDisplayScale=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayScale",100,pref),50u,150u);
     ammoDisplayDelay=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayDelay",350,pref),100u,1000u);
     research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::development?1:0,pref)!=0;
-    rawSessionLogs=GetPrivateProfileIntW(L"screen",L"captureRawSessionLogs",0,pref)!=0;
+    // Ignore legacy opt-in to raw logs; structured technical diagnostics only.
     sessionCapture.enable(true);sessionCapture.detail(research);
     sessionCapture.record("session_start",hfecapture::profile,"","capture enabled");
     api->log(owner,"HFE session capture initialized (%s, research %s).",hfecapture::profile,research?"on":"off");
-    captureCheckpoint(true);
-    if(hf_on_game_thread(mod,captureTick,nullptr)!=0)api->log(owner,"HFE session capture callback registration failed; manual export remains available.");
+    captureCheckpoint(true);captureReport(true);
+    if(hf_on_game_thread(mod,captureTick,nullptr)!=0)api->log(owner,"HFE automatic session logging callback registration failed.");
     bindingInit();hf_on_game_thread(mod,syncAmmoDefaults,nullptr);hf_on_game_thread(mod,timerTick,nullptr);hf_on_game_thread(mod,restoreTick,nullptr);
     HfScreen screen={sizeof screen,"Expansion field editor",0,HF_SCREEN_MODAL,nullptr,scaledDraw,
         openedScreen,nullptr};
@@ -2167,7 +2168,7 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
 extern "C" HF_MOD_EXPORT int hellforge_mod_unload(const HfApi*,HfMod*,uint32_t){
     openedScreen(nullptr,0);
     {std::lock_guard<std::recursive_mutex> lock(editorMutex);
-     sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureArchive(true);}
+     sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
     playPending=0;runnerAudioTick(true);cleanSamples(true);
     if(bindingWire){UnmapViewOfFile(const_cast<const LONG*>(bindingWire));bindingWire=nullptr;}
     return 0;

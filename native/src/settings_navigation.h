@@ -6,7 +6,7 @@ inline constexpr int ModLibrary=15;
 struct Destination { int id; const char* title; };
 inline constexpr Destination destinations[]={
     {11,"HF Expansion"},{2,"Controls"},{13,"Interface"},{10,"Sounds"},
-    {ModLibrary,"Mod library"},{4,"Updates"},{3,"History"},{5,"Credits"},{6,"Export logs"}
+    {ModLibrary,"Mod library"},{4,"Updates"},{3,"History"},{5,"Credits"},{6,"Session logs"}
 };
 constexpr bool isSettingsPage(int id){
     for(const auto& destination:destinations)if(destination.id==id)return true;

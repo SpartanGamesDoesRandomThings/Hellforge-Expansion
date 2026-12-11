@@ -680,9 +680,10 @@ static void discover(){
     auto previousOverflow=discoveryOverflow;discoveryOverflow=0;
     size_t added=0,renamed=0;
     for(auto& c:AllContent(api)){
-        Json row;row.kind=Json::Object;if(c.name)row.At("name")=Json::MakeString(c.name);
+        // Registered game resources only; mod-defined names and IDs may be private.
+        if(c.mod&&*c.mod)continue;
+        Json row;row.kind=Json::Object;
         row.At("id_hex")=Json::MakeString([](uint64_t n){char text[24];snprintf(text,sizeof text,"0x%016llX",(unsigned long long)n);return std::string(text);}(c.id));
-        if(c.mod)row.At("mod")=Json::MakeString(c.mod);
         row.At("kind")=Json::MakeNumber(c.kind,true);
         auto id=std::to_string(c.kind)+"/"+row.GetString("id_hex");
         auto existing=observedContent.find(id);
@@ -712,40 +713,22 @@ static void setResearch(bool on){
     research=on;sessionCapture.detail(on);
     WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref);
     sessionCapture.record("capture","","",on?"detailed research enabled":"basic diagnostics only");
-    captureCheckpoint(true);captureArchive(true);
+    captureCheckpoint(true);captureReport(true);
 }
 static void reportPanel(const HfDraw*d,const HfInput* in,float x){
-    textKeys(in,comment,160,typingComment);
-    if(button(d,in,x,170,690,("Comment: "+comment).c_str(),typingComment,"report/comment"))typingComment=true;
-    d->text(x,253,"Include session research",19,0,0,PAPER);
-    if(button(d,in,x+300,230,90,"No",!research))setResearch(false);
-    if(button(d,in,x+400,230,90,"Yes",research))setResearch(true);
-    d->text(x,352,"Basic diagnostics always run; research adds detailed tuner and content data.",17,0,0,PAPER);
-    if(research && button(d,in,x,380,270,"Scan loaded content",0))discover();
-    if(research && button(d,in,x+280,380,270,"Clear research",0)){discovery=Json{};discoverySummary.clear();observedContent.clear();discoveryDirty=true;sessionCapture.record("research_clear","","","discovery cleared");}
-    if(research && !discoverySummary.empty())d->text(x,460,discoverySummary.c_str(),19,0,0,PAPER);
-    d->text(x,495,captureStatus,17,0,0,PAPER);
-    d->text(x,530,"Include raw HellForge session log tails (local only; may contain private information)",17,0,0,PAPER);
-    for(int i=0;i<2;++i)if(button(d,in,x+300+i*100,555,90,i?"Yes":"No",rawSessionLogs==(i!=0))&&rawSessionLogs!=(i!=0)){
-        rawSessionLogs=i!=0;WritePrivateProfileStringW(L"screen",L"captureRawSessionLogs",rawSessionLogs?L"1":L"0",pref);
-        sessionCapture.record("log_policy","","",rawSessionLogs?"raw local tails enabled":"filtered tails only");captureArchive(true);
-    }
-    d->text(x,625,"Export logs ZIP saves the same bundle to Downloads and HellForge session logs.",17,0,0,PAPER);
-    if(button(d,in,x+270,295,250,"Export logs ZIP",0))exportLogs();
-    if(button(d,in,x,295,250,"Export local report",0)){
-        Json j;j.kind=Json::Object;j.At("version")=Json::MakeString("0.9.4");j.At("build")=Json::MakeString(api->build_id());
-        j.At("session_capture")=sessionCapture.snapshot();
-        j.At("comment")=Json::MakeString(comment);j.At("catalog")=Json::MakeString(stockStatus);j.At("pending")=Json::MakeNumber(pending.size(),true);
-        auto& results=j.At("recent_apply");results.kind=Json::Array;for(auto& s:outcomes)results.items.push_back(Json::MakeString(s));
-        if(research){discover();j.At("unique_expansion_fields")=Json::MakeNumber(uniqueFields,true);j.At("pages")=Json::MakeNumber(pages.size(),true);if(!discovery.IsNull())j.At("discovery")=discovery;j.At("camera")=Json::MakeString(cameraStatus());auto& mods=j.At("mods");mods.kind=Json::Array;HfModInfo m{};m.size=sizeof m;
-            for(unsigned i=0;api->mods(owner,i,&m);i++)if(m.id)mods.items.push_back(Json::MakeString(m.id));
-            // Match ZIP privacy policy: never copy raw loader payloads into a report.
-            j.At("catalog_inventory")=catalogInventory();
-            auto& changes=j.At("applied_values");for(auto& e:edits)changes.At(e.first)=Json::MakeNumber(e.second,false);}
-        auto root=sessionLogsRoot();if(root.empty()){strcpy(message,"HellForge session logs folder unavailable.");return;}
-        auto folder=root/L"expansion-reports";std::error_code ec;fs::create_directories(folder,ec);
-        auto dest=folder/(L"session-"+std::to_wstring(GetTickCount64())+L".json");
-        if(hfjson::WriteAtomically(dest.wstring(),hfjson::Write(j)))snprintf(message,sizeof message,"Saved %s",dest.u8string().c_str());
-        else strcpy(message,"Report write failed.");
+    d->text(x,170,"Session logs",26,HF_FACE_TITLE,0,ACCENT);
+    d->text(x,225,"Automatic session reporting is always on.",19,0,0,PAPER);
+    d->text(x,275,captureStatus,17,0,0,PAPER);
+    d->text(x,345,"Detailed research mode",19,0,0,PAPER);
+    if(button(d,in,x+300,322,90,"Off",!research))setResearch(false);
+    if(button(d,in,x+400,322,90,"On",research))setResearch(true);
+    d->text(x,405,"Research adds game mapping IDs, offsets, stock values and typed readbacks.",17,0,0,PAPER);
+    d->text(x,445,"Automatically saved in the active HellForge session logs / hfe-capture.",17,0,0,PAPER);
+    d->text(x,485,"No Downloads copies, raw logs, personal details or uploads.",17,0,0,PAPER);
+    if(research){
+        auto progress=std::to_string(researchObserved)+" readable / "+std::to_string(researchUnavailable)+" unavailable samples";
+        d->text(x,555,progress.c_str(),17,0,0,PAPER);
+        d->text(x,595,researchPass>=2?"Initial mapping sweep complete.":"Sampling mapped fields in solo play.",17,0,0,PAPER);
+        if(!discoverySummary.empty())d->text(x,635,discoverySummary.c_str(),17,0,0,PAPER);
     }
 }

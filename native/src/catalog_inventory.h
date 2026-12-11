@@ -45,7 +45,7 @@ public:
     Json finish(){
         Json result;result.kind=Json::Object;
         result.At("schema")=Json::MakeString("hfe.catalog.inventory.v2");
-        result.At("export_mode")=Json::MakeString(files?"manual_category_shards":"automatic_summary");
+        result.At("export_mode")=Json::MakeString(files?"automatic_category_shards":"automatic_summary");
         auto& list=result.At("categories");list.kind=Json::Array;
         size_t total=0,configured=0,exported=0;
         for(auto& entry:categories){
@@ -65,7 +65,7 @@ public:
         result.At("total_rows")=Json::MakeNumber(total,true);
         result.At("exported_rows")=Json::MakeNumber(exported,true);
         result.At("omitted_rows")=Json::MakeNumber(total-exported,true);
-        result.At("omission_reason")=Json::MakeString(files?"none":"automatic_summary_only_use_manual_export");
+        result.At("omission_reason")=Json::MakeString(files?"none":"summary_only_research_disabled_or_pending");
         result.At("configured_base_known_rows")=Json::MakeNumber(configured,true);
         result.At("configured_base_unknown_rows")=Json::MakeNumber(total-configured,true);
         return result;

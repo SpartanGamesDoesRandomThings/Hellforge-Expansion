@@ -2,10 +2,17 @@
 #include "session_export.h"
 #include "log_bundle.h"
 #include "catalog_inventory.h"
+#include "session_privacy.h"
 #include <map>
 #include <cassert>
 #include <limits>
 int main(){
+    assert(hfecapture::diagnosticToken("sdk_reports_game_base"));
+    assert(hfecapture::diagnosticToken("unavailable"));
+    assert(!hfecapture::diagnosticToken("C:\\Users\\private\\log.txt"));
+    assert(!hfecapture::diagnosticToken("person@example.com"));
+    assert(!hfecapture::diagnosticToken("mod-private-user"));
+
     hfecapture::Journal j(2);
     j.record("ignored");assert(j.version()==0);
     j.enable(true);
@@ -62,7 +69,7 @@ int main(){
     }
     assert(exported==5);
     assert(counts.GetNumber("total_rows")==5&&counts.GetNumber("omitted_rows")==5&&counts.GetNumber("exported_rows")==0);
-    assert(counts.GetString("omission_reason")=="automatic_summary_only_use_manual_export");
+    assert(counts.GetString("omission_reason")=="summary_only_research_disabled_or_pending");
     assert(logbundle::crc("123456789")==0xcbf43926u&&logbundle::crc("")==0);
 #if defined(HFE_DEV_CAPTURE) && HFE_DEV_CAPTURE
     static_assert(hfecapture::development&&hfecapture::eventCapacity==8192&&hfecapture::archiveIntervalMs==60000);

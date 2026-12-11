@@ -334,6 +334,8 @@ static void captureReport(bool force=false){
             report.At("requested_armor_passive")=Json::MakeNumber(p.want_armor,true);
             report.At("requested_second_passive")=Json::MakeNumber(p.want_second,true);
             report.At("passive_override_held")=Json::MakeBool(p.held!=0);
+            const char* armorStates[]={"idle","waiting_for_slot","kit_and_slot_matched","unavailable_or_write_failed","other_slot_request_or_conflict","package_required"};
+            report.At("armor_base_sync_status")=Json::MakeString(armorStates[std::min(armorPassiveSyncStatus(),5u)]);
             const auto donors=oxygenatorDonorSources();
             report.At("oxygenator_armor_stack_requested")=Json::MakeBool((donors&1)!=0);
             report.At("oxygenator_global_donor_requested")=Json::MakeBool((donors&2)!=0);

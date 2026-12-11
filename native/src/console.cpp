@@ -46,6 +46,7 @@ static bool capturingFpv=false;
 int basePassiveFor(const char*);
 bool readPassiveNumber(const char*,uint64_t,unsigned,double&);
 unsigned oxygenatorDonorSources();
+unsigned armorPassiveSyncStatus();
 bool ammo_use(const char*,uint32_t);
 uint32_t ammo_selected_projectile();
 uint32_t ammo_last_override();

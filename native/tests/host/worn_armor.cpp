@@ -14,10 +14,17 @@ static unsigned char manager[0x1000]{}, kits[2][64]{};
 static uintptr_t kitList[]={(uintptr_t)kits[0],(uintptr_t)kits[1]};
 static uint64_t now;
 static void* owner;
-struct HfPassives{unsigned players=1,kit_armor=2;};
+struct HfPassives{unsigned players=1,kit_armor=2,armor=2,want_armor=0xffffffffu,want_second=0xffffffffu;};
+static HfPassives state;
+static unsigned requests=0;
 struct Api{
-    bool get_passives(void*,HfPassives*){return true;}
-    int write_u32_if(void*,uintptr_t,uint32_t,uint32_t){return 1;}
+    bool get_passives(void*,HfPassives* out){*out=state;return true;}
+    int set_passives(void*,unsigned a,unsigned b){++requests;state.want_armor=a;state.want_second=b;return 1;}
+    int write_u32_if(void*,uintptr_t at,uint32_t expected,uint32_t desired){
+        uint32_t actual;memcpy(&actual,(void*)at,4);
+        if(actual!=expected&&actual!=desired)return 1;
+        memcpy((void*)at,&desired,4);return 0;
+    }
 };
 static Api mock,*api=&mock;
 static void* hf_global_CustomizationManager(void*){return manager;}
@@ -43,4 +50,23 @@ int main(){
     now+=1001;put(manager+0x8e8,1u);applyArmor(true);assert(wornExtras[0]==11);
     applyArmor(false);assert(wornExtras[0]==0);
     loadArmor(nullptr);now+=1001;applyArmor(true);assert(wornExtras[0]==0);
+    // No weight-body geometry is needed for the independent passive field.
+    hfjson::Value change;change.kind=hfjson::Value::Object;
+    change.At(kitNames[1].name).At("extended.armor.passive")=hfjson::Value::MakeNumber(38,true);
+    // At() requires explicit object kind for newly nested values.
+    auto& entry=change.At(kitNames[1].name);entry.kind=hfjson::Value::Object;
+    entry.At("extended.armor.passive")=hfjson::Value::MakeNumber(38,true);
+    loadArmor(&change);now+=1001;applyArmor(true);
+    uint32_t value;memcpy(&value,kits[1]+28,4);
+    assert(value==2&&state.want_armor==38&&armorSyncStatus==1);
+    state.armor=38;now+=1001;applyArmor(true);
+    memcpy(&value,kits[1]+28,4);assert(value==38&&state.want_armor==0xffffffffu&&armorSyncStatus==2);
+    state.kit_armor=38;
+    loadArmor(nullptr);now+=1001;applyArmor(true);
+    assert(state.want_armor==2);
+    state.armor=2;now+=1001;applyArmor(true);
+    memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==0xffffffffu);
+    // Do not steal an existing explicit slot request.
+    loadArmor(&change);state.want_armor=6;state.armor=6;now+=1001;applyArmor(true);
+    memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==6&&armorSyncStatus==4);
 }

@@ -14,6 +14,30 @@ constexpr uint32_t kitPassiveIds[] = {
 };
 struct ArmorEdit { uint32_t kit, base, last; bool conflict; };
 std::map<uintptr_t, ArmorEdit> armorEdits;
+static constexpr uint32_t noArmorRequest=0xffffffffu;
+static uint32_t armorSyncRequest=noArmorRequest;
+static uint32_t armorSyncKit=0;
+static std::atomic<unsigned> armorSyncStatus{0};
+static bool packagePassive(uint32_t id){return id==17||id==19;}
+static void releaseArmorSync(const HfPassives& pv){
+    if(armorSyncRequest==noArmorRequest)return;
+    // A different request is not ours. Preserve the second-slot request.
+    if(pv.want_armor==armorSyncRequest)api->set_passives(owner,noArmorRequest,pv.want_second);
+    armorSyncRequest=noArmorRequest;armorSyncKit=0;
+}
+static bool syncEquippedPassive(uint32_t kit,uint32_t current,uint32_t target,const HfPassives& pv){
+    if(packagePassive(target)&&target!=current){armorSyncStatus=5;return false;}
+    const bool ours=armorSyncKit==kit&&armorSyncRequest!=noArmorRequest&&pv.want_armor==armorSyncRequest;
+    if(pv.want_armor!=noArmorRequest&&!ours){armorSyncStatus=4;return false;}
+    if(pv.armor==target){armorSyncStatus=2;return true;}
+    if(pv.armor!=current&&!ours){armorSyncStatus=4;return false;}
+    if(!ours||armorSyncRequest!=target){
+        if(!api->set_passives(owner,target,pv.want_second)){armorSyncStatus=3;return false;}
+        armorSyncRequest=target;armorSyncKit=kit;
+    }
+    armorSyncStatus=1;
+    return false;
+}
 void loadArmor(const hfjson::Value* group)
 {
     weights.clear();
@@ -65,8 +89,14 @@ void applyArmor(bool solo)
     uint32_t equipped=0,records=0;
     HfPassives pv{};
     // HellForge build 25480438: the single applied customization record is 68 bytes; armor kit id at +12.
-    if(solo && !kitStacks.empty() && api->get_passives(owner,&pv) && pv.players==1 &&
-       read(manager+0x8e8,records) && records==1)read(manager+0x96c+12,equipped);
+    const bool slotReadable=api->get_passives(owner,&pv)&&pv.players==1;
+    if(slotReadable&&read(manager+0x8e8,records)&&records==1)read(manager+0x96c+12,equipped);
+    // Restore our SDK request before an unrelated kit is handled.
+    if(slotReadable&&armorSyncRequest!=noArmorRequest&&(!solo||equipped!=armorSyncKit)){
+        releaseArmorSync(pv);
+        api->get_passives(owner,&pv);
+    }
+    armorSyncStatus=0;
     std::map<std::string,uint32_t> observed;
     std::set<uintptr_t> visited;
     for (uint32_t i=0; i<count; ++i) {
@@ -77,11 +107,42 @@ void applyArmor(bool solo)
             auto prior=armorEdits.find(kit+28);
             for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
             // The equipped kit identity and its applied passive are separate.
-            if(equipped && kitId==equipped && kitStacks.count(name))worn=kitStacks.at(name);
+            if(solo && equipped && kitId==equipped && kitStacks.count(name))worn=kitStacks.at(name);
         }
         auto wanted=weights.find(name);
         auto passive=kitPassives.find(name);
         if (wanted==weights.end() && passive==kitPassives.end() && armorEdits.empty()) continue;
+        // Passive identity has its own validation; weight-piece geometry is not
+        // a prerequisite for changing a kit's existing passive field.
+        if(passive!=kitPassives.end()||armorEdits.count(kit+28)){
+            uint32_t current=0;
+            if(kitId&&read(kit+28,current)&&current<42&&visited.insert(kit+28).second){
+                auto prior=armorEdits.find(kit+28);
+                const uint32_t* desired=solo&&passive!=kitPassives.end()?&passive->second:nullptr;
+                const uint32_t target=desired?*desired:(prior!=armorEdits.end()?prior->second.base:current);
+                bool ready=!packagePassive(target)||target==current||!desired;
+                if(!ready)armorSyncStatus=5;
+                if(ready&&solo&&(!slotReadable||!equipped)){
+                    armorSyncStatus=3;ready=false;
+                }
+                if(ready&&solo&&equipped==kitId){
+                    // A kit write first makes the old applied value look like
+                    // a foreign edit to the loader. Wait for the SDK to prove
+                    // the slot matches before updating the kit definition.
+                    ready=syncEquippedPassive(kitId,current,target,pv);
+                }
+                if(ready){
+                    updateKitField(name,kit+28,current,desired);
+                    uint32_t after=0;
+                    if(equipped==kitId&&solo){
+                        if(read(kit+28,after)&&after==target){
+                            armorSyncStatus=2;
+                            if(armorSyncKit==kitId)releaseArmorSync(pv);
+                        }else armorSyncStatus=3;
+                    }
+                }
+            }
+        }
         if (!read(kit+48,bodies) || !bodies || !read(kit+56,n) || !n || n>8) continue;
         // Validate the complete kit before changing any piece.
         std::vector<std::pair<uintptr_t,uint32_t>> pieces;
@@ -96,12 +157,7 @@ void applyArmor(bool solo)
             }
         }
         if (!valid) continue;
-        if (passive!=kitPassives.end() || armorEdits.count(kit+28)) {
-            uint32_t current;
-            if (read(kit+28,current) && current<42 && visited.insert(kit+28).second)
-                updateKitField(name, kit+28, current, solo && passive!=kitPassives.end() ? &passive->second : nullptr);
-        }
-        for (auto [field,value] : pieces) {
+         for (auto [field,value] : pieces) {
             if (!visited.insert(field).second) continue;
             updateKitField(name, field, value, solo && wanted!=weights.end() ? &wanted->second : nullptr);
         }

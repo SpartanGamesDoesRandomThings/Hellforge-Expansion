@@ -530,6 +530,7 @@ const char* cameraStatus(){
 }
 
 // Diagnostic classification only: no player identifier or memory address.
+unsigned armorPassiveSyncStatus(){return armorSyncStatus.load();}
 unsigned oxygenatorDonorSources(){
     unsigned sources=0;
     for(const auto& id:wornExtras)if(id.load()==38)sources|=1;

@@ -328,7 +328,7 @@ template<size_t N> void updateComponent(const char* name,uint32_t kind,unsigned 
 void* modifier(uint32_t passive,uint32_t key)
 {
     for (const auto& e:kPerkEntries) {
-        if (e.id!=passive || e.package || e.stats) continue;
+        if (e.id!=passive || e.package) continue;
         for (unsigned i=0;i<e.modifiers;i++) {
             const auto* expected=kPerkItems[e.first+i];
             if (expected[0]!=key) continue;
@@ -491,8 +491,13 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
         }
         if(record&&!suppress&&!held)reaction.bind(0);
         int next=suppress?(conflict?3:matched?2:1):held?4:0;
-        if(knockbackState.exchange(next)!=next)api->log(mod,"Knockback toggle status %d (0 normal, 1 unavailable, 2 matched, 3 conflict, 4 release pending)",next);
-    }else knockbackState=knockbackEnabled.load()?0:1;
+        if(knockbackState.exchange(next)!=next){
+            api->log(mod,"Knockback toggle status %d (0 normal, 1 unavailable, 2 matched, 3 conflict, 4 release pending)",next);
+        }
+    }else {
+        int next=knockbackEnabled.load()?0:1;
+        if(knockbackState.exchange(next)!=next)api->log(mod,"Knockback toggle status %d (waiting for solo avatar or normal)",next);
+    }
 }
 
 extern "C" void reload_assist(HfMod* mod,const HfWeaponEvent* item)

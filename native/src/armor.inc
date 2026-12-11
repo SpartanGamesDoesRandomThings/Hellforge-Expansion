@@ -76,7 +76,8 @@ void applyArmor(bool solo)
         if(read(kit,kitId)&&read(kit+28,base)&&base<42){
             auto prior=armorEdits.find(kit+28);
             for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
-            if(equipped && kitId==equipped && kitStacks.count(name) && base==pv.kit_armor)worn=kitStacks.at(name);
+            // The equipped kit identity and its applied passive are separate.
+            if(equipped && kitId==equipped && kitStacks.count(name))worn=kitStacks.at(name);
         }
         auto wanted=weights.find(name);
         auto passive=kitPassives.find(name);

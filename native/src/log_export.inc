@@ -205,12 +205,31 @@ static void captureReport(bool force=false){
     report.At("profile")=Json::MakeString(hfecapture::profile);
     report.At("research_enabled")=Json::MakeBool(research);
     report.At("knockback_requested")=Json::MakeBool(knockbackOn());
+    report.At("knockback_runtime_status")=Json::MakeString(knockbackStatus());
     report.At("god_mode_requested")=Json::MakeBool(godModeOn());
     report.At("mapped_record_groups")=Json::MakeNumber(consumers.size(),true);
     report.At("pending_count")=Json::MakeNumber(pending.size(),true);
     report.At("research_observed")=Json::MakeNumber(researchObserved,true);
     report.At("research_unavailable")=Json::MakeNumber(researchUnavailable,true);
     report.At("research_scan_complete")=Json::MakeBool(researchPass>=2);
+    if(research){
+        auto& samples=report.At("oxygenator");samples.kind=Json::Array;
+        for(const auto& f:fields){
+            if(!f.native||f.native->target!="Oxygenator"||!basicScalar(f))continue;
+            HfLiveValue value{};
+            if(!readScalar(f,value)||value.now.type!=f.type||!std::isfinite(value.now.number))continue;
+            Json row;row.kind=Json::Object;
+            row.At("key")=Json::MakeString(f.key);
+            row.At("observed")=Json::MakeNumber(value.now.number,false);
+            if(f.native->hasBase)row.At("stock")=Json::MakeNumber(f.native->base,false);
+            samples.items.push_back(std::move(row));
+        }
+        HfPassives p{};if(api->get_passives(owner,&p)&&p.players==1){
+            report.At("worn_armor_passive")=Json::MakeNumber(p.kit_armor,true);
+            report.At("applied_armor_passive")=Json::MakeNumber(p.armor,true);
+            report.At("applied_second_passive")=Json::MakeNumber(p.second,true);
+        }
+    }
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");
     auto& applied=report.At("applied_values");applied.kind=Json::Object;
     for(const auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end()&&researchField(fields[it->second])&&std::isfinite(e.second))applied.At(e.first)=Json::MakeNumber(e.second,false);}

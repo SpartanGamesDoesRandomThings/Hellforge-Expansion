@@ -9,7 +9,7 @@
 int main(){
     assert(hfecapture::settingToken("Knockback / ragdoll"));
     assert(!hfecapture::settingToken("private@example.com"));
-    hfjson::Value line;line.At("name")=hfjson::Value::MakeString("a b \"c\"");
+    hfjson::Value line;line.kind=hfjson::Value::Object;line.At("name")=hfjson::Value::MakeString("a b \"c\"");
     auto compact=hfecapture::compactJson(hfjson::Write(line));
     assert(compact.find('\n')==std::string::npos);
     hfjson::Value decoded;std::string parseError;

@@ -523,15 +523,9 @@ static int presetKeyConflict(unsigned);
 static void scanPresetKeys();
 static std::map<std::string,double> savedPresetValues();
 #include "preset_codec.inc"
-static std::optional<double> journalValue(const std::string& id);
 #include "files.inc"
 #include "restore.inc"
 #include "stat_ownership.inc"
-static std::optional<double> journalValue(const std::string& id){
-    readJournal();auto it=desired.find(id);
-    if(it!=desired.end())return it->second;
-    return {};
-}
 static std::map<std::string,double> savedPresetValues(){
     readJournal();auto values=desired;
     for(const auto& item:edits)values[item.first]=item.second;return values;
@@ -1238,11 +1232,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 d->text(left,936,"Choose unused game keys. Slots follow the equipped weapon, not the compact wheel order.",15,0,0,PAPER);
                 d->text(left,650,"Ctrl+F searches; arrows and Enter navigate the editor.",15,0,0,PAPER);
             }
-            float y=controls?308:680;
-            std::string label=std::string("First-person shortcut    ")+(fpKey?keyName(fpKey):"Unassigned");
-            d->text(left,y+22,label.c_str(),19,0,0,PAPER);
-            if(button(d,in,left+320,y,168,"Assign key",0)){waitingForRelease=true;capturingFpv=true;capturing=true;}
-            if(button(d,in,left+500,y,170,"Clear binding",0)){fpKey=0;preference(L"fpKey",0);}
+            if(controls){
+                const float y=308;
+                std::string label=std::string("First-person shortcut    ")+(fpKey?keyName(fpKey):"Unassigned");
+                d->text(left,y+22,label.c_str(),19,0,0,PAPER);
+                if(button(d,in,left+320,y,168,"Assign key",0)){waitingForRelease=true;capturingFpv=true;capturing=true;}
+                if(button(d,in,left+500,y,170,"Clear binding",0)){fpKey=0;preference(L"fpKey",0);}
+            }
         }else if(tab==settings_navigation::ModLibrary){
             using settings_navigation::LibraryPanel;
             d->text(left,172,"Mod library",26,HF_FACE_TITLE,0,ACCENT);

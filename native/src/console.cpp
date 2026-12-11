@@ -902,7 +902,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     bool modal=picking!=0;
     const HfInput* actual=in;HfInput blocked=*in;
     if(modal){blocked.pressed=blocked.down=blocked.key_count=0;blocked.wheel=0;blocked.x=blocked.y=-100;in=&blocked;}
-    auto enter=[&](int t){if(tab==9&&t!=9)pauseArcade();confirmRevert=confirmDelete=assigningKey=false;if(hoverEnabled)playPending=7;libraryPanel=settings_navigation::panelOnEnter(tab,t,libraryPanel);tab=t;scrollDoc=editing=searching=picking=0;message[0]=0;if(t==1)scanFiles();};
+    auto enter=[&](int t){if(tab==9&&t!=9)pauseArcade();confirmRevert=confirmDelete=assigningKey=false;if(hoverEnabled)playPending=7;libraryPanel=settings_navigation::panelOnEnter(tab,t,libraryPanel);tab=t;scrollDoc=editing=searching=picking=0;message[0]=0;closeExternalTransfers();if(t==1)scanFiles();};
     static std::string query;
     if(devLogoVisible){DevStyle base;auto st=devStyle("header/logo","logo",base);auto box=devBox({left,39,40,40},st);if(!st.hidden)drawLogo(d,box.x,box.y,box.w,box.h,st.text);devRegister("header/logo","logo","Menu logo",box,base);}
     float titleX=left+(devLogoVisible?46:0);

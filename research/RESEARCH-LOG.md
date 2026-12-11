@@ -23,3 +23,6 @@ Append entries as research is performed. Keep dated findings even when an approa
 - Next action / linked issue or change; status:
 
 Never fabricate measurements or mark a test passed if it was skipped. Keep private identifiers and raw evidence outside public commits.
+
+## 2026-12-10 — Historical recovery PR
+Started branch-by-branch comparison and recovered the missing SHODAN text-preset transfer source and host fixture. See [archive recovery ledger](HISTORICAL-RECOVERY.md). Additional selectable ammunition is excluded. Current CI and runtime validation remain pending.

@@ -1,0 +1,132 @@
+// Legacy SHODAN text files are data, never executable scripts.
+// Formats verified against SHODAN-HORAI/SHODAN-Stat-Editor at 1072b9b8e8263508f700349fd1e209f51bc4275a.
+#pragma once
+#include <algorithm>
+#include <cctype>
+#include <cmath>
+#include <cstdlib>
+#include <cstdint>
+#include <iomanip>
+#include <iterator>
+#include <utility>
+#include <locale>
+#include <map>
+#include <sstream>
+#include <string>
+#include <vector>
+namespace shodan_transfer {
+struct Candidate {
+    std::string kind, name, description, body, source;
+};
+struct Value { uint64_t hash=0; std::string stat; double number=0; };
+inline std::string trim(const std::string& s) {
+    auto first=s.find_first_not_of(" \t\r\n");
+    return first==std::string::npos?"":s.substr(first,s.find_last_not_of(" \t\r\n")-first+1);
+}
+inline std::string lineData(std::string line) {
+    if(line.compare(0,3,"\xEF\xBB\xBF")==0)line.erase(0,3);
+    return trim(line.substr(0,line.find('#')));
+}
+inline bool hashValue(const std::string& s,uint64_t& hash) {
+    if(s.size()!=16)return false;
+    hash=0;
+    for(unsigned char c:s){
+        unsigned n=c>='0'&&c<='9'?c-'0':c>='a'&&c<='f'?c-'a'+10:c>='A'&&c<='F'?c-'A'+10:16;
+        if(n==16)return false;
+        hash=(hash<<4)|n;
+    }
+    return true;
+}
+inline bool parseValue(const std::string& line,Value& out) {
+    std::istringstream ss(line);ss.imbue(std::locale::classic());
+    std::string hash,amount,tail;
+    if(!(ss>>hash>>out.stat>>amount)||(ss>>tail)||!hashValue(hash,out.hash))return false;
+    if(out.stat.empty()||!std::all_of(out.stat.begin(),out.stat.end(),[](unsigned char c){return std::isalnum(c)||c=='_';}))return false;
+    std::istringstream num(amount);num.imbue(std::locale::classic());
+    if(!(num>>out.number)||!num.eof()||!std::isfinite(out.number))return false;
+    return true;
+}
+inline bool configPreference(const std::string& line) {
+    std::istringstream ss(line);std::string key;ss>>key;
+    static const char* prefs[]={"hotkey","changes","block_input","panel_size","panel_side","panel_opacity","remember","last_tab","last_weapon","panel_lang","lang","updates","check_updates","update_channel","loaded_stat","loaded_enemy","enemy_tab","enemy_page","editor","hide_tabs","nav_buttons"};
+    return std::find(std::begin(prefs),std::end(prefs),key)!=std::end(prefs);
+}
+inline bool full(const std::string& raw,const std::string& kind,const std::string& fallback,const std::string& source,Candidate& out) {
+    out={kind,fallback,"","",source};
+    std::istringstream ss(raw);std::string line;bool meaningful=false;
+    while(std::getline(ss,line)){
+        line=lineData(line);if(line.empty())continue;
+        if(line=="cleared")return false;
+        if(line.rfind("name ",0)==0){out.name=trim(line.substr(5));meaningful|=kind!="config";continue;}
+        if(line.rfind("desc ",0)==0){out.description=trim(line.substr(5));continue;}
+        if(kind!="config"||!configPreference(line))meaningful=true;
+        out.body+=line+"\n";
+    }
+    if(out.name.empty())out.name=fallback;
+    return meaningful;
+}
+inline std::vector<Candidate> weapons(const std::string& raw,const std::string& source) {
+    std::map<std::pair<std::string,int>,Candidate> groups;
+    std::istringstream ss(raw);std::string line;
+    while(std::getline(ss,line)){
+        line=lineData(line);std::istringstream row(line);
+        std::string hash,slot,stat;uint64_t h=0;
+        if(!(row>>hash>>slot>>stat)||!hashValue(hash,h)||slot.size()!=1||slot[0]<'1'||slot[0]>'5')continue;
+        for(char& c:hash)c=(char)std::toupper((unsigned char)c);
+        int n=slot[0]-'0';auto& item=groups[{hash,n}];
+        item.kind="weapon";item.name="Shodan "+hash+" slot "+slot;item.source=source;
+        std::string rest;std::getline(row,rest);rest=trim(rest);
+        if(stat!="-")item.body+=hash+" "+stat+(rest.empty()?"":" "+rest)+"\n";
+    }
+    std::vector<Candidate> out;for(auto& entry:groups)out.push_back(std::move(entry.second));return out;
+}
+inline std::string fingerprint(const Candidate& c) {
+    // Deduplicate identical full presets from the live and offline directories, including repeated scans.
+    const auto data=c.kind+"\n"+c.name+"\n"+c.description+"\n"+c.body;
+    uint64_t h=14695981039346656037ULL;
+    for(unsigned char ch:data){h^=ch;h*=1099511628211ULL;}
+    std::ostringstream ss;ss<<std::hex<<std::setw(16)<<std::setfill('0')<<h;return ss.str();
+}
+struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity; };
+// Exact direct weapon fields only: compare both semantic key and component/offset.
+// Do not infer transformed, attachment, alternate projectile, synthetic or enemy identifiers.
+inline const Rule* rule(const std::string& stat) {
+    static const Rule rules[]={
+        {"damage","damage.standard_damage","DamageInfo",4,false},
+        {"durable","damage.durable_damage","DamageInfo",8,false},
+        {"ap_direct","damage.ap_direct","DamageInfo",12,false},
+        {"ap_slight","damage.ap_slight","DamageInfo",16,false},
+        {"ap_large","damage.ap_large","DamageInfo",20,false},
+        {"ap_extreme","damage.ap_extreme","DamageInfo",24,false},
+        {"demolition","damage.demolition","DamageInfo",28,false},
+        {"stagger","damage.stagger","DamageInfo",32,false},
+        {"push","damage.push_force","DamageInfo",36,false},
+        {"pellets","projectile.pellet_count","ProjectileSettings",28,false},
+        {"velocity","projectile.velocity","ProjectileSettings",32,false},
+        {"drag","projectile.drag","ProjectileSettings",40,false},
+        {"gravity","projectile.gravity","ProjectileSettings",44,false},
+        {"pen_slowdown","projectile.penetration_slowdown","ProjectileSettings",64,false},
+        {"rpm_1","fire_rate.modes.x","ProjectileWeaponComponentData",4,true},
+        {"rpm","weapon.fire_rate","ProjectileWeaponComponentData",8,true},
+        {"rpm_3","fire_rate.modes.z","ProjectileWeaponComponentData",12,true},
+        {"capacity","weapon.capacity","WeaponMagazineComponentData",136,true},
+        {"mags_start","magazine.starting_magazines","WeaponMagazineComponentData",140,true},
+        {"mags_supply","magazine.magazines_from_supply","WeaponMagazineComponentData",144,true},
+        {"mags_max","magazine.spare_magazines","WeaponMagazineComponentData",148,true},
+        {"reload_time","reload.duration","WeaponReloadComponentData",56,true},
+        {"rounds_capacity","rounds.feed_capacity_1","WeaponRoundsComponentData",72,true},
+        {"rounds_start","rounds.starting_rounds","WeaponRoundsComponentData",88,true},
+        {"rounds_supply","rounds.rounds_from_supply","WeaponRoundsComponentData",84,true},
+        {"rounds_max","rounds.spare_rounds","WeaponRoundsComponentData",80,true},
+        {"rounds_per_reload","rounds.rounds_per_reload","WeaponRoundsComponentData",92,true},
+        {"heatsinks_start","heatsink.starting","WeaponHeatComponentData",84,true},
+        {"heatsinks_supply","heatsink.from_supply","WeaponHeatComponentData",88,true},
+        {"heatsinks_max","heatsink.spare","WeaponHeatComponentData",92,true},
+        {"heat_capacity","heat.capacity","WeaponHeatComponentData",96,true},
+        {"heat_shot","heat.heat_per_shot","WeaponHeatComponentData",116,true},
+        {"heat_second","heat.heat_per_second","WeaponHeatComponentData",120,true}
+    };
+    for(const auto& r:rules)if(stat==r.stat)return &r;
+    return nullptr;
+}
+}

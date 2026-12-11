@@ -604,8 +604,10 @@ static void bindPreset(unsigned key,const std::string& token){
 static void forgetBinding(const std::string& token){
     for(int k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,"");
 }
+#include "external_transfer.inc"
 static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
 static void presetPanel(const HfDraw*d,const HfInput* in,float x){
+    if(transferOpen){externalTransferPanel(d,in,x);return;}
     if(confirmRevert||confirmDelete){
         d->text(x,180,confirmRevert?"Reset all tracked gameplay changes, including external editor values?":"Move the selected preset to removed-presets?",21,0,0,PAPER);
         if(button(d,in,x,220,180,"Confirm",0)){if(confirmRevert)revertUserChanges();else{auto token=presetToken(selectedFile);manageNamed(true);if(selectedFile.empty())forgetBinding(token);}confirmRevert=confirmDelete=false;}
@@ -620,6 +622,9 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
             if(presetKeyConflict(k)||presetBindings.count(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
             auto token=presetToken(selectedFile);forgetBinding(token);bindPreset(k,token);assigningKey=false;strcpy(message,"Preset shortcut saved.");break;}
         return;
+    }
+    if(button(d,in,x+680,220,225,"Transfer configs",0,"preset/transfer-configs")){
+        typingName=typingDescription=false;transferOpen=true;scanExternalTransfers();return;
     }
     std::string binding="Bind shortcut";
     if(!selectedFile.empty())for(const auto& entry:presetBindings)if(entry.second==presetToken(selectedFile))binding="Bound: "+keyName(entry.first);

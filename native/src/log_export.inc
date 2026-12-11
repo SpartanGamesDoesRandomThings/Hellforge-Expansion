@@ -1,5 +1,20 @@
 #include "catalog_inventory.h"
 #include "session_privacy.h"
+// Retained exclusively to locate pre-existing presets for read-only migration.
+// Diagnostic reporting has no Downloads destination.
+static fs::path downloadsFolder(){
+    using Folder=HRESULT(WINAPI*)(const GUID&,DWORD,HANDLE,wchar_t**);
+    using Free=void(WINAPI*)(void*);
+    static HMODULE shell=LoadLibraryExW(L"shell32.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+    static HMODULE ole=LoadLibraryExW(L"ole32.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
+    static auto folder=shell?reinterpret_cast<Folder>(GetProcAddress(shell,"SHGetKnownFolderPath")):nullptr;
+    static auto release=ole?reinterpret_cast<Free>(GetProcAddress(ole,"CoTaskMemFree")):nullptr;
+    constexpr GUID downloads={0x374de290,0x123f,0x4565,{0x91,0x64,0x39,0xc4,0x92,0x5e,0x46,0x7b}};
+    wchar_t* raw=nullptr;
+    if(!folder||!release||FAILED(folder(downloads,0,nullptr,&raw))||!raw)return {};
+    fs::path path(raw);release(raw);return path;
+}
+
 // Only built-in game mappings are eligible for detailed diagnostics. Mod-created
 // labels and identifiers can be user-supplied, so never serialize them.
 static bool researchField(const Field& f){
@@ -7,13 +22,15 @@ static bool researchField(const Field& f){
 }
 static Json privateEvents(){
     auto doc=sessionCapture.snapshot();
-    if(auto list=doc.Find("events",Json::Array)){
+    if(auto list=doc.Find("events");list&&list->kind==Json::Array){
         for(auto& row:list->items){
             auto id=row.GetString("id");
             auto it=lookup.find(id);
             bool known=it!=lookup.end()&&researchField(fields[it->second]);
-            if(!known){row.Erase("id");row.Erase("label");}
-            else row.Erase("label"); // catalog maps identity to its built-in label
+            const auto kind=row.GetString("kind");
+            const bool setting=(kind=="setting"||kind=="setting_readback"||kind=="setting_outcome")&&hfecapture::settingToken(id);
+            if(!known&&!setting)row.Erase("id");
+            row.Erase("label"); // catalog maps identity to its built-in label
             for(const char* key:{"status","sdk_baseline_source","first_pre_edit_sdk_source","first_pre_edit_status"}){
                 if(auto v=row.Find(key))if(!hfecapture::diagnosticToken(v->Str()))row.At(key)=Json::MakeString("reported");
             }
@@ -173,7 +190,7 @@ static void captureResearchValues(){
         // JSON lines are independently parseable; a crash can at most truncate
         // the last line. No other files or destinations are opened.
         std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
-        stream<<hfjson::Write(batch)<<"\n";stream.flush();if(!stream)return;
+        stream<<hfecapture::compactJson(hfjson::Write(batch))<<"\n";stream.flush();if(!stream)return;
     }
     researchCursor=cursor;researchPass=pass;researchObserved+=observed;researchUnavailable+=unavailable;
 }

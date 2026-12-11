@@ -7,6 +7,13 @@
 #include <cassert>
 #include <limits>
 int main(){
+    assert(hfecapture::settingToken("Knockback / ragdoll"));
+    assert(!hfecapture::settingToken("private@example.com"));
+    hfjson::Value line;line.At("name")=hfjson::Value::MakeString("a b \"c\"");
+    auto compact=hfecapture::compactJson(hfjson::Write(line));
+    assert(compact.find('\n')==std::string::npos);
+    hfjson::Value decoded;std::string parseError;
+    assert(hfjson::Parse(compact,&decoded,&parseError)&&decoded.GetString("name")=="a b \"c\"");
     assert(hfecapture::diagnosticToken("sdk_reports_game_base"));
     assert(hfecapture::diagnosticToken("unavailable"));
     assert(!hfecapture::diagnosticToken("C:\\Users\\private\\log.txt"));

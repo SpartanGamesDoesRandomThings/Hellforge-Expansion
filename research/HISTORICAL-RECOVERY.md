@@ -14,3 +14,13 @@ The archived develop snapshot contains 335 tracked blobs. Public main contains 4
 - Prioritize visual/menu/FPV fixes, tuner navigation and controls, HUD/minimap, preset compatibility, Developer Studio, diagnostics, local CI tooling and remaining research/data. Preserve current behavior. Verify dependencies and licensing before each import.
 - Do not import new selectable ammunition/alternate-ammo wheel features or their dependent UI/mappings. Do not remove existing verified stock ammunition behavior. Document ambiguous mixed changes and isolate unrelated fixes.
 - Require full host and Windows CI for the combined result, and owner gameplay testing before stable promotion.
+
+## Increment 2 — optional historical Studio source
+- Recovered five original 0.7.9 Studio source units and their two accompanying license files as an isolated developer reference. The current native runtime and its Studio host bridge are unchanged. No old executable, DLL or install manifest is copied; 0.9.4 ABI/build compatibility remains to be validated. Keep the newer validated layout publisher.
+
+## Archive audit findings
+- Archived `develop`: 335 blobs, 480 on the initial recovery branch. The 14 archive paths absent from the recovery branch comprise nine hydrated large data files, a historical DLL, two obsolete workflows, an unreviewed patch and a historical session report. Hydrated catalogs/field help/references are reconstructed from tracked parts; the large C++ catalog is already split. Do not restore obsolete private workflows or raw session evidence.
+- `work/shodan-preset-transfer`: first increment imported. `feature/universal-preset-compatibility`: separate importer overlaps the new transfer browser; evaluate additional format discovery and parser coverage, do not install two competing preset UIs or bring in its merged ammo-wheel changes.
+- `feature/local-ci-runner`: four missing controller/installer/docs/test paths; original private-repo target, develop assumptions and repair automation require redesign for public main and explicit security review. Do not enable automatic writes or execute arbitrary PRs.
+- Ship movement trace and research present; verify log export and UI against archived branch. HUD/minimap, December integration, mod library navigation, overlay replay and menu blur require exact per-feature comparison, not blanket branch merges. Native SDK/host patches require provenance and compatibility review.
+- `feature/adaptive-ammo-wheel-continuation`, `feature/ammo-slot-control-layout`, and selectable-slot additions from `feature/standard-ammo-slots` are excluded. Review mixed branches only for unrelated independent fixes.

@@ -724,7 +724,7 @@ static void reportPanel(const HfDraw*d,const HfInput* in,float x){
     if(button(d,in,x+400,322,90,"On",research))setResearch(true);
     d->text(x,405,"Automatically checks mappings and values while you play.",17,0,0,PAPER);
     d->text(x,445,"Automatically saved in the active HellForge session logs / hfe-capture.",17,0,0,PAPER);
-    d->text(x,485,"No Downloads copies, raw logs, personal details or uploads.",17,0,0,PAPER);
+    d->text(x,485,"No raw logs, personal details or uploads in the export.",17,0,0,PAPER);
     if(research){
         auto progress=std::to_string(researchObserved)+" readable / "+std::to_string(researchUnavailable)+" unavailable samples";
         d->text(x,555,progress.c_str(),17,0,0,PAPER);
@@ -734,4 +734,6 @@ static void reportPanel(const HfDraw*d,const HfInput* in,float x){
         d->text(x,675,researchPass>=2?"Both mapping sweeps complete.":"Automatically testing mappings while in solo play.",17,0,0,PAPER);
         if(!discoverySummary.empty())d->text(x,635,discoverySummary.c_str(),17,0,0,PAPER);
     }
+    if(button(d,in,x,714,270,"Export logs to Desktop",false))exportResearchDesktop();
+    d->text(x,770,desktopExportStatus.c_str(),17,0,0,PAPER);
 }

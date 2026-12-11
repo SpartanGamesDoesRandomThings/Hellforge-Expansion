@@ -1,21 +1,29 @@
 #include "catalog_inventory.h"
 #include "session_privacy.h"
 #include "research_audit.h"
+#include "desktop_export.h"
 // Still used by the Helldiver health status panel, not the report.
 std::string healthObservation();
-// Retained exclusively to locate pre-existing presets for read-only migration.
-// Diagnostic reporting has no Downloads destination.
-static fs::path downloadsFolder(){
+// Resolve redirected Windows known folders, including OneDrive Desktop.
+static fs::path knownFolder(const GUID& id){
     using Folder=HRESULT(WINAPI*)(const GUID&,DWORD,HANDLE,wchar_t**);
     using Free=void(WINAPI*)(void*);
     static HMODULE shell=LoadLibraryExW(L"shell32.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
     static HMODULE ole=LoadLibraryExW(L"ole32.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
     static auto folder=shell?reinterpret_cast<Folder>(GetProcAddress(shell,"SHGetKnownFolderPath")):nullptr;
     static auto release=ole?reinterpret_cast<Free>(GetProcAddress(ole,"CoTaskMemFree")):nullptr;
-    constexpr GUID downloads={0x374de290,0x123f,0x4565,{0x91,0x64,0x39,0xc4,0x92,0x5e,0x46,0x7b}};
     wchar_t* raw=nullptr;
-    if(!folder||!release||FAILED(folder(downloads,0,nullptr,&raw))||!raw)return {};
+    if(!folder||!release||FAILED(folder(id,0,nullptr,&raw))||!raw)return {};
     fs::path path(raw);release(raw);return path;
+}
+// Downloads remains read-only preset migration; Desktop is explicit export only.
+static fs::path downloadsFolder(){
+    constexpr GUID id={0x374de290,0x123f,0x4565,{0x91,0x64,0x39,0xc4,0x92,0x5e,0x46,0x7b}};
+    return knownFolder(id);
+}
+static fs::path desktopFolder(){
+    constexpr GUID id={0xb4bfcc3a,0xdb2c,0x424c,{0xb0,0x29,0x7f,0xe9,0x9a,0x87,0xc6,0x41}};
+    return knownFolder(id);
 }
 
 // Only built-in game mappings are eligible for detailed diagnostics. Mod-created
@@ -345,4 +353,66 @@ static void captureReport(bool force=false){
     auto& applied=report.At("applied_values");applied.kind=Json::Object;
     for(const auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end()&&researchField(fields[it->second])&&std::isfinite(e.second))applied.At(e.first)=Json::MakeNumber(e.second,false);}
     next=now+(captureWrite(L"expansion-report.json",report)?10000:5000);
+}
+
+static std::string desktopExportStatus="Copy a fresh research snapshot to your Desktop.";
+static bool ordinaryExportPath(const fs::path& p,bool directory){
+    DWORD attrs=GetFileAttributesW(p.c_str());
+    return attrs!=INVALID_FILE_ATTRIBUTES&&!(attrs&FILE_ATTRIBUTE_REPARSE_POINT)&&
+           ((attrs&FILE_ATTRIBUTE_DIRECTORY)!=0)==directory;
+}
+// The editor lock also serializes capture writes. Export only the explicit
+// structured report allowlist; never traverse the parent SDK session folder.
+static void exportResearchDesktop(){
+    captureCheckpoint(true);
+    captureReport(true);
+    const auto src=captureFolder(),desktop=desktopFolder();
+    if(src.empty()||desktop.empty()||!ordinaryExportPath(src,true)){
+        desktopExportStatus="Export unavailable: session or Desktop folder not found.";return;
+    }
+    SYSTEMTIME now{};GetLocalTime(&now);
+    wchar_t name[96]{};
+    swprintf_s(name,L"HFE-Research-%04u%02u%02u-%02u%02u%02u-%llu",
+        unsigned(now.wYear),unsigned(now.wMonth),unsigned(now.wDay),
+        unsigned(now.wHour),unsigned(now.wMinute),unsigned(now.wSecond),
+        static_cast<unsigned long long>(GetTickCount64()));
+    auto dest=desktop/name;
+    std::error_code ec;
+    if(!fs::create_directory(dest,ec)||ec){
+        desktopExportStatus="Export failed: could not create Desktop folder.";return;
+    }
+    size_t count=0;bool ok=true;
+    const auto copyOne=[&](const fs::path& from,const fs::path& to){
+        if(!ordinaryExportPath(from,false)){ok=false;return;}
+        std::error_code error;
+        if(!fs::copy_file(from,to,fs::copy_options::none,error)||error)ok=false;
+        else ++count;
+    };
+    for(const char* n:{"session-events.json","expansion-report.json","discovery.json","catalog-inventory.json","research-values.jsonl"}){
+        if(!hfecapture::desktopReportName(n))continue;
+        auto from=src/n;
+        ec.clear();
+        if(fs::exists(from,ec))copyOne(from,dest/n);
+        else if(ec||std::string_view(n)=="expansion-report.json"||std::string_view(n)=="session-events.json")ok=false;
+    }
+    const auto catalog=src/L"catalog",shards=catalog/L"categories";
+    ec.clear();
+    if(fs::exists(shards,ec)){
+        if(!ordinaryExportPath(catalog,true)||!ordinaryExportPath(shards,true))ok=false;
+        else{
+            const auto out=dest/L"catalog"/L"categories";
+            fs::create_directories(out,ec);
+            if(ec)ok=false;
+            else{
+                fs::directory_iterator it(shards,ec),end;
+                for(;!ec&&it!=end;it.increment(ec)){
+                    const auto filename=it->path().filename();
+                    if(hfecapture::desktopShardName(filename.string()))copyOne(it->path(),out/filename);
+                }
+                if(ec)ok=false;
+            }
+        }
+    }else if(ec)ok=false;
+    desktopExportStatus=(ok?"Exported ":"Partial export: ")+std::to_string(count)+
+        " files to Desktop.";
 }

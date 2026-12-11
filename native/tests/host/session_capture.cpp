@@ -4,11 +4,21 @@
 #include "catalog_inventory.h"
 #include "session_privacy.h"
 #include "research_audit.h"
+#include "desktop_export.h"
 #include <map>
 #include <cassert>
 #include <limits>
 int main(){
     using namespace hfecapture;
+    assert(desktopReportName("research-values.jsonl"));
+    assert(desktopReportName("expansion-report.json"));
+    assert(!desktopReportName("modloader.log"));
+    assert(!desktopReportName("../expansion-report.json"));
+    assert(!desktopReportName("player.json"));
+    assert(desktopShardName("armor-perks-0.json"));
+    assert(!desktopShardName("../armor-perks-0.json"));
+    assert(!desktopShardName("armor-perks.json"));
+    assert(!desktopShardName("armor-perks-0.log"));
     assert(std::string_view(stockAudit(0.,0.,false))=="stock_match");
     assert(std::string_view(stockAudit(1.1,1.10000002384,false))=="stock_match");
     assert(std::string_view(stockAudit(1.1,0.,false))=="stock_mismatch");

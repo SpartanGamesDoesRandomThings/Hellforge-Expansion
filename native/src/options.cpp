@@ -388,6 +388,33 @@ bool read_movement_value(const char* target,const char* key,MovementReadback& ou
     }
     return true;
 }
+// Independent readback of build-pinned passive rows. This is observation only:
+// edits still use the SDK, and disagreement disables new writes.
+bool readPassiveNumber(const char* component,uint64_t ref,unsigned offset,double& value){
+    if(!api||!owner||!api->build_id()||std::strcmp(api->build_id(),"25480438")||ref>=PERK_IDS*16u)return false;
+    const bool stat=!std::strcmp(component,"PassiveStat");
+    if((!stat&&std::strcmp(component,"PassiveModifier"))||(!stat&&offset!=8)||(stat&&offset!=4&&offset!=8))return false;
+    const unsigned id=unsigned(ref/16), index=unsigned(ref%16);
+    for(const auto& entry:kPerkEntries){
+        if(entry.id!=id)continue;
+        if(index>=(stat?entry.stats:entry.modifiers))return false;
+        auto* m=hf_global_CustomizationManager(owner);
+        uint32_t slot=0,actualId=0,count=0;uintptr_t row=0,list=0;
+        if(!m||m->passive_count!=PERK_COUNT||
+           !read(uintptr_t(m)+PERK_INDEX+id*4,slot)||slot>=PERK_COUNT||
+           !read(uintptr_t(m->passives)+8*slot,row)||!read(row,actualId)||actualId!=id||
+           !read(row+(stat?0x28:0x18),count)||count!=(stat?entry.stats:entry.modifiers)||
+           !read(row+(stat?0x20:0x10),list)||!list)return false;
+        const uintptr_t at=list+index*(stat?12u:16u);
+        const auto* expected=kPerkItems[entry.first+(stat?entry.modifiers:0)+index];
+        uint32_t key=0,operation=0;float number=0;
+        if(!read(at,key)||key!=expected[0]||
+           (!stat&&(!read(at+4,operation)||operation!=expected[1]))||
+           !read(at+offset,number)||!std::isfinite(number))return false;
+        value=number;return true;
+    }
+    return false;
+}
 int basePassiveFor(const char* name){std::lock_guard<std::mutex> lock(kitBaseMutex);auto i=kitBase.find(name);return i==kitBase.end()?-1:(int)i->second;}
 extern "C" void extended_config_init(HfMod* mod)
 {

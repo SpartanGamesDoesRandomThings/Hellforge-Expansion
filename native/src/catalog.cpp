@@ -296,6 +296,14 @@ static void ReadRow(const Value& r, Row& row)
     row.offset = (uint32_t)r.GetNumber("offset");
     row.type = TypeOf(r.GetString("type"));
     ReadRange(r, row);
+    if(row.component=="PassiveModifier" && row.key=="perk.armor_rating"){
+        // SHODAN's additive modifier range is 0..1000, not a 0..10 multiplier.
+        row.hasMax=true;row.max=1000;
+    }
+    if(row.component=="PassiveStat" && row.target=="Unflinching"){
+        if(row.key=="perk.stat_11.add")row.label="Flinch additive bonus";
+        if(row.key=="perk.stat_11.mul")row.label="Flinch multiplier";
+    }
     row.unit = r.GetString("unit");
     row.applies = r.GetString("applies", "boot");
     row.verified = r.GetBool("verified");

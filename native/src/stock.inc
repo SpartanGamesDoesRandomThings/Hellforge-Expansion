@@ -321,7 +321,19 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
                 (r.key=="perk.movement_speed" || r.key=="perk.unknown_f6d67313");
             // Release only our own layer, including when the old value cannot be read.
             if(reset)return api->set_live(owner,r.ref,&key,nullptr,flags);
-            if(!currentOK)return 0;
+            double observed=0;
+            const bool direct=readPassiveNumber(r.component.c_str(),r.ref,r.offset,observed);
+            const bool mismatch=direct&&(!currentOK||!hfe::diverNumbersAgree(observed,live.now.number));
+            if(mismatch||!currentOK){
+                static std::set<std::string> reported;
+                if(reported.insert(r.target+" / "+r.key).second)
+                    api->log(owner,"Passive readback: %s / %s SDK=%d direct=%d mismatch=%d",
+                        r.target.c_str(),r.key.c_str(),loaded,int(direct),int(mismatch));
+                if(write||!direct)return 0;
+                live.now.type=r.type;live.now.number=observed;
+                live.base.number=std::numeric_limits<double>::quiet_NaN();live.mod=nullptr;
+                return 1;
+            }
             if(!baseOK || (locomotion && live.base.number<=0))
                 live.base.number=std::numeric_limits<double>::quiet_NaN();
             if(write && (!change || !std::isfinite(*change) ||

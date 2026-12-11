@@ -271,7 +271,7 @@ jobs:
           HFE_CI_STABLE_PROFILE: ${{ needs.windows-native.outputs.stable }}
         run: python3 native/tools/package-ci.py
       - name: Upload public experimental candidate (not a release)
-        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: HFE-windows-experimental-${{ github.run_id }}-${{ github.run_attempt }}
@@ -281,7 +281,7 @@ jobs:
           compression-level: 0
 
       - name: Upload development source and matching player build
-        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: HFE-development-source-${{ github.run_id }}-${{ github.run_attempt }}

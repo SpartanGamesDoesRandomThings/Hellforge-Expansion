@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 from ci_scope import select, changed_paths
 
 class ScopeTests(unittest.TestCase):
@@ -20,6 +21,23 @@ class ScopeTests(unittest.TestCase):
     def test_bad_base(self):
         self.assertIsNone(changed_paths("", "HEAD"))
         self.assertIsNone(changed_paths("0"*64, "HEAD"))
+
+class ArtifactPolicyTests(unittest.TestCase):
+    def test_main_candidate_uploads(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/host-tests.yml").read_text(encoding="utf-8")
+        self.assertIn("  push:\n    branches: [main]", workflow)
+        expected = "        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
+        for name, path in (
+            ("Upload public experimental candidate (not a release)", "ci-out/"),
+            ("Upload development source and matching player build", "ci-development/"),
+        ):
+            with self.subTest(step=name):
+                block = workflow.split("      - name: " + name + "\n", 1)[1].split("\n      - name:", 1)[0].split("\n  #", 1)[0]
+                self.assertIn(expected, block.splitlines())
+                self.assertIn("          path: " + path, block.splitlines())
+                self.assertIn("          if-no-files-found: error", block.splitlines())
+        self.assertIn("    needs: [host-tests, windows-native]", workflow)
 
 if __name__ == "__main__":
     unittest.main()

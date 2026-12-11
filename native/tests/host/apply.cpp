@@ -102,8 +102,8 @@ int main(){
  assert(hfe::tunerNumber(0.899999976)=="0.9");
  assert(hfe::tunerNumber(1.23456789)=="1.235");
  assert(hfe::tunerNumber(-1.23456789)=="-1.235");
- assert(hfe::tunerNumber(0.00049)=="0");
- assert(hfe::tunerNumber(-0.00049)=="0");
+ assert(hfe::tunerNumber(0.00049)=="0.00049");
+ assert(hfe::tunerNumber(-0.00049)=="-0.00049");
  assert(hfe::tunerNumber(0.00051)=="0.001");
  assert(hfe::tunerNumber(9.9999)=="10");
  assert(hfe::tunerNumber(123456789)=="123456789");

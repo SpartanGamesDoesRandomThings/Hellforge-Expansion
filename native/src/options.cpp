@@ -529,6 +529,13 @@ const char* cameraStatus(){
     return states[camera::status.load()];
 }
 
+// Diagnostic classification only: no player identifier or memory address.
+unsigned oxygenatorDonorSources(){
+    unsigned sources=0;
+    for(const auto& id:wornExtras)if(id.load()==38)sources|=1;
+    for(const auto& id:donors)if(id.load()==38)sources|=2;
+    return sources;
+}
 bool godModeOn(){return godMode.load();}
 void setGodMode(bool on){godMode=on;}
 bool knockbackOn(){return knockbackEnabled.load();}

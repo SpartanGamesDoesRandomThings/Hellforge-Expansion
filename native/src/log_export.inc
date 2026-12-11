@@ -161,10 +161,10 @@ static size_t researchCatalogSize=0,researchPriorityCount=0;
 static size_t researchObserved=0,researchUnavailable=0;
 static unsigned researchPass=0;
 static unsigned researchPriority(const Field& f){
-    if(f.native&&(f.native->category=="perks"||
-       (f.native->object&&f.native->object->id=="helldiver/Helldiver")))return 0;
-    if(f.target&&std::strcmp(f.target,"Helldiver")==0)return 0;
-    return 1;
+    if(f.native&&f.native->category=="perks")return 0;
+    if((f.native&&f.native->object&&f.native->object->id=="helldiver/Helldiver")||
+       (f.target&&std::strcmp(f.target,"Helldiver")==0))return 1;
+    return 2;
 }
 static void prepareResearchSweep(){
     if(researchCatalogSize==fields.size())return;
@@ -172,10 +172,10 @@ static void prepareResearchSweep(){
     researchSweeps[0]=ResearchSweep{};researchSweeps[1]=ResearchSweep{};
     researchObserved=researchUnavailable=0;researchPass=0;
     std::set<std::string> seen;
-    for(unsigned priority=0;priority<2;++priority)for(size_t i=0;i<fields.size();++i){
+    for(unsigned priority=0;priority<3;++priority)for(size_t i=0;i<fields.size();++i){
         const auto& f=fields[i];
         if(!researchField(f)||researchPriority(f)!=priority||!seen.insert(identity(f)).second)continue;
-        researchOrder.push_back(i);if(!priority)++researchPriorityCount;
+        researchOrder.push_back(i);if(priority<2)++researchPriorityCount;
     }
 }
 static Json auditCounts(const ResearchSweep& sweep){
@@ -225,6 +225,29 @@ static void captureResearchValues(unsigned scene){
         row.At("id")=Json::MakeString(id);
         row.At("status")=Json::MakeString(!eligible?"metadata_only":observed?"observed":"unavailable");
         row.At("gameplay_status")=Json::MakeString("not_tested");
+        // Keep unfiltered SDK evidence and independent numeric observations
+        // separately. The editor's validated view alone can hide the discrepancy.
+        if(f.native&&(f.native->component=="PassiveModifier"||f.native->component=="PassiveStat")){
+            HfLiveValue raw{};const auto key=descriptor(&f);
+            const bool loaded=api->get_live(owner,f.ref,&key,&raw)!=0;
+            const bool typedNow=loaded&&raw.now.type==f.type&&std::isfinite(raw.now.number);
+            const bool typedBase=loaded&&raw.base.type==f.type&&std::isfinite(raw.base.number);
+            double directValue=0;
+            const bool direct=readPassiveNumber(f.component,f.ref,f.offset,directValue);
+            auto& audit=row.At("passive_evidence");audit.kind=Json::Object;
+            audit.At("sdk_read_succeeded")=Json::MakeBool(loaded);
+            audit.At("sdk_now_type")=Json::MakeNumber(raw.now.type,true);
+            audit.At("sdk_base_type")=Json::MakeNumber(raw.base.type,true);
+            audit.At("sdk_now_valid")=Json::MakeBool(typedNow);
+            audit.At("sdk_base_valid")=Json::MakeBool(typedBase);
+            if(typedNow)audit.At("sdk_now")=Json::MakeNumber(raw.now.number,false);
+            if(typedBase)audit.At("sdk_base")=Json::MakeNumber(raw.base.number,false);
+            audit.At("external_base_layer")=Json::MakeBool(raw.mod&&*raw.mod);
+            audit.At("independent_read_succeeded")=Json::MakeBool(direct);
+            if(direct)audit.At("independent_value")=Json::MakeNumber(directValue,false);
+            audit.At("source_comparison")=Json::MakeString(direct&&typedNow?(hfe::diverNumbersAgree(directValue,raw.now.number)?"match":"mismatch"):"insufficient_evidence");
+            audit.At("nonzero_stock_reads_zero")=Json::MakeBool(declared&&*declared!=0&&((typedNow&&raw.now.number==0)||(direct&&directValue==0)));
+        }
         if(observed)row.At("observed_value")=Json::MakeNumber(*observed,false);
         if(base){
             row.At("sdk_effective_baseline")=Json::MakeNumber(*base,false);
@@ -308,6 +331,12 @@ static void captureReport(bool force=false){
             report.At("worn_armor_passive")=Json::MakeNumber(p.kit_armor,true);
             report.At("applied_armor_passive")=Json::MakeNumber(p.armor,true);
             report.At("applied_second_passive")=Json::MakeNumber(p.second,true);
+            report.At("requested_armor_passive")=Json::MakeNumber(p.want_armor,true);
+            report.At("requested_second_passive")=Json::MakeNumber(p.want_second,true);
+            report.At("passive_override_held")=Json::MakeBool(p.held!=0);
+            const auto donors=oxygenatorDonorSources();
+            report.At("oxygenator_armor_stack_requested")=Json::MakeBool((donors&1)!=0);
+            report.At("oxygenator_global_donor_requested")=Json::MakeBool((donors&2)!=0);
         }
     }
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");

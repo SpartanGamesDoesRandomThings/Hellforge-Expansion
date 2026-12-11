@@ -24,6 +24,11 @@ inline std::string tunerNumber(double value){
         while(result.back()=='0')result.pop_back();
         if(result.back()=='.')result.pop_back();
     }
+    // A real small nonzero number must never be displayed as a literal zero.
+    if((result=="0"||result=="-0")&&value!=0&&std::isfinite(value)){
+        std::snprintf(buffer,sizeof buffer,"%.6g",value);
+        return buffer;
+    }
     return result=="-0"?"0":result;
 }
 inline std::string originalText(double value){

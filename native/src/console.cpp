@@ -768,9 +768,24 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     if(ink)textColor=ink;
     if(id=="settings/nav/11")textColor=ACCENT;
     if(kind=="number row"){
-        float reserve=std::min(w*.68f,std::max(90.f,d->text_width(dropdownValue,style.font,style.face)+22));
-        d->clip_push(x,y,x+w-reserve,y+h);d->text(x+8,y+h/2,label,style.font,style.face,0,textColor);d->clip_pop();
-        d->clip_push(x+w-reserve,y,x+w,y+h);d->text(x+w-10,y+h/2,dropdownValue,style.font,style.face,2,textColor);d->clip_pop();
+        const std::string value=dropdownValue?dropdownValue:"";
+        const auto sep=value.find("  |  ");
+        if(sep!=std::string::npos){
+            // Separate the stock and current text vertically rather than clipping
+            // the stock prefix when a narrow tuner row has a long numeric value.
+            const auto stock=value.substr(0,sep),current=value.substr(sep+5);
+            const float font=std::max(10.f,float(style.font)*.78f);
+            const float reserve=std::min(w*.72f,std::max({90.f,d->text_width(stock.c_str(),font,style.face)+20,d->text_width(current.c_str(),style.font,style.face)+20}));
+            d->clip_push(x,y,x+w-reserve,y+h);d->text(x+8,y+h/2,label,style.font,style.face,0,textColor);d->clip_pop();
+            d->clip_push(x+w-reserve,y,x+w,y+h);
+            d->text(x+w-10,y+h*.26f,stock.c_str(),font,style.face,2,textColor);
+            d->text(x+w-10,y+h*.73f,current.c_str(),style.font,style.face,2,textColor);
+            d->clip_pop();
+        }else{
+            float reserve=std::min(w*.68f,std::max(90.f,d->text_width(value.c_str(),style.font,style.face)+22));
+            d->clip_push(x,y,x+w-reserve,y+h);d->text(x+8,y+h/2,label,style.font,style.face,0,textColor);d->clip_pop();
+            d->clip_push(x+w-reserve,y,x+w,y+h);d->text(x+w-10,y+h/2,value.c_str(),style.font,style.face,2,textColor);d->clip_pop();
+        }
     }else if(dropdownValue){
         if(!style.label.empty())label=style.label.c_str();
         float split=x+std::min(w*.54f,d->text_width(label,style.font,style.face)+2*style.pad+8);
@@ -1753,7 +1768,14 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 bool focus=editing&&selected==shown[i];
                 // Keep the input buffer precise; only the automatic presentation is rounded.
                 auto adjusted=focus?(replaceOnKey||wheelEdited?hfe::tunerNumber(v.now.number):std::string(number)):std::string(val);
-                auto display=tunerValueLabel(*f,v,ok!=0,adjusted.c_str());
+                auto comparison=v;
+                bool typed=false;
+                if(focus&&!replaceOnKey&&!wheelEdited){
+                    char* tail=nullptr;double parsed=std::strtod(number,&tail);
+                    if(tail!=number && !*tail && std::isfinite(parsed)){comparison.now.number=parsed;typed=true;}
+                }
+                if(staged&&!draft->second.reset&&!ok)adjusted=hfe::tunerNumber(draft->second.value)+" (pending)";
+                auto display=tunerValueLabel(*f,comparison,ok!=0,adjusted.c_str(),staged||applied||typed);
                 if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&ok){
                     activate();editingBox={rx,yy,valueEnd-rx-2,row.h};
                 }

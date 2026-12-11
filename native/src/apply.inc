@@ -25,6 +25,11 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
     if(f.key&&std::string(f.key)==spray_profiles::countKey && !reset && !spray_profiles::validSlotCount(v)){
         strcpy(message,"Selectable spray slots must be a whole number from zero to three.");return false;
     }
+    if(!reset && f.key && f.component && !strcmp(f.component,"PassiveModifier") &&
+       ( !strcmp(f.key,"perk.movement_speed") || !strcmp(f.key,"perk.unknown_f6d67313")) &&
+       (!std::isfinite(v) || v<=0)){
+        strcpy(message,"Movement multipliers must be positive. Reset releases the HFE override.");return false;
+    }
     int timing=HF_APPLIES_NOW;
     if(f.key&&!strcmp(f.key,"extended.timer.pause")){
         if(session.role==HF_SESSION_JOINER){strcpy(message,"The host controls the mission timer.");return false;}
@@ -162,13 +167,14 @@ static std::string originalLabel(const Field& f,const HfLiveValue* sample=nullpt
     }
     return "Stock: unknown";
 }
-// Only add the comparison prefix when a trustworthy numeric difference is visible.
-// Keep unknown baselines and provenance available in the diagnostic detail instead.
-static std::string tunerValueLabel(const Field& f,const HfLiveValue& sample,bool readable,const char* adjusted){
+// Show the stock comparison for an actual difference, including a staged or typed
+// value. Do not silently hide missing baseline provenance for an edited row.
+static std::string tunerValueLabel(const Field& f,const HfLiveValue& sample,bool readable,const char* adjusted,bool changed=false){
     std::optional<double> baseline;
     auto label=originalLabel(f,&sample,readable,&baseline);
-    if(!readable||!baseline||!std::isfinite(sample.now.number)||
-       hfe::sameStat(*baseline,sample.now.number,f.type==HF_TYPE_F32))return adjusted;
+    if(!baseline)return changed?label+"  |  "+adjusted:adjusted;
+    if((!readable&&!changed)||!std::isfinite(sample.now.number))return changed?label+"  |  "+adjusted:adjusted;
+    if(hfe::sameStat(*baseline,sample.now.number,f.type==HF_TYPE_F32))return adjusted;
     return label+"  |  "+adjusted;
 }
 static std::string scalarSummary(const Field& f){

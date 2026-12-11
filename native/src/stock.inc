@@ -312,6 +312,22 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
         if(r.offset>65535)return 0;
         HfField key{r.component.c_str(),25480438,(uint16_t)r.offset,(uint16_t)(r.type==HF_TYPE_U64?8:r.type==HF_TYPE_U8?1:r.type==HF_TYPE_U16?2:4),r.type,0};
         const int loaded=api->get_live(owner,r.ref,&key,&live);
+        // A successful SDK status alone does not establish a valid passive value.
+        // Missing/untagged numeric payloads are not zero-valued bonuses.
+        if(r.component=="PassiveModifier" || r.component=="PassiveStat"){
+            const bool currentOK=hfe::diverSdkNumber(loaded,r.type,live.now.type,live.now.number);
+            const bool baseOK=hfe::diverSdkNumber(loaded,r.type,live.base.type,live.base.number);
+            const bool locomotion=r.target=="Oxygenator" &&
+                (r.key=="perk.movement_speed" || r.key=="perk.unknown_f6d67313");
+            // Release only our own layer, including when the old value cannot be read.
+            if(reset)return api->set_live(owner,r.ref,&key,nullptr,flags);
+            if(!currentOK)return 0;
+            if(!baseOK || (locomotion && live.base.number<=0))
+                live.base.number=std::numeric_limits<double>::quiet_NaN();
+            if(write && (!change || !std::isfinite(*change) ||
+                (locomotion && *change<=0)))return 0;
+            if(!write && locomotion && live.now.number==0 && !std::isfinite(live.base.number))return 0;
+        }
         if(shodan_weapon_options::isSource(r)){
             if(!loaded||live.now.type!=r.type||live.base.type!=r.type||
                !std::isfinite(live.now.number)||!std::isfinite(live.base.number))return 0;

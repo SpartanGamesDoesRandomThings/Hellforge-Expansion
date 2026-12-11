@@ -86,6 +86,10 @@ int main(){
  assert(scalarSummary(health).find("Stock: 100")!=std::string::npos);
  base=900;current=900;assert(originalValue(health,original)&&original==100);
  stock.hasBase=false;assert(!originalValue(health,original));
+ Field oxygen{"PassiveModifier",608,8,HF_TYPE_F32,nullptr,"perk.movement_speed","now",true,nullptr};
+ int beforeOxygen=writeCount;
+ assert(!applyValue(oxygen,0,false)&&writeCount==beforeOxygen);
+ assert(!applyValue(oxygen,-1,false)&&writeCount==beforeOxygen);
  // Most shipped rows contain no catalog base. A successful SDK game-base
  // read restores stock even when the live value is different or edited.
  baseMod=nullptr;base=100;current=900;
@@ -117,6 +121,8 @@ int main(){
  assert(tunerValueLabel(health,sample,false,"Unavailable")=="Unavailable");
  sample.mod="external.editor";
  assert(tunerValueLabel(health,sample,true,"1")=="1");
+ assert(tunerValueLabel(health,sample,true,"1",true)=="Stock: unknown  |  1");
+ assert(tunerValueLabel(health,sample,false,"1 (pending)",true)=="Stock: unknown  |  1 (pending)");
  sample.mod=nullptr;sample.base.number=.1;sample.now.number=double(float(.1));
  health.type=HF_TYPE_F32;
  assert(tunerValueLabel(health,sample,true,"0.1")=="0.1");

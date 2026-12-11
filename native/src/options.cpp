@@ -370,14 +370,20 @@ bool read_movement_value(const char* target,const char* key,MovementReadback& ou
     if(api && owner && api->version>=17){
         auto type=field->kind==Byte?HF_TYPE_U8:field->kind==Integer?HF_TYPE_U32:HF_TYPE_F32;
         HfField k{component,25480438,(uint16_t)field->offset,(uint16_t)(field->kind==Byte?1:4),(uint8_t)type,0};HfLiveValue live{};
-        if(api->get_live(owner,diver,&k,&live) && live.now.type==type && live.base.type==type){
+        if(api->get_live(owner,diver,&k,&live) && live.now.type==type && std::isfinite(live.now.number)){
             double sign=field->kind==Depth?-1.0:1.0;
             // A non-avatar component observation describes its own record, not
             // the player's private avatar. Use it to corroborate the SDK base.
             if(component!=std::string("AvatarComponentData") && out.available){
                 out.templateKnown=true;out.templateValue=out.current;
             }
-            hfe::movementStock(out,true,live.mod!=nullptr,sign*live.now.number,sign*live.base.number);
+            // A typed SDK read can expose a reaction template even when the
+            // local resolver cannot prove a writable record. Do not call it active.
+            if(!out.templateKnown && sign*live.now.number>=0){
+                out.templateKnown=true;out.templateValue=sign*live.now.number;
+            }
+            if(live.base.type==type)
+                hfe::movementStock(out,true,live.mod!=nullptr,sign*live.now.number,sign*live.base.number);
         }
     }
     return true;
@@ -430,7 +436,8 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     static int waterSlot=-1,dangerSlot=-1,waterStatus=-1,dangerStatus=-1;
     updateComponent("DrownableComponentData",0x726A4F6B,64,0,waterFields,waterWanted,waterTrack,waterSlot,waterStatus,enabled,true);
     updateComponent("SensorDangerComponentData",0xC677F538,12,4,dangerFields,dangerWanted,dangerTrack,dangerSlot,dangerStatus,enabled,true);
-    bool need=enabled||reaction.address!=0;
+    // The template can be available on the ship before the private avatar is.
+    bool need=session.role==HF_SESSION_SOLO||reaction.address!=0;
     for (float v:hitWanted) if (v>=0) need=true;
     if (need) {
         uintptr_t record=hitRecord();

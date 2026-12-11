@@ -26,8 +26,10 @@ uintptr_t typedRecord(const char* name,uint32_t kind,unsigned stride,unsigned ta
     if (api->read(table,bucket.data(),bucket.size()*sizeof(TypedSlot))) return 0;
     unsigned idx=count,used=0;
     for (auto& e:bucket) {
+        // Empty buckets have no record index; ignore their unused payload.
+        if (!e.key) continue;
         if (e.pad || e.index>=count) return 0;
-        if (e.key) ++used;
+        ++used;
         if (e.key==diver) {if (idx!=count) return 0;idx=e.index;}
     }
     if (idx==count || used!=count) return 0;

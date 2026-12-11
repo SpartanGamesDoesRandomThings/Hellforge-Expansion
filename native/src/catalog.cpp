@@ -286,6 +286,11 @@ static void ReadRow(const Value& r, Row& row)
     row.target = r.GetString("target");
     row.key = r.GetString("key");
     row.component = r.GetString("component");
+    // SHODAN 4.6 offline modifier names; retain stable preset keys and references.
+    if(row.component=="PassiveModifier" && row.target=="Oxygenator"){
+        if(row.key=="perk.movement_speed")row.label="Walk / run speed multiplier";
+        if(row.key=="perk.unknown_f6d67313")row.label="Slide speed / duration multiplier";
+    }
     std::string ref = r.GetString("ref");
     row.ref = ref.rfind("0x", 0) == 0 ? strtoull(ref.c_str() + 2, nullptr, 16) : strtoull(ref.c_str(), nullptr, 10);
     row.offset = (uint32_t)r.GetNumber("offset");

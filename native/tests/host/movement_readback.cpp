@@ -1,6 +1,16 @@
 #include "../../src/movement_readback.h"
+#include "../../src/knockback_policy.h"
+#include "../../src/diver_workspace.h"
 #include <cassert>
 int main(){
+    assert(hfe::suppressedReactionField("extended.diver.push_scale"));
+    assert(hfe::suppressedReactionField("extended.diver.massive_enabled"));
+    assert(hfe::suppressedReactionField("extended.diver.knock_enabled"));
+    assert(hfe::suppressedReactionField("extended.diver.knock_ragdoll"));
+    assert(!hfe::suppressedReactionField("extended.diver.massive_gate"));
+    assert(!hfe::suppressedReactionField("extended.diver.push_gate"));
+    assert(diver_workspace::retiredReaction("extended.diver.push_scale","Helldiver","",""));
+    assert(!diver_workspace::retiredReaction("damage.stagger","Liberator","","DamageInfo"));
     assert(!hfe::diverSdkNumber(false,4,4,0));
     assert(!hfe::diverSdkNumber(true,4,0,0));
     assert(hfe::diverSdkNumber(true,4,4,0));

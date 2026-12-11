@@ -8,7 +8,7 @@ static std::map<std::string,double> blockedScalarRequests;
 static bool confirmScalar(const Field&,double,bool);
 static bool basicScalar(const Field&);
 static bool readScalar(const Field&,HfLiveValue&);
-static void rememberScalarBaseline(const Field&,const HfLiveValue&,bool=false);
+static void rememberScalarBaseline(const Field&,const HfLiveValue&,bool=false,bool=false);
 struct ScalarBaseline {
     std::optional<double> factory;
     std::optional<double> resetBase;
@@ -94,7 +94,7 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
     if(reset && basicScalar(f)){
         HfLiveValue after{};
         if(readScalar(f,after)){
-            rememberScalarBaseline(f,after,true);
+            rememberScalarBaseline(f,after,true,true);
             sessionCapture.record("reset_readback",identity(f),f.label,"released",{},true,after.now.number,after.base.number,after.mod?"sdk_reports_external_mod":"sdk_reports_game_base");
             snprintf(message,sizeof message,"HFE override released. Live %.8g; other layers may remain.",after.now.number);
         }else{sessionCapture.record("reset_readback",identity(f),f.label,"unavailable");strcpy(message,"HFE override released; live readback unavailable.");}
@@ -133,7 +133,7 @@ static bool readScalar(const Field& f,HfLiveValue& v){
     auto key=descriptor(&f);return api->get_live(owner,f.ref,&key,&v)!=0;
 }
 #include "original_value.h"
-static void rememberScalarBaseline(const Field& f,const HfLiveValue& v,bool beforeWrite){
+static void rememberScalarBaseline(const Field& f,const HfLiveValue& v,bool beforeWrite,bool afterReset){
     if(!basicScalar(f)||(f.native&&f.native->object&&f.native->object->id.rfind("mod/",0)==0))return;
     const auto id=identity(f);
     const bool typedBase=v.base.type==f.type&&std::isfinite(v.base.number);
@@ -141,10 +141,11 @@ static void rememberScalarBaseline(const Field& f,const HfLiveValue& v,bool befo
     if(!typedBase&&!typedNow)return;
     auto& b=scalarBaselines[id];
     if(typedBase){
-        if(!b.factory&&(!v.mod||!*v.mod))b.factory=v.base.number;
-        // SDK reset-base can legitimately belong to another mod.
-        b.resetBase=v.base.number;
+        if(!b.factory&&(!v.mod||!*v.mod)&&(!edits.count(id)||afterReset))b.factory=v.base.number;
+        // Do not let an edited read replace a known pre-edit baseline.
+        if(!b.resetBase||(!edits.count(id)&&beforeWrite)||afterReset)b.resetBase=v.base.number;
     }
+    if(typedNow&&afterReset&&!typedBase)b.resetBase=v.now.number;
     if(beforeWrite&&typedNow&&!edits.count(id)&&!b.beforeEdit)b.beforeEdit=v.now.number;
 }
 // Additional ammo capacity and donors are HFE configuration, not factory weapon stats.
@@ -198,13 +199,13 @@ static std::string originalLabel(const Field& f,const HfLiveValue* sample=nullpt
     if(basicScalar(f)){
         // When an external layer owns the reset base, show its numeric value
         // honestly; it is not a factory value.
+        auto it=scalarBaselines.find(identity(f));
+        if(it!=scalarBaselines.end()&&it->second.resetBase)
+            return known(*it->second.resetBase,"Reset base: "+hfe::tunerNumber(*it->second.resetBase));
         if(sample&&readable&&sample->base.type==f.type&&std::isfinite(sample->base.number))
             return known(sample->base.number,"Reset base: "+hfe::tunerNumber(sample->base.number));
-        auto it=scalarBaselines.find(identity(f));
-        if(it!=scalarBaselines.end()){
-            if(it->second.resetBase)return known(*it->second.resetBase,"Reset base: "+hfe::tunerNumber(*it->second.resetBase));
-            if(it->second.beforeEdit)return known(*it->second.beforeEdit,"Before edit: "+hfe::tunerNumber(*it->second.beforeEdit));
-        }
+        if(it!=scalarBaselines.end()&&it->second.beforeEdit)
+            return known(*it->second.beforeEdit,"Before edit: "+hfe::tunerNumber(*it->second.beforeEdit));
     }
     return "Stock: unknown";
 }

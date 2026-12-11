@@ -132,6 +132,9 @@ int main(){
  Field external{"HealthComponent",100,4,HF_TYPE_U32,nullptr,"external","now",false,nullptr};
  first.base.number=125;rememberScalarBaseline(external,first,true);
  assert(tunerValueLabel(external,first,true,"150",true)=="Reset base: 125  |  150");
+ edits["external"]=150;first.base.number=150;rememberScalarBaseline(external,first);
+ assert(tunerValueLabel(external,first,true,"150",true)=="Reset base: 125  |  150");
+ edits.erase("external");
  first.base.number=std::nan("");
  assert(tunerValueLabel(external,first,true,"150",true)=="Reset base: 125  |  150");
  sample.mod=nullptr;sample.base.number=.1;sample.now.number=double(float(.1));

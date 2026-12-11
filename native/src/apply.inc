@@ -157,6 +157,7 @@ static std::string originalLabel(const Field& f,const HfLiveValue* sample=nullpt
     MovementReadback movement;
     if(!f.native && read_movement_value(f.target,f.key,movement)){
         if(movement.stockKnown)return known(movement.stock,hfe::originalText(movement.stock));
+        if(movement.referenceKnown)return known(movement.reference,"Reference stock: "+hfe::tunerNumber(movement.reference));
         if(movement.baselineKnown)return known(movement.baseline,"Base (observed): "+hfe::tunerNumber(movement.baseline));
         return "Stock: unknown";
     }

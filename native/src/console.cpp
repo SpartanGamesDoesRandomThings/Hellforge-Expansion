@@ -1664,6 +1664,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(ok && planetary(*f)){const char* names[]={"Original","Surge x10","Suppress"};const char* mods[]={"Original",f->high==1?"Added":"+40 seconds",""," +10 seconds","+20 seconds","+60 seconds"};strcpy(val,mode<0?"Mixed":!strcmp(f->component,"WarEffect")?mods[mode]:names[mode]);}
             else if(ok && f->count){for(int j=0;j<f->count;j++){auto& c=options[f->options+j];if(c.value==v.now.number){snprintf(val,sizeof val,"%s",c.label);break;}}}
             else if(original)snprintf(val,sizeof val,"%s",hfe::tunerNumber(f->base).c_str());
+            // A catalog or community reference is useful even before the live record
+            // becomes readable, but it never makes a disabled editor writable.
+            if(!ok&&!staged){
+                if(f->native&&f->native->hasBase)
+                    snprintf(val,sizeof val,"Stock: %s (live unavailable)",hfe::tunerNumber(f->native->base).c_str());
+                else {MovementReadback reference;
+                    if(read_movement_value(f->target,f->key,reference)&&reference.referenceKnown)
+                        snprintf(val,sizeof val,"Ref: %s (live unavailable)",hfe::tunerNumber(reference.reference).c_str());
+                }
+            }
             if(f->native && ammo_ui::factory(ammo_ui::role(*f->native))){
                 auto id=ammo_ui::factoryId(*f->native);
                 if(!ok && id && !staged){

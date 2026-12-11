@@ -2,6 +2,7 @@
 #include "json.h"
 #include "state.h"
 #include "perk_data.h"
+#include "reaction_reference.h"
 #include <windows.h>
 #include <array>
 #include <atomic>
@@ -366,6 +367,9 @@ bool read_movement_value(const char* target,const char* key,MovementReadback& ou
     if(!field){component="SensorDangerComponentData";for(const auto& f:dangerFields)if(!std::strcmp(f.key,key)){field=&f;break;}}
     if(!field)return false;
     {std::lock_guard<std::mutex> lock(movementReadbackMutex);auto it=movementReadback.find(key);if(it!=movementReadback.end())out=it->second;}
+    if(!std::strcmp(component,"HitReactComponentData") && api && api->build_id() &&
+       !std::strcmp(api->build_id(),"25480438"))
+        out.referenceKnown=hfe::hitReactionReference(key,out.reference);
     // SDK 17 identifies a genuine game base by a null base-mod pointer.
     if(api && owner && api->version>=17){
         auto type=field->kind==Byte?HF_TYPE_U8:field->kind==Integer?HF_TYPE_U32:HF_TYPE_F32;

@@ -334,6 +334,10 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
                 live.base.number=std::numeric_limits<double>::quiet_NaN();live.mod=nullptr;
                 return 1;
             }
+            // A zero/zero payload for a nonzero factory field is not sufficient
+            // evidence of a genuine current value without a corroborating read.
+            if(!direct && r.hasBase && r.base!=0 && live.now.number==0 &&
+               (!baseOK||live.base.number==0) && !live.mod)return 0;
             if(!baseOK || (locomotion && live.base.number<=0))
                 live.base.number=std::numeric_limits<double>::quiet_NaN();
             if(write && (!change || !std::isfinite(*change) ||

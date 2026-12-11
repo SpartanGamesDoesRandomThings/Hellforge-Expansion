@@ -286,20 +286,16 @@ static void ReadRow(const Value& r, Row& row)
     row.target = r.GetString("target");
     row.key = r.GetString("key");
     row.component = r.GetString("component");
-    // SHODAN 4.6 offline modifier names; retain stable preset keys and references.
+    // Runtime's reviewed locomotion tier mapping supersedes SHODAN's inferred label.
     if(row.component=="PassiveModifier" && row.target=="Oxygenator"){
-        if(row.key=="perk.movement_speed")row.label="Walk / run speed multiplier";
-        if(row.key=="perk.unknown_f6d67313")row.label="Slide speed / duration multiplier";
+        if(row.key=="perk.movement_speed")row.label="Jog speed multiplier";
+        if(row.key=="perk.unknown_f6d67313")row.label="Sprint speed multiplier";
     }
     std::string ref = r.GetString("ref");
     row.ref = ref.rfind("0x", 0) == 0 ? strtoull(ref.c_str() + 2, nullptr, 16) : strtoull(ref.c_str(), nullptr, 10);
     row.offset = (uint32_t)r.GetNumber("offset");
     row.type = TypeOf(r.GetString("type"));
     ReadRange(r, row);
-    if(row.component=="PassiveModifier" && row.key=="perk.armor_rating"){
-        // SHODAN's additive modifier range is 0..1000, not a 0..10 multiplier.
-        row.hasMax=true;row.max=1000;
-    }
     if(row.component=="PassiveStat" && row.target=="Unflinching"){
         if(row.key=="perk.stat_11.add")row.label="Flinch additive bonus";
         if(row.key=="perk.stat_11.mul")row.label="Flinch multiplier";

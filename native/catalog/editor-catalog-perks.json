@@ -1,1 +1,2989 @@
-{"format":2,"build":"25480438","schema":"66B086922BEEFA6895B8C6689DB8922DC3DA8DB051A7906D4BA6F771BB0F838F","category":"perks","objects":[{"id":"perks/Acclimated","name":"Acclimated","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"acclimated  armor perks acclimated ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Elemental damage multiplier","cat":"perks","target":"Acclimated","key":"perk.elemental_resistance","component":"PassiveModifier","ref":"240","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::240:8","hd2r":["ap|15|perk.elemental_resistance"],"hd2rKind":"number"},{"label":"Arc status buildup multiplier","cat":"perks","target":"Acclimated","key":"perk.unknown_8933e7f4","component":"PassiveModifier","ref":"241","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::241:8","hd2r":["ap|15|perk.unknown_8933e7f4"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ACCLIMATED","faction":null,"detail":"Provides #BONUS resistance to fire, gas, acid, and electrical damage."},{"id":"perks/Adreno-Defibrillator","name":"Adreno-Defibrillator","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"adreno-defibrillator  armor perks adreno-defibrillator ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Extra stim duration","cat":"perks","target":"Adreno-Defibrillator","key":"perk.stim_duration","component":"PassiveModifier","ref":"305","offset":8,"type":"f32","min":0,"max":120,"unit":"s","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::305:8","hd2r":["ap|19|perk.stim_duration"],"hd2rKind":"number"},{"label":"Arc damage multiplier","cat":"perks","target":"Adreno-Defibrillator","key":"perk.arc_resistance","component":"PassiveModifier","ref":"306","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::306:8","hd2r":["ap|19|perk.arc_resistance"],"hd2rKind":"number"},{"label":"Arc status buildup multiplier","cat":"perks","target":"Adreno-Defibrillator","key":"perk.unknown_8933e7f4","component":"PassiveModifier","ref":"307","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::307:8","hd2r":["ap|19|perk.unknown_8933e7f4"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ADRENO-DEFIBRILLATOR","faction":null,"detail":"Provides one-time, short-lived resuscitation upon death, given that the Helldiver\u0027s body is still intact. Increases stim effect duration by #BONUS. Provides #BONUS resistance to arc damage."},{"id":"perks/Advanced Filtration","name":"Advanced Filtration","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"advanced filtration  armor perks advanced filtration ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Gas damage multiplier","cat":"perks","target":"Advanced Filtration","key":"perk.gas_resistance","component":"PassiveModifier","ref":"208","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::208:8","hd2r":["ap|13|perk.gas_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ADVANCED FILTRATION","faction":null,"detail":"Provides #BONUS resistance to gas damage and effects."},{"id":"perks/Ballistic Padding","name":"Ballistic Padding","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"ballistic padding  armor perks ballistic padding ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Chest damage multiplier","cat":"perks","target":"Ballistic Padding","key":"perk.chest_damage_resistance","component":"PassiveModifier","ref":"320","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::320:8","hd2r":["ap|20|perk.chest_damage_resistance"],"hd2rKind":"number"},{"label":"Explosive damage multiplier","cat":"perks","target":"Ballistic Padding","key":"perk.explosive_resistance","component":"PassiveModifier","ref":"321","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::321:8","hd2r":["ap|20|perk.explosive_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"BALLISTIC PADDING","faction":null,"detail":"Provides #BONUS resistance to chest damage. Provides #BONUS resistance to explosive damage. Prevents all damage from bleeding if chest hemorrhages."},{"id":"perks/Blunt-Force Mitigation","name":"Blunt-Force Mitigation","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"blunt-force mitigation  armor perks blunt-force mitigation ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Knockdown multiplier","cat":"perks","target":"Blunt-Force Mitigation","key":"perk.knock_prone_resistance","component":"PassiveModifier","ref":"640","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::640:8","hd2r":["ap|40|perk.knock_prone_resistance"],"hd2rKind":"number"},{"label":"Impact damage multiplier","cat":"perks","target":"Blunt-Force Mitigation","key":"perk.impact_resistance","component":"PassiveModifier","ref":"641","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::641:8","hd2r":["ap|40|perk.impact_resistance"],"hd2rKind":"number"},{"label":"Armor rating bonus","cat":"perks","target":"Blunt-Force Mitigation","key":"perk.armor_rating","component":"PassiveModifier","ref":"642","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::642:8","hd2r":["ap|40|perk.armor_rating"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"BLUNT-FORCE MITIGATION","faction":null,"detail":"Bearer is more resistant to being knocked prone. Reduces damage taken from impact and collisions by #BONUS. Provides a higher armor rating."},{"id":"perks/Concussive Padding, Grenadier","name":"Concussive Padding, Grenadier","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"concussive padding, grenadier  armor perks concussive padding, grenadier ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Explosive damage multiplier","cat":"perks","target":"Concussive Padding, Grenadier","key":"perk.explosive_resistance","component":"PassiveModifier","ref":"576","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::576:8","hd2r":["ap|36|perk.explosive_resistance"],"hd2rKind":"number"},{"label":"Extra grenades","cat":"perks","target":"Concussive Padding, Grenadier","key":"perk.grenade_capacity","component":"PassiveModifier","ref":"577","offset":8,"type":"f32","min":0,"max":20,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::577:8","hd2r":["ap|36|perk.grenade_capacity"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"CONCUSSIVE PADDING, GRENADIER","faction":null,"detail":"Provides #BONUS resistance to explosive damage. Increases initial inventory and holding capacity of throwables by #BONUS."},{"id":"perks/Concussive Padding, Hazmat","name":"Concussive Padding, Hazmat","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"concussive padding, hazmat  armor perks concussive padding, hazmat ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Explosive damage multiplier","cat":"perks","target":"Concussive Padding, Hazmat","key":"perk.explosive_resistance","component":"PassiveModifier","ref":"592","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::592:8","hd2r":["ap|37|perk.explosive_resistance"],"hd2rKind":"number"},{"label":"Gas damage multiplier","cat":"perks","target":"Concussive Padding, Hazmat","key":"perk.gas_resistance","component":"PassiveModifier","ref":"593","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::593:8","hd2r":["ap|37|perk.gas_resistance"],"hd2rKind":"number"}]}]},{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Sidearm recoil bonus","cat":"perks","target":"Concussive Padding, Hazmat","key":"perk.stat_17.add","component":"PassiveStat","ref":"592","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::592:4","hd2r":["ap|37|perk.stat_17.add"],"hd2rKind":"number"},{"label":"Sidearm recoil multiplier","cat":"perks","target":"Concussive Padding, Hazmat","key":"perk.stat_17.mul","component":"PassiveStat","ref":"592","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::592:8","hd2r":["ap|37|perk.stat_17.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"CONCUSSIVE PADDING, HAZMAT","faction":null,"detail":"Provides #BONUS resistance to explosive damage. Provides #BONUS resistance to gas damage and effects. Sidearm recoil reduced by #BONUS."},{"id":"perks/Concussive Padding, Reinforced","name":"Concussive Padding, Reinforced","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"concussive padding, reinforced  armor perks concussive padding, reinforced ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Explosive damage multiplier","cat":"perks","target":"Concussive Padding, Reinforced","key":"perk.explosive_resistance","component":"PassiveModifier","ref":"560","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::560:8","hd2r":["ap|35|perk.explosive_resistance"],"hd2rKind":"number"},{"label":"Armor rating bonus","cat":"perks","target":"Concussive Padding, Reinforced","key":"perk.armor_rating","component":"PassiveModifier","ref":"561","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::561:8","hd2r":["ap|35|perk.armor_rating"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"CONCUSSIVE PADDING, REINFORCED","faction":null,"detail":"Provides #BONUS resistance to explosive damage. Provides a higher armor rating."},{"id":"perks/Democracy Protects","name":"Democracy Protects","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"democracy protects  armor perks democracy protects ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Lethal damage survival value","cat":"perks","target":"Democracy Protects","key":"perk.lethal_damage_survival","component":"PassiveModifier","ref":"144","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::144:8","hd2r":["ap|9|perk.lethal_damage_survival"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"DEMOCRACY PROTECTS","faction":null,"detail":"#BONUS chance to not die when taking lethal damage. Prevents all damage from bleeding if chest hemorrhages."},{"id":"perks/Desert Stormer","name":"Desert Stormer","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"desert stormer  armor perks desert stormer ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Elemental damage multiplier","cat":"perks","target":"Desert Stormer","key":"perk.elemental_resistance","component":"PassiveModifier","ref":"336","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::336:8","hd2r":["ap|21|perk.elemental_resistance"],"hd2rKind":"number"},{"label":"Arc status buildup multiplier","cat":"perks","target":"Desert Stormer","key":"perk.unknown_8933e7f4","component":"PassiveModifier","ref":"337","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::337:8","hd2r":["ap|21|perk.unknown_8933e7f4"],"hd2rKind":"number"},{"label":"Throw range multiplier","cat":"perks","target":"Desert Stormer","key":"perk.throw_range","component":"PassiveModifier","ref":"338","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::338:8","hd2r":["ap|21|perk.throw_range"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"DESERT STORMER","faction":null,"detail":"Provides #BONUS resistance to fire, gas, acid, and electrical damage. Increases throwing range by #BONUS."},{"id":"perks/Electrical Conduit","name":"Electrical Conduit","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"electrical conduit  armor perks electrical conduit ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Arc damage multiplier","cat":"perks","target":"Electrical Conduit","key":"perk.arc_resistance","component":"PassiveModifier","ref":"80","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::80:8","hd2r":["ap|5|perk.arc_resistance"],"hd2rKind":"number"},{"label":"Arc status buildup multiplier","cat":"perks","target":"Electrical Conduit","key":"perk.unknown_8933e7f4","component":"PassiveModifier","ref":"81","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::81:8","hd2r":["ap|5|perk.unknown_8933e7f4"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ELECTRICAL CONDUIT","faction":null,"detail":"Provides #BONUS resistance to arc damage."},{"id":"perks/Engineering Kit","name":"Engineering Kit","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"engineering kit  armor perks engineering kit ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Crouched and prone recoil multiplier","cat":"perks","target":"Engineering Kit","key":"perk.crouch_prone_recoil","component":"PassiveModifier","ref":"96","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::96:8","hd2r":["ap|6|perk.crouch_prone_recoil"],"hd2rKind":"number"},{"label":"Extra grenades","cat":"perks","target":"Engineering Kit","key":"perk.grenade_capacity","component":"PassiveModifier","ref":"97","offset":8,"type":"f32","min":0,"max":20,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::97:8","hd2r":["ap|6|perk.grenade_capacity"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ENGINEERING KIT","faction":null,"detail":"Further reduces recoil when crouching or prone by #BONUS. Increases initial inventory and holding capacity of throwables by #BONUS."},{"id":"perks/Extra Padding","name":"Extra Padding","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"extra padding  armor perks extra padding ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Armor rating bonus","cat":"perks","target":"Extra Padding","key":"perk.armor_rating","component":"PassiveModifier","ref":"16","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::16:8","hd2r":["ap|1|perk.armor_rating"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"EXTRA PADDING","faction":null,"detail":"Provides a higher armor rating."},{"id":"perks/Feet First","name":"Feet First","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"feet first  armor perks feet first ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Movement noise multiplier","cat":"perks","target":"Feet First","key":"perk.movement_noise","component":"PassiveModifier","ref":"496","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::496:8","hd2r":["ap|31|perk.movement_noise"],"hd2rKind":"number"},{"label":"Point of interest identification range multiplier","cat":"perks","target":"Feet First","key":"perk.poi_identification_range","component":"PassiveModifier","ref":"497","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::497:8","hd2r":["ap|31|perk.poi_identification_range"],"hd2rKind":"number"},{"label":"Leg injury immunity (0 / 1)","cat":"perks","target":"Feet First","key":"perk.leg_injury_immunity","component":"PassiveModifier","ref":"498","offset":8,"type":"f32","min":0,"max":1,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::498:8","hd2r":["ap|31|perk.leg_injury_immunity"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"FEET FIRST","faction":null,"detail":"Wearer makes #BONUS less noise when moving. Increases point-of-interest identification range by #BONUS. Provides immunity to leg injuries."},{"id":"perks/Fortified","name":"Fortified","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"fortified  armor perks fortified ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Crouched and prone recoil multiplier","cat":"perks","target":"Fortified","key":"perk.crouch_prone_recoil","component":"PassiveModifier","ref":"48","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::48:8","hd2r":["ap|3|perk.crouch_prone_recoil"],"hd2rKind":"number"},{"label":"Explosive damage multiplier","cat":"perks","target":"Fortified","key":"perk.explosive_resistance","component":"PassiveModifier","ref":"49","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::49:8","hd2r":["ap|3|perk.explosive_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"FORTIFIED","faction":null,"detail":"Further reduces recoil when crouching or prone by #BONUS. Provides #BONUS resistance to explosive damage."},{"id":"perks/Gunslinger","name":"Gunslinger","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"gunslinger  armor perks gunslinger ","page":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Sidearm reload speed bonus","cat":"perks","target":"Gunslinger","key":"perk.stat_15.add","component":"PassiveStat","ref":"288","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::288:4","hd2r":["ap|18|perk.stat_15.add"],"hd2rKind":"number"},{"label":"Sidearm reload speed multiplier","cat":"perks","target":"Gunslinger","key":"perk.stat_15.mul","component":"PassiveStat","ref":"288","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::288:8","hd2r":["ap|18|perk.stat_15.mul"],"hd2rKind":"number"},{"label":"Sidearm draw and holster speed bonus","cat":"perks","target":"Gunslinger","key":"perk.stat_16.add","component":"PassiveStat","ref":"289","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::289:4","hd2r":["ap|18|perk.stat_16.add"],"hd2rKind":"number"},{"label":"Sidearm draw and holster speed multiplier","cat":"perks","target":"Gunslinger","key":"perk.stat_16.mul","component":"PassiveStat","ref":"289","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::289:8","hd2r":["ap|18|perk.stat_16.mul"],"hd2rKind":"number"},{"label":"Sidearm recoil bonus","cat":"perks","target":"Gunslinger","key":"perk.stat_17.add","component":"PassiveStat","ref":"290","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::290:4","hd2r":["ap|18|perk.stat_17.add"],"hd2rKind":"number"},{"label":"Sidearm recoil multiplier","cat":"perks","target":"Gunslinger","key":"perk.stat_17.mul","component":"PassiveStat","ref":"290","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::290:8","hd2r":["ap|18|perk.stat_17.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"GUNSLINGER","faction":null,"detail":"Increases sidearms reload speed by #BONUS. Sidearm draw/holster speed increased by #BONUS. Sidearm recoil reduced by #BONUS."},{"id":"perks/Inflammable","name":"Inflammable","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"inflammable  armor perks inflammable ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Fire damage multiplier","cat":"perks","target":"Inflammable","key":"perk.fire_resistance","component":"PassiveModifier","ref":"176","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::176:8","hd2r":["ap|11|perk.fire_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"INFLAMMABLE","faction":null,"detail":"Provides #BONUS damage resistance to fire, allowing bearer to rest assured in their inflammability."},{"id":"perks/Integrated Explosives","name":"Integrated Explosives","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"integrated explosives  armor perks integrated explosives ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Extra grenades","cat":"perks","target":"Integrated Explosives","key":"perk.grenade_capacity","component":"PassiveModifier","ref":"273","offset":8,"type":"f32","min":0,"max":20,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::273:8","hd2r":["ap|17|perk.grenade_capacity"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"INTEGRATED EXPLOSIVES","faction":null,"detail":"Armor explodes #BONUS after the wearer dies. Increases initial inventory and holding capacity of throwables by #BONUS."},{"id":"perks/Kinetic Displacement Mitigation","name":"Kinetic Displacement Mitigation","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"kinetic displacement mitigation  armor perks kinetic displacement mitigation ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Fire damage multiplier","cat":"perks","target":"Kinetic Displacement Mitigation","key":"perk.fire_resistance","component":"PassiveModifier","ref":"624","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::624:8","hd2r":["ap|39|perk.fire_resistance"],"hd2rKind":"number"},{"label":"Limb injury avoidance value","cat":"perks","target":"Kinetic Displacement Mitigation","key":"perk.limb_injury_avoidance","component":"PassiveModifier","ref":"625","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::625:8","hd2r":["ap|39|perk.limb_injury_avoidance"],"hd2rKind":"number"},{"label":"Impact damage multiplier","cat":"perks","target":"Kinetic Displacement Mitigation","key":"perk.impact_resistance","component":"PassiveModifier","ref":"626","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::626:8","hd2r":["ap|39|perk.impact_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"KINETIC DISPLACEMENT MITIGATION","faction":null,"detail":"Provides #BONUS damage resistance to fire, allowing bearer to rest assured in their inflammability. Gives wearer a #BONUS chance to avoid grievous limb injury. Reduces damage taken from impact and collisions by #BONUS."},{"id":"perks/Med-Kit","name":"Med-Kit","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"med-kit  armor perks med-kit ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Extra stims","cat":"perks","target":"Med-Kit","key":"perk.stim_capacity","component":"PassiveModifier","ref":"112","offset":8,"type":"f32","min":0,"max":20,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::112:8","hd2r":["ap|7|perk.stim_capacity"],"hd2rKind":"number"},{"label":"Extra stim duration","cat":"perks","target":"Med-Kit","key":"perk.stim_duration","component":"PassiveModifier","ref":"113","offset":8,"type":"f32","min":0,"max":120,"unit":"s","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::113:8","hd2r":["ap|7|perk.stim_duration"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"MED-KIT","faction":null,"detail":"Increases initial inventory and holding capacity of stims by #SIGN#BONUS. Increases stim effect duration by #BONUS."},{"id":"perks/Oxygenator","name":"Oxygenator","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"oxygenator  armor perks oxygenator ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Jog speed multiplier","cat":"perks","target":"Oxygenator","key":"perk.movement_speed","component":"PassiveModifier","ref":"608","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::608:8","hd2r":["ap|38|perk.movement_speed"],"hd2rKind":"number"},{"label":"Sprint speed multiplier","cat":"perks","target":"Oxygenator","key":"perk.unknown_f6d67313","component":"PassiveModifier","ref":"609","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::609:8","hd2r":["ap|38|perk.unknown_f6d67313"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"OXYGENATOR","faction":null,"detail":"Increases the wearer\u0027s walking and running speed. Increases the speed and duration of slides."},{"id":"perks/Peak Physique","name":"Peak Physique","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"peak physique  armor perks peak physique ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Melee damage multiplier","cat":"perks","target":"Peak Physique","key":"perk.melee_damage","component":"PassiveModifier","ref":"192","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::192:8","hd2r":["ap|12|perk.melee_damage"],"hd2rKind":"number"},{"label":"Weapon ergonomics bonus","cat":"perks","target":"Peak Physique","key":"perk.weapon_ergonomics","component":"PassiveModifier","ref":"193","offset":8,"type":"f32","min":0,"max":200,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::193:8","hd2r":["ap|12|perk.weapon_ergonomics"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"PEAK PHYSIQUE","faction":null,"detail":"Increases melee damage by #BONUS. Increases weapon ergonomics to reduce drag on weapon movement."},{"id":"perks/Reduced Signature","name":"Reduced Signature","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"reduced signature  armor perks reduced signature ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Movement noise multiplier","cat":"perks","target":"Reduced Signature","key":"perk.movement_noise","component":"PassiveModifier","ref":"512","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::512:8","hd2r":["ap|32|perk.movement_noise"],"hd2rKind":"number"},{"label":"Detection range multiplier","cat":"perks","target":"Reduced Signature","key":"perk.enemy_detection_range","component":"PassiveModifier","ref":"513","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::513:8","hd2r":["ap|32|perk.enemy_detection_range"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"REDUCED SIGNATURE","faction":null,"detail":"Wearer makes #BONUS less noise when moving. Reduces range at which enemies can detect the wearer by #BONUS."},{"id":"perks/Reinforced Epaulettes","name":"Reinforced Epaulettes","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"reinforced epaulettes  armor perks reinforced epaulettes ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Limb injury avoidance value","cat":"perks","target":"Reinforced Epaulettes","key":"perk.limb_injury_avoidance","component":"PassiveModifier","ref":"161","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::161:8","hd2r":["ap|10|perk.limb_injury_avoidance"],"hd2rKind":"number"},{"label":"Melee damage multiplier","cat":"perks","target":"Reinforced Epaulettes","key":"perk.melee_damage","component":"PassiveModifier","ref":"162","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::162:8","hd2r":["ap|10|perk.melee_damage"],"hd2rKind":"number"}]}]},{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Primary reload speed bonus","cat":"perks","target":"Reinforced Epaulettes","key":"perk.stat_13.add","component":"PassiveStat","ref":"160","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::160:4","hd2r":["ap|10|perk.stat_13.add"],"hd2rKind":"number"},{"label":"Primary reload speed multiplier","cat":"perks","target":"Reinforced Epaulettes","key":"perk.stat_13.mul","component":"PassiveStat","ref":"160","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::160:8","hd2r":["ap|10|perk.stat_13.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"REINFORCED EPAULETTES","faction":null,"detail":"Increases reload speed of primary weapons by #BONUS. Gives wearer a #BONUS chance to avoid grievous limb injury. Increases melee damage by #BONUS."},{"id":"perks/Rock-Solid","name":"Rock-Solid","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"rock-solid  armor perks rock-solid ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Melee damage multiplier","cat":"perks","target":"Rock-Solid","key":"perk.melee_damage","component":"PassiveModifier","ref":"528","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::528:8","hd2r":["ap|33|perk.melee_damage"],"hd2rKind":"number"},{"label":"Knockdown multiplier","cat":"perks","target":"Rock-Solid","key":"perk.knock_prone_resistance","component":"PassiveModifier","ref":"530","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::530:8","hd2r":["ap|33|perk.knock_prone_resistance"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"ROCK-SOLID","faction":null,"detail":"Increases melee damage by #BONUS. Bearer is more resistant to being knocked prone."},{"id":"perks/Scout","name":"Scout","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"scout  armor perks scout ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Marker radar scan interval","cat":"perks","target":"Scout","key":"perk.radar_scan_interval","component":"PassiveModifier","ref":"32","offset":8,"type":"f32","min":0.05,"max":120,"unit":"s","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::32:8","hd2r":["ap|2|perk.radar_scan_interval"],"hd2rKind":"number"},{"label":"Detection range multiplier","cat":"perks","target":"Scout","key":"perk.enemy_detection_range","component":"PassiveModifier","ref":"33","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::33:8","hd2r":["ap|2|perk.enemy_detection_range"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"SCOUT","faction":null,"detail":"Markers placed on the map will generate radar scans every #BONUS. Reduces range at which enemies can detect the wearer by #BONUS."},{"id":"perks/Servo-Assisted","name":"Servo-Assisted","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"servo-assisted  armor perks servo-assisted ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Throw range multiplier","cat":"perks","target":"Servo-Assisted","key":"perk.throw_range","component":"PassiveModifier","ref":"128","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::128:8","hd2r":["ap|8|perk.throw_range"],"hd2rKind":"number"},{"label":"Limb health multiplier","cat":"perks","target":"Servo-Assisted","key":"perk.limb_health","component":"PassiveModifier","ref":"129","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::129:8","hd2r":["ap|8|perk.limb_health"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"SERVO-ASSISTED","faction":null,"detail":"Increases throwing range by #BONUS. Provides #SIGN#BONUS limb health."},{"id":"perks/Siege-Ready","name":"Siege-Ready","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"siege-ready  armor perks siege-ready ","page":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Primary reload speed bonus","cat":"perks","target":"Siege-Ready","key":"perk.stat_13.add","component":"PassiveStat","ref":"256","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::256:4","hd2r":["ap|16|perk.stat_13.add"],"hd2rKind":"number"},{"label":"Primary reload speed multiplier","cat":"perks","target":"Siege-Ready","key":"perk.stat_13.mul","component":"PassiveStat","ref":"256","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::256:8","hd2r":["ap|16|perk.stat_13.mul"],"hd2rKind":"number"},{"label":"Ammo capacity bonus","cat":"perks","target":"Siege-Ready","key":"perk.stat_12.add","component":"PassiveStat","ref":"257","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::257:4","hd2r":["ap|16|perk.stat_12.add"],"hd2rKind":"number"},{"label":"Ammo capacity multiplier","cat":"perks","target":"Siege-Ready","key":"perk.stat_12.mul","component":"PassiveStat","ref":"257","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::257:8","hd2r":["ap|16|perk.stat_12.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"SIEGE-READY","faction":null,"detail":"Increases reload speed of primary weapons by #BONUS. Increases ammo capacity of all weapons by #BONUS. Does not affect weapon backpacks."},{"id":"perks/Standard Issue","name":"Standard Issue","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"standard issue  armor perks standard issue ","page":[],"notOffered":null,"sprite":"STANDARD ISSUE","faction":null,"detail":"No additional bonuses.   No numeric gameplay fields mapped for this perk."},{"id":"perks/Supplemental Adrenaline","name":"Supplemental Adrenaline","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"supplemental adrenaline  armor perks supplemental adrenaline ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Stamina gained when damaged","cat":"perks","target":"Supplemental Adrenaline","key":"perk.stamina_when_damaged","component":"PassiveModifier","ref":"544","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::544:8","hd2r":["ap|34|perk.stamina_when_damaged"],"hd2rKind":"number"},{"label":"Armor rating bonus","cat":"perks","target":"Supplemental Adrenaline","key":"perk.armor_rating","component":"PassiveModifier","ref":"545","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::545:8","hd2r":["ap|34|perk.armor_rating"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"SUPPLEMENTAL ADRENALINE","faction":null,"detail":"When the wearer takes damage, they regain some stamina. Provides a higher armor rating."},{"id":"perks/True Grit","name":"True Grit","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"true grit  armor perks true grit ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":true,"prefix":"Perk bonuses","subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Weapon ergonomics bonus","cat":"perks","target":"True Grit","key":"perk.weapon_ergonomics","component":"PassiveModifier","ref":"657","offset":8,"type":"f32","min":0,"max":200,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::657:8","hd2r":["ap|41|perk.weapon_ergonomics"],"hd2rKind":"number"}]}]},{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Support reload speed bonus","cat":"perks","target":"True Grit","key":"perk.stat_14.add","component":"PassiveStat","ref":"656","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::656:4","hd2r":["ap|41|perk.stat_14.add"],"hd2rKind":"number"},{"label":"Support reload speed multiplier","cat":"perks","target":"True Grit","key":"perk.stat_14.mul","component":"PassiveStat","ref":"656","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::656:8","hd2r":["ap|41|perk.stat_14.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"TRUE GRIT","faction":null,"detail":"Increases reload speed of support weapons by #BONUS. Slightly increases weapon ergonomics to reduce drag on weapon movement."},{"id":"perks/Unflinching","name":"Unflinching","category":"perks","subtitle":null,"group":null,"icon":"passive","tone":null,"search":"unflinching  armor perks unflinching ","page":[{"title":"Perk bonuses","key":"c|identity:perk","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Perk bonuses","key":"c|identity:perk|Perk bonuses","fold":false,"prefix":null,"rows":[{"label":"Armor rating bonus","cat":"perks","target":"Unflinching","key":"perk.armor_rating","component":"PassiveModifier","ref":"225","offset":8,"type":"f32","min":0,"max":10,"unit":null,"applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::225:8","hd2r":["ap|14|perk.armor_rating"],"hd2rKind":"number"},{"label":"Marker radar scan interval","cat":"perks","target":"Unflinching","key":"perk.radar_scan_interval","component":"PassiveModifier","ref":"226","offset":8,"type":"f32","min":0.05,"max":120,"unit":"s","applies":"now","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveModifier::226:8","hd2r":["ap|14|perk.radar_scan_interval"],"hd2rKind":"number"}]}]},{"title":"Stats applied at spawn","key":"c|identity:perk_stats","flat":true,"plain":false,"prefix":null,"subs":[{"title":"Stats applied at spawn","key":"c|identity:perk_stats|Stats applied at spawn","fold":false,"prefix":null,"rows":[{"label":"Unmapped stat 11 bonus","cat":"perks","target":"Unflinching","key":"perk.stat_11.add","component":"PassiveStat","ref":"224","offset":4,"type":"f32","min":0,"max":10,"unit":null,"applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::224:4","hd2r":["ap|14|perk.stat_11.add"],"hd2rKind":"number"},{"label":"Unmapped stat 11 multiplier","cat":"perks","target":"Unflinching","key":"perk.stat_11.mul","component":"PassiveStat","ref":"224","offset":8,"type":"f32","min":0,"max":10,"unit":"\u00D7","applies":"respawn","verified":false,"unverified":true,"shared":true,"also":null,"link":"PassiveStat::224:8","hd2r":["ap|14|perk.stat_11.mul"],"hd2rKind":"number"}]}]}],"notOffered":null,"sprite":"UNFLINCHING","faction":null,"detail":"Helps prevent Helldivers from flinching when hit. Provides a higher armor rating. Markers placed on the map will generate radar scans every #BONUS."}]}
+{
+  "format": 2,
+  "build": "25480438",
+  "schema": "66B086922BEEFA6895B8C6689DB8922DC3DA8DB051A7906D4BA6F771BB0F838F",
+  "category": "perks",
+  "objects": [
+    {
+      "id": "perks/Acclimated",
+      "name": "Acclimated",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "acclimated  armor perks acclimated ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Elemental damage multiplier",
+                  "cat": "perks",
+                  "target": "Acclimated",
+                  "key": "perk.elemental_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "240",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::240:8",
+                  "hd2r": [
+                    "ap|15|perk.elemental_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Arc status buildup multiplier",
+                  "cat": "perks",
+                  "target": "Acclimated",
+                  "key": "perk.unknown_8933e7f4",
+                  "component": "PassiveModifier",
+                  "ref": "241",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::241:8",
+                  "hd2r": [
+                    "ap|15|perk.unknown_8933e7f4"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.05,
+                  "note": "Scales element-2 status buildup; identification as arc is inferred from its consumers. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ACCLIMATED",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to fire, gas, acid, and electrical damage."
+    },
+    {
+      "id": "perks/Adreno-Defibrillator",
+      "name": "Adreno-Defibrillator",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "adreno-defibrillator  armor perks adreno-defibrillator ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Extra stim duration",
+                  "cat": "perks",
+                  "target": "Adreno-Defibrillator",
+                  "key": "perk.stim_duration",
+                  "component": "PassiveModifier",
+                  "ref": "305",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 120,
+                  "unit": "s",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::305:8",
+                  "hd2r": [
+                    "ap|19|perk.stim_duration"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Arc damage multiplier",
+                  "cat": "perks",
+                  "target": "Adreno-Defibrillator",
+                  "key": "perk.arc_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "306",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::306:8",
+                  "hd2r": [
+                    "ap|19|perk.arc_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Arc status buildup multiplier",
+                  "cat": "perks",
+                  "target": "Adreno-Defibrillator",
+                  "key": "perk.unknown_8933e7f4",
+                  "component": "PassiveModifier",
+                  "ref": "307",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::307:8",
+                  "hd2r": [
+                    "ap|19|perk.unknown_8933e7f4"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.05,
+                  "note": "Scales element-2 status buildup; identification as arc is inferred from its consumers. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ADRENO-DEFIBRILLATOR",
+      "faction": null,
+      "detail": "Provides one-time, short-lived resuscitation upon death, given that the Helldiver's body is still intact. Increases stim effect duration by #BONUS. Provides #BONUS resistance to arc damage."
+    },
+    {
+      "id": "perks/Advanced Filtration",
+      "name": "Advanced Filtration",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "advanced filtration  armor perks advanced filtration ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Gas damage multiplier",
+                  "cat": "perks",
+                  "target": "Advanced Filtration",
+                  "key": "perk.gas_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "208",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::208:8",
+                  "hd2r": [
+                    "ap|13|perk.gas_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ADVANCED FILTRATION",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to gas damage and effects."
+    },
+    {
+      "id": "perks/Ballistic Padding",
+      "name": "Ballistic Padding",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "ballistic padding  armor perks ballistic padding ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Chest damage multiplier",
+                  "cat": "perks",
+                  "target": "Ballistic Padding",
+                  "key": "perk.chest_damage_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "320",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::320:8",
+                  "hd2r": [
+                    "ap|20|perk.chest_damage_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.75,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Explosive damage multiplier",
+                  "cat": "perks",
+                  "target": "Ballistic Padding",
+                  "key": "perk.explosive_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "321",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::321:8",
+                  "hd2r": [
+                    "ap|20|perk.explosive_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.75,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "BALLISTIC PADDING",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to chest damage. Provides #BONUS resistance to explosive damage. Prevents all damage from bleeding if chest hemorrhages."
+    },
+    {
+      "id": "perks/Blunt-Force Mitigation",
+      "name": "Blunt-Force Mitigation",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "blunt-force mitigation  armor perks blunt-force mitigation ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Knockdown multiplier",
+                  "cat": "perks",
+                  "target": "Blunt-Force Mitigation",
+                  "key": "perk.knock_prone_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "640",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::640:8",
+                  "hd2r": [
+                    "ap|40|perk.knock_prone_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Impact damage multiplier",
+                  "cat": "perks",
+                  "target": "Blunt-Force Mitigation",
+                  "key": "perk.impact_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "641",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::641:8",
+                  "hd2r": [
+                    "ap|40|perk.impact_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Armor rating bonus (native)",
+                  "cat": "perks",
+                  "target": "Blunt-Force Mitigation",
+                  "key": "perk.armor_rating",
+                  "component": "PassiveModifier",
+                  "ref": "642",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::642:8",
+                  "hd2r": [
+                    "ap|40|perk.armor_rating"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Uses the worn armor kit, not a passive slot override. Re-equip or respawn after editing. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Native 1.0 is +50 displayed armor-rating points; this follows the worn kit."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "BLUNT-FORCE MITIGATION",
+      "faction": null,
+      "detail": "Bearer is more resistant to being knocked prone. Reduces damage taken from impact and collisions by #BONUS. Provides a higher armor rating."
+    },
+    {
+      "id": "perks/Concussive Padding, Grenadier",
+      "name": "Concussive Padding, Grenadier",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "concussive padding, grenadier  armor perks concussive padding, grenadier ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Explosive damage multiplier",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Grenadier",
+                  "key": "perk.explosive_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "576",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::576:8",
+                  "hd2r": [
+                    "ap|36|perk.explosive_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Extra grenades",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Grenadier",
+                  "key": "perk.grenade_capacity",
+                  "component": "PassiveModifier",
+                  "ref": "577",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 20,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::577:8",
+                  "hd2r": [
+                    "ap|36|perk.grenade_capacity"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "CONCUSSIVE PADDING, GRENADIER",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to explosive damage. Increases initial inventory and holding capacity of throwables by #BONUS."
+    },
+    {
+      "id": "perks/Concussive Padding, Hazmat",
+      "name": "Concussive Padding, Hazmat",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "concussive padding, hazmat  armor perks concussive padding, hazmat ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Explosive damage multiplier",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Hazmat",
+                  "key": "perk.explosive_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "592",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::592:8",
+                  "hd2r": [
+                    "ap|37|perk.explosive_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Gas damage multiplier",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Hazmat",
+                  "key": "perk.gas_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "593",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::593:8",
+                  "hd2r": [
+                    "ap|37|perk.gas_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.75,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Sidearm recoil bonus",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Hazmat",
+                  "key": "perk.stat_17.add",
+                  "component": "PassiveStat",
+                  "ref": "592",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::592:4",
+                  "hd2r": [
+                    "ap|37|perk.stat_17.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm recoil multiplier",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Hazmat",
+                  "key": "perk.stat_17.mul",
+                  "component": "PassiveStat",
+                  "ref": "592",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::592:8",
+                  "hd2r": [
+                    "ap|37|perk.stat_17.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "CONCUSSIVE PADDING, HAZMAT",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to explosive damage. Provides #BONUS resistance to gas damage and effects. Sidearm recoil reduced by #BONUS."
+    },
+    {
+      "id": "perks/Concussive Padding, Reinforced",
+      "name": "Concussive Padding, Reinforced",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "concussive padding, reinforced  armor perks concussive padding, reinforced ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Explosive damage multiplier",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Reinforced",
+                  "key": "perk.explosive_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "560",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::560:8",
+                  "hd2r": [
+                    "ap|35|perk.explosive_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Armor rating bonus (native)",
+                  "cat": "perks",
+                  "target": "Concussive Padding, Reinforced",
+                  "key": "perk.armor_rating",
+                  "component": "PassiveModifier",
+                  "ref": "561",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::561:8",
+                  "hd2r": [
+                    "ap|35|perk.armor_rating"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.6,
+                  "note": "Uses the worn armor kit, not a passive slot override. Re-equip or respawn after editing. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Native 1.0 is +50 displayed armor-rating points; this follows the worn kit."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "CONCUSSIVE PADDING, REINFORCED",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to explosive damage. Provides a higher armor rating."
+    },
+    {
+      "id": "perks/Democracy Protects",
+      "name": "Democracy Protects",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "democracy protects  armor perks democracy protects ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Lethal damage survival value",
+                  "cat": "perks",
+                  "target": "Democracy Protects",
+                  "key": "perk.lethal_damage_survival",
+                  "component": "PassiveModifier",
+                  "ref": "144",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::144:8",
+                  "hd2r": [
+                    "ap|9|perk.lethal_damage_survival"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.5,
+                  "note": "Native perk value, not a percentage. Its gameplay response has not been tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "DEMOCRACY PROTECTS",
+      "faction": null,
+      "detail": "#BONUS chance to not die when taking lethal damage. Prevents all damage from bleeding if chest hemorrhages."
+    },
+    {
+      "id": "perks/Desert Stormer",
+      "name": "Desert Stormer",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "desert stormer  armor perks desert stormer ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Elemental damage multiplier",
+                  "cat": "perks",
+                  "target": "Desert Stormer",
+                  "key": "perk.elemental_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "336",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::336:8",
+                  "hd2r": [
+                    "ap|21|perk.elemental_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.6,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Arc status buildup multiplier",
+                  "cat": "perks",
+                  "target": "Desert Stormer",
+                  "key": "perk.unknown_8933e7f4",
+                  "component": "PassiveModifier",
+                  "ref": "337",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::337:8",
+                  "hd2r": [
+                    "ap|21|perk.unknown_8933e7f4"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.06,
+                  "note": "Scales element-2 status buildup; identification as arc is inferred from its consumers. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Throw range multiplier",
+                  "cat": "perks",
+                  "target": "Desert Stormer",
+                  "key": "perk.throw_range",
+                  "component": "PassiveModifier",
+                  "ref": "338",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::338:8",
+                  "hd2r": [
+                    "ap|21|perk.throw_range"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "DESERT STORMER",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to fire, gas, acid, and electrical damage. Increases throwing range by #BONUS."
+    },
+    {
+      "id": "perks/Electrical Conduit",
+      "name": "Electrical Conduit",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "electrical conduit  armor perks electrical conduit ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Arc damage multiplier",
+                  "cat": "perks",
+                  "target": "Electrical Conduit",
+                  "key": "perk.arc_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "80",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::80:8",
+                  "hd2r": [
+                    "ap|5|perk.arc_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.05,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Arc status buildup multiplier",
+                  "cat": "perks",
+                  "target": "Electrical Conduit",
+                  "key": "perk.unknown_8933e7f4",
+                  "component": "PassiveModifier",
+                  "ref": "81",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::81:8",
+                  "hd2r": [
+                    "ap|5|perk.unknown_8933e7f4"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.05,
+                  "note": "Scales element-2 status buildup; identification as arc is inferred from its consumers. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ELECTRICAL CONDUIT",
+      "faction": null,
+      "detail": "Provides #BONUS resistance to arc damage."
+    },
+    {
+      "id": "perks/Engineering Kit",
+      "name": "Engineering Kit",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "engineering kit  armor perks engineering kit ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Crouched and prone recoil multiplier",
+                  "cat": "perks",
+                  "target": "Engineering Kit",
+                  "key": "perk.crouch_prone_recoil",
+                  "component": "PassiveModifier",
+                  "ref": "96",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::96:8",
+                  "hd2r": [
+                    "ap|6|perk.crouch_prone_recoil"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Extra grenades",
+                  "cat": "perks",
+                  "target": "Engineering Kit",
+                  "key": "perk.grenade_capacity",
+                  "component": "PassiveModifier",
+                  "ref": "97",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 20,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::97:8",
+                  "hd2r": [
+                    "ap|6|perk.grenade_capacity"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ENGINEERING KIT",
+      "faction": null,
+      "detail": "Further reduces recoil when crouching or prone by #BONUS. Increases initial inventory and holding capacity of throwables by #BONUS."
+    },
+    {
+      "id": "perks/Extra Padding",
+      "name": "Extra Padding",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "extra padding  armor perks extra padding ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Armor rating bonus (native)",
+                  "cat": "perks",
+                  "target": "Extra Padding",
+                  "key": "perk.armor_rating",
+                  "component": "PassiveModifier",
+                  "ref": "16",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::16:8",
+                  "hd2r": [
+                    "ap|1|perk.armor_rating"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1,
+                  "note": "Uses the worn armor kit, not a passive slot override. Re-equip or respawn after editing. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Native 1.0 is +50 displayed armor-rating points; this follows the worn kit."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "EXTRA PADDING",
+      "faction": null,
+      "detail": "Provides a higher armor rating."
+    },
+    {
+      "id": "perks/Feet First",
+      "name": "Feet First",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "feet first  armor perks feet first ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Movement noise multiplier",
+                  "cat": "perks",
+                  "target": "Feet First",
+                  "key": "perk.movement_noise",
+                  "component": "PassiveModifier",
+                  "ref": "496",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::496:8",
+                  "hd2r": [
+                    "ap|31|perk.movement_noise"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Point of interest identification range multiplier",
+                  "cat": "perks",
+                  "target": "Feet First",
+                  "key": "perk.poi_identification_range",
+                  "component": "PassiveModifier",
+                  "ref": "497",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::497:8",
+                  "hd2r": [
+                    "ap|31|perk.poi_identification_range"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.3,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Leg injury immunity (0 / 1)",
+                  "cat": "perks",
+                  "target": "Feet First",
+                  "key": "perk.leg_injury_immunity",
+                  "component": "PassiveModifier",
+                  "ref": "498",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 1,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::498:8",
+                  "hd2r": [
+                    "ap|31|perk.leg_injury_immunity"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "FEET FIRST",
+      "faction": null,
+      "detail": "Wearer makes #BONUS less noise when moving. Increases point-of-interest identification range by #BONUS. Provides immunity to leg injuries."
+    },
+    {
+      "id": "perks/Fortified",
+      "name": "Fortified",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "fortified  armor perks fortified ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Crouched and prone recoil multiplier",
+                  "cat": "perks",
+                  "target": "Fortified",
+                  "key": "perk.crouch_prone_recoil",
+                  "component": "PassiveModifier",
+                  "ref": "48",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::48:8",
+                  "hd2r": [
+                    "ap|3|perk.crouch_prone_recoil"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Explosive damage multiplier",
+                  "cat": "perks",
+                  "target": "Fortified",
+                  "key": "perk.explosive_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "49",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::49:8",
+                  "hd2r": [
+                    "ap|3|perk.explosive_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "FORTIFIED",
+      "faction": null,
+      "detail": "Further reduces recoil when crouching or prone by #BONUS. Provides #BONUS resistance to explosive damage."
+    },
+    {
+      "id": "perks/Gunslinger",
+      "name": "Gunslinger",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "gunslinger  armor perks gunslinger ",
+      "page": [
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Sidearm reload speed bonus",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_15.add",
+                  "component": "PassiveStat",
+                  "ref": "288",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::288:4",
+                  "hd2r": [
+                    "ap|18|perk.stat_15.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm reload speed multiplier",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_15.mul",
+                  "component": "PassiveStat",
+                  "ref": "288",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::288:8",
+                  "hd2r": [
+                    "ap|18|perk.stat_15.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.6,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm draw and holster speed bonus",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_16.add",
+                  "component": "PassiveStat",
+                  "ref": "289",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::289:4",
+                  "hd2r": [
+                    "ap|18|perk.stat_16.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm draw and holster speed multiplier",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_16.mul",
+                  "component": "PassiveStat",
+                  "ref": "289",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::289:8",
+                  "hd2r": [
+                    "ap|18|perk.stat_16.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.5,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm recoil bonus",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_17.add",
+                  "component": "PassiveStat",
+                  "ref": "290",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::290:4",
+                  "hd2r": [
+                    "ap|18|perk.stat_17.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Sidearm recoil multiplier",
+                  "cat": "perks",
+                  "target": "Gunslinger",
+                  "key": "perk.stat_17.mul",
+                  "component": "PassiveStat",
+                  "ref": "290",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::290:8",
+                  "hd2r": [
+                    "ap|18|perk.stat_17.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.3,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "GUNSLINGER",
+      "faction": null,
+      "detail": "Increases sidearms reload speed by #BONUS. Sidearm draw/holster speed increased by #BONUS. Sidearm recoil reduced by #BONUS."
+    },
+    {
+      "id": "perks/Inflammable",
+      "name": "Inflammable",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "inflammable  armor perks inflammable ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Fire damage multiplier",
+                  "cat": "perks",
+                  "target": "Inflammable",
+                  "key": "perk.fire_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "176",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::176:8",
+                  "hd2r": [
+                    "ap|11|perk.fire_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.25,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "INFLAMMABLE",
+      "faction": null,
+      "detail": "Provides #BONUS damage resistance to fire, allowing bearer to rest assured in their inflammability."
+    },
+    {
+      "id": "perks/Integrated Explosives",
+      "name": "Integrated Explosives",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "integrated explosives  armor perks integrated explosives ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Extra grenades",
+                  "cat": "perks",
+                  "target": "Integrated Explosives",
+                  "key": "perk.grenade_capacity",
+                  "component": "PassiveModifier",
+                  "ref": "273",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 20,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::273:8",
+                  "hd2r": [
+                    "ap|17|perk.grenade_capacity"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "INTEGRATED EXPLOSIVES",
+      "faction": null,
+      "detail": "Armor explodes #BONUS after the wearer dies. Increases initial inventory and holding capacity of throwables by #BONUS."
+    },
+    {
+      "id": "perks/Kinetic Displacement Mitigation",
+      "name": "Kinetic Displacement Mitigation",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "kinetic displacement mitigation  armor perks kinetic displacement mitigation ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Fire damage multiplier",
+                  "cat": "perks",
+                  "target": "Kinetic Displacement Mitigation",
+                  "key": "perk.fire_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "624",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::624:8",
+                  "hd2r": [
+                    "ap|39|perk.fire_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Limb injury avoidance value",
+                  "cat": "perks",
+                  "target": "Kinetic Displacement Mitigation",
+                  "key": "perk.limb_injury_avoidance",
+                  "component": "PassiveModifier",
+                  "ref": "625",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::625:8",
+                  "hd2r": [
+                    "ap|39|perk.limb_injury_avoidance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.5,
+                  "note": "Native perk value, not a percentage. Its gameplay response has not been tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Impact damage multiplier",
+                  "cat": "perks",
+                  "target": "Kinetic Displacement Mitigation",
+                  "key": "perk.impact_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "626",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::626:8",
+                  "hd2r": [
+                    "ap|39|perk.impact_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "KINETIC DISPLACEMENT MITIGATION",
+      "faction": null,
+      "detail": "Provides #BONUS damage resistance to fire, allowing bearer to rest assured in their inflammability. Gives wearer a #BONUS chance to avoid grievous limb injury. Reduces damage taken from impact and collisions by #BONUS."
+    },
+    {
+      "id": "perks/Med-Kit",
+      "name": "Med-Kit",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "med-kit  armor perks med-kit ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Extra stims",
+                  "cat": "perks",
+                  "target": "Med-Kit",
+                  "key": "perk.stim_capacity",
+                  "component": "PassiveModifier",
+                  "ref": "112",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 20,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::112:8",
+                  "hd2r": [
+                    "ap|7|perk.stim_capacity"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Extra stim duration",
+                  "cat": "perks",
+                  "target": "Med-Kit",
+                  "key": "perk.stim_duration",
+                  "component": "PassiveModifier",
+                  "ref": "113",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 120,
+                  "unit": "s",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::113:8",
+                  "hd2r": [
+                    "ap|7|perk.stim_duration"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "MED-KIT",
+      "faction": null,
+      "detail": "Increases initial inventory and holding capacity of stims by #SIGN#BONUS. Increases stim effect duration by #BONUS."
+    },
+    {
+      "id": "perks/Oxygenator",
+      "name": "Oxygenator",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "oxygenator  armor perks oxygenator ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Jog speed multiplier",
+                  "cat": "perks",
+                  "target": "Oxygenator",
+                  "key": "perk.movement_speed",
+                  "component": "PassiveModifier",
+                  "ref": "608",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0.01,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::608:8",
+                  "hd2r": [
+                    "ap|38|perk.movement_speed"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.1,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Runtime locates separate jog/sprint tier readers; slide boost is a separate presence effect."
+                },
+                {
+                  "label": "Sprint speed multiplier",
+                  "cat": "perks",
+                  "target": "Oxygenator",
+                  "key": "perk.unknown_f6d67313",
+                  "component": "PassiveModifier",
+                  "ref": "609",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0.01,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::609:8",
+                  "hd2r": [
+                    "ap|38|perk.unknown_f6d67313"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.1,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Runtime locates separate jog/sprint tier readers; slide boost is a separate presence effect."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "OXYGENATOR",
+      "faction": null,
+      "detail": "Increases the wearer's walking and running speed. Increases the speed and duration of slides."
+    },
+    {
+      "id": "perks/Peak Physique",
+      "name": "Peak Physique",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "peak physique  armor perks peak physique ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Melee damage multiplier",
+                  "cat": "perks",
+                  "target": "Peak Physique",
+                  "key": "perk.melee_damage",
+                  "component": "PassiveModifier",
+                  "ref": "192",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::192:8",
+                  "hd2r": [
+                    "ap|12|perk.melee_damage"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.4,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Weapon ergonomics bonus",
+                  "cat": "perks",
+                  "target": "Peak Physique",
+                  "key": "perk.weapon_ergonomics",
+                  "component": "PassiveModifier",
+                  "ref": "193",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 200,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::193:8",
+                  "hd2r": [
+                    "ap|12|perk.weapon_ergonomics"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 30,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "PEAK PHYSIQUE",
+      "faction": null,
+      "detail": "Increases melee damage by #BONUS. Increases weapon ergonomics to reduce drag on weapon movement."
+    },
+    {
+      "id": "perks/Reduced Signature",
+      "name": "Reduced Signature",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "reduced signature  armor perks reduced signature ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Movement noise multiplier",
+                  "cat": "perks",
+                  "target": "Reduced Signature",
+                  "key": "perk.movement_noise",
+                  "component": "PassiveModifier",
+                  "ref": "512",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::512:8",
+                  "hd2r": [
+                    "ap|32|perk.movement_noise"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Detection range multiplier",
+                  "cat": "perks",
+                  "target": "Reduced Signature",
+                  "key": "perk.enemy_detection_range",
+                  "component": "PassiveModifier",
+                  "ref": "513",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::513:8",
+                  "hd2r": [
+                    "ap|32|perk.enemy_detection_range"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.6,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "REDUCED SIGNATURE",
+      "faction": null,
+      "detail": "Wearer makes #BONUS less noise when moving. Reduces range at which enemies can detect the wearer by #BONUS."
+    },
+    {
+      "id": "perks/Reinforced Epaulettes",
+      "name": "Reinforced Epaulettes",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "reinforced epaulettes  armor perks reinforced epaulettes ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Limb injury avoidance value",
+                  "cat": "perks",
+                  "target": "Reinforced Epaulettes",
+                  "key": "perk.limb_injury_avoidance",
+                  "component": "PassiveModifier",
+                  "ref": "161",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::161:8",
+                  "hd2r": [
+                    "ap|10|perk.limb_injury_avoidance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.5,
+                  "note": "Native perk value, not a percentage. Its gameplay response has not been tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Melee damage multiplier",
+                  "cat": "perks",
+                  "target": "Reinforced Epaulettes",
+                  "key": "perk.melee_damage",
+                  "component": "PassiveModifier",
+                  "ref": "162",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::162:8",
+                  "hd2r": [
+                    "ap|10|perk.melee_damage"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Primary reload speed bonus",
+                  "cat": "perks",
+                  "target": "Reinforced Epaulettes",
+                  "key": "perk.stat_13.add",
+                  "component": "PassiveStat",
+                  "ref": "160",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::160:4",
+                  "hd2r": [
+                    "ap|10|perk.stat_13.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Primary reload speed multiplier",
+                  "cat": "perks",
+                  "target": "Reinforced Epaulettes",
+                  "key": "perk.stat_13.mul",
+                  "component": "PassiveStat",
+                  "ref": "160",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::160:8",
+                  "hd2r": [
+                    "ap|10|perk.stat_13.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.3,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "REINFORCED EPAULETTES",
+      "faction": null,
+      "detail": "Increases reload speed of primary weapons by #BONUS. Gives wearer a #BONUS chance to avoid grievous limb injury. Increases melee damage by #BONUS."
+    },
+    {
+      "id": "perks/Rock-Solid",
+      "name": "Rock-Solid",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "rock-solid  armor perks rock-solid ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Melee damage multiplier",
+                  "cat": "perks",
+                  "target": "Rock-Solid",
+                  "key": "perk.melee_damage",
+                  "component": "PassiveModifier",
+                  "ref": "528",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::528:8",
+                  "hd2r": [
+                    "ap|33|perk.melee_damage"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.4,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Knockdown multiplier",
+                  "cat": "perks",
+                  "target": "Rock-Solid",
+                  "key": "perk.knock_prone_resistance",
+                  "component": "PassiveModifier",
+                  "ref": "530",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::530:8",
+                  "hd2r": [
+                    "ap|33|perk.knock_prone_resistance"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "ROCK-SOLID",
+      "faction": null,
+      "detail": "Increases melee damage by #BONUS. Bearer is more resistant to being knocked prone."
+    },
+    {
+      "id": "perks/Scout",
+      "name": "Scout",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "scout  armor perks scout ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Marker radar scan interval",
+                  "cat": "perks",
+                  "target": "Scout",
+                  "key": "perk.radar_scan_interval",
+                  "component": "PassiveModifier",
+                  "ref": "32",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0.05,
+                  "max": 120,
+                  "unit": "s",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::32:8",
+                  "hd2r": [
+                    "ap|2|perk.radar_scan_interval"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Detection range multiplier",
+                  "cat": "perks",
+                  "target": "Scout",
+                  "key": "perk.enemy_detection_range",
+                  "component": "PassiveModifier",
+                  "ref": "33",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::33:8",
+                  "hd2r": [
+                    "ap|2|perk.enemy_detection_range"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.7,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "SCOUT",
+      "faction": null,
+      "detail": "Markers placed on the map will generate radar scans every #BONUS. Reduces range at which enemies can detect the wearer by #BONUS."
+    },
+    {
+      "id": "perks/Servo-Assisted",
+      "name": "Servo-Assisted",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "servo-assisted  armor perks servo-assisted ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Throw range multiplier",
+                  "cat": "perks",
+                  "target": "Servo-Assisted",
+                  "key": "perk.throw_range",
+                  "component": "PassiveModifier",
+                  "ref": "128",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::128:8",
+                  "hd2r": [
+                    "ap|8|perk.throw_range"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.3,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Limb health multiplier",
+                  "cat": "perks",
+                  "target": "Servo-Assisted",
+                  "key": "perk.limb_health",
+                  "component": "PassiveModifier",
+                  "ref": "129",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::129:8",
+                  "hd2r": [
+                    "ap|8|perk.limb_health"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.5,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "SERVO-ASSISTED",
+      "faction": null,
+      "detail": "Increases throwing range by #BONUS. Provides #SIGN#BONUS limb health."
+    },
+    {
+      "id": "perks/Siege-Ready",
+      "name": "Siege-Ready",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "siege-ready  armor perks siege-ready ",
+      "page": [
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Primary reload speed bonus",
+                  "cat": "perks",
+                  "target": "Siege-Ready",
+                  "key": "perk.stat_13.add",
+                  "component": "PassiveStat",
+                  "ref": "256",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::256:4",
+                  "hd2r": [
+                    "ap|16|perk.stat_13.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Primary reload speed multiplier",
+                  "cat": "perks",
+                  "target": "Siege-Ready",
+                  "key": "perk.stat_13.mul",
+                  "component": "PassiveStat",
+                  "ref": "256",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::256:8",
+                  "hd2r": [
+                    "ap|16|perk.stat_13.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.3,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Ammo capacity bonus",
+                  "cat": "perks",
+                  "target": "Siege-Ready",
+                  "key": "perk.stat_12.add",
+                  "component": "PassiveStat",
+                  "ref": "257",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::257:4",
+                  "hd2r": [
+                    "ap|16|perk.stat_12.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Ammo capacity multiplier",
+                  "cat": "perks",
+                  "target": "Siege-Ready",
+                  "key": "perk.stat_12.mul",
+                  "component": "PassiveStat",
+                  "ref": "257",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::257:8",
+                  "hd2r": [
+                    "ap|16|perk.stat_12.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.2,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "SIEGE-READY",
+      "faction": null,
+      "detail": "Increases reload speed of primary weapons by #BONUS. Increases ammo capacity of all weapons by #BONUS. Does not affect weapon backpacks."
+    },
+    {
+      "id": "perks/Standard Issue",
+      "name": "Standard Issue",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "standard issue  armor perks standard issue ",
+      "page": [],
+      "notOffered": null,
+      "sprite": "STANDARD ISSUE",
+      "faction": null,
+      "detail": "No additional bonuses.   No numeric gameplay fields mapped for this perk."
+    },
+    {
+      "id": "perks/Supplemental Adrenaline",
+      "name": "Supplemental Adrenaline",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "supplemental adrenaline  armor perks supplemental adrenaline ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Stamina gained when damaged",
+                  "cat": "perks",
+                  "target": "Supplemental Adrenaline",
+                  "key": "perk.stamina_when_damaged",
+                  "component": "PassiveModifier",
+                  "ref": "544",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::544:8",
+                  "hd2r": [
+                    "ap|34|perk.stamina_when_damaged"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Armor rating bonus (native)",
+                  "cat": "perks",
+                  "target": "Supplemental Adrenaline",
+                  "key": "perk.armor_rating",
+                  "component": "PassiveModifier",
+                  "ref": "545",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::545:8",
+                  "hd2r": [
+                    "ap|34|perk.armor_rating"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Uses the worn armor kit, not a passive slot override. Re-equip or respawn after editing. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Native 1.0 is +50 displayed armor-rating points; this follows the worn kit."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "SUPPLEMENTAL ADRENALINE",
+      "faction": null,
+      "detail": "When the wearer takes damage, they regain some stamina. Provides a higher armor rating."
+    },
+    {
+      "id": "perks/True Grit",
+      "name": "True Grit",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "true grit  armor perks true grit ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": true,
+          "prefix": "Perk bonuses",
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Weapon ergonomics bonus",
+                  "cat": "perks",
+                  "target": "True Grit",
+                  "key": "perk.weapon_ergonomics",
+                  "component": "PassiveModifier",
+                  "ref": "657",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 200,
+                  "unit": null,
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::657:8",
+                  "hd2r": [
+                    "ap|41|perk.weapon_ergonomics"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 20,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Support reload speed bonus",
+                  "cat": "perks",
+                  "target": "True Grit",
+                  "key": "perk.stat_14.add",
+                  "component": "PassiveStat",
+                  "ref": "656",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::656:4",
+                  "hd2r": [
+                    "ap|41|perk.stat_14.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Support reload speed multiplier",
+                  "cat": "perks",
+                  "target": "True Grit",
+                  "key": "perk.stat_14.mul",
+                  "component": "PassiveStat",
+                  "ref": "656",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::656:8",
+                  "hd2r": [
+                    "ap|41|perk.stat_14.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 1.3,
+                  "note": "Uses the armor kit worn at spawn. Respawn after applying; passive slot overrides do not select these stats. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "TRUE GRIT",
+      "faction": null,
+      "detail": "Increases reload speed of support weapons by #BONUS. Slightly increases weapon ergonomics to reduce drag on weapon movement."
+    },
+    {
+      "id": "perks/Unflinching",
+      "name": "Unflinching",
+      "category": "perks",
+      "subtitle": null,
+      "group": null,
+      "icon": "passive",
+      "tone": null,
+      "search": "unflinching  armor perks unflinching ",
+      "page": [
+        {
+          "title": "Perk bonuses",
+          "key": "c|identity:perk",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Perk bonuses",
+              "key": "c|identity:perk|Perk bonuses",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Armor rating bonus (native)",
+                  "cat": "perks",
+                  "target": "Unflinching",
+                  "key": "perk.armor_rating",
+                  "component": "PassiveModifier",
+                  "ref": "225",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::225:8",
+                  "hd2r": [
+                    "ap|14|perk.armor_rating"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.5,
+                  "note": "Uses the worn armor kit, not a passive slot override. Re-equip or respawn after editing. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified. Native 1.0 is +50 displayed armor-rating points; this follows the worn kit."
+                },
+                {
+                  "label": "Marker radar scan interval",
+                  "cat": "perks",
+                  "target": "Unflinching",
+                  "key": "perk.radar_scan_interval",
+                  "component": "PassiveModifier",
+                  "ref": "226",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0.05,
+                  "max": 120,
+                  "unit": "s",
+                  "applies": "now",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveModifier::226:8",
+                  "hd2r": [
+                    "ap|14|perk.radar_scan_interval"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 2,
+                  "note": "Shared by everyone using this perk. Gameplay effect not yet tested. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stats applied at spawn",
+          "key": "c|identity:perk_stats",
+          "flat": true,
+          "plain": false,
+          "prefix": null,
+          "subs": [
+            {
+              "title": "Stats applied at spawn",
+              "key": "c|identity:perk_stats|Stats applied at spawn",
+              "fold": false,
+              "prefix": null,
+              "rows": [
+                {
+                  "label": "Unmapped stat 11 bonus",
+                  "cat": "perks",
+                  "target": "Unflinching",
+                  "key": "perk.stat_11.add",
+                  "component": "PassiveStat",
+                  "ref": "224",
+                  "offset": 4,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": null,
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::224:4",
+                  "hd2r": [
+                    "ap|14|perk.stat_11.add"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0,
+                  "note": "Native stat 11 has a verified reader, but its gameplay meaning is unresolved. Respawn after applying. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                },
+                {
+                  "label": "Unmapped stat 11 multiplier",
+                  "cat": "perks",
+                  "target": "Unflinching",
+                  "key": "perk.stat_11.mul",
+                  "component": "PassiveStat",
+                  "ref": "224",
+                  "offset": 8,
+                  "type": "f32",
+                  "min": 0,
+                  "max": 10,
+                  "unit": "×",
+                  "applies": "respawn",
+                  "verified": false,
+                  "unverified": true,
+                  "shared": true,
+                  "also": null,
+                  "link": "PassiveStat::224:8",
+                  "hd2r": [
+                    "ap|14|perk.stat_11.mul"
+                  ],
+                  "hd2rKind": "number",
+                  "base": 0.05,
+                  "note": "Native stat 11 has a verified reader, but its gameplay meaning is unresolved. Respawn after applying. Stock value: HD2Runtime by SkyeShade / HellForge build 25480438; snapshot-derived, gameplay effect not certified."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "notOffered": null,
+      "sprite": "UNFLINCHING",
+      "faction": null,
+      "detail": "Helps prevent Helldivers from flinching when hit. Provides a higher armor rating. Markers placed on the map will generate radar scans every #BONUS."
+    }
+  ]
+}

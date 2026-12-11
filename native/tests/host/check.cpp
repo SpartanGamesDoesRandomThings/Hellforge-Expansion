@@ -4,6 +4,7 @@
 #include "log_bundle.h"
 #include "state.h"
 #include <cassert>
+#include <cmath>
 #include <fstream>
 #include <iostream>
 #include <limits>
@@ -70,6 +71,20 @@ int main(int argc,char** argv){
     assert(catalog.build=="25480438"&&!catalog.byHd2r.empty()&&!catalog.references.empty());
     std::cout<<"Bundled catalog: "<<catalog.objects.size()<<" objects and "<<catalog.rows.size()<<" source rows\n";
     for(auto& obj:catalog.objects)for(auto row:obj->rows)assert(row&&row->object==obj.get());
+    size_t passiveStock=0;
+    for(const auto& obj:catalog.objects)if(obj->category=="perks")
+        for(const auto* row:obj->rows)if(row->component=="PassiveModifier"||row->component=="PassiveStat"){
+            assert(row->hasBase && std::isfinite(row->base));++passiveStock;
+        }
+    assert(passiveStock==75);
+    auto oxygen=catalog.Entry("perks","Oxygenator","perk.unknown_f6d67313");
+    assert(oxygen&&oxygen->label=="Sprint speed multiplier"&&oxygen->base==1.1);
+    auto padding=catalog.Entry("perks","Extra Padding","perk.armor_rating");
+    assert(padding&&padding->base==1&&padding->max==10);
+    auto reload=catalog.Entry("perks","Gunslinger","perk.stat_15.mul");
+    assert(reload&&reload->base==1.6&&reload->applies=="respawn");
+    auto add=catalog.Entry("perks","Gunslinger","perk.stat_15.add");
+    assert(add&&add->hasBase&&add->base==0);
     indexConsumers(catalog);
     assert(consumers.at({"ProjectileSettings",3}).count("SMG-37 Defender"));
     assert(consumers.at({"ProjectileSettings",288}).count("AR-11 Arbitrator"));

@@ -8,6 +8,8 @@ struct MovementReadback {
     bool available=false, baselineKnown=false, stockKnown=false;
     bool templateKnown=false, activeRecord=false;
     double current=0, baseline=0, stock=0, templateValue=0;
+    bool referenceKnown=false;
+    double reference=0;
 };
 namespace hfe {
 // Distinguish a failed/untagged SDK sample from a valid numeric zero.

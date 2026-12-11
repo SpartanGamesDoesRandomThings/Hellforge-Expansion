@@ -81,8 +81,8 @@ int main(int argc,char** argv){
     assert(oxygen&&oxygen->label=="Sprint speed multiplier"&&oxygen->base==1.1);
     auto padding=catalog.Entry("perks","Extra Padding","perk.armor_rating");
     assert(padding&&padding->base==1&&padding->max==10);
-    auto reload=catalog.Entry("perks","Gunslinger","perk.stat_15.mul");
-    assert(reload&&reload->base==1.6&&reload->applies=="respawn");
+    auto reloadPerk=catalog.Entry("perks","Gunslinger","perk.stat_15.mul");
+    assert(reloadPerk&&reloadPerk->base==1.6&&reloadPerk->applies=="respawn");
     auto add=catalog.Entry("perks","Gunslinger","perk.stat_15.add");
     assert(add&&add->hasBase&&add->base==0);
     indexConsumers(catalog);

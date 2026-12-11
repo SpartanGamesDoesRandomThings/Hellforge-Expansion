@@ -82,6 +82,9 @@ static void combinePages(){
             for(int pass=0;pass<2;pass++)for(int i:bucket.second){
                 for(int n=0;n<pages[i].count;n++){
                     auto f=fields[pages[i].first+n];if((f.native==nullptr)!=(pass==1))continue;
+                    // Retire local reaction tuners; the settings toggle is their only owner.
+                    if(diver_workspace::retiredReaction(f.key?f.key:"",f.target?f.target:"",
+                       f.native&&f.native->object?f.native->object->id:"",f.component?f.component:""))continue;
                     // Retire side assignments before any field, alias, or preset lookup is registered.
                     if(weapon_workspace::retiredFunctionAlignment(f.key?f.key:"",f.component?f.component:"",f.offset))continue;
                     if(f.key && (!strncmp(f.key,"extended.beacon.",16) || !strncmp(f.key,"extended.camera.",16)))continue;

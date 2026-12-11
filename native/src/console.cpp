@@ -53,6 +53,7 @@ void refreshAppliedFields();
 void queueDiverScale(float,bool);
 const char* diverScaleStatus();
 void ammo_advance();void ammo_advance_standard();
+bool knockbackOn();void setKnockback(bool);const char* knockbackStatus();
 bool godModeOn();void setGodMode(bool);static std::atomic<bool> masterAmmo{};
 static bool masterAmmoOn(){return masterAmmo.load();}
 static void setMasterAmmo(bool value){masterAmmo=value;}
@@ -560,6 +561,7 @@ static void revertUserChanges(){
     }
     timerWanted=false;WritePrivateProfileStringW(L"screen",L"timerPause",L"0",pref);
     setGodMode(false);WritePrivateProfileStringW(L"screen",L"godMode",L"0",pref);
+    setKnockback(true);WritePrivateProfileStringW(L"screen",L"knockback",L"1",pref);
     shipActionTraceRequested=false;
     masterPolicy=-1;setMasterAmmo(false);
     WritePrivateProfileStringW(L"screen",L"masterPolicy",L"-1",pref);WritePrivateProfileStringW(L"screen",L"masterAmmo",L"0",pref);
@@ -1196,6 +1198,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 settingSwitch(432,"Allow beacon landings anywhere",[&]{return unrestrictedBeacons.load();},[&](bool on){unrestrictedBeacons=on;refreshAppliedFields();preference(L"freeBeacons",on);});
                 d->text(left,496,"Relax the landing-surface check for mapped stratagems in solo play.",17,0,0,PAPER);
                 settingSwitch(555,"First-person view on foot",[&]{return fpRequested.load();},setFpv);
+                settingSwitch(680,"Knockback / ragdoll",[&]{return knockbackOn();},[&](bool on){setKnockback(on);preference(L"knockback",on);});
+                d->text(left,744,"Yes: normal reactions. No: suppress received knockback and massive stagger in solo play.",17,0,0,PAPER);
+                d->text(left,769,knockbackStatus(),16,0,0,PAPER);
                 settingSwitch(850,"Pause mission timer",[&]{return timerWanted.load();},[&](bool on){timerWanted=on;preference(L"timerPause",on);});
                 d->text(left,914,timerStatus<0?"Timer unavailable in this session.":"Pause or resume the host mission countdown.",17,0,0,PAPER);
                 d->text(left,619,cameraStatus(),17,0,0,PAPER);
@@ -1650,6 +1655,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             else ok=api->get_live(owner,f->ref,&key,&v);
             bool canReset=ok||desired.count(identity(*f))||edits.count(identity(*f))||pending.count(identity(*f));
             if(canReset&&hoverField==f&&(in->pressed&HF_MOUSE_RIGHT)){selected=shown[i];commit(f,1);}
+            if(ok)rememberScalarBaseline(*f,v);
             auto evidence=ownershipFor(*f,&v,ok!=0);
             auto rowLabel=hfe::ownershipPrefix(evidence)+f->label;
             if(shodan_reload::field(f->component,f->ref,f->offset))rowLabel+=" [reload ref]";
@@ -2108,6 +2114,7 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
         cueSource[i]=selected;cueGain[i]=std::clamp((int)GetPrivateProfileIntW(L"audio",(key+L"gain").c_str(),100,pref),0,100);
     }
     hf_on_game_thread(mod,flushMenuAudio,nullptr);
+    setKnockback(GetPrivateProfileIntW(L"screen",L"knockback",1,pref)!=0);
     setGodMode(GetPrivateProfileIntW(L"screen",L"godMode",0,pref)!=0);setMasterAmmo(GetPrivateProfileIntW(L"screen",L"masterAmmo",0,pref)!=0);
     masterPolicy=GetPrivateProfileIntW(L"screen",L"masterPolicy",masterAmmoOn()?1:-1,pref);
     arrowNavigation=GetPrivateProfileIntW(L"screen",L"arrowNav",1,pref)!=0;

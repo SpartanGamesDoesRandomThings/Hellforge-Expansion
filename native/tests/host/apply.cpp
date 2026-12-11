@@ -123,6 +123,17 @@ int main(){
  assert(tunerValueLabel(health,sample,true,"1")=="1");
  assert(tunerValueLabel(health,sample,true,"1",true)=="Stock: unknown  |  1");
  assert(tunerValueLabel(health,sample,false,"1 (pending)",true)=="Stock: unknown  |  1 (pending)");
+ // Typed baseline read remains usable after the loader loses its stock provenance.
+ Field remembered{"HealthComponent",99,4,HF_TYPE_U32,nullptr,"remembered","now",false,nullptr};
+ HfLiveValue first{};first.now.type=first.base.type=HF_TYPE_U32;
+ first.now.number=first.base.number=80;rememberScalarBaseline(remembered,first,true);
+ first.now.number=150;first.base.number=std::nan("");first.mod="external.editor";
+ assert(tunerValueLabel(remembered,first,true,"150",true)=="Stock: 80  |  150");
+ Field external{"HealthComponent",100,4,HF_TYPE_U32,nullptr,"external","now",false,nullptr};
+ first.base.number=125;rememberScalarBaseline(external,first,true);
+ assert(tunerValueLabel(external,first,true,"150",true)=="Reset base: 125  |  150");
+ first.base.number=std::nan("");
+ assert(tunerValueLabel(external,first,true,"150",true)=="Reset base: 125  |  150");
  sample.mod=nullptr;sample.base.number=.1;sample.now.number=double(float(.1));
  health.type=HF_TYPE_F32;
  assert(tunerValueLabel(health,sample,true,"0.1")=="0.1");

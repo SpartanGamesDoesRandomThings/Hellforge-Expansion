@@ -6,6 +6,11 @@
 namespace diver_workspace {
 using View = std::string_view;
 inline bool starts(View text, View prefix) { return text.substr(0,prefix.size())==prefix; }
+inline bool retiredReaction(View key,View target,View object,View component){
+    return (target=="Helldiver" || object=="helldiver/Helldiver") &&
+        (component=="HitReactComponentData" || starts(key,"extended.diver.knock_") ||
+         starts(key,"extended.diver.massive_") || starts(key,"extended.diver.push_"));
+}
 inline bool isObject(View id) { return id=="helldiver/Helldiver" || id=="helldiver/armor-perks"; }
 inline View pageName(View id, View original) { return isObject(id)?View("Helldiver"):original; }
 inline const char* section(View key, View object={}) {

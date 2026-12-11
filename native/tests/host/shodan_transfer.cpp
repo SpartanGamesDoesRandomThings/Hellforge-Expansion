@@ -1,0 +1,24 @@
+#include "shodan_transfer.h"
+#include <cassert>
+#include <iostream>
+int main(){
+    using namespace shodan_transfer;
+    Candidate a,b;
+    assert(full("\xEF\xBB\xBF# SHODAN\r\nname Old setup\r\nA8A91EB54892B6B2 damage 123 # rifle\r\ndesc Original\r\nrename A8A91EB54892B6B2 name custom\r\n","full","fallback","Live",a));
+    assert(full("name Old setup\nA8A91EB54892B6B2 damage 123\ndesc Original\nrename A8A91EB54892B6B2 name custom\n","full","fallback","Offline",b));
+    assert(a.name=="Old setup"&&a.description=="Original"&&fingerprint(a)==fingerprint(b));
+    assert(!full("cleared\n","full","fallback","Live",b));
+    assert(!full("changes off\nhotkey F7\n","config","fallback","Live",b));
+    assert(full("changes off\nA8A91EB54892B6B2 damage 1\n","config","fallback","Live",b));
+    auto w=weapons("a8a91eb54892b6b2 1 damage 20\r\nA8A91EB54892B6B2 2 -\r\nA8A91EB54892B6B2 1 rename A8A91EB54892B6B2 name new\r\nA8A91EB54892B6B2 6 damage 2\n","Offline");
+    assert(w.size()==2&&w[1].body.empty()&&w[0].body.find("rename")!=std::string::npos);
+    Value v;
+    assert(parseValue("A8A91EB54892B6B2 damage 123.25",v)&&v.hash==0xA8A91EB54892B6B2ULL&&v.number==123.25);
+    assert(!parseValue("A8A91EB54892B6B2 damage nan",v));
+    assert(!parseValue("A8A91EB54892B6B2 damage 12 extra",v));
+    assert(!parseValue("A8A91EB54892B6B2 damage 1e999",v));
+    assert(!parseValue("A8A91EB54892B6B damage 1",v));
+    assert(rule("damage")&&rule("damage")->offset==4&&!rule("heat_cool")&&!rule("item01234567_capacity"));
+    assert(rule("mags_start")->entity&&rule("velocity")->offset==32);
+    std::cout<<"SHODAN text migration parser checks passed.\n";
+}

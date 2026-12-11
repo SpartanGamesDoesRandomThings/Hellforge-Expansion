@@ -23,3 +23,9 @@ Append entries as research is performed. Keep dated findings even when an approa
 - Next action / linked issue or change; status:
 
 Never fabricate measurements or mark a test passed if it was skipped. Keep private identifiers and raw evidence outside public commits.
+
+## 2026-12-10 — Historical recovery PR
+Started branch-by-branch comparison and recovered the missing SHODAN text-preset transfer source and host fixture. See [archive recovery ledger](HISTORICAL-RECOVERY.md). Additional selectable ammunition is excluded. Current CI and runtime validation remain pending.
+
+### 2026-12-10 — historical recovery, Studio source
+Recovered isolated 0.7.9 Developer Studio source and companion licensing from the archival Studio branch; no runtime behavior, old DLL, player package or ammo changes. Reviewed archive develop path coverage and identified separate universal preset/importer and local CI work requiring reconciliation with current public main. Full compile and Studio compatibility pending. See HISTORICAL-RECOVERY.md.

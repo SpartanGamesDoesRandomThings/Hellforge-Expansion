@@ -30,6 +30,8 @@ print("Journal, numeric round trip, configuration reset and ZIP checks passed.")
 PY
 c++ -std=c++17 -O1 -Isrc -Itests/host tests/host/navigation.cpp tests/host/io.cpp src/json.cpp src/catalog.cpp -o "$tmp/navigation"
 "$tmp/navigation" catalog
+c++ -std=c++17 -Wall -Wextra -Werror -O1 -Isrc tests/host/shodan_transfer.cpp -o "$tmp/shodan-transfer"
+"$tmp/shodan-transfer"
 c++ -std=c++17 -O1 tests/host/audio.cpp -o "$tmp/audio"
 "$tmp/audio"
 python3 tests/assets.py

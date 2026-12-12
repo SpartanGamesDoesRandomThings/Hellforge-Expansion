@@ -155,7 +155,7 @@ static void combinePages(){
                             const auto suffix=label.rfind(" (diver)");
                             if(suffix!=std::string::npos&&suffix+8==label.size())label.erase(suffix);
                             effect.label=keep(label);
-                            effect.help="Saved for this armor only. Use equipment disables the extra. Native equipment and global Equipment Effects take priority. A returned fallback is not proof of gameplay activation.";
+                            effect.help="Saved for this armor only. Use equipment disables the extra. Compatible native Add/Multiply effects compose; global Equipment Effects keep their existing priority. Gameplay validation required.";
                             effect.section="Additional armor effects";
                             const auto effectId=identity(effect);
                             if(!seen.insert(effectId).second)continue;

@@ -7,7 +7,7 @@ on:
         type: boolean
         default: true
   push:
-    branches: [main, testing, armor-effect-profiles]
+    branches: [main, testing, armor-effect-profiles, research/armor-effect-readers]
   # Public standard-runner CI; external pull requests do not trigger this workflow.
 permissions:
   contents: read
@@ -120,7 +120,7 @@ jobs:
         shell: pwsh
         env:
           HFE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/armor-effect-profiles' || github.base_ref == 'main' || inputs.full_validation == true }}
+          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/armor-effect-profiles' || github.ref == 'refs/heads/research/armor-effect-readers' || github.base_ref == 'main' || inputs.full_validation == true }}
         run: |
           python tools/ci_scope.py
           if ($LASTEXITCODE -ne 0) { throw 'CI selection failed' }
@@ -291,7 +291,7 @@ jobs:
           compression-level: 0
 
       - name: Upload isolated testing candidate (not a release)
-        if: (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/armor-effect-profiles') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        if: (github.ref == 'refs/heads/testing' || github.ref == 'refs/heads/armor-effect-profiles' || github.ref == 'refs/heads/research/armor-effect-readers') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: HFE-testing-windows-${{ github.run_id }}-${{ github.run_attempt }}

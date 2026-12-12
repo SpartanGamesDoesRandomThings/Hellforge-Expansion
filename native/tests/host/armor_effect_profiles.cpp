@@ -38,4 +38,28 @@ int main(){
     change_tuning("A",key(effects[0].name).c_str(),0,true);
     assert(take_tuning(snapshot));
     assert(read(snapshot.Find("A"),effects)[0]==0&&read(snapshot.Find("B"),effects)[6]==3);
+    History<N,2> history;
+    Observation<N> record;record.kit=1;record.kitPassive=7;record.appliedPassive=7;record.profile=a;
+    record.counts[5].native=42;history.preserve(record);
+    record.kit=2;record.profile=b;record.counts={};record.counts[6].supplied=19;history.preserve(record);
+    assert(history.records.size()==2&&history.records.front().counts[5].native==42);
+    record.kit=0;history.preserve(record);assert(history.dropped==0);
+    record.kit=1;record.profile=a;history.preserve(record);
+    assert(history.dropped==1&&history.records.size()==2&&history.records.front().counts[6].supplied==19);
+    // Same-op composition: additive capacity, multiplicative resistance.
+    const Modifier medic{effects[6].key,1,2.0f,123}, extra{effects[6].key,1,4.0f,0};
+    Modifier combined{};
+    assert(compose(medic,extra,combined)&&combined.value==6.0f&&combined.text==123&&medic.value==2.0f);
+    const Modifier fortified{effects[3].key,2,0.5f,456}, resistance{effects[3].key,2,0.25f,0};
+    assert(compose(fortified,resistance,combined)&&combined.value==0.125f&&combined.text==456);
+    assert(!compose(medic,resistance,combined));
+    assert(!compose(medic,{medic.key,2,4,0},combined));
+    assert(!compose(medic,{medic.key,1,std::numeric_limits<float>::infinity(),0},combined));
+    assert(compose(fortified,{fortified.key,2,0,0},combined)&&combined.value==0);
+    CompositionCache<2> cache;
+    auto* first=cache.resolve(medic,extra);assert(first&&first->value==6);
+    assert(cache.resolve(medic,extra)==first);
+    auto* second=cache.resolve(fortified,resistance);assert(second&&second->value==0.125f);
+    assert(!cache.resolve(medic,{medic.key,1,8,0}));
+    assert(first->value==6&&second->value==0.125f&&cache.rows.size()==2);
 }

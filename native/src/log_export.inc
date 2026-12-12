@@ -344,8 +344,8 @@ static void captureReport(bool force=false){
             report.At("passive_override_held")=Json::MakeBool(p.held!=0);
             const char* armorStates[]={"idle","waiting_for_slot","kit_and_slot_matched","unavailable_or_write_failed","other_slot_request_or_conflict","package_required"};
             report.At("armor_base_sync_status")=Json::MakeString(armorStates[std::min(armorPassiveSyncStatus(),5u)]);
-            report.At("armor_effect_profile")=armorEffectReport();
         }
+        report.At("armor_effect_profile")=armorEffectReport();
     }
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");
     auto& applied=report.At("applied_values");applied.kind=Json::Object;

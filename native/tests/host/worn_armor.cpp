@@ -71,4 +71,11 @@ int main(){
     // Do not steal an existing explicit slot request.
     loadArmor(&change);state.want_armor=6;state.armor=6;now+=1001;applyArmor(true);
     memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==6&&armorSyncStatus==4);
+    // Prefer the corroborated worn variant; ambiguous unworn variants are unknown.
+    loadArmor(nullptr);state.want_armor=0xffffffffu;state.armor=1;state.kit_armor=1;
+    put(kits[0]+16,kitNames[1].id);put(kits[0]+28,1u);put(kits[1]+28,0u);
+    put(manager+0x978,100u);now+=1001;applyArmor(true);
+    assert(kitBase.at(kitNames[1].name)==1);
+    put(manager+0x8e8,2u);now+=1001;applyArmor(true);
+    assert(kitBase.count(kitNames[1].name)==0);
 }

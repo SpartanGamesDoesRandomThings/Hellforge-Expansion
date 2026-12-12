@@ -145,13 +145,22 @@ static void combinePages(){
                         nativeAddresses.emplace(addr,id);
                     }
                     if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
-                        auto count=f;count.key="extended.armor.stack_count";count.label="Extra passives on this armor";count.high=5;count.base=0;
-                        count.help="Choose up to five extra passives that follow this armor when equipped.";
-                        count.options=(int)options.size();for(int n=0;n<=5;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=6;
-                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
-                        for(int n=1;n<=5;n++){auto slot=f;slot.key=keep("extended.armor.slot_"+std::to_string(n));slot.label=keep("Extra passive "+std::to_string(n));
-                            slot.help="Adds the selected passive while this armor is worn in solo play. Edit passive opens its shared tuning page.";
-                            lookup.emplace(identity(slot),(int)rows.size());rows.push_back(slot);}
+                        f.help="Primary native passive for this armor. Re-equip if the game has cached the old passive. Additional effects are configured independently.";
+                        for(const auto& source:builtinFields){
+                            if(!source.target||strcmp(source.target,"Helldiver")||!source.key||source.native)continue;
+                            auto profileKey=armor_effect_profiles::key(source.key);
+                            if(profileKey.empty()||!source.count)continue;
+                            auto effect=source;effect.target=f.target;effect.key=keep(profileKey);
+                            std::string label=source.label;
+                            const auto suffix=label.rfind(" (diver)");
+                            if(suffix!=std::string::npos&&suffix+8==label.size())label.erase(suffix);
+                            effect.label=keep(label);
+                            effect.help="Saved for this armor only. Use equipment disables the extra. Native equipment and global Equipment Effects take priority. A returned fallback is not proof of gameplay activation.";
+                            effect.section="Additional armor effects";
+                            const auto effectId=identity(effect);
+                            if(!seen.insert(effectId).second)continue;
+                            lookup.emplace(effectId,(int)rows.size());rows.push_back(effect);
+                        }
                     }
                     if(f.native)rowIndices[f.native]=(int)rows.size();
                     lookup.emplace(id,(int)rows.size());rows.push_back(f);

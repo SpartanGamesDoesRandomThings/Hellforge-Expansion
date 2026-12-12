@@ -5,8 +5,8 @@ constexpr KitChoice kitNames[] = {
 };
 std::map<uint32_t, uint32_t> weights;
 std::map<uint32_t, uint32_t> kitPassives;
-std::map<uint32_t,std::array<uint32_t,5>> kitStacks;
-std::array<std::atomic<uint32_t>,5> wornExtras{};
+// Only observed native kit identity; never a saved selection or user identifier.
+static uint32_t observedArmorName=0,observedArmorId=0;
 std::map<std::string,uint32_t> kitBase;
 std::mutex kitBaseMutex;
 constexpr uint32_t kitPassiveIds[] = {
@@ -41,17 +41,13 @@ static bool syncEquippedPassive(uint32_t kit,uint32_t current,uint32_t target,co
 void loadArmor(const hfjson::Value* group)
 {
     weights.clear();
-    kitPassives.clear();kitStacks.clear();
+    kitPassives.clear();
     if (!group) return;
     for (const auto& kit : kitNames) {
         const auto* entry = group->Find(kit.name);
         double choice = entry ? entry->GetNumber("extended.armor.weight",0) : 0;
         double passive = entry ? entry->GetNumber("extended.armor.passive",0) : 0;
-        if(entry){
-            int n=std::clamp((int)entry->GetNumber("extended.armor.stack_count",0),0,5);
-            for(int i=0;i<n;i++){auto value=entry->GetNumber("extended.armor.slot_"+std::to_string(i+1),0);
-                for(auto id:kitPassiveIds)if(value==id)kitStacks[kit.id][i]=id;}
-        }
+        // Legacy whole-passive slots are deliberately inert; never guess effect values from donor IDs.
         for (auto id : kitPassiveIds) if (passive == id) kitPassives[kit.id] = id;
         if (choice >= 1 && choice <= 3 && choice == std::floor(choice))
             weights[kit.id] = uint32_t(choice)-1;
@@ -77,10 +73,10 @@ void updateKitField(uint32_t name, uintptr_t field, uint32_t value, const uint32
 void applyArmor(bool solo)
 {
     static uint64_t next = 0;
-    if(!solo)for(auto& id:wornExtras)id=0;
+    if(!solo){observedArmorName=0;observedArmorId=0;}
     if(GetTickCount64()<next)return;
-    std::array<uint32_t,5> worn{};
-    struct Publish{std::array<uint32_t,5>& values;~Publish(){for(size_t i=0;i<5;i++)wornExtras[i]=values[i];}} publish{worn};
+    observedArmorName=0;observedArmorId=0;
+    unsigned equippedMatches=0;
     next = GetTickCount64()+1000;
     const auto manager = uintptr_t(hf_global_CustomizationManager(owner));
     uintptr_t table = 0;
@@ -106,8 +102,11 @@ void applyArmor(bool solo)
         if(read(kit,kitId)&&read(kit+28,base)&&base<42){
             auto prior=armorEdits.find(kit+28);
             for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
-            // The equipped kit identity and its applied passive are separate.
-            if(solo && equipped && kitId==equipped && kitStacks.count(name))worn=kitStacks.at(name);
+            // Resolve a unique known armor carrier independently of the passive ID.
+            if(solo && equipped && kitId==equipped){
+                ++equippedMatches;
+                for(const auto& named:kitNames)if(named.id==name){observedArmorName=name;observedArmorId=kitId;break;}
+            }
         }
         auto wanted=weights.find(name);
         auto passive=kitPassives.find(name);
@@ -162,7 +161,20 @@ void applyArmor(bool solo)
             updateKitField(name, field, value, solo && wanted!=weights.end() ? &wanted->second : nullptr);
         }
     }
+    if(equippedMatches!=1){observedArmorName=0;observedArmorId=0;}
     {std::lock_guard<std::mutex> lock(kitBaseMutex);kitBase.swap(observed);}
     for (auto it=armorEdits.begin(); it!=armorEdits.end();)
         if (!visited.count(it->first)) it=armorEdits.erase(it); else ++it;
+}
+
+// Recheck the live applied carrier every tick, even between catalog scans.
+// Fail closed during equip transitions; no native commit or cache writes.
+static uint32_t verifiedArmorName(bool solo){
+    if(!solo||!observedArmorId||!observedArmorName)return 0;
+    HfPassives p{};uint32_t records=0,id=0;
+    const auto manager=uintptr_t(hf_global_CustomizationManager(owner));
+    if(!manager||!api->get_passives(owner,&p)||p.players!=1||
+       !read(manager+0x8e8,records)||records!=1||
+       !read(manager+0x96c+12,id)||id!=observedArmorId)return 0;
+    return observedArmorName;
 }

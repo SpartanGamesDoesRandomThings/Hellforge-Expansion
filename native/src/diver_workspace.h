@@ -12,7 +12,8 @@ inline bool retiredReaction(View key,View target,View object,View component){
          starts(key,"extended.diver.massive_") || starts(key,"extended.diver.push_"));
 }
 inline bool retiredPassive(View key) {
-    return key=="passives.armor" || key=="passives.second" || starts(key,"extended.diver.passive_");
+    return key=="passives.armor" || key=="passives.second" || starts(key,"extended.diver.passive_") ||
+        key=="extended.armor.stack_count" || starts(key,"extended.armor.slot_");
 }
 inline bool retiredPassiveSaved(View identity) {
     const auto sep=identity.rfind('|');

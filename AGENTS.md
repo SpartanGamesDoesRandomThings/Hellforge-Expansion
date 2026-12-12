@@ -66,3 +66,8 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - Read docs/CI-LESSONS.md. Investigate the first causal failure, document the evidence and prevention, and rerun the unchanged tests; no repetitive blind retry or skipped-check claims.
 - Evaluate LuaJIT, Lua, SDK interfaces and other relevant technologies alongside C++ when warranted. Preserve existing UI, mappings, settings and behavior; record research, provenance and alternatives. No official online service or anti-cheat interference.
 
+
+## Owner-tested armor stacking baseline (2026-12-12)
+The owner confirmed successful stacked effects on testing commit 63be202. Preserve per-kit selection and reset, global Individual Equipment Effects precedence, solo carrier checks, native composition, kit rating reads, and single application of explosion and impact scaling. Treat these paths as regression-sensitive. Keep the shipped effect keys and all existing picker indices stable. Append choices and new verified modifiers only. Never duplicate a shared attribute for each donor passive. Use passive-count headings only on armor profiles. The saved slide_speed effect key controls sprint. The separate slide_boost record uses presence with a zero payload.
+
+Run the armor contract and callback tests in native/tests/run-host.sh and tools/check_ui_contract.py for changes to settings, menu generation or runtime routing. Preserve the owner-tested fixture. Investigate failures before changing production code. Any intentional migration needs owner approval and tests proving existing presets and stacking still work. Distinguish SDK readback and callback counts from measured gameplay.

@@ -19,3 +19,6 @@ For each item, append a dated research log entry, add a focused regression test 
 
 ### 2026-12-12 | Open gameplay validation
 Compare kit rating reads, per-hit event counts, status buildup and elemental damage independently. Check spawn-cached reload, reserve and draw stats after respawn. Resolve unidentified modifiers only with build-specific evidence. Check water, suppression and reaction records in both ship and mission sessions.
+
+### 2026-12-12 | Stacking follow-up
+Sprint identity confirmed by the owner. Verify the new independent slide boost and armor values above +30. All three requested water fields lacked mission readback despite completion of the lookup scan. Keep pending separate from confirmed. The unnamed shared state on Peak Physique and Rock-Solid lacks a confirmed gameplay meaning. Integrated Explosives requires its own package.

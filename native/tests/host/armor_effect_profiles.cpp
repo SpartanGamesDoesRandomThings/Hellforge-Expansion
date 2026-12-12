@@ -1,5 +1,6 @@
 #include "../../src/armor_effect_profiles.h"
 #include <cassert>
+#include "../../src/armor_effect_menu.h"
 #include <limits>
 #include "../../src/state.h"
 struct Effect {const char* name;uint32_t key,op,count;double values[20];};
@@ -9,7 +10,14 @@ constexpr Effect effects[]={
 int main(){
     using namespace armor_effect_profiles;
     constexpr size_t N=sizeof(effects)/sizeof(*effects);
-    static_assert(N==36);
+    static_assert(N>=37);
+    static_assert(effects[0].values[10]==30&&effects[0].values[14]==100);
+    static_assert(effects[33].key==0xF6D67313u&&effects[33].values[8]==4);
+    static_assert(effects[36].key==0x6938BD56u&&effects[36].count==1&&effects[36].values[0]==0);
+    assert(armor_menu::sources(armor_menu::rating)==5);
+    assert(armor_menu::sources(armor_menu::slide)==1);
+    assert(armor_menu::sources("extended.diver.effect_grenade_capacity")==3);
+    for(const auto& effect:effects)assert(armor_menu::sources(effect.name)>0);
     assert(std::string(effects[22].name)=="extended.diver.effect_impact_resistance");
     for(size_t i=0;i<N;++i){
         assert(effects[i].count<=20);

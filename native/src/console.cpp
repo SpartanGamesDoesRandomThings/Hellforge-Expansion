@@ -166,7 +166,10 @@ static std::string rawSectionName(const Field& f){
     std::string key=f.key?f.key:"";
     if(f.native && f.native->object && f.native->object->category=="vehicles")return vehicle_ui::section(f.section?f.section:"",key,f.component?f.component:"");
     if(const char* diver=diver_workspace::section(key,f.native&&f.native->object?f.native->object->id:"");*diver)return diver;
-    if(armor_effect_profiles::isKey(key))return "Additional armor effects";
+    if(armor_effect_profiles::isKey(key)){
+        if(f.section&&*f.section)return f.section;
+        return "Additional armor effects";
+    }
     if(key.rfind("extended.armor.",0)==0 && key!="extended.armor.weight")return "Armor passives";
     if(!f.native && f.section && *f.section)return f.section;
     if(key=="extended.ammo.supply")return "Ammunition";
@@ -1688,7 +1691,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(f->key && ammo_ui::bindingKey(f->key) && ok && !v.now.number)strcpy(val,"Not assigned");
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
-            const bool check=!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
+            const bool slidePicker=f->key&&(!strcmp(f->key,"extended.armor.effect_slide_boost")||
+                armor_menu::slide==f->key);
+            const bool check=!slidePicker&&!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
             if(showingArmorBase&&observedArmorBase<0)strcpy(val,"Original (unverified)");
             else if(showingArmorBase&&observedArmorBase==0)strcpy(val,"Standard Issue");
             if(check && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}

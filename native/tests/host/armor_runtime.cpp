@@ -1,0 +1,52 @@
+// Exercise the production callbacks with a mock solo SDK. No game installation required.
+#include "options.cpp"
+#include <cassert>
+int main(){
+    HfApi mock{};
+    mock.session=[](HfMod*,HfSession* s){s->role=HF_SESSION_SOLO;};
+    api=&mock;
+    nextPassiveValue=[](uint32_t,float base,uint32_t){return base;};
+    nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return nullptr;};
+    for(size_t i=0;i<std::size(effects);i++)for(unsigned j=0;j<effects[i].count;j++)
+        attributes[i][j]={effects[i].key,effects[i].op,float(effects[i].values[j]),0};
+    active=45;activeArmorName=42;activeKitPassive=9;activeAppliedPassive=9;
+    activeArmorProfile[0]=4;
+    assert(armorValue(9,2,effects[0].key)==3&&armorValue(1,2,effects[0].key)==2);
+    activeArmorProfile[0]=11;
+    assert(armorValue(9,2,effects[0].key)==32);
+    activeArmorProfile[0]=15;
+    assert(armorValue(9,2,effects[0].key)==102);
+    activeAppliedPassive=1;assert(armorValue(9,2,effects[0].key)==2);
+    activeAppliedPassive=9;
+    damageListener=true;activeArmorProfile[3]=3;
+    HfDamagePreEvent e{};e.damage.kind=4;e.damage.target=45;e.damage.amount=100;
+    protectDiver(nullptr,&e,nullptr);assert(e.damage.amount==50&&!e.cancel);
+    assert(!attribute(45,effects[3].key,3));
+    e.damage.target=22;protectDiver(nullptr,&e,nullptr);assert(e.damage.amount==50);
+    e.damage.target=45;selected[3]=3;protectDiver(nullptr,&e,nullptr);assert(e.damage.amount==50);
+    assert(attribute(45,effects[3].key,3)==&attributes[3][2]);
+    activeArmorProfile[22]=1;e.damage.kind=5;protectDiver(nullptr,&e,nullptr);assert(e.cancel);
+    for(size_t i=23;i<std::size(effects);i++){
+        activeArmorProfile[i]=effects[i].count;
+        assert(attribute(45,effects[i].key,3)==&attributes[i][effects[i].count-1]);
+        assert(!attribute(44,effects[i].key,1));
+    }
+    // A zero-valued slide record must exist. Null means no slide boost.
+    assert(attribute(45,0x6938BD56u,3)==&attributes[36][0]);
+    assert(attribute(45,0xF6D67313u,3)==&attributes[33][8]);
+    activeArmorProfile[36]=0;
+    assert(!attribute(45,0x6938BD56u,3));
+    assert(attribute(45,0xF6D67313u,3)==&attributes[33][8]);
+
+    // A kit bonus stacks with a native row, but a global request retains
+    // native precedence and never double-applies the per-kit request.
+    mock.read=[](uintptr_t at,void* out,size_t n){memcpy(out,(void*)at,n);return 0;};
+    static Attribute source{effects[5].key,1,2,0};
+    nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return &source;};
+    activeArmorProfile[5]=3;
+    auto* combined=static_cast<Attribute*>(attribute(45,effects[5].key,3));
+    assert(combined&&combined->value==4&&source.value==2);
+    selected[5]=3;
+    assert(attribute(45,effects[5].key,3)==&source);
+    assert(armorEvidence[5].composed==1&&armorEvidence[5].native==1);
+}

@@ -1,4 +1,4 @@
-{"extended.diver.effect_armor_rating", 0xAFAE3B47u, 1, 11, {0,0.5,0.6,1.0,2,3,4,5,10,20,30}},
+{"extended.diver.effect_armor_rating", 0xAFAE3B47u, 1, 15, {0,0.5,0.6,1.0,2,3,4,5,10,20,30,40,50,75,100}},
 {"extended.diver.effect_enemy_detection_range", 0x14ECCE15u, 2, 11, {0,0.25,0.5,0.6,0.7,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_crouch_prone_recoil", 0xC36935A9u, 2, 10, {0,0.25,0.5,0.7,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_explosive_resistance", 0x1F98D152u, 2, 11, {0,0.25,0.5,0.7,0.75,1,1.25,1.5,2,3,4}},
@@ -33,4 +33,5 @@
 {"extended.diver.effect_support_reload", 0x35F17BECu, 2, 9, {0.25,0.5,0.75,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_slide_speed", 0xF6D67313u, 2, 9, {0.25,0.5,0.75,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_leg_immunity", 0xB62B4AFDu, 0, 2, {0,1}},
-{"extended.diver.effect_arc_buildup", 0x8933E7F4u, 2, 10, {0,0.25,0.5,0.75,1,1.25,1.5,2,3,4}}
+{"extended.diver.effect_arc_buildup", 0x8933E7F4u, 2, 10, {0,0.25,0.5,0.75,1,1.25,1.5,2,3,4}},
+{"extended.diver.effect_slide_boost", 0x6938BD56u, 0, 1, {0}}

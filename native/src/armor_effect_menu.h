@@ -1,0 +1,30 @@
+#pragma once
+#include <cstdint>
+#include <string_view>
+#include "perk_data.h"
+
+namespace armor_menu {
+struct Spec {const char* name;uint32_t key,op,count;double values[20];};
+inline constexpr Spec specs[]={
+#include "effects.inc"
+};
+// Count distinct passive definitions, not kits, display names or stat rows.
+inline unsigned sources(std::string_view name){
+    unsigned result=0;
+    for(const auto& spec:specs)if(name==spec.name){
+        for(const auto& entry:kPerkEntries){
+            for(unsigned j=0;j<entry.modifiers;++j){
+                const auto& modifier=kPerkItems[entry.first+j];
+                if(modifier[0]==spec.key&&modifier[1]==spec.op){
+                    ++result;
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    return result;
+}
+inline constexpr std::string_view rating="extended.diver.effect_armor_rating";
+inline constexpr std::string_view slide="extended.diver.effect_slide_boost";
+}

@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 owner testing
+
+Stacking confirmed by the owner on 63be202. The new slide toggle and bonuses above +30 await gameplay checks.
+
 ## December 12 testing candidate
 
 Solo armor, swimming and tuner help changes are experimental. See the December 12 research log for validation steps. Stable remains unchanged.

@@ -93,6 +93,9 @@ c++ -std=c++17 -O1 -Itests/host tests/host/helldriver.cpp -o "$tmp/helldriver"
 c++ -std=c++17 -O1 tests/host/worn_armor.cpp src/json.cpp -o "$tmp/worn-armor"
 c++ -std=c++17 -O1 tests/host/armor_effect_profiles.cpp src/json.cpp src/state.cpp -o "$tmp/armor-effect-profiles"
 "$tmp/armor-effect-profiles"
+c++ -std=c++17 -O1 '-D__declspec(x)=' -Itests/host/armor_sdk -Isdk -Isrc -ffunction-sections -fdata-sections tests/host/armor_runtime.cpp -Wl,--gc-sections -o "$tmp/armor-runtime"
+"$tmp/armor-runtime"
+python3 tests/host/armor_contract.py
 "$tmp/worn-armor"
 
 c++ -std=c++17 -O1 -Isdk tests/host/camera.cpp -o "$tmp/camera"

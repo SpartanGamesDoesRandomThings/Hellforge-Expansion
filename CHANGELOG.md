@@ -1,5 +1,9 @@
 # Changelog
 
+## Testing — armor stacking follow-up
+
+- Corrected the sprint label and added the separate Oxygenator slide boost. Extended the additional armor picker to +100 and grouped armor effects by passive count. Existing choices keep their saved meanings.
+
 ## Testing — December 12, 2026
 
 - Added 13 local and per-armor choices, corrected pending swap cancellation and original package reset, and separated kit rating from regular attribute reads.

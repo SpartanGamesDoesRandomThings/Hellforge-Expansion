@@ -8,13 +8,11 @@ static std::map<std::string,std::vector<std::string>> oldKeys;
 #include "record_users.inc"
 #include "support_ammo.h"
 #include "player_help.h"
+#include "armor_effect_menu.h"
 #include "original_value.h"
 // Keep the shipped option indices intact. Build both menus from the runtime choices.
 static std::vector<Field> extraEquipmentFields(){
-    struct Spec {const char* name;uint32_t key,op,count;double values[20];};
-    static constexpr Spec specs[]={
-#include "effects.inc"
-    };
+    const auto& specs=armor_menu::specs;
     static constexpr std::pair<const char*,const char*> labels[]={
     {"extended.diver.effect_stim_duration","Stim duration (diver)"},
     {"extended.diver.effect_bleeding","Chest bleeding damage (diver)"},
@@ -26,7 +24,8 @@ static std::vector<Field> extraEquipmentFields(){
     {"extended.diver.effect_flinch","Flinch when hit (diver)"},
     {"extended.diver.effect_marker_scan","Map marker scan interval (diver)"},
     {"extended.diver.effect_support_reload","Support reload speed (diver)"},
-    {"extended.diver.effect_slide_speed","Slide speed and duration (diver)"},
+    {"extended.diver.effect_slide_speed","Sprint speed multiplier (diver)"},
+    {"extended.diver.effect_slide_boost","Oxygenator slide boost (diver)"},
     {"extended.diver.effect_arc_buildup","Arc status buildup (diver)"},
     {"extended.diver.effect_leg_immunity","Leg injury immunity (diver)"},
     };
@@ -37,7 +36,8 @@ static std::vector<Field> extraEquipmentFields(){
         options.push_back({0,"Use equipment"});
         for(unsigned i=0;i<spec.count;++i){
             std::string value=hfe::tunerNumber(spec.values[i]);
-            if(spec.op==0)value=i?"On":"Off";
+            if(armor_menu::slide==spec.name)value="Add slide boost";
+            else if(spec.op==0)value=i?"On":"Off";
             else if(spec.op==3)value="+"+value+" s";
             else value+="x";
             options.push_back({double(i+1),keep(value)});
@@ -49,11 +49,28 @@ static std::vector<Field> extraEquipmentFields(){
 }
 static void combinePages(){
     const auto extraEffects=extraEquipmentFields();
+    // Extend both rating pickers without renumbering any saved selection.
+    const auto& ratingSpec=armor_menu::specs[0];
+    const int ratingStart=(int)options.size();
+    options.push_back({0,"Use equipment"});
+    for(unsigned n=0;n<ratingSpec.count;++n)
+        options.push_back({double(n+1),keep("+"+hfe::tunerNumber(ratingSpec.values[n])+" armor bonus")});
+    auto extendRating=[&](Field& field){
+        if(armor_menu::rating!=field.key)return;
+        field.options=ratingStart;
+        field.count=int(ratingSpec.count)+1;
+        field.high=ratingSpec.count;
+        field.label="Extra armor (diver)";
+    };
     std::vector<Field> equipment;
     for(const auto& source:builtinFields)
         if(source.target&&!strcmp(source.target,"Helldiver")&&source.key&&player_help::armorEffect(source.key))
             equipment.push_back(source);
+    for(auto& field:equipment)extendRating(field);
     equipment.insert(equipment.end(),extraEffects.begin(),extraEffects.end());
+    std::stable_sort(equipment.begin(),equipment.end(),[](const Field& a,const Field& b){
+        return armor_menu::sources(a.key)>armor_menu::sources(b.key);
+    });
     // The same shipped index drives the runtime selector. Do not advertise donors it cannot resolve.
     Json ammoIndex;std::string ammoRaw,ammoWhy;
     if(hfjson::ReadFile(ownFolder+L"\\ammo-index.json",&ammoRaw))hfjson::Parse(ammoRaw,&ammoIndex,&ammoWhy);
@@ -207,6 +224,7 @@ static void combinePages(){
                        (!strncmp(f.key,"extended.diver.water_",21)||!strncmp(f.key,"extended.diver.danger_",22)))
                         f.help=keep(std::string(f.help)+" Apply saves your request. It waits for a valid solo record. Reset cancels it.");
                     if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&player_help::armorEffect(f.key)){
+                        extendRating(f);
                         f.help=keep(std::string(player_help::armorEffect(f.key))+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
                         if(!strcmp(f.key,"extended.diver.effect_impact_resistance")){
                             for(auto extra:extraEffects){
@@ -231,6 +249,9 @@ static void combinePages(){
                             const char* plain=player_help::armorEffect(source.key);
                             effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Use equipment removes the extra. Existing global Equipment Effects retain priority.");
                             effect.section="Additional armor effects";
+                            const auto users=armor_menu::sources(source.key);
+                            if(users)effect.section=keep(std::string("Additional armor effects / ")+
+                                (users==1?"1 passive":"Shared by "+std::to_string(users)+" passives"));
                             const auto effectId=identity(effect);
                             if(!seen.insert(effectId).second)continue;
                             lookup.emplace(effectId,(int)rows.size());rows.push_back(effect);

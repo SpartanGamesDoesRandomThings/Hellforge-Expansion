@@ -12,7 +12,10 @@ int main(){
         assert(help&&std::string(help).size()>35);
     }
     assert(!player_help::armorEffect("extended.diver.effect_unknown"));
-    assert(std::string(player_help::armorEffect("extended.diver.effect_armor_rating")).find("not yet working")!=std::string::npos);
+    const std::string armor=player_help::armorEffect("extended.diver.effect_armor_rating");
+    assert(armor.find("Extra Padding")!=std::string::npos&&armor.find("+50 displayed")==std::string::npos);
+    assert(std::string(player_help::armorEffect("extended.diver.effect_slide_speed")).find("Sprint speed")==0);
+    assert(std::string(player_help::armorEffect("extended.diver.effect_slide_boost")).find("longer slide")!=std::string::npos);
     assert(std::string(player_help::armorEffect("extended.diver.effect_stim_capacity")).find("+2")!=std::string::npos);
     assert(std::string(player_help::direction("projectile.velocity")).find("Higher")!=std::string::npos);
     assert(!player_help::direction("unknown"));

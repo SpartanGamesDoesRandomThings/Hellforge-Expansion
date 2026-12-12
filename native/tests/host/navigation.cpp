@@ -179,7 +179,8 @@ int main(int argc,char** argv){
     assert(retiredPassive("passives.armor") && retiredPassive("passives.second"));
     assert(retiredPassive("extended.diver.passive_count") && retiredPassive("extended.diver.passive_14"));
     assert(retiredPassiveSaved("F8|||passives.armor") && retiredPassiveSaved("Helldiver|extended.diver.passive_1"));
-    assert(!retiredPassive("extended.armor.passive") && !retiredPassive("extended.armor.slot_1"));
+    assert(!retiredPassive("extended.armor.passive") && retiredPassive("extended.armor.slot_1"));
+    assert(retiredPassive("extended.armor.stack_count") && !retiredPassive("extended.armor.effect_stim_capacity"));
     assert(!retiredPassive("extended.diver.effect_movement_speed"));
     for(const auto& obj:data.objects){assert(obj->id!="helldiver/armor-perks");for(auto* row:obj->rows)assert(!retiredPassive(row->key));}
     assert(std::string(section("extended.diver.jog_decay"))=="Stamina");

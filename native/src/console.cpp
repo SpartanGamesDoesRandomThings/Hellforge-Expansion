@@ -21,6 +21,7 @@
 #include <vector>
 #include <atomic>
 #include "state.h"
+#include "armor_effect_profiles.h"
 #include "stage_field_validation.h"
 #include "catalog.h"
 #include "weapon_workspace.h"
@@ -45,7 +46,7 @@ static std::atomic<unsigned> fpKey{};
 static bool capturingFpv=false;
 int basePassiveFor(const char*);
 bool readPassiveNumber(const char*,uint64_t,unsigned,double&);
-unsigned oxygenatorDonorSources();
+hfjson::Value armorEffectReport();
 unsigned armorPassiveSyncStatus();
 bool ammo_use(const char*,uint32_t);
 uint32_t ammo_selected_projectile();
@@ -165,6 +166,7 @@ static std::string rawSectionName(const Field& f){
     std::string key=f.key?f.key:"";
     if(f.native && f.native->object && f.native->object->category=="vehicles")return vehicle_ui::section(f.section?f.section:"",key,f.component?f.component:"");
     if(const char* diver=diver_workspace::section(key,f.native&&f.native->object?f.native->object->id:"");*diver)return diver;
+    if(armor_effect_profiles::isKey(key))return "Additional armor effects";
     if(key.rfind("extended.armor.",0)==0 && key!="extended.armor.weight")return "Armor passives";
     if(!f.native && f.section && *f.section)return f.section;
     if(key=="extended.ammo.supply")return "Ammunition";
@@ -335,7 +337,6 @@ static void arrange(){
     shown.clear();
     for(int i=0;i<pages[page].count;i++){
         auto& f=fields[pages[page].first+i];
-        if(f.target && !strncmp(f.key,"extended.armor.slot_",20) && atoi(f.key+20)>ammoSetting(f.target,"extended.armor.stack_count",0))continue;
         if(f.target && !strcmp(f.key,"extended.ammo.firstExtra") &&
            !addedAmmoSlots(f.target))continue;
         if(f.target&&(!strcmp(f.key,"extended.ammo.third")||!strcmp(f.key,"extended.ammo.fourth"))&&
@@ -350,7 +351,7 @@ static void arrange(){
         auto name=sectionName(f);
         int rank=0;
         if(!strcmp(pages[page].name,"Helldiver") && f.key)rank=diver_workspace::fieldRank(f.key);
-        if(name=="Armor passives" && f.key)rank=!strcmp(f.key,"extended.armor.passive")?0:!strcmp(f.key,"extended.armor.stack_count")?1:2+atoi(f.key+std::min<size_t>(strlen(f.key),20));
+        if(name=="Armor passives" && f.key)rank=!strcmp(f.key,"extended.armor.passive")?0:1;
         if(name=="Programmable ammunition"||name==weapon_workspace::mainSelection||name==weapon_workspace::underbarrelSelection){
             const char* keys[]={"attack.primary.projectile","function_ammo.projectile","extended.ammo.slots","extended.ProjectileWeaponComponentData.weapon_function_projectile_type","extended.ammo.firstExtra","extended.ammo.third","extended.ammo.fourth"};
             rank=COUNT(keys);
@@ -1710,7 +1711,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             bool applied=desired.count(identity(*f))||edits.count(identity(*f));
             bool merged=devMerge&&!numeric&&!check;
             const bool ammoAction=!numeric && !check && f->key && (!strcmp(f->key,"extended.ammo.third") || !strcmp(f->key,"extended.ammo.fourth") || !strcmp(f->key,"extended.ammo.firstExtra"));
-            const bool armorAction=f->target && f->key && (armorBase||(!strncmp(f->key,"extended.armor.slot_",20)&&v.now.number>0));
+            const bool armorAction=armorBase;
             const bool cycleAction=f->target && f->key && !strcmp(f->key,"extended.ammo.slots");
             const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?112.f:0.f);
             const float labelWidth=layout.labelWidth,valueX=rx+labelWidth,resetX=layout.resetX;
@@ -2008,7 +2009,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             for(int i=0;i<cap;i++){int j=found[choiceTop+i];if((selectByKey && choiceCursor==choiceTop+i) || button(d,actual,px,py+head+i*41,pw-2,label(j),choiceCursor==choiceTop+i || (!planetary(*f)&&pending.count(identity(*f))&&!pending.at(identity(*f)).reset&&options[f->options+j].value==pending.at(identity(*f)).value))){
                 {double v=planetary(*f)?(!strcmp(f->component,"WarEffect")&&j>=2?j+1:j):options[f->options+j].value;pending[identity(*f)]={p->first+selected,v,false};}
                 close=true;break;}}
-            if(close){picking=0;query.clear();choiceTop=0;if(f->key&&!strcmp(f->key,"extended.armor.stack_count"))arrange();}
+            if(close){picking=0;query.clear();choiceTop=0;}
         }
 
     }

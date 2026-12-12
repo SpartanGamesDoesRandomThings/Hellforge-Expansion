@@ -87,6 +87,8 @@ c++ -std=c++17 -O1 tests/host/runner_music.cpp -o "$tmp/runner-music"
 c++ -std=c++17 -O1 -Itests/host tests/host/helldriver.cpp -o "$tmp/helldriver"
 "$tmp/helldriver"
 c++ -std=c++17 -O1 tests/host/worn_armor.cpp src/json.cpp -o "$tmp/worn-armor"
+c++ -std=c++17 -O1 tests/host/armor_effect_profiles.cpp src/json.cpp -o "$tmp/armor-effect-profiles"
+"$tmp/armor-effect-profiles"
 "$tmp/worn-armor"
 
 c++ -std=c++17 -O1 -Isdk tests/host/camera.cpp -o "$tmp/camera"

@@ -38,18 +38,20 @@ int main(){
     for(int i=0;i<2;i++){put(kits[i],100u+i);put(kits[i]+16,kitNames[i].id);put(kits[i]+28,2u);}
     hfjson::Value config;
     auto& a=config.At(kitNames[0].name);a.At("extended.armor.stack_count")=hfjson::Value::MakeNumber(5,true);
-    for(int n=0;n<5;n++)a.At("extended.armor.slot_"+std::to_string(n+1))=hfjson::Value::MakeNumber(kitPassiveIds[n],true);
-    auto& b=config.At(kitNames[1].name);b.At("extended.armor.stack_count")=hfjson::Value::MakeNumber(1,true);
-    b.At("extended.armor.slot_1")=hfjson::Value::MakeNumber(11,true);
+    a.At("extended.armor.slot_1")=hfjson::Value::MakeNumber(11,true);
     loadArmor(&config);put(manager+0x978,100u);applyArmor(true);
-    for(int n=0;n<5;n++)assert(wornExtras[n]==kitPassiveIds[n]);
+    assert(verifiedArmorName(true)==kitNames[0].id);
     assert(kitBase.at(kitNames[1].name)==2);
-    put(manager+0x978,101u);now+=1001;applyArmor(true);
-    assert(wornExtras[0]==11 && wornExtras[1]==0);
-    now+=1001;put(manager+0x8e8,2u);applyArmor(true);assert(wornExtras[0]==0);
-    now+=1001;put(manager+0x8e8,1u);applyArmor(true);assert(wornExtras[0]==11);
-    applyArmor(false);assert(wornExtras[0]==0);
-    loadArmor(nullptr);now+=1001;applyArmor(true);assert(wornExtras[0]==0);
+    put(manager+0x978,101u);
+    assert(verifiedArmorName(true)==0); // stale carrier must never leak old profile
+    now+=1001;applyArmor(true);
+    assert(verifiedArmorName(true)==kitNames[1].id);
+    put(manager+0x8e8,2u);assert(verifiedArmorName(true)==0);
+    now+=1001;applyArmor(true);assert(verifiedArmorName(true)==0);
+    put(manager+0x8e8,1u);now+=1001;applyArmor(true);
+    assert(verifiedArmorName(true)==kitNames[1].id);
+    applyArmor(false);assert(verifiedArmorName(false)==0);
+    loadArmor(nullptr);now+=1001;applyArmor(true);assert(verifiedArmorName(true)==kitNames[1].id);
     // No weight-body geometry is needed for the independent passive field.
     hfjson::Value change;change.kind=hfjson::Value::Object;
     change.At(kitNames[1].name).At("extended.armor.passive")=hfjson::Value::MakeNumber(38,true);

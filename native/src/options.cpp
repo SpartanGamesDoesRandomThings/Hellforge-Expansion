@@ -4,6 +4,7 @@
 #include "perk_data.h"
 #include "reaction_reference.h"
 #include "knockback_policy.h"
+#include "armor_effect_profiles.h"
 #include <windows.h>
 #include <array>
 #include <atomic>
@@ -56,6 +57,13 @@ constexpr Effect effects[]={
 struct Attribute { uint32_t key, op; float value; uint32_t text; };
 Attribute attributes[std::size(effects)][20]{};
 std::atomic<unsigned> selected[std::size(effects)]{};
+using ArmorProfile=armor_effect_profiles::Profile<std::size(effects)>;
+std::map<uint32_t,ArmorProfile> armorProfiles;
+std::mutex armorProfileGuard;
+ArmorProfile activeArmorProfile{};
+uint32_t activeArmorName=0;
+struct ArmorEvidence { uint32_t supplied=0,native=0,global=0; };
+std::array<ArmorEvidence,std::size(effects)> armorEvidence{};
 struct Change { uint32_t base=0, last=0; bool held=false, conflict=false; };
 template<size_t N> struct Track {
     uintptr_t address=0;
@@ -194,6 +202,11 @@ void loadConfig(HfMod* mod)
     if(any&&!requested){requested=true;if(hf_hook_IsBoosterActive(mod,boosterActive,&nativeBooster,0))api->log(mod,"Booster query unavailable");}
 
     loadArmor(group);
+    armorProfiles.clear();
+    for(const auto& kit:kitNames){
+        auto profile=armor_effect_profiles::read(group->Find(kit.name),effects);
+        if(armor_effect_profiles::any(profile))armorProfiles.emplace(kit.id,profile);
+    }
     const auto* assist=group ? group->Find("Reload assistance") : nullptr;
     const char* keys[]={"extended.assist.primary","extended.assist.secondary"};
     for (unsigned i=0;i<2;i++) {
@@ -319,38 +332,38 @@ template<size_t N> void updateComponent(const char* name,uint32_t kind,unsigned 
     if (!held) state.bind(0);
 }
 
-void* modifier(uint32_t passive,uint32_t key)
-{
-    for (const auto& e:kPerkEntries) {
-        if (e.id!=passive || e.package) continue;
-        for (unsigned i=0;i<e.modifiers;i++) {
-            const auto* expected=kPerkItems[e.first+i];
-            if (expected[0]!=key) continue;
-            auto* m=hf_global_CustomizationManager(owner);
-            if (!m || m->passive_count!=PERK_COUNT) return nullptr;
-            uint32_t slot,id,count; uintptr_t row,list;
-            if (!read((uintptr_t)m+PERK_INDEX+passive*4,slot) || slot>=PERK_COUNT ||
-                !read((uintptr_t)m->passives+8*slot,row) || !read(row,id) || id!=passive ||
-                !read(row+0x18,count) || count!=e.modifiers || !read(row+0x10,list) || !list) return nullptr;
-            uintptr_t at=list+16*i; uint32_t actual[2];
-            return read(at,actual) && actual[0]==key && actual[1]==expected[1] ? (void*)at : nullptr;
-        }
+// Preserve native and original global Equipment Effects priority. Armor profiles
+// are a separate fallback using the immutable, already-reviewed effect values.
+static void refreshArmorProfile(bool enabled){
+    const bool build=api->build_id()&&!std::strcmp(api->build_id(),"25480438");
+    const auto kit=verifiedArmorName(enabled&&build);
+    const auto next=armor_effect_profiles::select(armorProfiles,kit,enabled&&build);
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    if(kit!=activeArmorName||next!=activeArmorProfile){
+        activeArmorName=kit;activeArmorProfile=next;armorEvidence={};
     }
-    return nullptr;
 }
-
+static unsigned armorChoice(size_t i,bool native,bool global){
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    const auto choice=activeArmorProfile[i];
+    if(!choice)return 0;
+    auto& evidence=armorEvidence[i];
+    auto& count=native?evidence.native:global?evidence.global:evidence.supplied;
+    if(count!=UINT32_MAX)++count;
+    return native||global?0:choice;
+}
 void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
 {
     void* native=nextAttribute(entity,key,flags);
-    if (native || !entity || entity!=active.load() || (flags!=1 && flags!=3)) return native;
+    if (!entity || entity!=active.load() || (flags!=1 && flags!=3)) return native;
     for (size_t i=0;i<std::size(effects);i++) if (effects[i].key==key) {
         unsigned choice=selected[i].load();
-        if (choice) return &attributes[i][choice-1];
+        if(native){armorChoice(i,true,false);return native;}
+        if(choice){armorChoice(i,false,true);return &attributes[i][choice-1];}
+        if(auto perArmor=armorChoice(i,false,false))return &attributes[i][perArmor-1];
         break;
     }
-    for(const auto& donor:wornExtras){if(auto id=donor.load())if(void* row=modifier(id,key))return row;}
-    return nullptr;
-}
+    return native;
 }
 bool read_movement_value(const char* target,const char* key,MovementReadback& out){
     out={};
@@ -441,7 +454,7 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     }
     static bool passiveRequested=false;
     if (enabled && !passiveRequested) {
-        bool needed=!kitStacks.empty();
+        bool needed=!armorProfiles.empty();
         for (const auto& choice:selected) if (choice.load()) needed=true;
         if (needed) {
             passiveRequested=true;
@@ -450,6 +463,7 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     }
     updateBeacons(enabled);
     applyArmor(enabled);
+    refreshArmorProfile(enabled);
 
     uint32_t stride=0;
     uintptr_t base=api->component_record("AvatarComponentData",diver,&stride);
@@ -520,10 +534,25 @@ const char* cameraStatus(){
 
 // Diagnostic classification only: no player identifier or memory address.
 unsigned armorPassiveSyncStatus(){return armorSyncStatus.load();}
-unsigned oxygenatorDonorSources(){
-    unsigned sources=0;
-    for(const auto& id:wornExtras)if(id.load()==38)sources|=1;
-    return sources;
+hfjson::Value armorEffectReport(){
+    hfjson::Value out;out.kind=hfjson::Value::Object;
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    out.At("verified_carrier")=hfjson::Value::MakeBool(activeArmorName!=0);
+    for(const auto& kit:kitNames)if(kit.id==activeArmorName){
+        out.At("armor")=hfjson::Value::MakeString(kit.name);break;
+    }
+    auto& rows=out.At("effects");rows.kind=hfjson::Value::Array;
+    for(size_t i=0;i<std::size(effects);++i)if(auto choice=activeArmorProfile[i]){
+        hfjson::Value row;row.kind=hfjson::Value::Object;
+        row.At("key")=hfjson::Value::MakeString(armor_effect_profiles::key(effects[i].name));
+        row.At("requested_value")=hfjson::Value::MakeNumber(effects[i].values[choice-1],false);
+        row.At("fallback_returned")=hfjson::Value::MakeNumber(armorEvidence[i].supplied,true);
+        row.At("native_precedence")=hfjson::Value::MakeNumber(armorEvidence[i].native,true);
+        row.At("global_precedence")=hfjson::Value::MakeNumber(armorEvidence[i].global,true);
+        row.At("gameplay_verified")=hfjson::Value::MakeBool(false);
+        rows.items.push_back(std::move(row));
+    }
+    return out;
 }
 bool godModeOn(){return godMode.load();}
 void setGodMode(bool on){godMode=on;}

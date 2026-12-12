@@ -7,11 +7,11 @@ on:
         type: boolean
         default: true
   push:
-    branches: [main]
+    branches: [main, testing]
   # Public standard-runner CI; external pull requests do not trigger this workflow.
 permissions:
   contents: read
-# Public main is the sole active build baseline.
+# Main remains the public candidate baseline; testing runs isolated full validation.
 concurrency:
   group: hfe-native-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
   cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
@@ -120,7 +120,7 @@ jobs:
         shell: pwsh
         env:
           HFE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/main' || github.base_ref == 'main' || inputs.full_validation == true }}
+          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/testing' || github.base_ref == 'main' || inputs.full_validation == true }}
         run: |
           python tools/ci_scope.py
           if ($LASTEXITCODE -ne 0) { throw 'CI selection failed' }
@@ -286,6 +286,16 @@ jobs:
         with:
           name: HFE-development-source-${{ github.run_id }}-${{ github.run_attempt }}
           path: ci-development/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload isolated testing candidate (not a release)
+        if: github.ref == 'refs/heads/testing' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: HFE-testing-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-out/
           if-no-files-found: error
           retention-days: 7
           compression-level: 0

@@ -20,8 +20,4 @@
 {"extended.diver.effect_knock_prone_resistance", 0x11A3C04Cu, 2, 10, {0,0.25,0.5,0.7,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_stamina_when_damaged", 0xA189ADB6u, 1, 9, {0,1,2.0,3,4,5,10,20,30}},
 {"extended.diver.effect_movement_speed", 0xCD79A687u, 2, 11, {0,0.25,0.5,0.7,1,1.1,1.25,1.5,2,3,4}},
-{"extended.diver.effect_impact_resistance", 0x25A59469u, 2, 10, {0,0.25,0.5,0.7,1,1.25,1.5,2,3,4}},
-{"extended.diver.effect_sprint_speed", 0xF6D67313u, 2, 11, {0,0.25,0.5,0.7,1,1.1,1.25,1.5,2,3,4}},
-{"extended.diver.effect_stim_duration", 0x93EB16A7u, 3, 9, {0,1,2,3,4,5,10,20,30}},
-{"extended.diver.effect_arc_buildup", 0x8933E7F4u, 2, 11, {0,0.05,0.25,0.5,0.7,1,1.25,1.5,2,3,4}},
-{"extended.diver.effect_chest_bleed", 0xA68930C2u, 2, 10, {0,0.25,0.5,0.7,1,1.25,1.5,2,3,4}}
+{"extended.diver.effect_impact_resistance", 0x25A59469u, 2, 10, {0,0.25,0.5,0.7,1,1.25,1.5,2,3,4}}

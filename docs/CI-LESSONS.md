@@ -4,6 +4,7 @@ Read before every coding change and update after each newly investigated failure
 
 | Incident | Confirmed cause | Required prevention |
 |---|---|---|
+| Oxygenator help regression | Automatic activation instructions displaced the description of the longer slide. The player help assertion caught the omission. | Retain what the effect does alongside trigger and reset instructions. Run the unchanged help check. |
 | Armor count headings | Moving the fallback inside the grouping helper removed the explicit Additional armor effects assignment checked by the UI contract. | Keep the fallback on the generated field and override it only for known group counts. Rerun the unchanged UI contract. |
 | Windows asset JSON name comparison | Default Windows CP1252 decoding misread UTF-8 middle dots; JSON escape decoding then differed | Explicit UTF-8 for text/JSON reads; preserve equality and asset assertions; run Windows asset checks when data is available. |
 | Native defensive workspace compile | A variable from a later include was referenced before declaration | Use the already-available page category; verify include order and compile the real native target. |

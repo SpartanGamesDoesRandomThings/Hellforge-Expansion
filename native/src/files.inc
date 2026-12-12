@@ -153,7 +153,7 @@ static void combinePages(){
                     control.type=HF_TYPE_F32;control.low=0;control.high=4;control.base=0;
                     control.options=0;control.count=0;
                     control.help=keep(std::string(speed?"2 requests double slide speed. ":"2 requests double slide duration. ")+
-                        "Requires Oxygenator or its slide boost. 0 clears scaling. Terrain overrides and Overall slide multiplier take priority. "+
+                        "Any value above 0 adds slide boost automatically. Reset both slide multipliers to remove it. Terrain and Overall slide overrides take priority. "+
                         (local?"Applies across armor sets.":"Only for this armor. Local slide settings take priority."));
                     const auto controlId=identity(control);
                     if(!seen.insert(controlId).second)continue;

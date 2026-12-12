@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 effect controls
+
+The 35 numeric effect controls translate between real amounts and the existing saved choices. Slide boost is derived from either slide multiplier per armor or locally. Explicit standalone boosts remain supported. Verify the new controls and popup on Windows and in solo gameplay.
+
 ## December 12 armor sharing
 
 The native editor stages one compatible effect at a time through the existing per-set keys. Sharing Original, Use equipment or a staged reset clears just the selected setting per recipient. Copying skips the source armor and package-only base passives. Armor headings group effects by passive count. Host checks cover selection across pages, cancellation, grouping and staging. Windows and owner gameplay verification remain pending.

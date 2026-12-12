@@ -16,6 +16,12 @@ static std::vector<Field> fields;
 static Choice options[]={{0},{1},{2},{3}};
 static std::map<std::string,int> lookup;
 static std::map<std::string,Draft> pending;
+static std::map<std::string,double> saved;
+static bool read_tuning(const char* name,const char* key,double* value){
+    auto it=saved.find(std::string(name)+"|"+key);
+    if(it==saved.end())return false;
+    *value=it->second;return true;
+}
 static char message[192];
 static struct Capture {void record(const char*,const std::string&,const char*,const char*,std::optional<double>){}} sessionCapture;
 static bool naturalLess(const char* a,const char* b){return strcmp(a,b)<0;}
@@ -28,9 +34,10 @@ static std::set<std::string> seen,headers;
 static void sectionBand(const HfDraw*,const std::string&,const char* group,float,float,float){headers.insert(group);}
 static bool namedButton(const HfDraw*,const HfInput*,float x,float y,float width,const char*,int active,const std::string& id,const char*){
     assert(depth==1&&x>=284&&x+width<=1036&&y>=91&&y+40<=881);
-    if(id.find("share/kit/")==0&&id.find("/select")==std::string::npos)seen.insert(id);
+    if(id.find("share/kit/")==0&&id.find("/select")==std::string::npos&&id.find("/revert")==std::string::npos)seen.insert(id);
     return active>=0&&click==id;
 }
+#include "../../src/slide_editor.inc"
 #include "../../src/share_popup.inc"
 static void frame(const std::string& id="",bool escape=false){
     HfDraw d{};d.width=1320;d.height=1080;
@@ -104,6 +111,19 @@ int main(){
     pending.clear();
     startShare(fields.front(),2,"Previously applied",true);
     frame("share/all");frame("share/cancel");assert(pending.empty());
+    saved[prior]=2;
+    saved[first.name+"|extended.armor.passive"]=38;
+    pending[first.name+"|"+key]={first.index,1,false};
+    startShare(local,3,"+2");
+    seen.clear();frame("share/added");
+    assert(seen.size()==1&&seen.count("share/kit/"+last.name));
+    frame("share/kit/"+last.name+"/revert");
+    frame("share/kit/"+last.name+"/revert");
+    assert(sharePopup.chosen.empty()&&pending.size()==1);
+    frame("share/kit/"+last.name+"/revert");
+    frame("share/added");frame("share/kit/"+first.name+"/select");frame("share/stage");
+    assert(pending.size()==2&&pending.at(prior).reset&&pending.at(first.name+"|"+key).value==3);
+    pending.clear();
     lookup.erase(prior);
     startShare(local,2,"+1");assert(sharePopup.targets.size()==115);
     const char* base="extended.armor.passive";
@@ -119,4 +139,30 @@ int main(){
         auto& draft=pending.at(std::string(kits[i].name)+"|"+base);
         assert(draft.reset&&draft.value==0);
     }
+    pending.clear();
+    const char *kit=kits[1].name, *speed="extended.armor.effect_oxygenator_speed",
+        *duration="extended.armor.effect_oxygenator_duration", *boost="extended.armor.effect_slide_boost";
+    auto add=[&](const char* name){
+        auto id=std::string(kit)+"|"+name;
+        lookup[id]=int(fields.size());
+        fields.push_back({kit,name,name,1,0,0,0,4});
+        return id;
+    };
+    auto x=add(speed),y=add(duration),z=add(boost);
+    saved[z]=1;
+    pending[x]={lookup[x],0,true};
+    stageSlideCleanup();assert(!pending.count(z));
+    saved[x]=2;saved[y]=1.5;
+    assert(automaticSlide(kit));
+    stageSlideCleanup();assert(!pending.count(z));
+    const Field boostSource{"Helldiver","extended.diver.effect_slide_boost","Slide boost",1,0,0,0,4};
+    startShare(boostSource,1,"On");frame("share/all");
+    assert(sharePopup.targets.size()==1&&sharePopup.targets.front().automatic&&sharePopup.chosen.empty());
+    frame("share/cancel");
+    pending[y]={lookup[y],0,true};
+    assert(!automaticSlide(kit));
+    stageSlideCleanup();assert(pending.at(z).reset);
+    assert(!automaticSlide("Helldiver"));
+    pending["Helldiver|extended.diver.effect_oxygenator_speed"]={0,2,false};
+    assert(automaticSlide("Helldiver")&&!automaticSlide(kit));
 }

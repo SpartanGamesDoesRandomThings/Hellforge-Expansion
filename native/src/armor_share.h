@@ -39,22 +39,27 @@ inline bool transferable(std::string_view key,double value,bool reset){
     // These two base passives require packages supplied by the original kit.
     return key!="extended.armor.passive"||(value!=17&&value!=19);
 }
-struct Target {std::string name;Weight weight;int index;};
+struct Target {std::string name;Weight weight;int index;bool added=false,staged=false,clearing=false,automatic=false;};
 struct Dialog {
     std::string key,title,query;
     double value=0;
     std::vector<Target> targets;
-    std::set<int> chosen;
+    std::set<int> chosen,reverts;
+    bool addedOnly=false;
     int first=0;
     bool typing=false,reset=false;
     bool open()const{return !key.empty();}
     void toggle(int index){
+        reverts.erase(index);
         if(!chosen.erase(index))chosen.insert(index);
     }
     void close(){*this=Dialog{};}
     template<class Stage> int stage(Stage write){
         int count=0;
-        for(const auto& target:targets)if(chosen.count(target.index)&&write(target,value,reset))++count;
+        for(const auto& target:targets)if(chosen.count(target.index)){
+            const bool clear=reset||reverts.count(target.index);
+            if(write(target,clear?0:value,clear))++count;
+        }
         close();
         return count;
     }

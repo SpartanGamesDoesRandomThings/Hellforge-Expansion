@@ -2,6 +2,7 @@
 #include <cassert>
 #include "../../src/armor_effect_menu.h"
 #include <limits>
+#include "../../src/effect_tuner.h"
 #include "../../src/state.h"
 struct Effect {const char* name;uint32_t key,op,count;double values[20];};
 constexpr Effect effects[]={
@@ -11,6 +12,23 @@ int main(){
     using namespace armor_effect_profiles;
     constexpr size_t N=sizeof(effects)/sizeof(*effects);
     static_assert(N>=38);
+    unsigned numericCount=0;
+    for(const auto& spec:armor_menu::specs){
+        const auto* tuner=effect_tuner::find(spec.name,int(spec.count)+1);
+        assert(effect_tuner::find(key(spec.name),int(spec.count)+1)==tuner);
+        if(!spec.op){assert(!tuner);continue;}
+        ++numericCount;
+        assert(tuner==&spec);
+        assert(effect_tuner::display(spec,0).find("Stock")==std::string::npos);
+        for(unsigned i=0;i<spec.count;++i){
+            assert(effect_tuner::closest(spec,spec.values[i])==int(i+1));
+            assert(effect_tuner::amount(spec,i+1)==spec.values[i]);
+            assert((effect_tuner::display(spec,i+1).find("Stock")!=std::string::npos)==(spec.values[i]!=effect_tuner::baseline(spec)));
+        }
+    }
+    assert(numericCount==35);
+    assert(effect_tuner::step(armor_menu::specs[0],0,1)==2);
+    assert(effect_tuner::closest(armor_menu::specs[0],30)==11);
     struct Label {double value;const char* label;};
     const Label choices[]={{6,"Engineering Kit"},{17,"Integrated Explosives"},
                            {36,"Concussive Padding, Grenadier"},{38,"Oxygenator"}};

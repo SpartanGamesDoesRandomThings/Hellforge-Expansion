@@ -23,6 +23,7 @@
 #include "state.h"
 #include "armor_effect_profiles.h"
 #include "armor_share.h"
+#include "effect_tuner.h"
 #include "stage_field_validation.h"
 #include "catalog.h"
 #include "weapon_workspace.h"
@@ -516,10 +517,20 @@ static void saveNavigation(){
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
 #include "apply.inc"
+static const armor_menu::Spec* numericEffect(const Field& f){
+    return !f.native&&f.target&&f.key?effect_tuner::find(f.key,f.count):nullptr;
+}
 static void commit(const Field* f,int reset){
+    auto effect=numericEffect(*f);
     char* end=nullptr;double v=reset?0:strtod(number,&end);
-    if(!reset && (end==number||*end||!isfinite(v)||(f->type!=HF_TYPE_F32 && v!=trunc(v)))){
+    if(!reset && (end==number||*end||!isfinite(v)||(!effect && f->type!=HF_TYPE_F32 && v!=trunc(v)))){
         strcpy(message,"Enter a valid numeric value.");if(hoverEnabled)playPending=5;return;
+    }
+    if(effect&&!reset){
+        const int index=effect_tuner::closest(*effect,v);
+        if(effect_tuner::amount(*effect,index)!=v)
+            snprintf(message,sizeof message,"Nearest supported setting is %s.",effect_tuner::format(*effect,effect_tuner::amount(*effect,index)).c_str());
+        v=index;
     }
     v=fmin(fmax(v,f->low),f->high);
     pending[identity(*f)]={(int)(f-fields.data()),v,reset!=0};editing=0;
@@ -614,9 +625,11 @@ static void forgetSharedSaved(const Field& f,const std::string& id){
         it=desired.erase(it);
     }
 }
+#include "slide_editor.inc"
 static void applyPending(){
     readJournal();
     readExternalValues(true);
+    stageSlideCleanup();
     int accepted=0;std::string last,acceptedStatus;
     for(auto it=pending.begin();it!=pending.end();){
         auto e=it->second;
@@ -925,8 +938,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     HfInput wheelInput;
     if(!devMode && editing && page>=0 && in->wheel && devHit(in,editingBox)){
         const auto& f=fields[pages[page].first+selected];double value=std::strtod(number,nullptr);
-        value=std::clamp(value+(f.type==HF_TYPE_F32?.1:1.)*std::round(in->wheel),f.low,f.high);
-        snprintf(number,sizeof number,"%.9g",value);replaceOnKey=false;wheelEdited=true;
+        auto effect=numericEffect(f);
+        if(effect){
+            double current=0;
+            auto draft=pending.find(identity(f));
+            if(draft!=pending.end())current=draft->second.reset?0:draft->second.value;
+            else read_tuning(f.target,f.key,&current);
+            value=effect_tuner::step(*effect,int(current),int(std::round(in->wheel)));
+        }
+        else value=std::clamp(value+(f.type==HF_TYPE_F32?.1:1.)*std::round(in->wheel),f.low,f.high);
+        snprintf(number,sizeof number,"%.9g",effect?effect_tuner::amount(*effect,value):value);replaceOnKey=false;wheelEdited=true;
         pending[identity(f)]={pages[page].first+selected,value,false};wheelInput=*in;wheelInput.wheel=0;in=&wheelInput;
     }
     if(editing && (in->pressed&HF_MOUSE_LEFT) && !devHit(in,editingBox)){
@@ -1062,8 +1083,14 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 auto [pg,idx]=hits[j+top];bool itemHit=idx<0;if(itemHit)idx=pages[pg].first;auto id=identity(fields[idx]);bool staged=pending.count(id);
                 auto stored=externalValues.find(id);auto label=std::string(staged?"Pending  ":edits.count(id)?"Applied  ":desired.count(id)?"Saved  ":stored!=externalValues.end()?"External file  ":"")+pages[pg].name+"  /  "+fields[idx].label;
                 if(itemHit)label=std::string(workspaces[pageRoutes[pg].area])+" / "+pageRoutes[pg].sub+" / "+pages[pg].name;
-                if(tab==7){auto it=pending.find(id);char value[96]="";if(it!=pending.end()){if(it->second.reset)strcpy(value,"  -> default");else snprintf(value,sizeof value,"  -> %s",hfe::tunerNumber(it->second.value).c_str());}
-                    else if(edits.count(id)||desired.count(id)||stored!=externalValues.end())snprintf(value,sizeof value,"  %s",hfe::tunerNumber(edits.count(id)?edits.at(id):desired.count(id)?desired.at(id):stored->second).c_str());
+                if(tab==7){
+                    auto amountText=[&](double n){
+                        auto effect=numericEffect(fields[idx]);
+                        if(!effect)return hfe::tunerNumber(n);
+                        return n?effect_tuner::format(*effect,effect_tuner::amount(*effect,n)):std::string("default");
+                    };
+                    auto it=pending.find(id);char value[96]="";if(it!=pending.end()){if(it->second.reset)strcpy(value,"  -> default");else snprintf(value,sizeof value,"  -> %s",amountText(it->second.value).c_str());}
+                    else if(edits.count(id)||desired.count(id)||stored!=externalValues.end())snprintf(value,sizeof value,"  %s",amountText(edits.count(id)?edits.at(id):desired.count(id)?desired.at(id):stored->second).c_str());
                     label+=value;auto observed=scalarSummary(fields[idx]);if(!observed.empty())label+="    "+observed;}
                 if(button(d,in,left,210+44*j,d->width-(tab==7?165:50),label.c_str(),staged?2:edits.count(id)||desired.count(id)||stored!=externalValues.end()?3:0,"search/result/"+std::to_string(tab)+"/"+std::to_string(pg)+"/"+std::to_string(itemHit?-1:idx))){
                     if(pageRoutes[pg].sub=="Reload assistance"){expansionPanel=ExpansionPanel::Reload;enter(11);typing=false;break;}
@@ -1481,7 +1508,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(ch && n<46){buf[n]=ch;buf[n+1]=0;if(searching)filter();}
         if(editing&&page>=0&&*number){
             const auto& f=fields[pages[page].first+selected];char* tail;double parsed=strtod(number,&tail);
-            if(!*tail&&isfinite(parsed)&&(f.type==HF_TYPE_F32||trunc(parsed)==parsed))
+            if(auto effect=numericEffect(f)){
+                if(ch&&!*tail&&isfinite(parsed))
+                    pending[identity(f)]={pages[page].first+selected,double(effect_tuner::closest(*effect,parsed)),false};
+            }else if(!*tail&&isfinite(parsed)&&(f.type==HF_TYPE_F32||trunc(parsed)==parsed))
                 pending[identity(f)]={pages[page].first+selected,std::clamp(parsed,f.low,f.high),false};
         }
     }
@@ -1683,7 +1713,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
                 v.now.number=((uint32_t)v.now.number&HF_TRAIT_VEHICLE)==0;
             bool armorBase=f->target && f->key && !strcmp(f->key,"extended.armor.passive");
-            const bool shareReset=armor_share::restoreDefault(v.now.number,staged&&draft->second.reset);
+            const auto effect=numericEffect(*f);
+            const bool slideScaleRow=f->key&&strstr(f->key,".effect_oxygenator_");
+            if(staged&&draft->second.reset&&(effect||slideScaleRow))v.now.number=0;
+            const bool boostRow=f->key&&(!strcmp(f->key,"extended.armor.effect_slide_boost")||armor_menu::slide==f->key);
+            const bool automatic=boostRow&&automaticSlide(f->target);
+            if(automatic){v.now.number=1;canReset=false;}
+            const bool shareReset=!automatic&&armor_share::restoreDefault(v.now.number,staged&&draft->second.reset);
             const bool showingArmorBase=armorBase&&shareReset;
             const int observedArmorBase=showingArmorBase?basePassiveFor(f->target):-1;
             if(showingArmorBase&&observedArmorBase>=0)v.now.number=observedArmorBase;
@@ -1715,13 +1751,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(f->key && ammo_ui::bindingKey(f->key) && ok && !v.now.number)strcpy(val,"Not assigned");
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
-            const bool slidePicker=f->key&&(!strcmp(f->key,"extended.armor.effect_slide_boost")||
-                armor_menu::slide==f->key);
-            const bool check=!slidePicker&&!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
+            if(effect)snprintf(val,sizeof val,"%s",effect_tuner::format(*effect,effect_tuner::amount(*effect,v.now.number)).c_str());
+            const bool check=!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
             if(showingArmorBase&&observedArmorBase<0)strcpy(val,"Original (unverified)");
             else if(showingArmorBase&&observedArmorBase==0)strcpy(val,"Standard Issue");
-            if(check && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
+            if(check && !automatic && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
             if(check && ok)strcpy(val,v.now.number?"Yes":"No");
+
             if(!staged && f->target && !strcmp(f->target,"Helldiver")){
                 MovementReadback sample;double request=0;
                 if(read_movement_value(f->target,f->key,sample)){
@@ -1738,7 +1774,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             auto row=devBox({right,rowY,rw,40},rowStyle,16,16);
             float yy=row.y,rx=row.x;
             devRegister(rowId,"row",f->label,row,rowBase);if(rowStyle.hidden)continue;devRowHeight=row.h-40;
-            bool numeric=!check&&!planetary(*f)&&!f->count;
+            bool numeric=!check&&!planetary(*f)&&(!f->count||effect);
 
             capControl=true;
             bool applied=desired.count(identity(*f))||edits.count(identity(*f));
@@ -1807,7 +1843,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             auto activate=[&](){selected=shown[i];searching=0;editing=0;
                 if(check)pending[identity(*f)]={p->first+selected,v.now.number?0.:1.,false};
                 else if(!numeric){if(hoverEnabled)playPending=7;picking=1;choiceTop=0;choiceCursor=-1;choiceQuery.clear();choiceFocus=true;auto anchor=devBox({merged?rx:valueX,yy,merged?valueEnd-rx-2:valueEnd-valueX-2,row.h},devStyle(rowId+(merged?"/merged":"/value"),merged?"dropdown":"stat value"));popY=std::clamp(anchor.y+anchor.h+1,12.f,600.f);popW=std::clamp(anchor.w,230.f,d->width-48);popX=std::clamp(anchor.x,24.f,d->width-popW-24);}
-                else{snprintf(number,sizeof number,f->type==HF_TYPE_F32?"%.9g":"%.0f",v.now.number);editing=1;editingBox=devBox({valueX,yy,valueEnd-valueX-2,row.h},devStyle(rowId+"/value","stat value"));replaceOnKey=true;wheelEdited=false;}};
+                else{snprintf(number,sizeof number,effect||f->type==HF_TYPE_F32?"%.9g":"%.0f",effect?effect_tuner::amount(*effect,v.now.number):v.now.number);editing=1;editingBox=devBox({valueX,yy,valueEnd-valueX-2,row.h},devStyle(rowId+"/value","stat value"));replaceOnKey=true;wheelEdited=false;}};
             if(numeric){
                 bool focus=editing&&selected==shown[i];
                 // Keep the input buffer precise; only the automatic presentation is rounded.
@@ -1821,6 +1857,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
                 if(staged&&!draft->second.reset&&!ok)adjusted=hfe::tunerNumber(draft->second.value)+" (pending)";
                 auto display=tunerValueLabel(*f,comparison,ok!=0,adjusted.c_str(),staged||applied||typed);
+                if(effect){
+                    display=effect_tuner::display(*effect,v.now.number);
+                    if(focus&&!replaceOnKey&&!wheelEdited){
+                        auto split=display.find("  |  ");
+                        display=(split==std::string::npos?std::string():display.substr(0,split+5))+number;
+                    }
+                }
                 if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),(!ok&&!queueMovement)?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&(ok||queueMovement)){
                     activate();
                     if(queueMovement&&!staged){number[0]=0;replaceOnKey=false;}
@@ -1835,13 +1878,18 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 devRegister(sid,"slider","Slider track and thumb",{slider.x,slider.y-5,slider.w,slider.h+10},sb);
                 if(!st.hidden){float lo=slider.x,hi=slider.x+slider.w,cy=slider.y+slider.h/2;
                     if((in->pressed&HF_MOUSE_LEFT)&&devHit(in,lo,slider.y-5,slider.w,slider.h+10))sliding=p->first+shown[i];
-                    if(sliding==p->first+shown[i]){double n=f->low+(f->high-f->low)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);if(f->type!=HF_TYPE_F32)n=std::round(n);pending[identity(*f)]={sliding,n,false};selected=shown[i];editing=0;v.now.number=n;}
-                    float thumb=lo+(hi-lo)*std::clamp((v.now.number-f->low)/(f->high-f->low),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
+                    if(sliding==p->first+shown[i]){double n=f->low+(f->high-f->low)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);if(f->type!=HF_TYPE_F32)n=std::round(n);
+                        if(effect)n=std::max(1.,n);
+                        pending[identity(*f)]={sliding,n,false};selected=shown[i];editing=0;v.now.number=n;}
+                    const double position=effect&&v.now.number==0?effect_tuner::closest(*effect,effect_tuner::baseline(*effect)):v.now.number;
+                    float thumb=lo+(hi-lo)*std::clamp((position-f->low)/(f->high-f->low),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
             }
             if(!merged&&!numeric){
-                if(check&&ok){
+                if(automatic){
+                    namedButton(d,in,valueX,yy,valueEnd-valueX-2,"Auto On",1,rowId+"/auto","utility");
+                }else if(check&&ok){
                     float half=(valueEnd-valueX-4)/2;
-                    for(int state=0;state<2;state++)if(namedButton(d,in,valueX+state*(half+2),yy,half,state?"Yes":"No",(v.now.number!=0)==(state!=0),rowId+(state?"/yes":"/no"),"yes/no")){selected=shown[i];searching=editing=0;pending[identity(*f)]={p->first+selected,(double)state,false};}
+                    for(int state=0;state<2;state++)if(namedButton(d,in,valueX+state*(half+2),yy,half,boostRow?(state?"On":"Off"):(state?"Yes":"No"),(v.now.number!=0)==(state!=0),rowId+(state?"/yes":"/no"),"yes/no")){selected=shown[i];searching=editing=0;pending[identity(*f)]={p->first+selected,(double)state,boostRow&&!state};}
                 }else{
                     auto vid=rowId+"/value";
                     if(namedButton(d,in,valueX,yy,valueEnd-valueX-2,editing&&selected==shown[i]?number:val,!ok?-1:editing&&selected==shown[i]?4:staged?2:applied?3:0,vid,"stat value")&&ok)activate();
@@ -1852,7 +1900,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 const int multiples[]={-10,-1,1,10};
                 for(int n=0;n<4;n++)if(namedButton(d,in,valueEnd+n*stepWidth,yy,layout.stepButtonWidth,devTunerLabel(multiples[n]),ok?0:-1,rowId+ids[n],"step button")&&ok){
                     selected=shown[i];editing=0;double step=f->type==HF_TYPE_F32?.1:1.;
-                    pending[identity(*f)]={p->first+selected,std::clamp(v.now.number+step*multiples[n],f->low,f->high),false};
+                    const double next=effect?effect_tuner::step(*effect,int(v.now.number),multiples[n]):std::clamp(v.now.number+step*multiples[n],f->low,f->high);
+                    pending[identity(*f)]={p->first+selected,next,false};
                 }
             }
             if(shareAction){
@@ -2035,6 +2084,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         }
         if(info->target&&info->key&&!info->native&&!armor_share::destination(info->key).empty())
             description+="  Share effect copies this value. Sharing a default resets only this setting on selected sets. Stage, then Apply.";
+        if(numericEffect(*info))description+="  Arrows step through supported amounts. Typed values snap to the nearest amount. Reset uses your equipment.";
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
         if(modal&&!sharing){

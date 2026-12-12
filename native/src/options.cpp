@@ -137,6 +137,10 @@ std::array<float,std::size(dangerFields)> dangerWanted;
 std::array<float,std::size(hitFields)> hitWanted;
 float slideScale=0;
 struct SlideTuning {float speed=0,duration=0;};
+static unsigned withSlideBoost(unsigned manual,SlideTuning tuning){
+    static_assert(effects[36].key==0x6938BD56u&&effects[36].count==1);
+    return tuning.speed>0||tuning.duration>0?1u:manual;
+}
 static SlideTuning localSlide;
 // Last resolved scales, captured on the game thread for the session export.
 static std::atomic<float> resolvedSlideSpeed{},resolvedSlideDuration{};
@@ -240,6 +244,7 @@ void loadConfig(HfMod* mod)
         const auto* entry=group->Find(kit.name);
         auto profile=armor_effect_profiles::read(entry,effects);
         auto slide=readSlideTuning(entry,false);
+        profile[36]=withSlideBoost(profile[36],slide);
         if(slide.speed||slide.duration)kitSlides.emplace(kit.id,slide);
         if(armor_effect_profiles::any(profile))armorProfiles.emplace(kit.id,profile);
     }
@@ -262,7 +267,8 @@ void loadConfig(HfMod* mod)
     slideScale=scale>0 && scale<=4 ? float(scale) : 0;
     for (size_t i=0;i<std::size(effects);i++) {
         double choice=fields ? fields->GetNumber(effects[i].name,0) : 0;
-        selected[i]=choice>=1 && choice<=effects[i].count && std::floor(choice)==choice ? unsigned(choice) : 0;
+        const auto slot=armor_effect_profiles::choice(choice,effects[i].count);
+        selected[i]=i==36?withSlideBoost(slot,localSlide):slot;
     }
 }
 

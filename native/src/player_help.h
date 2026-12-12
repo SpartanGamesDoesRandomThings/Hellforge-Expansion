@@ -39,7 +39,7 @@ inline const char* armorEffect(std::string_view key){
     if(k=="marker_scan")return "Adds seconds between radar scans at your map marker. Larger values make scans less frequent. Requires marker scanning.";
     if(k=="support_reload")return "How quickly you reload a support weapon. Higher speeds up reloads. Primary and sidearm reloads are separate. 1x leaves the value unchanged.";
     if(k=="death_delay")return "Seconds between death and the existing armor explosion. Stock is 1.5 seconds. Requires Integrated Explosives on its original armor. Use equipment restores the usual delay. Local delay takes priority.";
-    if(k=="slide_boost")return "Adds Oxygenator's faster, longer slide. Use equipment removes the extra and keeps any slide boost on your gear. Sprint speed is separate.";
+    if(k=="slide_boost")return "Adds Oxygenator's faster, longer slide. Speed or duration above 0 turns this on automatically. Reset both to remove the added boost. Your armor keeps its built-in passive.";
     if(k=="slide_speed")return "Sprint speed while running at full pace. 1.5x requests 50% faster sprinting. 1x is neutral. Jogging and sliding are separate.";
     if(k=="arc_buildup")return "How quickly electrical hits build up a status effect. 0.5x halves buildup before rounding. A hit can still add one point. Arc damage is separate.";
     if(k=="leg_immunity")return "On requests protection against leg injuries. Off disables that protection. Hits can still cost health.";

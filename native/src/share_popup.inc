@@ -19,7 +19,14 @@ static void startShare(const Field& source,double value,const char* display,bool
             for(int j=0;j<field.count;++j)if(options[field.options+j].value==value){valid=true;break;}
             if(!valid)continue;
         }
-        popup.targets.push_back({kit.name,kit.weight,found->second});
+        // Read explicit overrides only. Base passive and global bonuses are not additions.
+        double saved=0;
+        const bool added=read_tuning(kit.name,popup.key.c_str(),&saved)&&saved>0;
+        const auto draft=pending.find(found->first);
+        const bool staged=draft!=pending.end();
+        const bool clearing=staged&&(draft->second.reset||draft->second.value==0);
+        const bool automatic=popup.key=="extended.armor.effect_slide_boost"&&automaticSlide(kit.name);
+        popup.targets.push_back({kit.name,kit.weight,found->second,added,staged,clearing,automatic});
     }
     std::sort(popup.targets.begin(),popup.targets.end(),[](const auto& a,const auto& b){
         return a.weight!=b.weight?a.weight<b.weight:naturalLess(a.name.c_str(),b.name.c_str());
@@ -43,24 +50,28 @@ static void drawShare(const HfDraw* d,const HfInput* input){
     d->clip_push(left,y+44,left+inner,y+75);
     d->text(left,y+59,popup.title.c_str(),18,0,0,PAPER);
     d->clip_pop();
-    if(input->pressed&HF_MOUSE_LEFT)popup.typing=devHit(input,left,y+82,inner,40);
+    if(input->pressed&HF_MOUSE_LEFT)popup.typing=devHit(input,left,y+82,inner-162,40);
     auto old=popup.query;
     textKeys(input,popup.query,40,popup.typing);
     if(old!=popup.query)popup.first=0;
     auto filterText=popup.query+(popup.typing?"|":"");
     if(filterText.empty())filterText="Filter by armor name or weight";
-    namedButton(d,input,left,y+82,inner,filterText.c_str(),popup.typing,"share/filter","search");
+    namedButton(d,input,left,y+82,inner-162,filterText.c_str(),popup.typing,"share/filter","search");
+    if(namedButton(d,input,left+inner-156,y+82,156,popup.addedOnly?"Show all":"Added only",popup.addedOnly,"share/added","utility")){
+        popup.addedOnly=!popup.addedOnly;popup.first=0;
+    }
     std::vector<const armor_share::Target*> visible;
     for(const auto& target:popup.targets){
+        if(popup.addedOnly&&!target.added&&!target.automatic)continue;
         auto text=target.name+" "+armor_share::label(target.weight);
         if(popup.query.empty()||containsQuery(text.c_str(),popup.query.c_str()))visible.push_back(&target);
     }
     const int total=int(visible.size());
     const float half=(inner-8)*.5f;
     if(namedButton(d,input,left,y+132,half,"Select all matches",total?0:-1,"share/all","utility"))
-        for(auto t:visible)popup.chosen.insert(t->index);
+        for(auto t:visible)if(!t->automatic)popup.chosen.insert(t->index);
     if(namedButton(d,input,left+half+8,y+132,half,"Clear selection",popup.chosen.empty()?-1:0,"share/clear","utility"))
-        popup.chosen.clear();
+        {popup.chosen.clear();popup.reverts.clear();}
     constexpr int capacity=10;
     const int last=std::max(0,total-1)/capacity*capacity;
     popup.first=std::clamp(popup.first+(input->wheel<0?3:input->wheel>0?-3:0),0,last);
@@ -76,8 +87,17 @@ static void drawShare(const HfDraw* d,const HfInput* input){
         }
         const bool chosen=popup.chosen.count(target.index)!=0;
         auto row="share/kit/"+target.name;
-        const bool nameClick=namedButton(d,input,left,top,inner-112,target.name.c_str(),chosen,row,"stat label");
-        const bool toggle=namedButton(d,input,left+inner-108,top,108,chosen?"Cancel":"Select",chosen,row+"/select","utility");
+        const bool revert=popup.reverts.count(target.index)!=0;
+        const char* status=revert?"Reverting":target.automatic?"Auto boost":target.clearing?"Reset staged":target.added?"Added":target.staged?"Pending":"";
+        const bool nameClick=namedButton(d,input,left,top,inner-322,target.name.c_str(),target.automatic?-1:chosen,row,"stat label");
+        d->text(left+inner-314,top+20,status,15,0,0,(target.added||target.automatic)?HF_RGBA(128,236,176,255):PAPER);
+        if(target.automatic){top+=42;continue;}
+        if(target.added&&!target.clearing&&!popup.reset&&
+           namedButton(d,input,left+inner-202,top,96,revert?"Undo":"Revert",revert,row+"/revert","utility")){
+            if(revert)popup.toggle(target.index);
+            else{popup.chosen.insert(target.index);popup.reverts.insert(target.index);}
+        }
+        const bool toggle=namedButton(d,input,left+inner-102,top,102,chosen?"Cancel":popup.reset?"Revert":"Select",chosen,row+"/select","utility");
         if(nameClick||toggle)popup.toggle(target.index);
         top+=42;
     }
@@ -87,9 +107,9 @@ static void drawShare(const HfDraw* d,const HfInput* input){
     d->text(left+119,y+701,range.c_str(),16,0,0,PAPER);
     if(namedButton(d,input,left+inner-104,y+680,104,"Next",end<total?0:-1,"share/next","utility"))
         popup.first=std::min(last,popup.first+capacity);
-    d->text(left,y+735,popup.reset?"Only this setting resets on selected sets. Active Helldiver overrides still take priority.":"Stage replaces this value on selected sets. Active Helldiver overrides still take priority.",15,0,0,PAPER);
+    d->text(left,y+735,popup.key=="extended.armor.effect_slide_boost"?"Auto boost stays on until both slide multipliers are reset.":popup.reset?"Only this setting resets on selected sets. Active Helldiver overrides still take priority.":"Select copies this value. Revert clears only this effect. Stage, then Apply.",15,0,0,PAPER);
     const bool cancel=namedButton(d,input,left,y+748,half,"Cancel all",0,"share/cancel","utility");
-    const bool stage=namedButton(d,input,left+half+8,y+748,half,popup.reset?"Stage resets":"Stage selected",popup.chosen.empty()?-1:2,"share/stage","utility");
+    const bool stage=namedButton(d,input,left+half+8,y+748,half,popup.reset?"Stage resets":!popup.reverts.empty()?"Stage changes":"Stage selected",popup.chosen.empty()?-1:2,"share/stage","utility");
     d->clip_pop();
     if(cancel){popup.close();return;}
     if(stage&&!popup.chosen.empty()){

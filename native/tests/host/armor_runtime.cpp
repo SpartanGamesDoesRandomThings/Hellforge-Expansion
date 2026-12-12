@@ -69,7 +69,9 @@ int main(){
     activeArmorName=42;
     kitSlides[42]={2,1.5f};
     assert(!slideTuning(true).speed);
-    activeArmorProfile[36]=1;
+    assert(withSlideBoost(0,{2,0})==1&&withSlideBoost(0,{0,2})==1);
+    assert(withSlideBoost(0,{})==0&&withSlideBoost(1,{})==1);
+    activeArmorProfile[36]=withSlideBoost(0,kitSlides[42]);
     assert(slideTuning(true).speed==2&&!slideTuning(false).speed);
     localSlide.duration=3;
     assert(slideTuning(true).duration==3);

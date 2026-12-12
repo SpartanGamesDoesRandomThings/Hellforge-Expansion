@@ -1,5 +1,11 @@
 # Changelog
 
+## Testing — Effect controls and selective revert
+
+- Slide speed or duration above zero automatically adds Oxygenator slide boost. Reset both to remove the automatic boost. Built-in passives remain intact.
+- Numeric armor and Helldiver effects have sliders, step buttons and direct entry. Typed values snap to the nearest supported amount. The stock comparison appears only for changed amounts.
+- In Share effect, choose Added only to find sets with an extra effect. Revert clears that setting on one armor. Undo cancels the revert. Stage changes and Apply to commit.
+
 ## Testing — Restore an effect across armor sets
 
 - Open **Share effect** on Original, Use equipment or a reset tuner. Select recipients, choose **Stage resets**, then **Apply**. Each armor returns to its own default for that setting.

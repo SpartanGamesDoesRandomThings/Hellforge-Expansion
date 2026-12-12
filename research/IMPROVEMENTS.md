@@ -33,3 +33,7 @@ In solo play, share a bonus to one set in each class, cancel one before staging 
 ## 2026-12-12 — Stationary Shroud, research needed
 
 Check a stock SS armor capture against passive 42. Compare aiming sway as one linked choice and stationary concealment separately. Verify movement cancels concealment, all three sway values restore independently, and gear changes preserve the existing stack.
+
+## 2026-12-12 — In-game verification pending
+
+With terrain and overall slide overrides cleared, try speed only, duration only and both. Reset each in turn. Check another kit and a native Oxygenator set. Share a numeric value and revert one recipient while a second bonus is stacked. Verify Added only reflects extra effects after Apply and reopen.

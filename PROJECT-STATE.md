@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 testing candidate
+
+Solo armor, swimming and tuner help changes are experimental. See the December 12 research log for validation steps. Stable remains unchanged.
+
 The unified December 0.9.3 experimental candidate, branch inventory and owner testing guide are documented in [December integration](docs/DECEMBER-INTEGRATION.md).
 Historical development originally took place in the private archive. The owner confirms 0.9.2 as the current stable native build, 0.9.3 remains untested, and 0.8.0 is the last tested standalone executable. The older native 0.7.x build is a visual reference, not a rollback target for current FPV or organization.
 

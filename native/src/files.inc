@@ -8,7 +8,52 @@ static std::map<std::string,std::vector<std::string>> oldKeys;
 #include "record_users.inc"
 #include "support_ammo.h"
 #include "player_help.h"
+#include "original_value.h"
+// Keep the shipped option indices intact. Build both menus from the runtime choices.
+static std::vector<Field> extraEquipmentFields(){
+    struct Spec {const char* name;uint32_t key,op,count;double values[20];};
+    static constexpr Spec specs[]={
+#include "effects.inc"
+    };
+    static constexpr std::pair<const char*,const char*> labels[]={
+    {"extended.diver.effect_stim_duration","Stim duration (diver)"},
+    {"extended.diver.effect_bleeding","Chest bleeding damage (diver)"},
+    {"extended.diver.effect_primary_reload","Primary reload speed (diver)"},
+    {"extended.diver.effect_ammo_capacity","Ammo capacity (diver)"},
+    {"extended.diver.effect_secondary_reload","Sidearm reload speed (diver)"},
+    {"extended.diver.effect_secondary_draw","Sidearm draw speed (diver)"},
+    {"extended.diver.effect_secondary_recoil","Sidearm recoil (diver)"},
+    {"extended.diver.effect_flinch","Flinch when hit (diver)"},
+    {"extended.diver.effect_marker_scan","Map marker scan interval (diver)"},
+    {"extended.diver.effect_support_reload","Support reload speed (diver)"},
+    {"extended.diver.effect_slide_speed","Slide speed and duration (diver)"},
+    {"extended.diver.effect_arc_buildup","Arc status buildup (diver)"},
+    {"extended.diver.effect_leg_immunity","Leg injury immunity (diver)"},
+    };
+    std::vector<Field> result;
+    for(const auto& label:labels)for(const auto& spec:specs){
+        if(strcmp(label.first,spec.name))continue;
+        const int first=(int)options.size();
+        options.push_back({0,"Use equipment"});
+        for(unsigned i=0;i<spec.count;++i){
+            std::string value=hfe::tunerNumber(spec.values[i]);
+            if(spec.op==0)value=i?"On":"Off";
+            else if(spec.op==3)value="+"+value+" s";
+            else value+="x";
+            options.push_back({double(i+1),keep(value)});
+        }
+        result.push_back({label.second,"",0,0,HF_TYPE_U32,0,double(spec.count),
+            player_help::armorEffect(spec.name),0,"Helldiver",spec.name,0,first,int(spec.count+1),"now",nullptr,nullptr});
+    }
+    return result;
+}
 static void combinePages(){
+    const auto extraEffects=extraEquipmentFields();
+    std::vector<Field> equipment;
+    for(const auto& source:builtinFields)
+        if(source.target&&!strcmp(source.target,"Helldiver")&&source.key&&player_help::armorEffect(source.key))
+            equipment.push_back(source);
+    equipment.insert(equipment.end(),extraEffects.begin(),extraEffects.end());
     // The same shipped index drives the runtime selector. Do not advertise donors it cannot resolve.
     Json ammoIndex;std::string ammoRaw,ammoWhy;
     if(hfjson::ReadFile(ownFolder+L"\\ammo-index.json",&ammoRaw))hfjson::Parse(ammoRaw,&ammoIndex,&ammoWhy);
@@ -122,8 +167,6 @@ static void combinePages(){
                             f.help="Authored unit radius, separate from visible model size. Existing physics and hit geometry are not guaranteed to refresh; respawn and test.";
                         }
                         else if(r->key=="entity.health")f.help=r->object->name=="Helldiver"?"Sets the Helldiver health template. The live reading shows current and maximum health for the active solo Helldiver.":"Sets the health used when this entity spawns.";
-                        if(const char* plain=player_help::direction(r->key))
-                            f.help=keep(std::string(plain)+"  "+f.help);
                         if(r->Live()&&r->choice.empty())nativeAddresses.emplace(address(f),id);
                     }else{
                         if(auto obj=pageObjects.find(pageIndex);obj!=pageObjects.end()){
@@ -143,13 +186,40 @@ static void combinePages(){
                         if(source){f.options=source->options;f.count=source->count;}
                     }
                     if(!seen.insert(id).second)continue;
+                    if(f.component&&!strcmp(f.component,"EnemyRoster"))
+                        f.help="How often this enemy is picked at this difficulty. Double the weight for twice the relative chance against an unchanged alternative. This does not double the squad size.";
+                    else if(f.component&&!strcmp(f.component,"EnemyComposition")&&!strcmp(f.label,"Weight"))
+                        f.help="Raise this group's weight to favor it over other eligible groups. The number of units inside the group stays the same.";
+                    else if(f.key&&!planetary(f)){
+                        const char* plain=player_help::direction(f.key);
+                        const bool customDiver=f.native&&f.native->object->id=="helldiver/Helldiver"&&
+                            (f.native->key=="unit.scale_min"||f.native->key=="unit.radius"||f.native->key=="entity.health");
+                        if(plain&&!customDiver){
+                            const std::string original=f.help?f.help:"";
+                            f.help=keep(std::string(plain)+(original.empty()||original==f.label?"":"  "+original));
+                        }
+                    }
                     if(!f.native && !f.target && f.ref && !planetary(f)){
                         auto addr=address(f);auto alias=nativeAddresses.find(addr);if(alias!=nativeAddresses.end()){aliases.emplace(id,alias->second);continue;}
                         nativeAddresses.emplace(addr,id);
                     }
+                    if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&
+                       (!strncmp(f.key,"extended.diver.water_",21)||!strncmp(f.key,"extended.diver.danger_",22)))
+                        f.help=keep(std::string(f.help)+" Apply saves your request. It waits for a valid solo record. Reset cancels it.");
+                    if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&player_help::armorEffect(f.key)){
+                        f.help=keep(std::string(player_help::armorEffect(f.key))+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
+                        if(!strcmp(f.key,"extended.diver.effect_impact_resistance")){
+                            for(auto extra:extraEffects){
+                                auto extraId=identity(extra);
+                                if(!seen.insert(extraId).second)continue;
+                                extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
+                                lookup.emplace(extraId,(int)rows.size());rows.push_back(extra);
+                            }
+                        }
+                    }
                     if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
-                        f.help="Primary native passive for this armor. Re-equip if the game has cached the old passive. Additional effects are configured independently.";
-                        for(const auto& source:builtinFields){
+                        f.help="Changes this armor in solo play. Original restores its own passive. Re-equip for cached bonuses. Integrated Explosives and Adreno-Defibrillator require their original armor package.";
+                        for(const auto& source:equipment){
                             if(!source.target||strcmp(source.target,"Helldiver")||!source.key||source.native)continue;
                             auto profileKey=armor_effect_profiles::key(source.key);
                             if(profileKey.empty()||!source.count)continue;

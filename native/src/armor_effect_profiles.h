@@ -40,16 +40,30 @@ template<size_t N> bool any(const Profile<N>& profile){
     return false;
 }
 // Session-bounded archive; caller serializes access.
-struct Evidence { uint32_t supplied=0,native=0,global=0,composed=0,composeUnavailable=0; };
+struct Evidence { uint32_t supplied=0,native=0,global=0,composed=0,composeUnavailable=0,ratingReads=0,damageEvents=0; };
 inline void count(uint32_t& n){if(n!=UINT32_MAX)++n;}
+// Only the SDK damage kinds with unambiguous equivalents in the catalog.
+inline uint32_t damageKey(uint32_t kind){
+    return kind==4?0x1F98D152u:kind==5?0x25A59469u:0u;
+}
+inline int32_t scaleDamage(int32_t amount,double multiplier){
+    if(amount<=0||!std::isfinite(multiplier)||multiplier<0)return amount;
+    if(multiplier==0)return 0;
+    const double value=std::round(amount*multiplier);
+    if(value>=INT32_MAX)return INT32_MAX;
+    return value<1?1:static_cast<int32_t>(value);
+}
+inline bool ratingMatches(uint32_t kit,uint32_t applied,uint32_t passive,uint32_t key){
+    return key==0xAFAE3B47u&&kit<42&&kit==applied&&kit==passive;
+}
 // Read-only scalar composition. No writes to shared native passive definitions.
 // Match both the key and operation; unknown/mismatched operations stay native.
 struct Modifier { uint32_t key,op; float value; uint32_t text; };
 static_assert(sizeof(Modifier)==16);
 inline bool compose(const Modifier& native,const Modifier& extra,Modifier& result){
-    if(native.key!=extra.key||native.op!=extra.op||(native.op!=1&&native.op!=2)||
+    if(native.key!=extra.key||native.op!=extra.op||(native.op!=1&&native.op!=2&&native.op!=3)||
        !std::isfinite(native.value)||!std::isfinite(extra.value)||native.value<0||extra.value<0)return false;
-    const double combined=native.op==1?double(native.value)+extra.value:double(native.value)*extra.value;
+    const double combined=native.op!=2?double(native.value)+extra.value:double(native.value)*extra.value;
     if(!std::isfinite(combined)||combined>std::numeric_limits<float>::max())return false;
     result=native;result.value=static_cast<float>(combined);return true;
 }

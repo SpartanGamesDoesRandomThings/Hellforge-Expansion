@@ -16,3 +16,6 @@ These are starting points from historical evidence, not newly confirmed defects 
 | Documentation and provenance | Research coverage and source policy | Update investigation log, source/version/license evidence, implementation status and test results for every new finding |
 
 For each item, append a dated research log entry, add a focused regression test when possible, and update status only with evidence. Do not introduce an unnecessary rewrite or stable promotion.
+
+### 2026-12-12 | Open gameplay validation
+Compare kit rating reads, per-hit event counts, status buildup and elemental damage independently. Check spawn-cached reload, reserve and draw stats after respawn. Resolve unidentified modifiers only with build-specific evidence. Check water, suppression and reaction records in both ship and mission sessions.

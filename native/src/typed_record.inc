@@ -1,6 +1,6 @@
 // Pinned build: the SDK exposes the entity component table pointers. SHODAN's
 // LDLD header identifies the type and payload length. Modified layouts fail closed.
-struct TypedSlot { uint64_t key; uint32_t index, pad; };
+using TypedSlot=hfe::ComponentSlot;
 uintptr_t typedRecord(const char* name,uint32_t kind,unsigned stride,unsigned tail,int& slot)
 {
     uint32_t actual=0;
@@ -20,19 +20,11 @@ uintptr_t typedRecord(const char* name,uint32_t kind,unsigned stride,unsigned ta
         for (unsigned i=0;i<324;++i) if (header(i,table,bytes)) {slot=int(i);break;}
         if (slot<0) return 0;
     }
-    unsigned size=bytes-tail, per=stride+2*sizeof(TypedSlot), count=size/per;
-    if (!count || count>4096 || size%per) return 0;
-    std::vector<TypedSlot> bucket(2*count);
-    if (api->read(table,bucket.data(),bucket.size()*sizeof(TypedSlot))) return 0;
-    unsigned idx=count,used=0;
-    for (auto& e:bucket) {
-        // Empty buckets have no record index; ignore their unused payload.
-        if (!e.key) continue;
-        if (e.pad || e.index>=count) return 0;
-        ++used;
-        if (e.key==diver) {if (idx!=count) return 0;idx=e.index;}
-    }
-    if (idx==count || used!=count) return 0;
-    for (auto& e:bucket) if (e.key && e.key!=diver && e.index==idx) return 0;
-    return table+bucket.size()*sizeof(TypedSlot)+idx*stride;
+    const unsigned size=bytes-tail;
+    if(!stride||size<stride+16||size>4096u*(stride+32u))return 0;
+    const unsigned limit=(size-stride)/16u;
+    std::vector<TypedSlot> bucket(limit<8192u?limit:8192u);
+    if(api->read(table,bucket.data(),bucket.size()*sizeof(TypedSlot)))return 0;
+    const unsigned offset=hfe::componentOffset(bucket,size,stride,diver);
+    return offset?table+offset:0;
 }

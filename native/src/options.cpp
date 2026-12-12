@@ -1,3 +1,4 @@
+#include "component_layout.h"
 #include "hellforge_mod.h"
 #include "json.h"
 #include "state.h"
@@ -31,10 +32,14 @@ std::atomic<uint32_t> active{};
 std::atomic<bool> godMode{};
 std::atomic<bool> knockbackEnabled{true};
 std::atomic<int> knockbackState{0};
+static bool damageListener=false;
+static void scaleArmorHit(HfDamagePreEvent*);
 static void protectDiver(HfMod* mod,HfDamagePreEvent* event,void*){
-    if(!godMode.load() || !event->damage.target || event->damage.target!=active.load())return;
+    if(event->cancel || !event->damage.target || event->damage.target!=active.load())return;
     HfSession session{};api->session(mod,&session);
-    if(session.role==HF_SESSION_SOLO)event->cancel=1;
+    if(session.role!=HF_SESSION_SOLO)return;
+    if(godMode.load())event->cancel=1;
+    else if(event->damage.amount>0)scaleArmorHit(event);
 }
 enum Kind { Byte=1, Integer, Fraction, Depth };
 struct Field { const char* key; unsigned offset; float limit; Kind kind=Fraction; };
@@ -352,6 +357,43 @@ static void refreshArmorProfile(bool enabled){
         activeKitPassive=primary;activeAppliedPassive=applied;
     }
 }
+// Rating reads the kit via PassiveValue, bypassing EntityAttribute. This
+// SDK callback supplies a passive ID, not an entity. Restrict it to the
+// verified solo kit and matching applied slot, including during swaps.
+static HfFn_PassiveValue nextPassiveValue=nullptr;
+static float armorValue(uint32_t passive,float base,uint32_t key){
+    const float original=nextPassiveValue(passive,base,key);
+    if(key!=effects[0].key||!active.load()||!std::isfinite(original))return original;
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    if(!activeArmorName||!armor_effect_profiles::ratingMatches(activeKitPassive,activeAppliedPassive,passive,key))
+        return original;
+    const auto global=selected[0].load();
+    if(global){
+        // The original global picker supplies only missing bonuses.
+        for(const auto& entry:kPerkEntries)if(entry.id==passive)
+            for(unsigned j=0;j<entry.modifiers;++j)
+                if(kPerkItems[entry.first+j][0]==key)return original;
+        return original+attributes[0][global-1].value;
+    }
+    const auto choice=activeArmorProfile[0];
+    if(!choice)return original;
+    armor_effect_profiles::count(armorEvidence[0].ratingReads);
+    return original+attributes[0][choice-1].value;
+}
+static void scaleArmorHit(HfDamagePreEvent* event){
+    const auto key=armor_effect_profiles::damageKey(event->damage.kind);
+    if(!key)return;
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    if(!activeArmorName)return;
+    for(size_t i=0;i<std::size(effects);++i)if(effects[i].key==key){
+        const auto choice=activeArmorProfile[i];
+        if(!choice||selected[i].load())return;
+        event->damage.amount=armor_effect_profiles::scaleDamage(event->damage.amount,effects[i].values[choice-1]);
+        if(!event->damage.amount)event->cancel=1;
+        armor_effect_profiles::count(armorEvidence[i].damageEvents);
+        return;
+    }
+}
 static void* armorAttribute(size_t i,void* native,bool global){
     std::lock_guard<std::mutex> lock(armorProfileGuard);
     const auto choice=activeArmorProfile[i];
@@ -362,6 +404,9 @@ static void* armorAttribute(size_t i,void* native,bool global){
         armor_effect_profiles::count(native?evidence.native:evidence.global);
         return native;
     }
+    // The event already scales this hit before native gear. Do not multiply twice.
+    if(damageListener&&(effects[i].key==armor_effect_profiles::damageKey(4)||
+                        effects[i].key==armor_effect_profiles::damageKey(5)))return native;
     const auto& extra=attributes[i][choice-1];
     if(!native){
         armor_effect_profiles::count(evidence.supplied);
@@ -458,7 +503,7 @@ bool readPassiveNumber(const char* component,uint64_t ref,unsigned offset,double
 int basePassiveFor(const char* name){std::lock_guard<std::mutex> lock(kitBaseMutex);auto i=kitBase.find(name);return i==kitBase.end()?-1:(int)i->second;}
 extern "C" void extended_config_init(HfMod* mod)
 {
-    owner=mod; api=HF_API(mod);hf_on_damage_pre(mod,protectDiver,nullptr,0); api->log(mod,"Expansion runtime 0.9.4 SDK %u",api->version); ammo_init(mod);
+    owner=mod; api=HF_API(mod);damageListener=hf_on_damage_pre(mod,protectDiver,nullptr,0)==0; api->log(mod,"Expansion runtime 0.9.4 SDK %u",api->version); ammo_init(mod);
     waterWanted.fill(-1); dangerWanted.fill(-1); wanted.fill(-1); hitWanted.fill(-1);
     for (size_t i=0;i<std::size(effects);i++)
         for (unsigned j=0;j<effects[i].count;j++)
@@ -480,13 +525,23 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
         api->log(mod,"Expansion camera state %s",states[stage]);
         previous=stage;
     }
+    static bool ratingRequested=false;
+    if(enabled&&!ratingRequested&&(selected[0].load()||!armorProfiles.empty())){
+        ratingRequested=true;
+        if(hf_hook_PassiveValue(mod,armorValue,&nextPassiveValue,0))
+            api->log(mod,"Kit armor rating callback unavailable.");
+    }
     static bool passiveRequested=false;
+    static uint64_t retryAt=0;
     if (enabled && !passiveRequested) {
         bool needed=!armorProfiles.empty();
         for (const auto& choice:selected) if (choice.load()) needed=true;
-        if (needed) {
-            passiveRequested=true;
-            if (hf_hook_EntityAttribute(mod,attribute,&nextAttribute,0)) api->log(mod,"Extra passive lookup unavailable.");
+        if (needed && GetTickCount64()>=retryAt) {
+            passiveRequested=hf_hook_EntityAttribute(mod,attribute,&nextAttribute,0)==0;
+            if(!passiveRequested){
+                retryAt=GetTickCount64()+10000;
+                api->log(mod,"Extra passive lookup unavailable. Retrying in 10 seconds.");
+            }
         }
     }
     updateBeacons(enabled);
@@ -580,6 +635,8 @@ static hfjson::Value armorObservationReport(const ArmorObservation& obs){
         row.At("global_precedence")=hfjson::Value::MakeNumber(obs.counts[i].global,true);
         row.At("native_composed")=hfjson::Value::MakeNumber(obs.counts[i].composed,true);
         row.At("composition_unavailable")=hfjson::Value::MakeNumber(obs.counts[i].composeUnavailable,true);
+        row.At("kit_rating_reads")=hfjson::Value::MakeNumber(obs.counts[i].ratingReads,true);
+        row.At("scaled_damage_events")=hfjson::Value::MakeNumber(obs.counts[i].damageEvents,true);
         row.At("gameplay_verified")=hfjson::Value::MakeBool(false);
         rows.items.push_back(std::move(row));
     }

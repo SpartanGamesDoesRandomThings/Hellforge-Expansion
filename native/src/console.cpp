@@ -1628,7 +1628,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(devHit(in,hoverBox)){
                 hoverField=f;
             }
-            int ok=1;bool original=false;int mode=0;
+            int ok=1;bool original=false,queueMovement=false;int mode=0;
             if(planetary(*f)){mode=(!strcmp(f->component,"WarEffect")?war::get:planets::get)((unsigned)f->ref,f->key);ok=mode!=-2;}
             else if(f->native)ok=stockAccess(*f->native,v,nullptr,false);
             else if(f->target){
@@ -1638,6 +1638,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     if(!configured && movement.available)v.now.number=movement.current;
                     else if(!configured && movement.templateKnown)v.now.number=movement.templateValue;
                     ok=configured||movement.available||movement.templateKnown;
+                    queueMovement=!ok&&f->type==HF_TYPE_F32&&!f->count;
                     if(movement.stockKnown)v.base.number=movement.stock;
                     else if(movement.baselineKnown)v.base.number=movement.baseline;
                 }else{
@@ -1697,7 +1698,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 if(read_movement_value(f->target,f->key,sample)){
                     if(read_tuning(f->target,f->key,&request)){
                         const auto status=hfe::movementStatus(sample,request);
-                        if(!sample.available)snprintf(val,sizeof val,"%s (%s)",hfe::tunerNumber(request).c_str(),hfe::movementStatusText(status));
+                        if(!sample.available)snprintf(val,sizeof val,"%s (%s)",hfe::tunerNumber(request).c_str(),sample.templateKnown?hfe::movementStatusText(status):"waiting for record");
                         else snprintf(val,sizeof val,"%s (%s %s)",hfe::tunerNumber(request).c_str(),sample.activeRecord?"active":"record",hfe::tunerNumber(sample.current).c_str());
                     }else if(!sample.available && sample.templateKnown)
                         snprintf(val,sizeof val,"%s (template)",hfe::tunerNumber(sample.templateValue).c_str());
@@ -1780,6 +1781,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 bool focus=editing&&selected==shown[i];
                 // Keep the input buffer precise; only the automatic presentation is rounded.
                 auto adjusted=focus?(replaceOnKey||wheelEdited?hfe::tunerNumber(v.now.number):std::string(number)):std::string(val);
+                if(queueMovement&&!focus&&!staged)adjusted="Set value (waiting for record)";
                 auto comparison=v;
                 bool typed=false;
                 if(focus&&!replaceOnKey&&!wheelEdited){
@@ -1788,8 +1790,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
                 if(staged&&!draft->second.reset&&!ok)adjusted=hfe::tunerNumber(draft->second.value)+" (pending)";
                 auto display=tunerValueLabel(*f,comparison,ok!=0,adjusted.c_str(),staged||applied||typed);
-                if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&ok){
-                    activate();editingBox={rx,yy,valueEnd-rx-2,row.h};
+                if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),(!ok&&!queueMovement)?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&(ok||queueMovement)){
+                    activate();
+                    if(queueMovement&&!staged){number[0]=0;replaceOnKey=false;}
+                    editingBox={rx,yy,valueEnd-rx-2,row.h};
                 }
             }else if(merged){if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:staged?2:applied?3:shown[i]==selected,rowId+"/merged","dropdown",val)&&ok)activate();}
             else if(namedButton(d,in,rx,yy,labelWidth-2,rowLabel.c_str(),staged?2:applied?3:shown[i]==selected,rowId+"/label","stat label")){selected=shown[i];editing=searching=0;}
@@ -1912,9 +1916,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         auto description=std::string(info->help);
         if(info->native && support_equipment::isCallIn(*info->native->object)){
             const auto& row=*info->native;
-            description=support_equipment::evidence(row)+".  "+support_equipment::fieldHelp(row);
-            if(info->help && *info->help && row.note!=info->help)
-                description+="  "+std::string(info->help);
+            const auto detail=support_equipment::fieldHelp(row);
+            if(description.empty())description=detail;
+            else if(!detail.empty()&&description.find(detail)==std::string::npos&&
+                    (support_equipment::statusField(row)||!row.note.empty()))description+="  "+detail;
+            description+="  "+support_equipment::evidence(row);
         }
         if(info->native&&info->native->object&&!info->native->object->modDescription.empty())
             description+="  Mod description: "+info->native->object->modDescription;
@@ -1979,6 +1985,12 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             description+="  Source reference: "+info->native->object->sourceDetail;
         if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
         if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
+        if(info->key&&!strcmp(info->key,"extended.armor.passive")){
+            const char* sync[]={"","Waiting for the worn slot to update. ","Worn kit and passive slot matched. ",
+                "Waiting for readable solo armor data. ","Another request owns the worn slot. ",
+                "Package required. Re-equip the original armor to reload its passive. "};
+            description=std::string(sync[std::min(armorPassiveSyncStatus(),5u)])+description;
+        }
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
         if(modal){

@@ -9,7 +9,20 @@ constexpr Effect effects[]={
 int main(){
     using namespace armor_effect_profiles;
     constexpr size_t N=sizeof(effects)/sizeof(*effects);
-    static_assert(N==23);
+    static_assert(N==36);
+    assert(std::string(effects[22].name)=="extended.diver.effect_impact_resistance");
+    for(size_t i=0;i<N;++i){
+        assert(effects[i].count<=20);
+        for(size_t j=0;j<i;++j)assert(effects[j].key!=effects[i].key);
+    }
+    assert(damageKey(4)==effects[3].key&&damageKey(5)==effects[22].key&&!damageKey(8));
+    assert(scaleDamage(-1,0)==-1&&scaleDamage(3,0)==0&&scaleDamage(1,0.25)==1);
+    assert(scaleDamage(40,0.5)==20&&scaleDamage(INT32_MAX,4)==INT32_MAX);
+    assert(ratingMatches(1,1,1,effects[0].key)&&!ratingMatches(1,9,1,effects[0].key));
+    assert(!ratingMatches(1,1,9,effects[0].key)&&!ratingMatches(1,1,1,effects[1].key));
+    Modifier timed{};
+    assert(compose({1,3,2,0},{1,3,3,0},timed)&&timed.value==5);
+    assert(!compose({1,0,0,0},{1,0,1,0},timed));
     assert(key(effects[0].name)=="extended.armor.effect_armor_rating");
     assert(isKey(key(effects[0].name))&&!isKey(effects[0].name));
     assert(choice(0,11)==0&&choice(1,11)==1&&choice(11,11)==11);

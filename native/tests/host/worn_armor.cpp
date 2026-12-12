@@ -68,9 +68,22 @@ int main(){
     assert(state.want_armor==2);
     state.armor=2;now+=1001;applyArmor(true);
     memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==0xffffffffu);
+    state.kit_armor=2;state.want_second=7;
+    loadArmor(&change);now+=1001;applyArmor(true);
+    assert(state.want_armor==38);
+    loadArmor(nullptr);now+=1001;applyArmor(true);
+    assert(state.want_armor==0xffffffffu&&state.want_second==7);
     // Do not steal an existing explicit slot request.
     loadArmor(&change);state.want_armor=6;state.armor=6;now+=1001;applyArmor(true);
     memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==6&&armorSyncStatus==4);
+    // Restoring an original package must not request a foreign package.
+    state.want_armor=0xffffffffu;state.armor=17;state.kit_armor=17;
+    put(kits[1]+28,17u);now+=1001;applyArmor(true);
+    assert(state.want_armor==38);
+    state.armor=38;now+=1001;applyArmor(true);
+    state.kit_armor=38;loadArmor(nullptr);now+=1001;applyArmor(true);
+    memcpy(&value,kits[1]+28,4);
+    assert(value==17&&state.want_armor==0xffffffffu&&state.want_second==7);
     // Prefer the corroborated worn variant; ambiguous unworn variants are unknown.
     loadArmor(nullptr);state.want_armor=0xffffffffu;state.armor=1;state.kit_armor=1;
     put(kits[0]+16,kitNames[1].id);put(kits[0]+28,1u);put(kits[1]+28,0u);

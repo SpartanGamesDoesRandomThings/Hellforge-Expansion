@@ -16,4 +16,9 @@ int main(){
     assert(std::string(player_help::armorEffect("extended.diver.effect_stim_capacity")).find("+2")!=std::string::npos);
     assert(std::string(player_help::direction("projectile.velocity")).find("Higher")!=std::string::npos);
     assert(!player_help::direction("unknown"));
+    assert(std::string(player_help::direction("explosion.damage.ap_large")).find("angled")!=std::string::npos);
+    assert(std::string(player_help::direction("damage_zone:zone_8:zone.health")).find("body part")!=std::string::npos);
+    assert(std::string(player_help::direction("extended.armor.weight")).find("armor")!=std::string::npos);
+    assert(std::string(player_help::direction("damage.primary.status_4_strength")).find("buildup")!=std::string::npos);
+    assert(std::string(player_help::direction("spawn.weight_2")).find("difficulty")!=std::string::npos);
 }

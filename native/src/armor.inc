@@ -22,7 +22,7 @@ static bool packagePassive(uint32_t id){return id==17||id==19;}
 static void releaseArmorSync(const HfPassives& pv){
     if(armorSyncRequest==noArmorRequest)return;
     // A different request is not ours. Preserve the second-slot request.
-    if(pv.want_armor==armorSyncRequest)api->set_passives(owner,noArmorRequest,pv.want_second);
+    if(pv.want_armor==armorSyncRequest&&!api->set_passives(owner,noArmorRequest,pv.want_second))return;
     armorSyncRequest=noArmorRequest;armorSyncKit=0;
 }
 static bool syncEquippedPassive(uint32_t kit,uint32_t current,uint32_t target,const HfPassives& pv){
@@ -85,12 +85,14 @@ void applyArmor(bool solo)
     uint32_t equipped=0,records=0;
     HfPassives pv{};
     // HellForge build 25480438: the single applied customization record is 68 bytes; armor kit id at +12.
-    const bool slotReadable=api->get_passives(owner,&pv)&&pv.players==1;
+    const bool readable=api->get_passives(owner,&pv)!=0;
+    bool slotReadable=readable&&pv.players==1;
     if(slotReadable&&read(manager+0x8e8,records)&&records==1)read(manager+0x96c+12,equipped);
     // Restore our SDK request before an unrelated kit is handled.
-    if(slotReadable&&armorSyncRequest!=noArmorRequest&&(!solo||equipped!=armorSyncKit)){
+    if(readable&&armorSyncRequest!=noArmorRequest&&(!solo||equipped!=armorSyncKit||
+        pv.want_armor!=armorSyncRequest)){
         releaseArmorSync(pv);
-        api->get_passives(owner,&pv);
+        slotReadable=api->get_passives(owner,&pv)&&pv.players==1;
     }
     armorSyncStatus=0;
     std::map<std::string,uint32_t> observed;
@@ -119,6 +121,17 @@ void applyArmor(bool solo)
         }
         auto wanted=weights.find(name);
         auto passive=kitPassives.find(name);
+        // A reset or a different selection may arrive while the SDK is
+        // applying a swap, before any kit edit exists to drive restoration.
+        const bool cancelPending=slotReadable&&equipped==kitId&&armorSyncKit==kitId&&kitId&&
+           (passive==kitPassives.end()||passive->second!=armorSyncRequest)&&
+           !(passive==kitPassives.end()&&armorEdits.count(kit+28)&&
+             armorEdits.at(kit+28).base==armorSyncRequest);
+        if(cancelPending){
+            releaseArmorSync(pv);
+            armorSyncStatus=1;
+            visited.insert(kit+28);
+        }
         if (wanted==weights.end() && passive==kitPassives.end() && armorEdits.empty()) continue;
         // Passive identity has its own validation; weight-piece geometry is not
         // a prerequisite for changing a kit's existing passive field.
@@ -133,7 +146,13 @@ void applyArmor(bool solo)
                 if(ready&&solo&&(!slotReadable||!equipped)){
                     armorSyncStatus=3;ready=false;
                 }
-                if(ready&&solo&&equipped==kitId){
+                // The SDK refuses a package passive until its original kit
+                // supplies it. Restore only our own unchanged edit first.
+                const bool restorePackage=!desired&&prior!=armorEdits.end()&&packagePassive(target)&&
+                    prior->second.kit==name&&!prior->second.conflict&&prior->second.last==current;
+                if(ready&&solo&&equipped==kitId&&restorePackage){
+                    if(pv.want_armor!=noArmorRequest){armorSyncStatus=4;ready=false;}
+                }else if(ready&&solo&&equipped==kitId){
                     // A kit write first makes the old applied value look like
                     // a foreign edit to the loader. Wait for the SDK to prove
                     // the slot matches before updating the kit definition.
@@ -144,7 +163,7 @@ void applyArmor(bool solo)
                     uint32_t after=0;
                     if(equipped==kitId&&solo){
                         if(read(kit+28,after)&&after==target){
-                            armorSyncStatus=2;
+                            armorSyncStatus=pv.armor==target?2:5;
                             if(armorSyncKit==kitId)releaseArmorSync(pv);
                         }else armorSyncStatus=3;
                     }

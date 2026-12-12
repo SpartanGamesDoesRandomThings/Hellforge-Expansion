@@ -62,8 +62,10 @@ std::map<uint32_t,ArmorProfile> armorProfiles;
 std::mutex armorProfileGuard;
 ArmorProfile activeArmorProfile{};
 uint32_t activeArmorName=0;
-struct ArmorEvidence { uint32_t supplied=0,native=0,global=0; };
-std::array<ArmorEvidence,std::size(effects)> armorEvidence{};
+using ArmorObservation=armor_effect_profiles::Observation<std::size(effects)>;
+std::array<armor_effect_profiles::Evidence,std::size(effects)> armorEvidence{};
+armor_effect_profiles::History<std::size(effects)> armorHistory;
+uint32_t activeKitPassive=UINT32_MAX,activeAppliedPassive=UINT32_MAX;
 struct Change { uint32_t base=0, last=0; bool held=false, conflict=false; };
 template<size_t N> struct Track {
     uintptr_t address=0;
@@ -338,9 +340,15 @@ static void refreshArmorProfile(bool enabled){
     const bool build=api->build_id()&&!std::strcmp(api->build_id(),"25480438");
     const auto kit=verifiedArmorName(enabled&&build);
     const auto next=armor_effect_profiles::select(armorProfiles,kit,enabled&&build);
+    HfPassives pv{};
+    const bool known=kit&&api->get_passives(owner,&pv)&&pv.players==1;
+    const uint32_t primary=known?pv.kit_armor:UINT32_MAX;
+    const uint32_t applied=known?pv.armor:UINT32_MAX;
     std::lock_guard<std::mutex> lock(armorProfileGuard);
-    if(kit!=activeArmorName||next!=activeArmorProfile){
+    if(kit!=activeArmorName||next!=activeArmorProfile||primary!=activeKitPassive||applied!=activeAppliedPassive){
+        armorHistory.preserve({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
         activeArmorName=kit;activeArmorProfile=next;armorEvidence={};
+        activeKitPassive=primary;activeAppliedPassive=applied;
     }
 }
 static unsigned armorChoice(size_t i,bool native,bool global){
@@ -535,24 +543,33 @@ const char* cameraStatus(){
 
 // Diagnostic classification only: no player identifier or memory address.
 unsigned armorPassiveSyncStatus(){return armorSyncStatus.load();}
-hfjson::Value armorEffectReport(){
+static hfjson::Value armorObservationReport(const ArmorObservation& obs){
     hfjson::Value out;out.kind=hfjson::Value::Object;
-    std::lock_guard<std::mutex> lock(armorProfileGuard);
-    out.At("verified_carrier")=hfjson::Value::MakeBool(activeArmorName!=0);
-    for(const auto& kit:kitNames)if(kit.id==activeArmorName){
+    out.At("verified_carrier")=hfjson::Value::MakeBool(obs.kit!=0);
+    if(obs.kitPassive!=UINT32_MAX)out.At("kit_passive")=hfjson::Value::MakeNumber(obs.kitPassive,true);
+    if(obs.appliedPassive!=UINT32_MAX)out.At("applied_passive")=hfjson::Value::MakeNumber(obs.appliedPassive,true);
+    for(const auto& kit:kitNames)if(kit.id==obs.kit){
         out.At("armor")=hfjson::Value::MakeString(kit.name);break;
     }
     auto& rows=out.At("effects");rows.kind=hfjson::Value::Array;
-    for(size_t i=0;i<std::size(effects);++i)if(auto choice=activeArmorProfile[i]){
+    for(size_t i=0;i<std::size(effects);++i)if(auto choice=obs.profile[i]){
         hfjson::Value row;row.kind=hfjson::Value::Object;
         row.At("key")=hfjson::Value::MakeString(armor_effect_profiles::key(effects[i].name));
         row.At("requested_value")=hfjson::Value::MakeNumber(effects[i].values[choice-1],false);
-        row.At("fallback_returned")=hfjson::Value::MakeNumber(armorEvidence[i].supplied,true);
-        row.At("native_precedence")=hfjson::Value::MakeNumber(armorEvidence[i].native,true);
-        row.At("global_precedence")=hfjson::Value::MakeNumber(armorEvidence[i].global,true);
+        row.At("fallback_returned")=hfjson::Value::MakeNumber(obs.counts[i].supplied,true);
+        row.At("native_precedence")=hfjson::Value::MakeNumber(obs.counts[i].native,true);
+        row.At("global_precedence")=hfjson::Value::MakeNumber(obs.counts[i].global,true);
         row.At("gameplay_verified")=hfjson::Value::MakeBool(false);
         rows.items.push_back(std::move(row));
     }
+    return out;
+}
+hfjson::Value armorEffectReport(){
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    auto out=armorObservationReport({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
+    out.At("history_dropped")=hfjson::Value::MakeNumber(armorHistory.dropped,true);
+    auto& history=out.At("history");history.kind=hfjson::Value::Array;
+    for(const auto& item:armorHistory.records)history.items.push_back(armorObservationReport(item));
     return out;
 }
 bool godModeOn(){return godMode.load();}

@@ -94,6 +94,7 @@ void applyArmor(bool solo)
     }
     armorSyncStatus=0;
     std::map<std::string,uint32_t> observed;
+    std::string wornName;uint32_t wornBase=UINT32_MAX;
     std::set<uintptr_t> visited;
     for (uint32_t i=0; i<count; ++i) {
         uintptr_t kit=0,bodies=0; uint32_t type=0,name=0,n=0;
@@ -101,7 +102,15 @@ void applyArmor(bool solo)
         uint32_t kitId=0,base=0;
         if(read(kit,kitId)&&read(kit+28,base)&&base<42){
             auto prior=armorEdits.find(kit+28);
-            for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
+            for(const auto& named:kitNames)if(named.id==name){
+                const uint32_t baseline=prior==armorEdits.end()?base:prior->second.base;
+                auto item=observed.emplace(named.name,baseline);
+                if(!item.second&&item.first->second!=baseline)item.first->second=UINT32_MAX;
+                if(slotReadable&&equipped&&kitId==equipped&&pv.kit_armor==base){
+                    wornName=named.name;wornBase=baseline;
+                }
+                break;
+            }
             // Resolve a unique known armor carrier independently of the passive ID.
             if(solo && equipped && kitId==equipped){
                 ++equippedMatches;
@@ -162,6 +171,10 @@ void applyArmor(bool solo)
         }
     }
     if(equippedMatches!=1){observedArmorName=0;observedArmorId=0;}
+    if(equippedMatches==1&&!wornName.empty())observed[wornName]=wornBase;
+    for(auto i=observed.begin();i!=observed.end();){
+        if(i->second==UINT32_MAX)i=observed.erase(i);else ++i;
+    }
     {std::lock_guard<std::mutex> lock(kitBaseMutex);kitBase.swap(observed);}
     for (auto it=armorEdits.begin(); it!=armorEdits.end();)
         if (!visited.count(it->first)) it=armorEdits.erase(it); else ++it;

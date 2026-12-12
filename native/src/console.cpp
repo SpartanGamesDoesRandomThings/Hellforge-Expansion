@@ -1656,7 +1656,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
                 v.now.number=((uint32_t)v.now.number&HF_TRAIT_VEHICLE)==0;
             bool armorBase=f->target && f->key && !strcmp(f->key,"extended.armor.passive");
-            if(armorBase && (!v.now.number || (staged&&draft->second.reset))){auto base=basePassiveFor(f->target);if(base>=0)v.now.number=base;}
+            const bool showingArmorBase=armorBase&&(!v.now.number||(staged&&draft->second.reset));
+            const int observedArmorBase=showingArmorBase?basePassiveFor(f->target):-1;
+            if(showingArmorBase&&observedArmorBase>=0)v.now.number=observedArmorBase;
             char val[96];
             if(ok){if(f->type==HF_TYPE_F32)snprintf(val,sizeof val,"%s",hfe::tunerNumber(v.now.number).c_str());else snprintf(val,sizeof val,"%.0f",v.now.number);}else strcpy(val,"Unavailable");
             if(ok && planetary(*f)){const char* names[]={"Original","Surge x10","Suppress"};const char* mods[]={"Original",f->high==1?"Added":"+40 seconds",""," +10 seconds","+20 seconds","+60 seconds"};strcpy(val,mode<0?"Mixed":!strcmp(f->component,"WarEffect")?mods[mode]:names[mode]);}
@@ -1686,7 +1688,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
             const bool check=!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
-            if(armorBase && original && !v.now.number && basePassiveFor(f->target)==0)strcpy(val,"Standard Issue");
+            if(showingArmorBase&&observedArmorBase<0)strcpy(val,"Original (unverified)");
+            else if(showingArmorBase&&observedArmorBase==0)strcpy(val,"Standard Issue");
             if(check && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
             if(check && ok)strcpy(val,v.now.number?"Yes":"No");
             if(!staged && f->target && !strcmp(f->target,"Helldiver")){
@@ -1730,7 +1733,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }
             if(armorAction){
                 const char* destination=val;switch((int)v.now.number){
-                    case 0:destination="Standard Issue";break;
+                    case 0:destination=observedArmorBase==0?"Standard Issue":"Original (unverified)";break;
                     case 1:destination="Extra Padding";break;
                     case 2:destination="Scout";break;
                     case 3:destination="Fortified";break;

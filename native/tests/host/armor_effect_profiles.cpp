@@ -38,4 +38,12 @@ int main(){
     change_tuning("A",key(effects[0].name).c_str(),0,true);
     assert(take_tuning(snapshot));
     assert(read(snapshot.Find("A"),effects)[0]==0&&read(snapshot.Find("B"),effects)[6]==3);
+    History<N,2> history;
+    Observation<N> record;record.kit=1;record.kitPassive=7;record.appliedPassive=7;record.profile=a;
+    record.counts[5].native=42;history.preserve(record);
+    record.kit=2;record.profile=b;record.counts={};record.counts[6].supplied=19;history.preserve(record);
+    assert(history.records.size()==2&&history.records.front().counts[5].native==42);
+    record.kit=0;history.preserve(record);assert(history.dropped==0);
+    record.kit=1;record.profile=a;history.preserve(record);
+    assert(history.dropped==1&&history.records.size()==2&&history.records.front().counts[6].supplied==19);
 }

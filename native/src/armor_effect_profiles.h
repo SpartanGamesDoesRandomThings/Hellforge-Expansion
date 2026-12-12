@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdint>
 #include <map>
+#include <deque>
 #include <string>
 #include <string_view>
 
@@ -36,4 +37,21 @@ template<size_t N> bool any(const Profile<N>& profile){
     for(auto v:profile)if(v)return true;
     return false;
 }
+// Session-bounded archive; caller serializes access.
+struct Evidence { uint32_t supplied=0,native=0,global=0; };
+template<size_t N> struct Observation {
+    uint32_t kit=0,kitPassive=UINT32_MAX,appliedPassive=UINT32_MAX;
+    Profile<N> profile{};
+    std::array<Evidence,N> counts{};
+};
+template<size_t N,size_t Limit=128> struct History {
+    static_assert(Limit>0);
+    std::deque<Observation<N>> records;
+    uint32_t dropped=0;
+    void preserve(const Observation<N>& old){
+        if(!old.kit||!any(old.profile))return;
+        if(records.size()==Limit){records.pop_front();if(dropped!=UINT32_MAX)++dropped;}
+        records.push_back(old);
+    }
+};
 }

@@ -1921,7 +1921,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(basicScalar(*info)){
             auto evidence=ownershipFor(*info);
             auto notice=hfe::conflictNotice(evidence);
-            if(!notice.empty())description+="  "+notice;
+            if(!notice.empty())description=notice+"  "+description;
         }
         RecordKey related{info->component,info->ref};
         if(info->native && !info->native->pick.empty()){

@@ -59,6 +59,28 @@ def workspace_order(ref):
     if not block: raise ValueError("Workspace declaration not found")
     return re.findall(r'"([^"]+)"',block.group(1))
 
+def ordered_subsequence(old,new):
+    cursor=iter(new)
+    return all(any(value==candidate for candidate in cursor) for value in old)
+
+def route_rules(ref):
+    text=source(ref,"native/src/navigation.inc").decode()
+    block=text.split("static Route routeOf(",1)[1].split("static bool naturalLess(",1)[0]
+    # Preserve existing routing decisions and their order while permitting new rules.
+    return [re.sub(r"\s+","",line) for line in block.splitlines()
+            if re.search(r"\breturn\s*\{",line)]
+
+def integration_losses():
+    anchors={
+        "native/src/files.inc": ('armor_effect_profiles::key(source.key)', 'effect.section="Additional armor effects"',
+                                 "rows.push_back(effect)", "player_help::armorEffect(source.key)"),
+        "native/src/console.cpp": ('return "Additional armor effects"', 'helpText(d,x,907,d->width-x-24,description.c_str())',
+                                   'auto recordIt=consumers.find(related);'),
+        "native/src/options.cpp": ('applyArmor(enabled)', 'refreshArmorProfile(enabled)', 'armorEffectReport()'),
+    }
+    return [f"{path}: {anchor}" for path,values in anchors.items()
+            for anchor in values if anchor not in source(None,path).decode()]
+
 def test_commands(ref):
     text=source(ref,"native/tests/run-host.sh").decode()
     return set(re.findall(r'(?m)^\s*"\$tmp/([^"]+)"',text)) | set(re.findall(r'(?m)^\s*python3\s+(tests/[^\s]+)',text))
@@ -84,6 +106,9 @@ def main():
     if missing: failures.append(f"Lost help or explanatory markers: {len(missing)}; examples: {sorted(missing)[:8]}")
     lost("Existing test invocations",test_commands(BASE),test_commands(None),failures)
     if workspace_order(BASE)!=workspace_order(None): failures.append("Top-level workspace order changed")
+    if not ordered_subsequence(route_rules(BASE),route_rules(None)): failures.append("Existing navigation routing changed or reordered")
+    missing=integration_losses()
+    if missing: failures.append("Missing dynamic armor/help integration anchors: "+str(missing))
     if failures:
         raise SystemExit("UI preservation failed:\n"+"\n".join(failures)+"\nRestore or obtain owner approval for a documented migration.")
     print(f"UI preservation passed: {len(old_objects)} objects, {len(old_rows)} row placements, {len(old_keys)} built-in identities, {len(old_help)} help entries.")

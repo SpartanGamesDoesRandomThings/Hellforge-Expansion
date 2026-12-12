@@ -365,6 +365,7 @@ void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
     }
     return native;
 }
+} // namespace: public runtime adapters below must have external linkage.
 bool read_movement_value(const char* target,const char* key,MovementReadback& out){
     out={};
     if(!target||!key||std::strcmp(target,"Helldiver"))return false;

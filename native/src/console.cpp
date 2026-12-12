@@ -1921,7 +1921,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(basicScalar(*info)){
             auto evidence=ownershipFor(*info);
             auto notice=hfe::conflictNotice(evidence);
-            if(!notice.empty())description=notice+"  "+description;
+            if(!notice.empty())description+="  "+notice;
         }
         RecordKey related{info->component,info->ref};
         if(info->native && !info->native->pick.empty()){
@@ -1961,15 +1961,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 browseTo(destination);return 1;
             }
         }
-        auto recordIt=consumers.find(related);
-        if(recordIt!=consumers.end()){
-            const auto* users=&recordIt->second;
-            std::string record=related.first+" #"+std::to_string(related.second);
-            description=record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.  ":".  ")+description;
-        }
-        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
-            description+="  Source reference: "+info->native->object->sourceDetail;
-        if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
         if(const auto* reload=shodan_reload::field(info->component,info->ref,info->offset)){
             HfLiveValue sample{};auto staged=pending.find(identity(*info));
             if(staged!=pending.end()&&!staged->second.reset)
@@ -1978,6 +1969,15 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 description+="  "+shodan_reload::describe(*reload,sample.now.number);
             else description+="  SHODAN default animation reference: "+hfe::tunerNumber(reload->animationSeconds)+" s.";
         }
+        auto recordIt=consumers.find(related);
+        if(recordIt!=consumers.end()){
+            const auto* users=&recordIt->second;
+            std::string record=related.first+" #"+std::to_string(related.second);
+            description+="  Shared record: "+record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.":".");
+        }
+        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
+            description+="  Source reference: "+info->native->object->sourceDetail;
+        if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
         if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());

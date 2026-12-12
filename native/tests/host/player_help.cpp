@@ -1,0 +1,19 @@
+#include "../../src/player_help.h"
+#include <cassert>
+#include <cstdint>
+#include <string>
+struct Effect { const char* name;uint32_t key,op,count;double values[20]; };
+constexpr Effect effects[]={
+#include "../../src/effects.inc"
+};
+int main(){
+    for(const auto& effect:effects){
+        const auto* help=player_help::armorEffect(effect.name);
+        assert(help&&std::string(help).size()>35);
+    }
+    assert(!player_help::armorEffect("extended.diver.effect_unknown"));
+    assert(std::string(player_help::armorEffect("extended.diver.effect_armor_rating")).find("not yet working")!=std::string::npos);
+    assert(std::string(player_help::armorEffect("extended.diver.effect_stim_capacity")).find("+2")!=std::string::npos);
+    assert(std::string(player_help::direction("projectile.velocity")).find("Higher")!=std::string::npos);
+    assert(!player_help::direction("unknown"));
+}

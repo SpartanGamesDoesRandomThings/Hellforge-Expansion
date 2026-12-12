@@ -7,6 +7,7 @@ static size_t authoredRows,uniqueFields;
 static std::map<std::string,std::vector<std::string>> oldKeys;
 #include "record_users.inc"
 #include "support_ammo.h"
+#include "player_help.h"
 static void combinePages(){
     // The same shipped index drives the runtime selector. Do not advertise donors it cannot resolve.
     Json ammoIndex;std::string ammoRaw,ammoWhy;
@@ -121,6 +122,8 @@ static void combinePages(){
                             f.help="Authored unit radius, separate from visible model size. Existing physics and hit geometry are not guaranteed to refresh; respawn and test.";
                         }
                         else if(r->key=="entity.health")f.help=r->object->name=="Helldiver"?"Sets the Helldiver health template. The live reading shows current and maximum health for the active solo Helldiver.":"Sets the health used when this entity spawns.";
+                        if(const char* plain=player_help::direction(r->key))
+                            f.help=keep(std::string(plain)+"  "+f.help);
                         if(r->Live()&&r->choice.empty())nativeAddresses.emplace(address(f),id);
                     }else{
                         if(auto obj=pageObjects.find(pageIndex);obj!=pageObjects.end()){
@@ -155,7 +158,8 @@ static void combinePages(){
                             const auto suffix=label.rfind(" (diver)");
                             if(suffix!=std::string::npos&&suffix+8==label.size())label.erase(suffix);
                             effect.label=keep(label);
-                            effect.help="Saved for this armor only. Use equipment disables the extra. Compatible native Add/Multiply effects compose; global Equipment Effects keep their existing priority. Gameplay validation required.";
+                            const char* plain=player_help::armorEffect(source.key);
+                            effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Use equipment removes the extra. Existing global Equipment Effects retain priority.");
                             effect.section="Additional armor effects";
                             const auto effectId=identity(effect);
                             if(!seen.insert(effectId).second)continue;

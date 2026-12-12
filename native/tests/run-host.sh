@@ -8,6 +8,8 @@ c++ -std=c++17 -O1 -Itests/host tests/host/apply.cpp src/json.cpp -o "$tmp/apply
 c++ -std=c++17 -O1 tests/host/stat_ownership.cpp -o "$tmp/stat-ownership"
 "$tmp/stat-ownership"
 echo "Stat ownership evidence checks passed."
+c++ -std=c++17 -O1 tests/host/player_help.cpp -o "$tmp/player-help"
+"$tmp/player-help"
 c++ -std=c++17 -O1 tests/host/preset_library.cpp -o "$tmp/preset-library"
 "$tmp/preset-library" "$tmp"
 echo "Preset library persistence and migration checks passed."

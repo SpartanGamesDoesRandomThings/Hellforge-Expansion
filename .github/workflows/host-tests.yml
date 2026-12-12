@@ -67,6 +67,9 @@ jobs:
         run: |
           python3 tools/test_studio_publish.py
           python3 tools/test_ci_scope.py
+          python3 tools/test_ui_contract.py
+      - name: Enforce existing UI and functionality preservation
+        run: python3 tools/check_ui_contract.py
       - name: Run existing host and asset tests
         working-directory: native
         run: sh tests/run-host.sh

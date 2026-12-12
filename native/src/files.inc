@@ -82,6 +82,8 @@ static void combinePages(){
             for(int pass=0;pass<2;pass++)for(int i:bucket.second){
                 for(int n=0;n<pages[i].count;n++){
                     auto f=fields[pages[i].first+n];if((f.native==nullptr)!=(pass==1))continue;
+                    // Do not register obsolete passive controls from legacy catalog data.
+                    if(diver_workspace::retiredPassive(f.key?f.key:""))continue;
                     // Retire local reaction tuners; the settings toggle is their only owner.
                     if(diver_workspace::retiredReaction(f.key?f.key:"",f.target?f.target:"",
                        f.native&&f.native->object?f.native->object->id:"",f.component?f.component:""))continue;
@@ -91,7 +93,7 @@ static void combinePages(){
                     auto id=identity(f);
                     if(f.native){
                         auto r=f.native;
-                        if(!pageObjects.count(pageIndex) || r->object->id!="helldiver/armor-perks")pageObjects[pageIndex]=r->object;
+                        pageObjects[pageIndex]=r->object;
                         auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
                         if(note!=privateHelp.end())f.help=note->second.c_str();
                         if(!*f.help){
@@ -141,12 +143,6 @@ static void combinePages(){
                     if(!f.native && !f.target && f.ref && !planetary(f)){
                         auto addr=address(f);auto alias=nativeAddresses.find(addr);if(alias!=nativeAddresses.end()){aliases.emplace(id,alias->second);continue;}
                         nativeAddresses.emplace(addr,id);
-                    }
-                    if(f.target && f.key && !strcmp(f.key,"extended.diver.passive_1")){
-                        auto count=f;count.key="extended.diver.passive_count";count.label="Number of extra armor passives";count.low=0;count.high=14;
-                        count.help="Choose how many extra passives the Helldiver carries independently of worn armor.";
-                        count.options=(int)options.size();for(int n=0;n<=14;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=15;
-                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
                     }
                     if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
                         auto count=f;count.key="extended.armor.stack_count";count.label="Extra passives on this armor";count.high=5;count.base=0;

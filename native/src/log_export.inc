@@ -346,7 +346,6 @@ static void captureReport(bool force=false){
             report.At("armor_base_sync_status")=Json::MakeString(armorStates[std::min(armorPassiveSyncStatus(),5u)]);
             const auto donors=oxygenatorDonorSources();
             report.At("oxygenator_armor_stack_requested")=Json::MakeBool((donors&1)!=0);
-            report.At("oxygenator_global_donor_requested")=Json::MakeBool((donors&2)!=0);
         }
     }
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");

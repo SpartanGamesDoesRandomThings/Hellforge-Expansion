@@ -35,7 +35,6 @@ static void protectDiver(HfMod* mod,HfDamagePreEvent* event,void*){
     HfSession session{};api->session(mod,&session);
     if(session.role==HF_SESSION_SOLO)event->cancel=1;
 }
-std::array<std::atomic<uint32_t>,14> donors{};
 enum Kind { Byte=1, Integer, Fraction, Depth };
 struct Field { const char* key; unsigned offset; float limit; Kind kind=Fraction; };
 constexpr Field moveFields[]={
@@ -215,11 +214,6 @@ void loadConfig(HfMod* mod)
         double choice=fields ? fields->GetNumber(effects[i].name,0) : 0;
         selected[i]=choice>=1 && choice<=effects[i].count && std::floor(choice)==choice ? unsigned(choice) : 0;
     }
-    int slots=fields?(int)fields->GetNumber("extended.diver.passive_count",14):0;
-    for (unsigned i=0;i<donors.size();i++) {
-        double v=fields ? fields->GetNumber("extended.diver.passive_"+std::to_string(i+1),0) : 0;
-        donors[i]=((int)i<slots && v>=1 && v<=41 && v==std::floor(v)) ? uint32_t(v) : 0;
-    }
 }
 
 template<class T> bool read(uintptr_t at,T& v) { return at && api->read(at,&v,sizeof v)==0; }
@@ -355,10 +349,6 @@ void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
         break;
     }
     for(const auto& donor:wornExtras){if(auto id=donor.load())if(void* row=modifier(id,key))return row;}
-    for (const auto& donor:donors) {
-        uint32_t id=donor.load();
-        if (id) if (void* row=modifier(id,key)) return row;
-    }
     return nullptr;
 }
 }
@@ -452,7 +442,6 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     static bool passiveRequested=false;
     if (enabled && !passiveRequested) {
         bool needed=!kitStacks.empty();
-        for (const auto& id:donors) if (id.load()) needed=true;
         for (const auto& choice:selected) if (choice.load()) needed=true;
         if (needed) {
             passiveRequested=true;
@@ -534,7 +523,6 @@ unsigned armorPassiveSyncStatus(){return armorSyncStatus.load();}
 unsigned oxygenatorDonorSources(){
     unsigned sources=0;
     for(const auto& id:wornExtras)if(id.load()==38)sources|=1;
-    for(const auto& id:donors)if(id.load()==38)sources|=2;
     return sources;
 }
 bool godModeOn(){return godMode.load();}

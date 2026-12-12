@@ -36,11 +36,12 @@ static void readJournal(){
             if(entry!=desired.end()){desired.emplace(group.first,entry->second);desired.erase(entry);}
         }
     }
-    // Remove retired local reaction settings from the active journal only.
+    // Remove retired local reaction and Helldiver passive settings from the active journal only.
     // Named historical presets remain intact and their obsolete rows are skipped.
     for(auto it=desired.begin();it!=desired.end();){
         const auto& key=it->first;
-        if(key.rfind("Helldiver|extended.diver.knock_",0)==0||
+        if(diver_workspace::retiredPassiveSaved(key)||
+           key.rfind("Helldiver|extended.diver.knock_",0)==0||
            key.rfind("Helldiver|extended.diver.massive_",0)==0||
            key.rfind("Helldiver|extended.diver.push_",0)==0){
             unsaved.insert(key);it=desired.erase(it);

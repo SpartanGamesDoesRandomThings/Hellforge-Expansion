@@ -11,12 +11,18 @@ inline bool retiredReaction(View key,View target,View object,View component){
         (component=="HitReactComponentData" || starts(key,"extended.diver.knock_") ||
          starts(key,"extended.diver.massive_") || starts(key,"extended.diver.push_"));
 }
-inline bool isObject(View id) { return id=="helldiver/Helldiver" || id=="helldiver/armor-perks"; }
+inline bool retiredPassive(View key) {
+    return key=="passives.armor" || key=="passives.second" || starts(key,"extended.diver.passive_");
+}
+inline bool retiredPassiveSaved(View identity) {
+    const auto sep=identity.rfind('|');
+    return sep!=View::npos && retiredPassive(identity.substr(sep+1));
+}
+inline bool isObject(View id) { return id=="helldiver/Helldiver"; }
 inline View pageName(View id, View original) { return isObject(id)?View("Helldiver"):original; }
 inline const char* section(View key, View object={}) {
     if(starts(key,"extended.diver.")){
         auto k=key.substr(15);
-        if(starts(k,"passive_"))return "Extra armor passives";
         if(starts(k,"effect_"))return "Passive bonuses";
         if(starts(k,"climb_")||starts(k,"vault_")||starts(k,"step_")||starts(k,"reach_"))return "Climbing & vaulting";
         if(starts(k,"slide_"))return "Movement / Sliding";
@@ -31,7 +37,6 @@ inline const char* section(View key, View object={}) {
         return "Other Helldiver settings";
     }
     if(!isObject(object))return "";
-    if(starts(key,"passives."))return "Extra armor passives";
     if(key=="helldiver.stamina.cost_climb")return "Climbing & vaulting";
     if(key=="helldiver.speed.swim")return "Movement / Swimming";
     if(starts(key,"helldiver.speed."))return "Movement / Speed";
@@ -46,19 +51,12 @@ inline int sectionRank(View name){
     constexpr View order[]={"Health / General","Health / Armor zones","Health / Hit reactions",
         "Climbing & vaulting","Stamina","Movement / Speed","Movement / Turning",
         "Movement / Sliding","Movement / Slopes","Movement / Swimming","Movement / Aiming & throwing",
-        "Supplies","Extra armor passives","Passive bonuses","Detection / Sight & noise",
+        "Supplies","Passive bonuses","Detection / Sight & noise",
         "Detection / Suppression","Size & geometry","Other Helldiver settings"};
     for(int i=0;i<int(sizeof(order)/sizeof(*order));++i)if(name==order[i])return i;
     return 100;
 }
 inline int fieldRank(View key){
-    if(key=="passives.armor")return 0;
-    if(key=="passives.second")return 1;
-    if(key=="extended.diver.passive_count")return 2;
-    if(starts(key,"extended.diver.passive_")){
-        int n=0;for(char c:key.substr(23)){if(c<'0'||c>'9')return 100;n=n*10+c-'0';}
-        return 2+n;
-    }
     constexpr View climbing[]={"extended.diver.climb_height","extended.diver.climb_air",
         "extended.diver.reach_ground","extended.diver.reach_air","extended.diver.climb_speed_reach",
         "extended.diver.climb_interp","extended.diver.step_height","extended.diver.step_cooldown",

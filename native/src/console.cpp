@@ -300,10 +300,6 @@ static int addedAmmoSlots(const char* target){
     return ammoSetting(target,"extended.ammo.slots",it==lookup.end()?2:(int)fields[it->second].base);
 }
 #include "search.inc"
-static int passiveSlots(){
-    int legacy=0;for(int i=1;i<=14;i++)if(ammoSetting("Helldiver",("extended.diver.passive_"+std::to_string(i)).c_str(),0)>0)legacy=i;
-    return ammoSetting("Helldiver","extended.diver.passive_count",legacy);
-}
 static unsigned paneRevision=0;
 static void arrange(){
     ++paneRevision;
@@ -340,8 +336,6 @@ static void arrange(){
     for(int i=0;i<pages[page].count;i++){
         auto& f=fields[pages[page].first+i];
         if(f.target && !strncmp(f.key,"extended.armor.slot_",20) && atoi(f.key+20)>ammoSetting(f.target,"extended.armor.stack_count",0))continue;
-        if(f.target && !strncmp(f.key,"extended.diver.passive_",23) && isdigit((unsigned char)f.key[23]) &&
-           atoi(f.key+23)>passiveSlots())continue;
         if(f.target && !strcmp(f.key,"extended.ammo.firstExtra") &&
            !addedAmmoSlots(f.target))continue;
         if(f.target&&(!strcmp(f.key,"extended.ammo.third")||!strcmp(f.key,"extended.ammo.fourth"))&&
@@ -1647,7 +1641,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     else if(movement.baselineKnown)v.base.number=movement.baseline;
                 }else{
                     v.now.number=f->base;original=!read_tuning(f->target,f->key,&v.now.number);
-                    if(original && !strcmp(f->key,"extended.diver.passive_count")){v.now.number=passiveSlots();original=false;}
                 }
             }
             else ok=api->get_live(owner,f->ref,&key,&v);
@@ -2015,7 +2008,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             for(int i=0;i<cap;i++){int j=found[choiceTop+i];if((selectByKey && choiceCursor==choiceTop+i) || button(d,actual,px,py+head+i*41,pw-2,label(j),choiceCursor==choiceTop+i || (!planetary(*f)&&pending.count(identity(*f))&&!pending.at(identity(*f)).reset&&options[f->options+j].value==pending.at(identity(*f)).value))){
                 {double v=planetary(*f)?(!strcmp(f->component,"WarEffect")&&j>=2?j+1:j):options[f->options+j].value;pending[identity(*f)]={p->first+selected,v,false};}
                 close=true;break;}}
-            if(close){picking=0;query.clear();choiceTop=0;if(f->key&&(!strcmp(f->key,"extended.diver.passive_count")||!strcmp(f->key,"extended.armor.stack_count")))arrange();}
+            if(close){picking=0;query.clear();choiceTop=0;if(f->key&&!strcmp(f->key,"extended.armor.stack_count"))arrange();}
         }
 
     }

@@ -165,7 +165,8 @@ int main(int argc,char** argv){
     assert(argc==2);catalog::Catalog data;std::string why;
     assert(catalog::Load(hfjson::Wide(argv[1]),&data,&why));
     using namespace diver_workspace;
-    assert(pageName("helldiver/armor-perks","Armor perks")=="Helldiver");
+    assert(!isObject("helldiver/armor-perks"));
+    assert(pageName("helldiver/armor-perks","Armor perks")=="Armor perks");
     assert(pageName("perks/example","Example")=="Example");
     for(const char* key:{"climb_height","climb_air","reach_ground","reach_air","climb_speed_reach",
                          "climb_interp","step_height","step_cooldown","vault_stamina"}){
@@ -175,14 +176,16 @@ int main(int argc,char** argv){
         assert(matchesField(f,"climbing") && matchesGlobalField(f,{"climbing"}));
     }
     assert(sectionRank("Climbing & vaulting")<sectionRank("Movement / Sliding"));
-    assert(fieldRank("passives.armor")<fieldRank("passives.second"));
-    assert(fieldRank("passives.second")<fieldRank("extended.diver.passive_count"));
-    assert(fieldRank("extended.diver.passive_count")<fieldRank("extended.diver.passive_1"));
-    assert(fieldRank("extended.diver.passive_2")<fieldRank("extended.diver.passive_10"));
+    assert(retiredPassive("passives.armor") && retiredPassive("passives.second"));
+    assert(retiredPassive("extended.diver.passive_count") && retiredPassive("extended.diver.passive_14"));
+    assert(retiredPassiveSaved("F8|||passives.armor") && retiredPassiveSaved("Helldiver|extended.diver.passive_1"));
+    assert(!retiredPassive("extended.armor.passive") && !retiredPassive("extended.armor.slot_1"));
+    assert(!retiredPassive("extended.diver.effect_movement_speed"));
+    for(const auto& obj:data.objects){assert(obj->id!="helldiver/armor-perks");for(auto* row:obj->rows)assert(!retiredPassive(row->key));}
     assert(std::string(section("extended.diver.jog_decay"))=="Stamina");
     assert(std::string(section("extended.diver.short_power"))=="Movement / Aiming & throwing");
     assert(std::string(section("extended.armor.passive")).empty());
-    int diverRows=0,zoneRows=0,basePassives=0,climbCosts=0;
+    int diverRows=0,zoneRows=0,climbCosts=0;
     int stalwart=0,meltagun=0,defensive=0;
     int supports=0,backpacks=0,statusFields=0;
     int vehiclePages=0,vehicleCallIns=0,vehicleRows=0,alternateRows=0;
@@ -224,7 +227,6 @@ int main(int argc,char** argv){
                     assert(!group.empty() && group!="Other Helldiver settings");
                     ++diverRows;
                     if(row->key.find(":zone.")!=std::string::npos){assert(group=="Health / Armor zones");++zoneRows;}
-                    if(starts(row->key,"passives.")){assert(group=="Extra armor passives");++basePassives;}
                     if(row->key=="helldiver.stamina.cost_climb"){
                         assert(group=="Climbing & vaulting");++climbCosts;
                         Field f{row->ref,row->label.c_str(),row->key.c_str(),"","",row};
@@ -308,7 +310,7 @@ int main(int argc,char** argv){
     assert(defensiveGroupRank("Emplacements")<defensiveGroupRank("Minefields"));
     assert(defensiveGroupRank("Minefields")<defensiveGroupRank("Shield generators"));
     assert(stalwart && meltagun);
-    assert(diverRows>=68 && zoneRows==30 && basePassives==2 && climbCosts==1);
+    assert(diverRows>=66 && zoneRows==30 && climbCosts==1);
     assert(routeOf(0).group=="Other support weapons");
     added.name="CQC-20 Breaching Hammer";
     assert(routeOf(0).group=="Melee");

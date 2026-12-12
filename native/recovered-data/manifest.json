@@ -128,8 +128,8 @@
     },
     {
       "path": "native/src/catalog.inc",
-      "bytes": 4275849,
-      "git_sha256": "db90e275cc12de8ef873fa6cdcdf85242415a5b6e1180efad4558212b502f364",
+      "bytes": 4277063,
+      "git_sha256": "4b7bf5140ae3b608594c4b8e35ff6d6a2a1b4a8bca576bc935699a002ae88093",
       "parts": [
         "native/src/catalog_parts/part_01.inc",
         "native/src/catalog_parts/part_02.inc",

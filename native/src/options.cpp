@@ -136,6 +136,31 @@ std::array<float,std::size(waterFields)> waterWanted;
 std::array<float,std::size(dangerFields)> dangerWanted;
 std::array<float,std::size(hitFields)> hitWanted;
 float slideScale=0;
+struct SlideTuning {float speed=0,duration=0;};
+static SlideTuning localSlide;
+// Last resolved scales, captured on the game thread for the session export.
+static std::atomic<float> resolvedSlideSpeed{},resolvedSlideDuration{};
+static std::map<uint32_t,SlideTuning> kitSlides;
+static SlideTuning readSlideTuning(const hfjson::Value* group,bool local){
+    auto readScale=[&](const char* name){
+        double n=group?group->GetNumber(name,0):0;
+        return n>0&&n<=4?float(n):0.0f;
+    };
+    return {readScale(local?"extended.diver.effect_oxygenator_speed":"extended.armor.effect_oxygenator_speed"),
+            readScale(local?"extended.diver.effect_oxygenator_duration":"extended.armor.effect_oxygenator_duration")};
+}
+static SlideTuning slideTuning(bool enabled){
+    if(!enabled)return {};
+    const SlideTuning common{slideScale,slideScale};
+    if(slideScale>0)return common;
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    static_assert(effects[36].key==0x6938BD56u);
+    if(!activeArmorName||(!selected[36].load()&&!activeArmorProfile[36]&&activeAppliedPassive!=38))return {};
+    auto it=kitSlides.find(activeArmorName);
+    const auto kit=it==kitSlides.end()?SlideTuning{}:it->second;
+    return {localSlide.speed>0?localSlide.speed:kit.speed,
+            localSlide.duration>0?localSlide.duration:kit.duration};
+}
 unsigned assistance[2]{};
 struct Beacon { unsigned id; const char* name; };
 constexpr Beacon beacons[]={
@@ -210,9 +235,12 @@ void loadConfig(HfMod* mod)
     if(any&&!requested){requested=true;if(hf_hook_IsBoosterActive(mod,boosterActive,&nativeBooster,0))api->log(mod,"Booster query unavailable");}
 
     loadArmor(group);
-    armorProfiles.clear();
+    armorProfiles.clear();kitSlides.clear();
     for(const auto& kit:kitNames){
-        auto profile=armor_effect_profiles::read(group->Find(kit.name),effects);
+        const auto* entry=group->Find(kit.name);
+        auto profile=armor_effect_profiles::read(entry,effects);
+        auto slide=readSlideTuning(entry,false);
+        if(slide.speed||slide.duration)kitSlides.emplace(kit.id,slide);
         if(armor_effect_profiles::any(profile))armorProfiles.emplace(kit.id,profile);
     }
     const auto* assist=group ? group->Find("Reload assistance") : nullptr;
@@ -222,6 +250,7 @@ void loadConfig(HfMod* mod)
         assistance[i]=n>=1 && n<=3 && std::floor(n)==n ? unsigned(n) : 0;
     }
     const auto* fields=group ? group->Find("Helldiver") : nullptr;
+    localSlide=readSlideTuning(fields,true);
     loadFields(fields,moveFields,wanted);
     loadFields(fields,waterFields,waterWanted);
     if (waterWanted[2]>=0 && waterWanted[2]<0.1f) waterWanted[2]=-1;
@@ -284,13 +313,14 @@ uintptr_t hitRecord()
 }
 
 template<size_t N> void apply(Track<N>& state,uintptr_t record,const Field (&fields)[N],
-    const std::array<float,N>& request,bool enabled,float scale=0,const Track<N>* parent=nullptr)
+    const std::array<float,N>& request,bool enabled,SlideTuning slide={},const Track<N>* parent=nullptr)
 {
     state.bind(record);
     if (!record) return;
     for (size_t i=0;i<N;i++) {
         const Field& f=fields[i];
         Change& e=state.edits[i];
+        const float scale=(f.offset==212||f.offset==220||f.offset==228)?slide.speed:slide.duration;
         const bool scaled=scale>0 && f.offset>=208 && f.offset<=228 && request[i]<0;
         if (!e.held && (!enabled || (request[i]<0 && !scaled))) { e={}; continue; }
         const size_t size=f.kind==Byte ? 1 : 4;
@@ -429,6 +459,21 @@ void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
     if(!entity||entity!=active.load()||(flags!=1&&flags!=3))return native;
     for(size_t i=0;i<std::size(effects);i++)if(effects[i].key==key){
         const unsigned choice=selected[i].load();
+        if(key==armor_effect_profiles::deathDelayKey){
+            // Retiming only. Never supply a missing package or synthesize an explosion.
+            if(!native||flags!=1)return native;
+            std::lock_guard<std::mutex> lock(armorProfileGuard);
+            if(!activeArmorName||activeKitPassive!=17||activeAppliedPassive!=17)return native;
+            const unsigned delay=choice?choice:activeArmorProfile[i];
+            if(!delay)return native;
+            for(const auto& kit:kitNames)if(kit.id==activeArmorName&&armor_effect_profiles::integratedKit(kit.name)){
+                Attribute row{};
+                if(api->read(reinterpret_cast<uintptr_t>(native),&row,sizeof row)||row.key!=key||row.op!=3)return native;
+                armor_effect_profiles::count(armorEvidence[i].supplied);
+                return &attributes[i][delay-1];
+            }
+            return native;
+        }
         if(choice){
             armorAttribute(i,native,true);
             return native?native:&attributes[i][choice-1];
@@ -552,8 +597,11 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     uintptr_t base=api->component_record("AvatarComponentData",diver,&stride);
     if (stride!=852) base=0;
     uintptr_t copy=reinterpret_cast<uintptr_t>(avatar);
-    apply(privateMove,copy!=base ? copy : 0,moveFields,wanted,enabled,slideScale,&sharedMove);
-    apply(sharedMove,base,moveFields,wanted,enabled,slideScale);
+    const auto slide=slideTuning(enabled);
+    resolvedSlideSpeed=slide.speed;
+    resolvedSlideDuration=slide.duration;
+    apply(privateMove,copy!=base ? copy : 0,moveFields,wanted,enabled,slide,&sharedMove);
+    apply(sharedMove,base,moveFields,wanted,enabled,slide);
     observeAvatarMovement(copy,base,enabled);
     static int waterSlot=-1,dangerSlot=-1,waterStatus=-1,dangerStatus=-1;
     updateComponent("DrownableComponentData",0x726A4F6B,64,0,waterFields,waterWanted,waterTrack,waterSlot,waterStatus,enabled,true);
@@ -645,6 +693,23 @@ static hfjson::Value armorObservationReport(const ArmorObservation& obs){
 hfjson::Value armorEffectReport(){
     std::lock_guard<std::mutex> lock(armorProfileGuard);
     auto out=armorObservationReport({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
+    out.At("slide_speed_scale")=hfjson::Value::MakeNumber(resolvedSlideSpeed.load(),false);
+    out.At("slide_duration_scale")=hfjson::Value::MakeNumber(resolvedSlideDuration.load(),false);
+    auto& samples=out.At("slide_records");samples.kind=hfjson::Value::Array;
+    {
+        std::lock_guard<std::mutex> readbackLock(movementReadbackMutex);
+        for(const auto& field:moveFields)if(field.offset>=208&&field.offset<=228){
+            auto it=movementReadback.find(field.key);
+            if(it==movementReadback.end())continue;
+            const auto& sample=it->second;
+            hfjson::Value row;row.kind=hfjson::Value::Object;
+            row.At("key")=hfjson::Value::MakeString(field.key);
+            if(sample.activeRecord)row.At("active")=hfjson::Value::MakeNumber(sample.current,false);
+            if(sample.templateKnown)row.At("template")=hfjson::Value::MakeNumber(sample.templateValue,false);
+            if(sample.baselineKnown)row.At("baseline")=hfjson::Value::MakeNumber(sample.baseline,false);
+            samples.items.push_back(std::move(row));
+        }
+    }
     out.At("history_dropped")=hfjson::Value::MakeNumber(armorHistory.dropped,true);
     auto& history=out.At("history");history.kind=hfjson::Value::Array;
     for(const auto& item:armorHistory.records)history.items.push_back(armorObservationReport(item));

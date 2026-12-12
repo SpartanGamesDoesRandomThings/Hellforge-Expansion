@@ -27,6 +27,7 @@ static std::vector<Field> extraEquipmentFields(){
     {"extended.diver.effect_slide_speed","Sprint speed multiplier (diver)"},
     {"extended.diver.effect_slide_boost","Oxygenator slide boost (diver)"},
     {"extended.diver.effect_arc_buildup","Arc status buildup (diver)"},
+    {"extended.diver.effect_death_delay","Integrated Explosives delay (diver)"},
     {"extended.diver.effect_leg_immunity","Leg injury immunity (diver)"},
     };
     std::vector<Field> result;
@@ -38,6 +39,7 @@ static std::vector<Field> extraEquipmentFields(){
             std::string value=hfe::tunerNumber(spec.values[i]);
             if(armor_menu::slide==spec.name)value="Add slide boost";
             else if(spec.op==0)value=i?"On":"Off";
+            else if(spec.key==armor_effect_profiles::deathDelayKey)value+=" s";
             else if(spec.op==3)value="+"+value+" s";
             else value+="x";
             options.push_back({double(i+1),keep(value)});
@@ -142,6 +144,22 @@ static void combinePages(){
         for(auto& bucket:buckets){
             int start=(int)rows.size();int pageIndex=(int)merged.size();
             std::set<std::string> seen;std::map<std::string,std::string> nativeAddresses;
+            auto appendSlideControls=[&](const Field& boost,bool local){
+                for(bool speed:{true,false}){
+                    auto control=boost;
+                    control.key=local?(speed?"extended.diver.effect_oxygenator_speed":"extended.diver.effect_oxygenator_duration"):
+                        (speed?"extended.armor.effect_oxygenator_speed":"extended.armor.effect_oxygenator_duration");
+                    control.label=speed?"Slide speed multiplier":"Slide duration multiplier";
+                    control.type=HF_TYPE_F32;control.low=0;control.high=4;control.base=0;
+                    control.options=0;control.count=0;
+                    control.help=keep(std::string(speed?"2 requests double slide speed. ":"2 requests double slide duration. ")+
+                        "Requires Oxygenator or its slide boost. 0 clears scaling. Terrain overrides and Overall slide multiplier take priority. "+
+                        (local?"Applies across armor sets.":"Only for this armor. Local slide settings take priority."));
+                    const auto controlId=identity(control);
+                    if(!seen.insert(controlId).second)continue;
+                    lookup.emplace(controlId,(int)rows.size());rows.push_back(control);
+                }
+            };
             for(int pass=0;pass<2;pass++)for(int i:bucket.second){
                 for(int n=0;n<pages[i].count;n++){
                     auto f=fields[pages[i].first+n];if((f.native==nullptr)!=(pass==1))continue;
@@ -230,15 +248,20 @@ static void combinePages(){
                             for(auto extra:extraEffects){
                                 auto extraId=identity(extra);
                                 if(!seen.insert(extraId).second)continue;
-                                extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
+                                if(strcmp(extra.key,"extended.diver.effect_death_delay"))
+                                    extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
                                 lookup.emplace(extraId,(int)rows.size());rows.push_back(extra);
+                                if(armor_menu::slide==extra.key)appendSlideControls(extra,true);
                             }
                         }
                     }
                     if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
+                        f.label="Base armor passive";
                         f.help="Changes this armor in solo play. Original restores its own passive. Re-equip for cached bonuses. Integrated Explosives and Adreno-Defibrillator require their original armor package.";
                         for(const auto& source:equipment){
                             if(!source.target||strcmp(source.target,"Helldiver")||!source.key||source.native)continue;
+                            if(!strcmp(source.key,"extended.diver.effect_death_delay")&&
+                               !armor_effect_profiles::integratedKit(f.target))continue;
                             auto profileKey=armor_effect_profiles::key(source.key);
                             if(profileKey.empty()||!source.count)continue;
                             auto effect=source;effect.target=f.target;effect.key=keep(profileKey);
@@ -249,12 +272,12 @@ static void combinePages(){
                             const char* plain=player_help::armorEffect(source.key);
                             effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Use equipment removes the extra. Existing global Equipment Effects retain priority.");
                             effect.section="Additional armor effects";
-                            const auto users=armor_menu::sources(source.key);
-                            if(users)effect.section=keep(std::string("Additional armor effects / ")+
-                                (users==1?"1 passive":"Shared by "+std::to_string(users)+" passives"));
+                            auto heading=armor_menu::heading(source.key,options.data()+f.options,f.count);
+                            if(!heading.empty())effect.section=keep(std::move(heading));
                             const auto effectId=identity(effect);
                             if(!seen.insert(effectId).second)continue;
                             lookup.emplace(effectId,(int)rows.size());rows.push_back(effect);
+                            if(armor_menu::slide==source.key)appendSlideControls(effect,false);
                         }
                     }
                     if(f.native)rowIndices[f.native]=(int)rows.size();

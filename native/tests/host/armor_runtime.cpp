@@ -27,6 +27,7 @@ int main(){
     assert(attribute(45,effects[3].key,3)==&attributes[3][2]);
     activeArmorProfile[22]=1;e.damage.kind=5;protectDiver(nullptr,&e,nullptr);assert(e.cancel);
     for(size_t i=23;i<std::size(effects);i++){
+        if(effects[i].key==armor_effect_profiles::deathDelayKey)continue;
         activeArmorProfile[i]=effects[i].count;
         assert(attribute(45,effects[i].key,3)==&attributes[i][effects[i].count-1]);
         assert(!attribute(44,effects[i].key,1));
@@ -49,4 +50,39 @@ int main(){
     selected[5]=3;
     assert(attribute(45,effects[5].key,3)==&source);
     assert(armorEvidence[5].composed==1&&armorEvidence[5].native==1);
+
+    static_assert(effects[37].key==armor_effect_profiles::deathDelayKey);
+    activeArmorProfile[37]=3;
+    source={effects[37].key,3,1.5f,0};
+    assert(attribute(45,source.key,1)==&source);
+    activeArmorName=4118311236u;
+    activeKitPassive=activeAppliedPassive=17;
+    assert(attribute(45,source.key,1)==&attributes[37][2]);
+    assert(attribute(45,source.key,3)==&source);
+    selected[37]=5;
+    assert(attribute(45,source.key,1)==&attributes[37][4]);
+    nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return nullptr;};
+    assert(!attribute(45,source.key,1));
+
+    // Slide overrides scale original values once, then restore on swap.
+    mock.write=[](uintptr_t at,const void* in,size_t n){memcpy((void*)at,in,n);return 0;};
+    activeArmorName=42;
+    kitSlides[42]={2,1.5f};
+    assert(!slideTuning(true).speed);
+    activeArmorProfile[36]=1;
+    assert(slideTuning(true).speed==2&&!slideTuning(false).speed);
+    localSlide.duration=3;
+    assert(slideTuning(true).duration==3);
+    slideScale=4;assert(slideTuning(true).speed==4);
+    slideScale=0;localSlide={};
+    float avatar[213]{};
+    for(unsigned j=52;j<58;++j)avatar[j]=2;
+    wanted.fill(-1);
+    auto tick=[&](){apply(privateMove,uintptr_t(avatar),moveFields,wanted,true,slideTuning(true));};
+    tick();tick();
+    for(unsigned j=52;j<58;++j)assert(avatar[j]==(j%2?4:3));
+    for(size_t i=0;i<std::size(moveFields);++i)if(moveFields[i].offset==212)wanted[i]=7;
+    tick();assert(avatar[53]==7);
+    wanted.fill(-1);activeArmorName=43;tick();
+    for(unsigned j=52;j<58;++j)assert(avatar[j]==2);
 }

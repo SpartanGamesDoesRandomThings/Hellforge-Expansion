@@ -22,3 +22,6 @@ Compare kit rating reads, per-hit event counts, status buildup and elemental dam
 
 ### 2026-12-12 | Stacking follow-up
 Sprint identity confirmed by the owner. Verify the new independent slide boost and armor values above +30. All three requested water fields lacked mission readback despite completion of the lookup scan. Keep pending separate from confirmed. The unnamed shared state on Peak Physique and Rock-Solid lacks a confirmed gameplay meaning. Integrated Explosives requires its own package.
+
+### 2026-12-12 | Independent slide control checks
+Use slide_records to distinguish active movement from template-only readings. Check speed separately from duration and check that a kit change restores the previous values. Confirm the stock 1.5-second Integrated Explosives delay and reset only on original compatible armor.

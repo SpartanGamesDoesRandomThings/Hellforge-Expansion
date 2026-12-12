@@ -10,7 +10,13 @@ constexpr Effect effects[]={
 int main(){
     using namespace armor_effect_profiles;
     constexpr size_t N=sizeof(effects)/sizeof(*effects);
-    static_assert(N>=37);
+    static_assert(N>=38);
+    struct Label {double value;const char* label;};
+    const Label choices[]={{6,"Engineering Kit"},{17,"Integrated Explosives"},
+                           {36,"Concussive Padding, Grenadier"},{38,"Oxygenator"}};
+    assert(armor_menu::heading(armor_menu::slide,choices,4)=="Oxygenator");
+    assert(armor_menu::heading(effects[5].name,choices,4)==
+           "Shared by Engineering Kit + Integrated Explosives + Concussive Padding, Grenadier");
     static_assert(effects[0].values[10]==30&&effects[0].values[14]==100);
     static_assert(effects[33].key==0xF6D67313u&&effects[33].values[8]==4);
     static_assert(effects[36].key==0x6938BD56u&&effects[36].count==1&&effects[36].values[0]==0);

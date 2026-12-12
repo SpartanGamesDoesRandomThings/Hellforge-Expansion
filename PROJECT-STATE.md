@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 armor follow-up
+
+The owner reports continued success on 75ebecf. The independently adjustable slide controls and package-specific timer are experimental. See the research log for outstanding gameplay checks.
+
 ## December 12 owner testing
 
 Stacking confirmed by the owner on 63be202. The new slide toggle and bonuses above +30 await gameplay checks.

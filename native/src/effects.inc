@@ -34,4 +34,5 @@
 {"extended.diver.effect_slide_speed", 0xF6D67313u, 2, 9, {0.25,0.5,0.75,1,1.25,1.5,2,3,4}},
 {"extended.diver.effect_leg_immunity", 0xB62B4AFDu, 0, 2, {0,1}},
 {"extended.diver.effect_arc_buildup", 0x8933E7F4u, 2, 10, {0,0.25,0.5,0.75,1,1.25,1.5,2,3,4}},
-{"extended.diver.effect_slide_boost", 0x6938BD56u, 0, 1, {0}}
+{"extended.diver.effect_slide_boost", 0x6938BD56u, 0, 1, {0}},
+{"extended.diver.effect_death_delay", 0x54A69284u, 3, 8, {0.25,0.5,1,1.5,2,3,5,10}}

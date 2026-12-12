@@ -335,6 +335,9 @@ static void arrange(){
     }
     std::string current=section>=0&&section<(int)sections.size()?sections[section]:std::string();
     sections=flowList("stat sections/"+std::string(pages[page].name),std::move(sections));
+    // Keep the primary picker above all donor headings, even with a saved layout.
+    auto primary=std::find(sections.begin(),sections.end(),"Armor passives");
+    if(primary!=sections.end())std::rotate(sections.begin(),primary,primary+1);
     auto currentSection=std::find(sections.begin(),sections.end(),current);
     section=currentSection!=sections.end()?int(currentSection-sections.begin()):-1;
     shown.clear();
@@ -820,7 +823,17 @@ static void sectionBand(const HfDraw* d,const std::string& id,const std::string&
     devTrim(d,id+"/trim","Section header",{x,y,w,20},(theme?((ACCENT&0xfefefeu)>>1)|0xf8000000u:HF_RGBA(76,12,18,248)));
     devTrim(d,id+"/accent","Section accent",{x,y,3,20},ACCENT);
     d->clip_push(x,y,x+w,y+20);
-    devLabel(d,id+"/name",label.c_str(),x+9,y+10,16,PAPER,HF_FACE_TITLE);
+    int fontSize=16;
+    std::string title=label;
+    if(label.rfind("Shared by ",0)==0){
+        while(fontSize>13&&d->text_width(title.c_str(),fontSize,HF_FACE_TITLE)>w-18)--fontSize;
+        while(title.size()>4&&d->text_width(title.c_str(),fontSize,HF_FACE_TITLE)>w-18){
+            auto cut=title.rfind(" + ");
+            if(cut==std::string::npos)break;
+            title.resize(cut);title+="...";
+        }
+    }
+    devLabel(d,id+"/name",title.c_str(),x+9,y+10,fontSize,PAPER,HF_FACE_TITLE);
     d->clip_pop();
 }
 static std::string sectionFamily(const std::string& name){

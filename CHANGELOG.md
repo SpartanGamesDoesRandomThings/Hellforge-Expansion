@@ -1,5 +1,9 @@
 # Changelog
 
+## Testing — Oxygenator and armor menu
+
+- Separated Oxygenator slide speed and duration. Moved the base passive to the top and named shared effects by their source passives. Added a delay picker for existing Integrated Explosives armor.
+
 ## Testing — armor stacking follow-up
 
 - Corrected the sprint label and added the separate Oxygenator slide boost. Extended the additional armor picker to +100 and grouped armor effects by passive count. Existing choices keep their saved meanings.

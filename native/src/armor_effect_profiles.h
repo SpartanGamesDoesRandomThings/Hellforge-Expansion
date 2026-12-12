@@ -12,6 +12,10 @@
 
 // Per-kit requests only. A selected choice is not proof of gameplay activation.
 namespace armor_effect_profiles {
+inline bool integratedKit(std::string_view name){
+    return name=="IE-57 Hell-Bent"||name=="IE-3 Martyr"||name=="IE-12 Righteous";
+}
+inline constexpr uint32_t deathDelayKey=0x54A69284u;
 inline std::string key(std::string_view global){
     constexpr std::string_view prefix="extended.diver.effect_";
     if(global.substr(0,prefix.size())!=prefix)return {};

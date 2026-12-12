@@ -22,6 +22,7 @@
 #include <atomic>
 #include "state.h"
 #include "armor_effect_profiles.h"
+#include "armor_share.h"
 #include "stage_field_validation.h"
 #include "catalog.h"
 #include "weapon_workspace.h"
@@ -400,7 +401,10 @@ static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
     browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();vehicleClipboardPage=-1;pageRoutes.clear();for(auto& v:subgroups)v.clear();
-    for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
+    for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);
+        if(r.area==3&&r.sub=="Armor sets")
+            r.group=armor_share::label(armor_share::weightOf(pages[i].name));
+        pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
     const std::map<int,std::vector<std::string>> priority={
@@ -439,6 +443,7 @@ static void filter(void){
         if(match)filtered[matches++]=i;
     }
     std::stable_sort(filtered.begin(),filtered.begin()+matches,[](int a,int b){if(pageRoutes[a].group!=pageRoutes[b].group){
+            if(area==3&&sub=="Armor sets")return armor_share::rank(pageRoutes[a].group)<armor_share::rank(pageRoutes[b].group);
             if(sub=="Planets" && (pageRoutes[a].group=="All planets"||pageRoutes[b].group=="All planets"))return pageRoutes[a].group=="All planets";
             if(sub=="Vehicle call-ins"){auto aRank=vehicle_ui::familyRank(pageRoutes[a].group),bRank=vehicle_ui::familyRank(pageRoutes[b].group);if(aRank!=bRank)return aRank<bRank;}
             if(area==2&&sub=="Defensive"){
@@ -888,6 +893,7 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "ammo_wheel_preview.inc"
 #include "studio_host.inc"
 #include "scale.inc"
+#include "share_popup.inc"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
     struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
@@ -899,11 +905,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     static bool typing=false;
     clickSelection.begin(in->pressed!=0,in->closing!=0,(in->down&HF_MOUSE_LEFT)!=0);
     HfInput navigated=*in;
-    navigateControls(navigated,arrowNavigation&&!capturing&&!devMode&&!editing&&!picking&&!searching&&!typingField&&!(tab==8&&typing)&&!(tab==1&&(typingName||typingDescription||assigningKey))&&tab!=9);
+    navigateControls(navigated,arrowNavigation&&!sharePopup.open()&&!capturing&&!devMode&&!editing&&!picking&&!searching&&!typingField&&!(tab==8&&typing)&&!(tab==1&&(typingName||typingDescription||assigningKey))&&tab!=9);
     in=&navigated;
     struct BlankClickScope {bool pressed;~BlankClickScope(){if(pressed&&!devClickClaimed){typingName=typingDescription=typingComment=false;}}} blankClick{(in->pressed&HF_MOUSE_LEFT)!=0};
     previousHover=hoverNow;hoverNow=0;hoverField=nullptr;
-    if(in->closing){pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
+    if(in->closing){sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
     float left=24,x=left,y=142,side=d->width*.27f,right=x+side+16,rw=d->width-right-24;
     devCornerTrim(d,"window/background","Window background",{12,30,d->width-24,tab?1010.f:930.f},HF_RGBA(14,13,13,234),ACCENT,devOuterFrameBorder,devOuterFrameLeg);
     devTrim(d,"header/trim","Header trim",{12,30,8,48},ACCENT);
@@ -925,7 +931,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         editing=0;
     }
     prepareBrowser();readJournal();readExternalValues();
-    bool modal=picking!=0;
+    const bool sharing=sharePopup.open();
+    bool modal=picking!=0||sharing;
     const HfInput* actual=in;HfInput blocked=*in;
     if(modal){blocked.pressed=blocked.down=blocked.key_count=0;blocked.wheel=0;blocked.x=blocked.y=-100;in=&blocked;}
     auto enter=[&](int t){if(tab==9&&t!=9)pauseArcade();confirmRevert=confirmDelete=assigningKey=false;if(hoverEnabled)playPending=7;libraryPanel=settings_navigation::panelOnEnter(tab,t,libraryPanel);tab=t;scrollDoc=editing=searching=picking=0;message[0]=0;closeExternalTransfers();if(t==1)scanFiles();};
@@ -1735,7 +1742,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             const bool ammoAction=!numeric && !check && f->key && (!strcmp(f->key,"extended.ammo.third") || !strcmp(f->key,"extended.ammo.fourth") || !strcmp(f->key,"extended.ammo.firstExtra"));
             const bool armorAction=armorBase;
             const bool cycleAction=f->target && f->key && !strcmp(f->key,"extended.ammo.slots");
-            const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?112.f:0.f);
+            const bool shareAction=f->target&&f->key&&!f->native&&!armor_share::destination(f->key).empty();
+            const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?232.f:shareAction?120.f:0.f,shareAction);
+            const float shareWidth=armorAction?(layout.actionWidth-2)*.5f:layout.actionWidth;
             const float labelWidth=layout.labelWidth,valueX=rx+labelWidth,resetX=layout.resetX;
             const float stepWidth=layout.stepPitch,valueEnd=layout.valueEnd;
             if(cycleAction){
@@ -1786,7 +1795,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     case 41:destination="True Grit";break;
                 }
                 int target=-1;for(int n=0;n<(int)pages.size();n++)if(perkKey(pages[n].name)==perkKey(destination) && !_stricmp(cats[pages[n].category],"Armor perks")){target=n;break;}
-                if(namedButton(d,in,valueEnd,yy,layout.actionWidth,"Edit passive",target<0?-1:0,rowId+"/perk","utility")&&target>=0){
+                if(namedButton(d,in,valueEnd,yy,shareWidth,shareWidth>=99?"Edit passive":"Edit",target<0?-1:0,rowId+"/perk","utility")&&target>=0){
                     area=pageRoutes[target].area;sub=lastGroup[area]=pageRoutes[target].sub;lastItem[{area,sub}]=target;
                     search[0]=0;filter();page=target;arranged=-2;arrange();capControl=false;listClipping=false;listClipTop=294;d->clip_pop();return 1;
                 }
@@ -1840,6 +1849,18 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 for(int n=0;n<4;n++)if(namedButton(d,in,valueEnd+n*stepWidth,yy,layout.stepButtonWidth,devTunerLabel(multiples[n]),ok?0:-1,rowId+ids[n],"step button")&&ok){
                     selected=shown[i];editing=0;double step=f->type==HF_TYPE_F32?.1:1.;
                     pending[identity(*f)]={p->first+selected,std::clamp(v.now.number+step*multiples[n],f->low,f->high),false};
+                }
+            }
+            if(shareAction){
+                const float shareX=valueEnd+(numeric?4*stepWidth:armorAction?shareWidth+2:0.f);
+                if(namedButton(d,in,shareX,yy,shareWidth,shareWidth>=101?"Share effect":"Share",0,rowId+"/share","utility")){
+                    const bool reset=staged&&draft->second.reset;
+                    if(!ok||!armor_share::transferable(f->key,v.now.number,reset))
+                        strcpy(message,armorBase?"Choose a passive that does not require its own armor package.":"Choose an effect value first. Reset and Use equipment cannot be shared.");
+                    else{
+                        editing=searching=0;typingField=false;
+                        startShare(*f,v.now.number,val);
+                    }
                 }
             }
             if(namedButton(d,in,resetX,yy,layout.resetWidth,"Reset",canReset?0:-1,rowId+"/reset","reset button")&&canReset){selected=shown[i];commit(f,1);}
@@ -2009,9 +2030,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 "Package required. Re-equip the original armor to reload its passive. "};
             description=std::string(sync[std::min(armorPassiveSyncStatus(),5u)])+description;
         }
+        if(info->target&&info->key&&!info->native&&!armor_share::destination(info->key).empty())
+            description+="  Share effect copies this value to selected armor sets. Cancel removes a selection. Stage, then Apply to save.";
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
-        if(modal){
+        if(modal&&!sharing){
 
             float px=popX,py=popY;
             float pw=popW;int count=planetary(*f)?(!strcmp(f->component,"WarEffect")?(f->high==1?2:5):3):f->count;
@@ -2047,6 +2070,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
 
     }
     d->text(x,950,message,16,0,0,PAPER);
+    if(sharing)drawShare(d,actual);
     hoverFinish();
     return 1;
 }

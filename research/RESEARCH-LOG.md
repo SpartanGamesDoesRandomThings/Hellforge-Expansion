@@ -54,3 +54,9 @@ Reviewed the [HD2Runtime passive catalog](https://github.com/SkyeShade/HD2Runtim
 Name each group from the actual passive picker. Keep one effect per key and operation, including shared effects. Show the full name list on hover for long headings. The original package and existing native armor row are required to retime Integrated Explosives. Only IE-3 Martyr, IE-12 Righteous and IE-57 Hell-Bent qualify. No new package loads. No confirmed standalone revival control or identified use for the shared Peak Physique and Rock-Solid state. The source catalog marks several handling and reload bonuses as spawn-time stats. Their individual gameplay effects remain unverified.
 
 Host suite, mock callback and restoration tests, overlay replay, preservation and picker checks passed. Verified name resolution for 116 kit menus. Windows compilation and live gameplay remain separate checks.
+
+## 2026-12-12 — Stock armor classes and single-effect sharing
+
+Matched 113 built-in kit codes to [HD2Runtime's armor catalog](https://github.com/SkyeShade/HD2Runtime/blob/a8c53396eb345c9fd79dae36a6f8564e85b4173a/sdk/ArmorPassiveCatalog.json). Cross-checked the remaining SS sets using [SS-15 Focal Point](https://helldivers.wiki.gg/wiki/SS-15_Focal_Point) and [Stationary Shroud](https://helldivers.wiki.gg/wiki/Stationary_Shroud). Preserve exact HFE kit names for lookup. All 116 catalog identities match the weight table (33 light, 53 medium, 30 heavy). Stock grouping keeps the list stable during weight changes.
+
+The overlay owns the pending map, so no new runtime or script writer is needed. Dialog state is temporary until Stage selected. The host replay exercises the popup with simulated controls, including canceling a target with an existing edit. It does not verify live game behavior.

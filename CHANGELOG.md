@@ -1,5 +1,11 @@
 # Changelog
 
+## Testing — Share effect
+
+- Choose **Share effect** beside Reset to copy one passive or effect value. Filter by name or class, select any matching sets, and use **Cancel** on a row to remove it. **Cancel all** or Escape closes the popup without changing earlier drafts.
+- **Stage selected** replaces just that setting on selected sets. Review and use **Apply** to save. Global Helldiver choices still take priority.
+- Armor sets and the picker now have Light, Medium and Heavy sections based on original weight. Temporary class changes keep their place.
+
 ## Testing — Oxygenator and armor menu
 
 - Separated Oxygenator slide speed and duration. Moved the base passive to the top and named shared effects by their source passives. Added a delay picker for existing Integrated Explosives armor.

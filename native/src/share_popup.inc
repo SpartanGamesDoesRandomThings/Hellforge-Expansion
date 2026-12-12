@@ -1,0 +1,101 @@
+// This dialog owns a private selection. Only Stage writes to the editor's
+// regular pending map, so closing or deselecting never discards earlier edits.
+static armor_share::Dialog sharePopup;
+static void startShare(const Field& source,double value,const char* display){
+    auto& popup=sharePopup;
+    popup.close();
+    popup.key=armor_share::destination(source.key);
+    popup.value=value;
+    popup.title=std::string(source.label)+"   /   "+display;
+    for(const auto& kit:armor_share::kits){
+        if(!strcmp(kit.name,source.target))continue;
+        const auto found=lookup.find(std::string(kit.name)+"|"+popup.key);
+        if(found==lookup.end())continue;
+        const auto& field=fields[found->second];
+        if(field.type!=source.type||field.count!=source.count||value<field.low||value>field.high)continue;
+        if(field.count){
+            bool valid=false;
+            for(int j=0;j<field.count;++j)if(options[field.options+j].value==value){valid=true;break;}
+            if(!valid)continue;
+        }
+        popup.targets.push_back({kit.name,kit.weight,found->second});
+    }
+    std::sort(popup.targets.begin(),popup.targets.end(),[](const auto& a,const auto& b){
+        return a.weight!=b.weight?a.weight<b.weight:naturalLess(a.name.c_str(),b.name.c_str());
+    });
+    if(popup.targets.empty()){
+        popup.close();
+        strcpy(message,"No other armor supports this setting.");
+    }
+}
+static void drawShare(const HfDraw* d,const HfInput* input){
+    auto& popup=sharePopup;
+    for(unsigned k=0;k<std::min(input->key_count,16u);++k)if(input->keys[k]==VK_ESCAPE){popup.close();return;}
+    const float w=std::min(760.f,float(d->width)-48.f),x=(d->width-w)*.5f,y=87;
+    const float left=x+20,inner=w-40;
+    d->rect(0,0,d->width,990,HF_RGBA(0,0,0,170),0,0);
+    d->rect(x,y,x+w,y+798,HF_RGBA(22,22,28,255),ACCENT,2);
+    d->text(left,y+28,"Share effect",24,0,HF_FACE_TITLE,PAPER);
+    const auto count=std::to_string(popup.chosen.size())+" selected";
+    d->text(left+inner-138,y+28,count.c_str(),17,0,0,PAPER);
+    d->clip_push(left,y+44,left+inner,y+75);
+    d->text(left,y+59,popup.title.c_str(),18,0,0,PAPER);
+    d->clip_pop();
+    if(input->pressed&HF_MOUSE_LEFT)popup.typing=devHit(input,left,y+82,inner,40);
+    auto old=popup.query;
+    textKeys(input,popup.query,40,popup.typing);
+    if(old!=popup.query)popup.first=0;
+    auto filterText=popup.query+(popup.typing?"|":"");
+    if(filterText.empty())filterText="Filter by armor name or weight";
+    namedButton(d,input,left,y+82,inner,filterText.c_str(),popup.typing,"share/filter","search");
+    std::vector<const armor_share::Target*> visible;
+    for(const auto& target:popup.targets){
+        auto text=target.name+" "+armor_share::label(target.weight);
+        if(popup.query.empty()||containsQuery(text.c_str(),popup.query.c_str()))visible.push_back(&target);
+    }
+    const int total=int(visible.size());
+    const float half=(inner-8)*.5f;
+    if(namedButton(d,input,left,y+132,half,"Select all matches",total?0:-1,"share/all","utility"))
+        for(auto t:visible)popup.chosen.insert(t->index);
+    if(namedButton(d,input,left+half+8,y+132,half,"Clear selection",popup.chosen.empty()?-1:0,"share/clear","utility"))
+        popup.chosen.clear();
+    constexpr int capacity=10;
+    const int last=std::max(0,total-1)/capacity*capacity;
+    popup.first=std::clamp(popup.first+(input->wheel<0?3:input->wheel>0?-3:0),0,last);
+    const int end=std::min(total,popup.first+capacity);
+    float top=y+182;
+    if(!total)d->text(left,top+28,"No matching armor sets.",17,0,0,PAPER);
+    for(int i=popup.first;i<end;++i){
+        const auto& target=*visible[i];
+        if(i==popup.first||visible[i-1]->weight!=target.weight){
+            auto label=armor_share::label(target.weight);
+            sectionBand(d,std::string("share/class/")+label,label,left,top,inner);
+            top+=23;
+        }
+        const bool chosen=popup.chosen.count(target.index)!=0;
+        auto row="share/kit/"+target.name;
+        const bool nameClick=namedButton(d,input,left,top,inner-112,target.name.c_str(),chosen,row,"stat label");
+        const bool toggle=namedButton(d,input,left+inner-108,top,108,chosen?"Cancel":"Select",chosen,row+"/select","utility");
+        if(nameClick||toggle)popup.toggle(target.index);
+        top+=42;
+    }
+    if(namedButton(d,input,left,y+680,104,"Previous",popup.first?0:-1,"share/prev","utility"))
+        popup.first=std::max(0,popup.first-capacity);
+    const auto range=std::to_string(total?popup.first+1:0)+" - "+std::to_string(end)+" of "+std::to_string(total);
+    d->text(left+119,y+701,range.c_str(),16,0,0,PAPER);
+    if(namedButton(d,input,left+inner-104,y+680,104,"Next",end<total?0:-1,"share/next","utility"))
+        popup.first=std::min(last,popup.first+capacity);
+    d->text(left,y+735,"Stage replaces this value on selected sets. Active Helldiver overrides still take priority.",15,0,0,PAPER);
+    if(namedButton(d,input,left,y+748,half,"Cancel all",0,"share/cancel","utility")){popup.close();return;}
+    if(namedButton(d,input,left+half+8,y+748,half,"Stage selected",popup.chosen.empty()?-1:2,"share/stage","utility")){
+        const auto staged=popup.stage([&](const armor_share::Target& target,double value){
+            const auto id=target.name+"|"+popup.key;
+            auto found=lookup.find(id);
+            if(found==lookup.end()||found->second!=target.index)return false;
+            pending[id]={target.index,value,false};
+            sessionCapture.record("tuner_stage",id,fields[target.index].label,"staged",value);
+            return true;
+        });
+        snprintf(message,sizeof message,"Staged for %d armor sets. Choose Apply to save.",staged);
+    }
+}

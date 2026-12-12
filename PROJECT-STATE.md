@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 armor sharing
+
+The native editor stages one compatible effect at a time through the existing per-set keys. It skips the source armor, resets and package-only base passives. Host checks cover selection across pages, cancellation, grouping and staging. Windows and owner gameplay verification remain pending.
+
 ## December 12 armor follow-up
 
 The owner reports continued success on 75ebecf. The independently adjustable slide controls and package-specific timer are experimental. See the research log for outstanding gameplay checks.

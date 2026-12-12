@@ -25,3 +25,7 @@ Sprint identity confirmed by the owner. Verify the new independent slide boost a
 
 ### 2026-12-12 | Independent slide control checks
 Use slide_records to distinguish active movement from template-only readings. Check speed separately from duration and check that a kit change restores the previous values. Confirm the stock 1.5-second Integrated Explosives delay and reset only on original compatible armor.
+
+## 2026-12-12 — Armor sharing, awaiting owner testing
+
+In solo play, share a bonus to one set in each class, cancel one before staging and Apply. Re-equip each recipient and the canceled set with the matching Helldiver override cleared. Confirm unrelated stacked bonuses survive, then reset one recipient and check the other.

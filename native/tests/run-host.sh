@@ -95,6 +95,8 @@ c++ -std=c++17 -O1 tests/host/armor_effect_profiles.cpp src/json.cpp src/state.c
 "$tmp/armor-effect-profiles"
 c++ -std=c++17 -O1 '-D__declspec(x)=' -Itests/host/armor_sdk -Isdk -Isrc -ffunction-sections -fdata-sections tests/host/armor_runtime.cpp -Wl,--gc-sections -o "$tmp/armor-runtime"
 "$tmp/armor-runtime"
+c++ -std=c++17 -O1 -Wall -Werror -Isdk tests/host/armor_share.cpp -o "$tmp/armor-share"
+"$tmp/armor-share"
 python3 tests/host/armor_contract.py
 "$tmp/worn-armor"
 

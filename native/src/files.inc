@@ -272,8 +272,10 @@ static void combinePages(){
                             const char* plain=player_help::armorEffect(source.key);
                             effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Use equipment removes the extra. Existing global Equipment Effects retain priority.");
                             effect.section="Additional armor effects";
-                            auto heading=armor_menu::heading(source.key,options.data()+f.options,f.count);
-                            if(!heading.empty())effect.section=keep(std::move(heading));
+                            const auto groupLabel=armor_menu::group(source.key);
+                            if(!groupLabel.empty())effect.section=keep(groupLabel);
+                            const auto donors=armor_menu::heading(source.key,options.data()+f.options,f.count);
+                            if(!donors.empty())effect.help=keep(std::string(effect.help)+"  "+donors+".");
                             const auto effectId=identity(effect);
                             if(!seen.insert(effectId).second)continue;
                             lookup.emplace(effectId,(int)rows.size());rows.push_back(effect);

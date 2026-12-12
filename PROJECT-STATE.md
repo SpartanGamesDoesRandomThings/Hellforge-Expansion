@@ -2,7 +2,7 @@
 
 ## December 12 armor sharing
 
-The native editor stages one compatible effect at a time through the existing per-set keys. It skips the source armor, resets and package-only base passives. Host checks cover selection across pages, cancellation, grouping and staging. Windows and owner gameplay verification remain pending.
+The native editor stages one compatible effect at a time through the existing per-set keys. Sharing Original, Use equipment or a staged reset clears just the selected setting per recipient. Copying skips the source armor and package-only base passives. Armor headings group effects by passive count. Host checks cover selection across pages, cancellation, grouping and staging. Windows and owner gameplay verification remain pending.
 
 ## December 12 armor follow-up
 

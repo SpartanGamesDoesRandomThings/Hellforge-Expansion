@@ -5,6 +5,7 @@
 #include <cstring>
 #include <cstdio>
 #include <map>
+#include <optional>
 #define ACCENT HF_RGBA(254,0,0,255)
 #define PAPER HF_RGBA(241,239,243,255)
 constexpr unsigned VK_ESCAPE=27;
@@ -16,16 +17,17 @@ static Choice options[]={{0},{1},{2},{3}};
 static std::map<std::string,int> lookup;
 static std::map<std::string,Draft> pending;
 static char message[192];
-static struct Capture {void record(const char*,const std::string&,const char*,const char*,double){}} sessionCapture;
+static struct Capture {void record(const char*,const std::string&,const char*,const char*,std::optional<double>){}} sessionCapture;
 static bool naturalLess(const char* a,const char* b){return strcmp(a,b)<0;}
 static bool containsQuery(const char* name,const std::string& query){return strstr(name,query.c_str())!=nullptr;}
 static bool devHit(const HfInput*,float,float,float,float){return false;}
 static void textKeys(const HfInput*,std::string&,size_t,bool&){}
+static int depth;
 static std::string click;
 static std::set<std::string> seen,headers;
 static void sectionBand(const HfDraw*,const std::string&,const char* group,float,float,float){headers.insert(group);}
 static bool namedButton(const HfDraw*,const HfInput*,float x,float y,float width,const char*,int active,const std::string& id,const char*){
-    assert(x>=0&&x+width<=1320&&y+40<=885);
+    assert(depth==1&&x>=284&&x+width<=1036&&y>=91&&y+40<=881);
     if(id.find("share/kit/")==0&&id.find("/select")==std::string::npos)seen.insert(id);
     return active>=0&&click==id;
 }
@@ -34,19 +36,22 @@ static void frame(const std::string& id="",bool escape=false){
     HfDraw d{};d.width=1320;d.height=1080;
     d.rect=[](float,float,float,float,HfColour,HfColour,float){};
     d.text=[](float,float,const char*,float,uint32_t,uint32_t,HfColour){return 0.f;};
-    d.clip_push=[](float,float,float,float){};
-    d.clip_pop=[](){};
+    d.clip_push=[](float a,float b,float c,float e){
+        if(!depth)assert(a==284&&b==91&&c==1036&&e==881);
+        ++depth;
+    };
+    d.clip_pop=[](){assert(depth>0);--depth;};
     HfInput input{};
     if(escape){input.keys[0]=VK_ESCAPE;input.key_count=1;}
     click=id;
-    drawShare(&d,&input);
+    drawShare(&d,&input);assert(depth==0);
 }
 int main(){
     using namespace armor_share;
     const char* key="extended.armor.effect_armor_rating";
     const Field local{"Helldiver","extended.diver.effect_armor_rating","Extra armor",1,4,0,0,3};
     assert(destination(local.key)==key&&destination("extended.armor.weight").empty());
-    assert(!transferable(key,0,false)&&!transferable(key,1,true)&&transferable(key,1,false));
+    assert(!transferable(key,0,false)&&transferable(key,1,true)&&transferable(key,1,false));
     assert(!transferable("extended.armor.passive",17,false)&&!transferable("extended.armor.passive",19,false));
     struct Original {unsigned id;const char* name;};
     constexpr Original original[]={
@@ -80,6 +85,38 @@ int main(){
     frame("share/cancel");assert(!sharePopup.open()&&pending.empty());
     startShare(local,1,"0");frame("share/all");frame("",true);
     assert(!sharePopup.open()&&pending.empty());
+    // Original can display an observed package-only passive. Never copy that ID.
+    assert(restoreDefault(0,false)&&restoreDefault(2,true)&&!restoreDefault(1,false));
+    assert(transferable("extended.armor.passive",17,true));
+    startShare(local,0,"Use equipment",restoreDefault(0,false));
+    assert(sharePopup.reset&&sharePopup.targets.size()==116);
+    frame("share/all");
+    auto first=sharePopup.targets.front();
+    frame("share/kit/"+first.name+"/select");
+    pending[first.name+"|"+key]={first.index,2,false};
+    pending["unrelated"]={0,1,false};
+    frame("share/stage");
+    assert(!sharePopup.open()&&pending.size()==117);
+    for(auto& entry:pending){
+        if(entry.first=="unrelated"||entry.first==first.name+"|"+key)assert(!entry.second.reset);
+        else assert(entry.second.reset&&entry.second.value==0);
+    }
+    pending.clear();
+    startShare(fields.front(),2,"Previously applied",true);
+    frame("share/all");frame("share/cancel");assert(pending.empty());
     lookup.erase(prior);
     startShare(local,2,"+1");assert(sharePopup.targets.size()==115);
+    const char* base="extended.armor.passive";
+    for(int i=0;i<3;++i){
+        lookup[std::string(kits[i].name)+"|"+base]=int(fields.size());
+        fields.push_back({kits[i].name,base,"Base armor passive",1,4,0,0,41});
+    }
+    startShare(fields.back(),17,"Integrated Explosives",restoreDefault(0,false));
+    assert(sharePopup.targets.size()==2);
+    frame("share/all");frame("share/stage");
+    assert(pending.size()==2);
+    for(int i=0;i<2;++i){
+        auto& draft=pending.at(std::string(kits[i].name)+"|"+base);
+        assert(draft.reset&&draft.value==0);
+    }
 }

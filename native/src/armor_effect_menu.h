@@ -30,6 +30,12 @@ template<class Visit> inline unsigned visitSources(std::string_view name,Visit v
 inline unsigned sources(std::string_view name){
     return visitSources(name,[](uint32_t){});
 }
+inline std::string group(std::string_view name){
+    const auto users=sources(name);
+    if(!users)return {};
+    return std::string("Additional armor effects / ")+
+        (users==1?"1 passive":"Shared by "+std::to_string(users)+" passives");
+}
 // Resolve through the same passive picker that names this kit's base choices.
 template<class Choice>
 inline std::string heading(std::string_view name,const Choice* choices,int count){

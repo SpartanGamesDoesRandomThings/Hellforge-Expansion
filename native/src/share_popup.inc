@@ -1,19 +1,20 @@
 // This dialog owns a private selection. Only Stage writes to the editor's
 // regular pending map, so closing or deselecting never discards earlier edits.
 static armor_share::Dialog sharePopup;
-static void startShare(const Field& source,double value,const char* display){
+static void startShare(const Field& source,double value,const char* display,bool reset=false){
     auto& popup=sharePopup;
     popup.close();
     popup.key=armor_share::destination(source.key);
-    popup.value=value;
-    popup.title=std::string(source.label)+"   /   "+display;
+    popup.reset=reset;
+    popup.value=reset?0:value;
+    popup.title=std::string(source.label)+"   /   "+(reset?"Restore each armor's default":display);
     for(const auto& kit:armor_share::kits){
         if(!strcmp(kit.name,source.target))continue;
         const auto found=lookup.find(std::string(kit.name)+"|"+popup.key);
         if(found==lookup.end())continue;
         const auto& field=fields[found->second];
-        if(field.type!=source.type||field.count!=source.count||value<field.low||value>field.high)continue;
-        if(field.count){
+        if(field.type!=source.type||field.count!=source.count||(!reset&&(value<field.low||value>field.high)))continue;
+        if(!reset&&field.count){
             bool valid=false;
             for(int j=0;j<field.count;++j)if(options[field.options+j].value==value){valid=true;break;}
             if(!valid)continue;
@@ -35,6 +36,7 @@ static void drawShare(const HfDraw* d,const HfInput* input){
     const float left=x+20,inner=w-40;
     d->rect(0,0,d->width,990,HF_RGBA(0,0,0,170),0,0);
     d->rect(x,y,x+w,y+798,HF_RGBA(22,22,28,255),ACCENT,2);
+    d->clip_push(x+4,y+4,x+w-4,y+794);
     d->text(left,y+28,"Share effect",24,0,HF_FACE_TITLE,PAPER);
     const auto count=std::to_string(popup.chosen.size())+" selected";
     d->text(left+inner-138,y+28,count.c_str(),17,0,0,PAPER);
@@ -85,15 +87,19 @@ static void drawShare(const HfDraw* d,const HfInput* input){
     d->text(left+119,y+701,range.c_str(),16,0,0,PAPER);
     if(namedButton(d,input,left+inner-104,y+680,104,"Next",end<total?0:-1,"share/next","utility"))
         popup.first=std::min(last,popup.first+capacity);
-    d->text(left,y+735,"Stage replaces this value on selected sets. Active Helldiver overrides still take priority.",15,0,0,PAPER);
-    if(namedButton(d,input,left,y+748,half,"Cancel all",0,"share/cancel","utility")){popup.close();return;}
-    if(namedButton(d,input,left+half+8,y+748,half,"Stage selected",popup.chosen.empty()?-1:2,"share/stage","utility")){
-        const auto staged=popup.stage([&](const armor_share::Target& target,double value){
+    d->text(left,y+735,popup.reset?"Only this setting resets on selected sets. Active Helldiver overrides still take priority.":"Stage replaces this value on selected sets. Active Helldiver overrides still take priority.",15,0,0,PAPER);
+    const bool cancel=namedButton(d,input,left,y+748,half,"Cancel all",0,"share/cancel","utility");
+    const bool stage=namedButton(d,input,left+half+8,y+748,half,popup.reset?"Stage resets":"Stage selected",popup.chosen.empty()?-1:2,"share/stage","utility");
+    d->clip_pop();
+    if(cancel){popup.close();return;}
+    if(stage&&!popup.chosen.empty()){
+        const auto staged=popup.stage([&](const armor_share::Target& target,double value,bool reset){
             const auto id=target.name+"|"+popup.key;
             auto found=lookup.find(id);
             if(found==lookup.end()||found->second!=target.index)return false;
-            pending[id]={target.index,value,false};
-            sessionCapture.record("tuner_stage",id,fields[target.index].label,"staged",value);
+            pending[id]={target.index,value,reset};
+            sessionCapture.record(reset?"tuner_stage_reset":"tuner_stage",id,fields[target.index].label,"staged",
+                                  reset?std::nullopt:std::optional<double>(value));
             return true;
         });
         snprintf(message,sizeof message,"Staged for %d armor sets. Choose Apply to save.",staged);

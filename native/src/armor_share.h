@@ -29,8 +29,13 @@ inline std::string destination(std::string_view key){
     if(key=="extended.armor.passive"||armor_effect_profiles::isKey(key))return std::string(key);
     return armor_effect_profiles::key(key);
 }
+// Decide before substituting the displayed native passive for Original.
+inline bool restoreDefault(double value,bool stagedReset){
+    return stagedReset || value==0;
+}
 inline bool transferable(std::string_view key,double value,bool reset){
-    if(reset||!std::isfinite(value)||value<=0)return false;
+    if(reset)return true;
+    if(!std::isfinite(value)||value<=0)return false;
     // These two base passives require packages supplied by the original kit.
     return key!="extended.armor.passive"||(value!=17&&value!=19);
 }
@@ -41,7 +46,7 @@ struct Dialog {
     std::vector<Target> targets;
     std::set<int> chosen;
     int first=0;
-    bool typing=false;
+    bool typing=false,reset=false;
     bool open()const{return !key.empty();}
     void toggle(int index){
         if(!chosen.erase(index))chosen.insert(index);
@@ -49,7 +54,7 @@ struct Dialog {
     void close(){*this=Dialog{};}
     template<class Stage> int stage(Stage write){
         int count=0;
-        for(const auto& target:targets)if(chosen.count(target.index)&&write(target,value))++count;
+        for(const auto& target:targets)if(chosen.count(target.index)&&write(target,value,reset))++count;
         close();
         return count;
     }

@@ -29,3 +29,7 @@ Use slide_records to distinguish active movement from template-only readings. Ch
 ## 2026-12-12 — Armor sharing, awaiting owner testing
 
 In solo play, share a bonus to one set in each class, cancel one before staging and Apply. Re-equip each recipient and the canceled set with the matching Helldiver override cleared. Confirm unrelated stacked bonuses survive, then reset one recipient and check the other.
+
+## 2026-12-12 — Stationary Shroud, research needed
+
+Check a stock SS armor capture against passive 42. Compare aiming sway as one linked choice and stationary concealment separately. Verify movement cancels concealment, all three sway values restore independently, and gear changes preserve the existing stack.

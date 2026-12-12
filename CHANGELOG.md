@@ -1,5 +1,10 @@
 # Changelog
 
+## Testing — Restore an effect across armor sets
+
+- Open **Share effect** on Original, Use equipment or a reset tuner. Select recipients, choose **Stage resets**, then **Apply**. Each armor returns to its own default for that setting.
+- Share popup controls stay inside the frame even with custom tuner sizes. Armor tuners use five groups by passive count. Source names remain in help.
+
 ## Testing — Share effect
 
 - Choose **Share effect** beside Reset to copy one passive or effect value. Filter by name or class, select any matching sets, and use **Cancel** on a row to remove it. **Cancel all** or Escape closes the popup without changing earlier drafts.

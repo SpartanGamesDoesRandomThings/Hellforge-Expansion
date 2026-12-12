@@ -20,6 +20,8 @@ int main(){
     static_assert(effects[0].values[10]==30&&effects[0].values[14]==100);
     static_assert(effects[33].key==0xF6D67313u&&effects[33].values[8]==4);
     static_assert(effects[36].key==0x6938BD56u&&effects[36].count==1&&effects[36].values[0]==0);
+    assert(armor_menu::group(armor_menu::rating)=="Additional armor effects / Shared by 5 passives");
+    assert(armor_menu::group(armor_menu::slide)=="Additional armor effects / 1 passive");
     assert(armor_menu::sources(armor_menu::rating)==5);
     assert(armor_menu::sources(armor_menu::slide)==1);
     assert(armor_menu::sources("extended.diver.effect_grenade_capacity")==3);

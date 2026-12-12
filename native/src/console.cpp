@@ -725,7 +725,10 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     else if(kind=="number row"||kind=="stat label"||kind=="stat value"||kind=="dropdown"){base.fill=HF_RGBA(32,32,39,0);base.outline=HF_RGBA(53,51,61,220);}
     else {base.fill=HF_RGBA(32,32,39,1);base.outline=0;}
     if(id=="header/close")base.hover=ACCENT;
-    auto style=devStyle(id,kind,base);auto box=devBox({x,y,w,40+devRowHeight},style,16,12);if(capControl){
+    auto style=devStyle(id,kind,base);auto box=devBox({x,y,w,40+devRowHeight},style,16,12);
+    // Saved tuner offsets and widths do not fit the fixed popup grid.
+    if(id.rfind("share/",0)==0)box={x,y,w,40};
+    if(capControl){
         float right=x+w;
         if(kind=="stat value" && style.x>0)box.w=right-box.x+std::min(0.f,style.x+style.w);
         const float minimum=kind=="stat value"?80.f:
@@ -1680,7 +1683,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
                 v.now.number=((uint32_t)v.now.number&HF_TRAIT_VEHICLE)==0;
             bool armorBase=f->target && f->key && !strcmp(f->key,"extended.armor.passive");
-            const bool showingArmorBase=armorBase&&(!v.now.number||(staged&&draft->second.reset));
+            const bool shareReset=armor_share::restoreDefault(v.now.number,staged&&draft->second.reset);
+            const bool showingArmorBase=armorBase&&shareReset;
             const int observedArmorBase=showingArmorBase?basePassiveFor(f->target):-1;
             if(showingArmorBase&&observedArmorBase>=0)v.now.number=observedArmorBase;
             char val[96];
@@ -1854,12 +1858,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(shareAction){
                 const float shareX=valueEnd+(numeric?4*stepWidth:armorAction?shareWidth+2:0.f);
                 if(namedButton(d,in,shareX,yy,shareWidth,shareWidth>=101?"Share effect":"Share",0,rowId+"/share","utility")){
-                    const bool reset=staged&&draft->second.reset;
-                    if(!ok||!armor_share::transferable(f->key,v.now.number,reset))
-                        strcpy(message,armorBase?"Choose a passive that does not require its own armor package.":"Choose an effect value first. Reset and Use equipment cannot be shared.");
+                    if(!ok||!armor_share::transferable(f->key,v.now.number,shareReset))
+                        strcpy(message,armorBase?"This passive requires its original armor package.":"This effect value is unavailable.");
                     else{
                         editing=searching=0;typingField=false;
-                        startShare(*f,v.now.number,val);
+                        startShare(*f,v.now.number,val,shareReset);
                     }
                 }
             }
@@ -2031,7 +2034,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             description=std::string(sync[std::min(armorPassiveSyncStatus(),5u)])+description;
         }
         if(info->target&&info->key&&!info->native&&!armor_share::destination(info->key).empty())
-            description+="  Share effect copies this value to selected armor sets. Cancel removes a selection. Stage, then Apply to save.";
+            description+="  Share effect copies this value. Sharing a default resets only this setting on selected sets. Stage, then Apply.";
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
         if(modal&&!sharing){

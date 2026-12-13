@@ -1,6 +1,60 @@
 // Exercise the production callbacks with a mock solo SDK. No game installation required.
 #include "options.cpp"
 #include <cassert>
+static void testReload(HfApi& mock){
+    namespace r=reload_effects;
+    static struct {uint64_t resource;uint32_t entity;} desc{77,88};
+    static HfWeaponReload data{};
+    static float passed=0;
+    static uint32_t phase=HF_STATE_MISSION;
+    data.ability=123;
+    mock.game_state=[](HfMod*){return phase;};
+    mock.read=[](uintptr_t at,void* out,size_t n){memcpy(out,(void*)at,n);return 0;};
+    r::descriptor=[](uint32_t){return reinterpret_cast<uint8_t*>(&desc);};
+    r::record=[](void*)->void*{return &data;};
+    r::originalAbility=[](void*,uint32_t,uint32_t,uint32_t,float speed,uint64_t a,uint64_t b){
+        assert(a==5&&b==6);passed=speed;return uint64_t(7);
+    };
+    r::originalReload=[](void*,uint32_t weapon,uint8_t force){
+        assert(force==0);
+        for(auto other:{124u,125u}){
+            assert(r::abilityStart(nullptr,weapon,other,1,2,5,6)==7&&passed==2);
+        }
+        r::abilityStart(nullptr,weapon,123,2,2,5,6);assert(passed==2);
+        r::abilityStart(nullptr,99,123,1,2,5,6);assert(passed==2);
+        r::abilityStart(nullptr,weapon,123,1,1.5f,5,6);
+    };
+    r::ready=true;
+    HfWeaponEvent item{};item.entity=88;item.resource=77;item.avatar=45;
+    for(unsigned selection=1;selection<=3;++selection){
+        const auto i=r::indices[selection-1];
+        item.selection=selection;observeReloadItem(item);
+        activeArmorProfile[i]=effect_range::encode(effects[i],20);
+        r::start(nullptr,88,0);assert(passed==30);
+        r::abilityStart(nullptr,88,123,1,1,5,6);assert(passed==1);
+        selected[i]=effect_range::encode(effects[i],0.5);
+        r::start(nullptr,88,0);assert(passed==0.75f);
+        selected[i]=0;
+        r::start(nullptr,88,0);assert(passed==30);
+        r::start(nullptr,90,0);assert(passed==1.5f);
+        phase=0;r::start(nullptr,88,0);assert(passed==1.5f);phase=HF_STATE_MISSION;
+        desc.resource=66;r::start(nullptr,88,0);assert(passed==1.5f);desc.resource=77;
+        activeArmorProfile[i]=0;r::start(nullptr,88,0);assert(passed==1.5f);
+        assert(r::evidence[selection-1].scaled==3);
+    }
+    r::ready=false;
+}
+static void testIntervals(){
+    armor_samples::Trace t;
+    t.observe(45,1,100,100);
+    t.hit(45,42,0,false,4,30,15);t.observe(45,1,90,100);
+    assert(t.history.size()==1&&t.history.back().submitted==15&&t.history.back().after==90);
+    t.hit(45,42,0,false,4,30,15);t.hit(45,42,1,false,4,30,15);t.observe(45,1,80,100);
+    t.hit(45,42,0,false,4,30,15);t.observe(46,1,80,100);
+    assert(t.history.size()==1);
+    for(int i=0;i<70;++i){t.hit(46,42,0,false,4,30,15);t.observe(46,1,80,100);}
+    assert(t.history.size()==64);
+}
 int main(){
     HfApi mock{};
     mock.session=[](HfMod*,HfSession* s){s->role=HF_SESSION_SOLO;};
@@ -9,6 +63,7 @@ int main(){
     nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return nullptr;};
     initializeAttributes();
     active=45;activeArmorName=42;activeKitPassive=9;activeAppliedPassive=9;
+    testIntervals();testReload(mock);
     activeArmorProfile[1]=effect_range::encode(effects[1],3.17);
     selected[1]=effect_range::encode(effects[1],12.34);
     assert(static_cast<Attribute*>(attribute(45,effects[1].key,3))->value==12.34f);

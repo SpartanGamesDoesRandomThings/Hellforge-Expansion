@@ -41,3 +41,6 @@ With terrain and overall slide overrides cleared, try speed only, duration only 
 ## 2026-12-12 linear effect tuners
 
 In solo play, check Off, On and Reset on both targets. Set a 1.17x kit effect, apply a different Helldiver value, then reset the Helldiver and re-equip the kit. Check share and revert between two kits, saved preset reload and slide multipliers above 4x.
+
+## Solo retest — reload and health
+Check the same magazine state and item at default and 2x for all three selections. Compare reload_session_totals with elapsed refill and ready-to-fire times. Compare single-hit armor_health_intervals with rating reset, +1 and +1000. Avoid simultaneous healing, shields, other damage changes or changes in hit location. Check limb health after a fresh spawn. Check the separate native stat paths for ammo capacity, sidearm handling and recoil before assuming they respond to entity modifiers.

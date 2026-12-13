@@ -37,3 +37,6 @@ Repository policy for this development phase: retain only main (release baseline
 ## 2026-12-12 linear effect tuners
 
 Both menus retain the original lower bounds. Multipliers move by 0.01 up to 20x, timer values by 0.05 up to 120 seconds, extra armor by 0.1 up to 1000 and other flat bonuses by 1 up to 100. Oxygenator slide speed and duration retain direct decimal input and now allow 20x. Older picks keep their indices. New amounts use additional indices after the shipped table. Set effects store 1 for Off and 2 for On. Reset clears the override. Only armor sets can share. Helldiver settings stay global and retain existing precedence without writing kit settings.
+
+## Experimental reload timing and health samples
+Only a solo mission reload with a matching held item, resource, descriptor and reload ability can change the native speed input. Local overrides have priority. Reset restores the kit request or ordinary timing. No shared definitions are written. An unsupported reload stays native. The research report includes per-slot start and speed change counters. HP intervals cover up to 64 windows between consecutive avatar samples. Incoming and submitted amounts are before native mitigation. HP differences may also include healing or several hits. Missing evidence is inconclusive.

@@ -6,6 +6,7 @@
 #include "reaction_reference.h"
 #include "knockback_policy.h"
 #include "armor_effect_profiles.h"
+#include "armor_samples.h"
 #include <windows.h>
 #include <array>
 #include <atomic>
@@ -34,12 +35,18 @@ std::atomic<bool> knockbackEnabled{true};
 std::atomic<int> knockbackState{0};
 static bool damageListener=false;
 static void scaleArmorHit(HfDamagePreEvent*);
+static armor_samples::Trace hitTrace;
+static void sampleArmorHit(const HfDamagePreEvent&,int);
 static void protectDiver(HfMod* mod,HfDamagePreEvent* event,void*){
     if(event->cancel || !event->damage.target || event->damage.target!=active.load())return;
     HfSession session{};api->session(mod,&session);
     if(session.role!=HF_SESSION_SOLO)return;
     if(godMode.load())event->cancel=1;
-    else if(event->damage.amount>0)scaleArmorHit(event);
+    else if(event->damage.amount>0){
+        const int incoming=event->damage.amount;
+        scaleArmorHit(event);
+        sampleArmorHit(*event,incoming);
+    }
 }
 enum Kind { Byte=1, Integer, Fraction, Depth };
 struct Field { const char* key; unsigned offset; float limit; Kind kind=Fraction; };
@@ -216,6 +223,7 @@ template<size_t N> void loadFields(const hfjson::Value* cfg,const Field (&fields
 
 template<class T> bool read(uintptr_t at,T& v);
 #include "armor.inc"
+#include "reload_effects.inc"
 #include "camera.inc"
 #include "booster_names.inc"
 static HfFn_IsBoosterActive nativeBooster;
@@ -425,6 +433,12 @@ static float armorValue(uint32_t passive,float base,uint32_t key){
     armor_effect_profiles::count(armorEvidence[0].ratingReads);
     return original+attributes[0][choice-1].value;
 }
+static void sampleArmorHit(const HfDamagePreEvent& event,int incoming){
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    const auto local=selected[0].load();
+    hitTrace.hit(event.damage.target,activeArmorName,local?local:activeArmorProfile[0],local!=0,
+        event.damage.kind,incoming,event.cancel?0:event.damage.amount);
+}
 static void scaleArmorHit(HfDamagePreEvent* event){
     const auto key=armor_effect_profiles::damageKey(event->damage.kind);
     if(!key)return;
@@ -605,6 +619,7 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     updateBeacons(enabled);
     applyArmor(enabled);
     refreshArmorProfile(enabled);
+    if(enabled)reload_effects::install(mod);
 
     uint32_t stride=0;
     uintptr_t base=api->component_record("AvatarComponentData",diver,&stride);
@@ -647,6 +662,14 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     }
 }
 
+void observeArmorHealth(uint32_t entity,uint32_t life,int hp,int maximum){
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    hitTrace.observe(entity,life,hp,maximum);
+}
+void observeReloadItem(const HfWeaponEvent& item){
+    std::lock_guard<std::mutex> lock(reload_effects::heldLock);
+    reload_effects::held=item;
+}
 extern "C" void reload_assist(HfMod* mod,const HfWeaponEvent* item)
 {
     static uint32_t previousEntity=0;
@@ -706,6 +729,38 @@ static hfjson::Value armorObservationReport(const ArmorObservation& obs){
 hfjson::Value armorEffectReport(){
     std::lock_guard<std::mutex> lock(armorProfileGuard);
     auto out=armorObservationReport({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
+    auto& samplesHp=out.At("armor_health_intervals");
+    samplesHp.kind=hfjson::Value::Array;
+    for(const auto& h:hitTrace.history){
+        hfjson::Value row;row.kind=hfjson::Value::Object;
+        for(const auto& kit:kitNames)if(kit.id==h.kit){row.At("armor")=hfjson::Value::MakeString(kit.name);break;}
+        row.At("requested_extra_armor")=hfjson::Value::MakeNumber(h.slot?effect_range::decode(effects[0],h.slot):0,false);
+        row.At("source")=hfjson::Value::MakeString(!h.slot?"default":h.local?"helldiver":"kit");
+        row.At("damage_kind")=hfjson::Value::MakeNumber(h.kind,true);
+        row.At("hits")=hfjson::Value::MakeNumber(h.hits,true);
+        row.At("incoming")=hfjson::Value::MakeNumber(double(h.incoming),true);
+        row.At("after_hfe_before_game_armor")=hfjson::Value::MakeNumber(double(h.submitted),true);
+        row.At("hp_previous_sample")=hfjson::Value::MakeNumber(h.before,true);
+        row.At("hp_next_sample")=hfjson::Value::MakeNumber(h.after,true);
+        row.At("maximum_hp")=hfjson::Value::MakeNumber(h.maximum,true);
+        samplesHp.items.push_back(std::move(row));
+    }
+    out.At("reload_hooks_ready")=hfjson::Value::MakeBool(reload_effects::ready.load());
+    auto& reloads=out.At("reload_session_totals");
+    reloads.kind=hfjson::Value::Array;
+    for(unsigned slot=0;slot<3;++slot){
+        const auto& e=reload_effects::evidence[slot];
+        hfjson::Value row;row.kind=hfjson::Value::Object;
+        row.At("selection")=hfjson::Value::MakeNumber(slot+1,true);
+        row.At("requested_starts")=hfjson::Value::MakeNumber(e.starts,true);
+        row.At("matched_abilities")=hfjson::Value::MakeNumber(e.matched,true);
+        row.At("speed_changes")=hfjson::Value::MakeNumber(e.scaled,true);
+        if(e.scaled){
+            row.At("last_native_speed")=hfjson::Value::MakeNumber(e.lastInput,false);
+            row.At("last_requested_speed")=hfjson::Value::MakeNumber(e.lastOutput,false);
+        }
+        reloads.items.push_back(std::move(row));
+    }
     out.At("slide_speed_scale")=hfjson::Value::MakeNumber(resolvedSlideSpeed.load(),false);
     out.At("slide_duration_scale")=hfjson::Value::MakeNumber(resolvedSlideDuration.load(),false);
     auto& samples=out.At("slide_records");samples.kind=hfjson::Value::Array;

@@ -5,7 +5,7 @@ inline const char* armorEffect(std::string_view key){
     constexpr std::string_view prefix="extended.diver.effect_";
     if(key.substr(0,prefix.size())!=prefix)return nullptr;
     auto k=key.substr(prefix.size());
-    if(k=="armor_rating")return "Adds protection in the same units as Extra Padding (+1). Higher asks for more armor. +30 is a bonus, not 30% damage reduction. Reset clears it.";
+    if(k=="armor_rating")return "Raises the armor rating shown on your kit. +1 equals one Extra Padding bonus. A higher rating may stop reducing damage at high values. Reset removes the bonus.";
     if(k=="enemy_detection_range")return "How far enemies can detect you. 0.5x requests half the range; 1x is neutral.";
     if(k=="crouch_prone_recoil")return "Recoil while crouching or lying down. 0.5x requests half recoil; 1x is neutral.";
     if(k=="explosive_resistance")return "Incoming explosion damage: 0.5x requests half damage; 1x is neutral. On a solo armor profile this scales blast hits before armor. Fragments are separate.";
@@ -30,14 +30,14 @@ inline const char* armorEffect(std::string_view key){
     if(k=="impact_resistance")return "Incoming impact damage. 0.5x requests half damage; 1x is neutral. The solo armor profile scales impact hits before armor. It does not prevent a knockdown.";
     if(k=="stim_duration")return "Extends each stim by the selected seconds. +2 s adds two seconds to the healing window.";
     if(k=="bleeding")return "Blood loss from a chest injury. At 0.5x each tick deals half damage. 0x requests no bleeding damage. 1x leaves the value unchanged.";
-    if(k=="primary_reload")return "How quickly your primary reloads. Higher speeds up reloading. This does not add magazines. 1x leaves the value unchanged.";
+    if(k=="primary_reload")return "Speed of your next primary reload in solo missions. 2x requests twice the speed, 0.5x half. 1x keeps normal timing. Some reload types may ignore this.";
     if(k=="ammo_capacity")return "Scales the ammunition allowance. 1.5x requests 50% more. Check after resupply or respawn. 1x leaves the value unchanged.";
-    if(k=="secondary_reload")return "How quickly your sidearm reloads. Higher speeds up reloading. Primary and support reloads are separate. 1x leaves the value unchanged.";
+    if(k=="secondary_reload")return "Speed of your next sidearm reload in solo missions. 2x requests twice the speed, 0.5x half. 1x keeps normal timing. Some reload types may ignore this.";
     if(k=="secondary_draw")return "How fast you switch to your sidearm. Higher brings it up sooner. Lower slows the draw. 1x leaves the value unchanged.";
     if(k=="secondary_recoil")return "Kick when firing a sidearm. 0.5x requests half the kick. Higher makes follow-up shots harder to line up. 1x leaves the value unchanged.";
     if(k=="flinch")return "Off requests no flinch when hit. On allows flinch. Knockdown and knockback are separate.";
     if(k=="marker_scan")return "Adds seconds between radar scans at your map marker. Larger values make scans less frequent. Requires marker scanning.";
-    if(k=="support_reload")return "How quickly you reload a support weapon. Higher speeds up reloads. Primary and sidearm reloads are separate. 1x leaves the value unchanged.";
+    if(k=="support_reload")return "Speed of your next support weapon reload in solo missions. 2x requests twice the speed, 0.5x half. 1x keeps normal timing. Some reload types may ignore this.";
     if(k=="death_delay")return "Seconds between death and the existing armor explosion. Stock is 1.5 seconds. Requires Integrated Explosives on its original armor. Reset restores the usual delay. Local delay takes priority.";
     if(k=="slide_boost")return "Adds Oxygenator's faster, longer slide. Speed or duration above 0 turns this on automatically. Reset both to remove the added boost. Your armor keeps its built-in passive.";
     if(k=="slide_speed")return "Sprint speed while running at full pace. 1.5x requests 50% faster sprinting. 1x is neutral. Jogging and sliding are separate.";

@@ -78,3 +78,11 @@ Both the local and per-kit readers derive the existing slide boost choice when e
 Reviewed testing 29121bf and the historical native selector. The sharing helper translated local keys into kit keys, and the callback table had only 20 slots per effect. Removed the sharing route and populated stable per-effect tables at initialization using the existing native SDK callback paths. Verified legacy mappings, linear steps, kit fallback after local reset, and armor-only sharing with host tests. The new limits are editor choices. Actual game limits remain unverified.
 
 Extra armor had 10,016 saved slots for a 0 to 1,000 display range. The ordinary 10,000-unit slider guard hid that control. Use displayed bounds for visibility, position and dragging. Host coverage checks all 35 ranges and the original guard for ordinary fields.
+
+## 2026-12-12 — DP-40 reload and armor readback
+
+Owner session on build 25480438, SDK 20. All 187 events retained, 26 historical observations plus the current profile. DP-40 extra rating +1000 reached 211 kit reads. There was no paired HP evidence. Support reload 20x was accepted and persisted with zero entity lookups. No primary or sidearm reload edits in this capture. Limb health also had no reads. History includes five impacts with 20x incoming impact and ten at zero, so these are unsuitable for inferring a rating curve.
+
+The build-specific perk_data.h reloadSpeed notes and SDK HfPassiveStat describe general and slot stats from the spawn kit. Historical options.cpp only starts automatic reloads. StartReload, WeaponReloadRecord, HfWeaponReload and StartAbility document a separate speed input. Test that route on the matching held solo item, without changing shared records, ammo or animation events. SDK callback matches and speeds are not elapsed time. No new game offsets. Native C++ keeps the existing SDK event and ABI path.
+
+The community armor table (https://helldivers.wiki.gg/wiki/Damage_Falloff) covers normal ratings through 200. Do not extrapolate a formula to 50,000 or layer a second reduction over possible game mitigation. HP intervals use existing solo vitals samples. Test equal single hits with unchanged gear and all direct damage scalers reset. Host mocks passed for three slots, local precedence, reset, mismatches, speed forwarding and bounded HP samples.

@@ -73,10 +73,12 @@ extern "C" void ammo_tick(HfMod*, uint32_t);
 extern "C" void reload_assist(HfMod*,const HfWeaponEvent*);
 extern "C" void extended_config_init(HfMod*);
 
+void observeReloadItem(const HfWeaponEvent&);
 static void weapon(HfMod *mod, const HfWeaponEvent *ev, void *user)
 {
     AcquireSRWLockExclusive(&heldLock);
     held = *ev;
+    observeReloadItem(*ev);
     ReleaseSRWLockExclusive(&heldLock);
 }
 

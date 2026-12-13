@@ -1085,7 +1085,9 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 if(itemHit)label=std::string(workspaces[pageRoutes[pg].area])+" / "+pageRoutes[pg].sub+" / "+pages[pg].name;
                 if(tab==7){
                     const auto* effect=numericEffect(fields[idx]);
-                    auto amountText=[effect](double n){
+                    const bool binary=fields[idx].key&&effect_tuner::binary(fields[idx].key);
+                    auto amountText=[effect,binary](double n){
+                        if(binary)return std::string(n==2?"On":n==1?"Off":"default");
                         if(!effect)return hfe::tunerNumber(n);
                         return n?effect_tuner::format(*effect,effect_tuner::amount(*effect,n)):std::string("default");
                     };
@@ -1752,11 +1754,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
             if(effect)snprintf(val,sizeof val,"%s",effect_tuner::format(*effect,effect_tuner::amount(*effect,v.now.number)).c_str());
-            const bool check=!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
+            const bool binary=f->target&&f->key&&!f->native&&effect_tuner::binary(f->key);
+            const bool check=binary||(!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32)));
             if(showingArmorBase&&observedArmorBase<0)strcpy(val,"Original (unverified)");
             else if(showingArmorBase&&observedArmorBase==0)strcpy(val,"Standard Issue");
             if(check && !automatic && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
-            if(check && ok)strcpy(val,v.now.number?"Yes":"No");
+            if(binary&&ok)strcpy(val,v.now.number==2?"On":v.now.number==1?"Off":"Default");
+            else if(check && ok)strcpy(val,v.now.number?"Yes":"No");
 
             if(!staged && f->target && !strcmp(f->target,"Helldiver")){
                 MovementReadback sample;double request=0;
@@ -1841,7 +1845,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
             }
             auto activate=[&](){selected=shown[i];searching=0;editing=0;
-                if(check)pending[identity(*f)]={p->first+selected,v.now.number?0.:1.,false};
+                if(check)pending[identity(*f)]={p->first+selected,binary?(v.now.number==2?1.:2.):(v.now.number?0.:1.),false};
                 else if(!numeric){if(hoverEnabled)playPending=7;picking=1;choiceTop=0;choiceCursor=-1;choiceQuery.clear();choiceFocus=true;auto anchor=devBox({merged?rx:valueX,yy,merged?valueEnd-rx-2:valueEnd-valueX-2,row.h},devStyle(rowId+(merged?"/merged":"/value"),merged?"dropdown":"stat value"));popY=std::clamp(anchor.y+anchor.h+1,12.f,600.f);popW=std::clamp(anchor.w,230.f,d->width-48);popX=std::clamp(anchor.x,24.f,d->width-popW-24);}
                 else{snprintf(number,sizeof number,effect||f->type==HF_TYPE_F32?"%.9g":"%.0f",effect?effect_tuner::amount(*effect,v.now.number):v.now.number);editing=1;editingBox=devBox({valueX,yy,valueEnd-valueX-2,row.h},devStyle(rowId+"/value","stat value"));replaceOnKey=true;wheelEdited=false;}};
             if(numeric){
@@ -1872,24 +1876,38 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(merged){if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:staged?2:applied?3:shown[i]==selected,rowId+"/merged","dropdown",val)&&ok)activate();}
             else if(namedButton(d,in,rx,yy,labelWidth-2,rowLabel.c_str(),staged?2:applied?3:shown[i]==selected,rowId+"/label","stat label")){selected=shown[i];editing=searching=0;}
             static int sliding=-1;if(!(in->down&HF_MOUSE_LEFT))sliding=-1;
-            if(numeric && ok && f->high>f->low && f->high-f->low<=10000 && (!f->native||(f->native->hasMin&&f->native->hasMax))){
+            const auto sliderBounds=effect_tuner::sliderRange(effect,f->low,f->high);
+            if(numeric && ok && sliderBounds.visible() && (!f->native||(f->native->hasMin&&f->native->hasMax))){
                 auto labelBox=devBox({rx,yy,labelWidth-2,row.h},devStyle(rowId+"/label","stat label"));labelBox.w=std::max(10.f,std::min(labelBox.w,rx+labelWidth-2-labelBox.x));DevStyle sb;sb.fill=HF_RGBA(91,85,95,255);sb.accent=HF_RGBA(254,254,252,254);sb.radius=3;sb.border=0;
                 auto sid=rowId+"/slider";auto st=devStyle(sid,"slider",sb);auto slider=devBox({labelBox.x+8,labelBox.y+labelBox.h-8,labelBox.w-16,4},st,12,2);
                 devRegister(sid,"slider","Slider track and thumb",{slider.x,slider.y-5,slider.w,slider.h+10},sb);
                 if(!st.hidden){float lo=slider.x,hi=slider.x+slider.w,cy=slider.y+slider.h/2;
                     if((in->pressed&HF_MOUSE_LEFT)&&devHit(in,lo,slider.y-5,slider.w,slider.h+10))sliding=p->first+shown[i];
-                    if(sliding==p->first+shown[i]){double n=f->low+(f->high-f->low)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);if(f->type!=HF_TYPE_F32)n=std::round(n);
-                        if(effect)n=std::max(1.,n);
+                    const double minimum=sliderBounds.low;
+                    const double maximum=sliderBounds.high;
+                    if(sliding==p->first+shown[i]){
+                        double n=minimum+(maximum-minimum)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);
+                        if(effect)n=effect_tuner::closest(*effect,n);
+                        else if(f->type!=HF_TYPE_F32)n=std::round(n);
                         pending[identity(*f)]={sliding,n,false};selected=shown[i];editing=0;v.now.number=n;}
-                    const double position=effect&&v.now.number==0?effect_tuner::closest(*effect,effect_tuner::baseline(*effect)):v.now.number;
-                    float thumb=lo+(hi-lo)*std::clamp((position-f->low)/(f->high-f->low),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
+                    const double position=effect?effect_tuner::amount(*effect,v.now.number):v.now.number;
+                    float thumb=lo+(hi-lo)*std::clamp((position-minimum)/(maximum-minimum),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
             }
             if(!merged&&!numeric){
                 if(automatic){
                     namedButton(d,in,valueX,yy,valueEnd-valueX-2,"Auto On",1,rowId+"/auto","utility");
                 }else if(check&&ok){
                     float half=(valueEnd-valueX-4)/2;
-                    for(int state=0;state<2;state++)if(namedButton(d,in,valueX+state*(half+2),yy,half,boostRow?(state?"On":"Off"):(state?"Yes":"No"),(v.now.number!=0)==(state!=0),rowId+(state?"/yes":"/no"),"yes/no")){selected=shown[i];searching=editing=0;pending[identity(*f)]={p->first+selected,(double)state,boostRow&&!state};}
+                    for(int state=0;state<2;state++){
+                        // These two Set effects reserve 0 for inheritance, 1 for Off and 2 for On.
+                        const double slot=binary?state+1:state;
+                        const bool pressed=binary?v.now.number==slot:(v.now.number!=0)==(state!=0);
+                        const char* caption=(boostRow||binary)?(state?"On":"Off"):(state?"Yes":"No");
+                        if(namedButton(d,in,valueX+state*(half+2),yy,half,caption,pressed,rowId+(state?"/yes":"/no"),"yes/no")){
+                            selected=shown[i];searching=editing=0;
+                            pending[identity(*f)]={p->first+selected,slot,boostRow&&!state};
+                        }
+                    }
                 }else{
                     auto vid=rowId+"/value";
                     if(namedButton(d,in,valueX,yy,valueEnd-valueX-2,editing&&selected==shown[i]?number:val,!ok?-1:editing&&selected==shown[i]?4:staged?2:applied?3:0,vid,"stat value")&&ok)activate();
@@ -2075,7 +2093,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
             description+="  Source reference: "+info->native->object->sourceDetail;
         if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
-        if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
+        if(!numericEffect(*info)&&!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
         if(info->key&&!strcmp(info->key,"extended.armor.passive")){
             const char* sync[]={"","Waiting for the worn slot to update. ","Worn kit and passive slot matched. ",
                 "Waiting for readable solo armor data. ","Another request owns the worn slot. ",
@@ -2084,7 +2102,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         }
         if(info->target&&info->key&&!info->native&&!armor_share::destination(info->key).empty())
             description+="  Share effect copies this value. Sharing a default resets only this setting on selected sets. Stage, then Apply.";
-        if(numericEffect(*info))description+="  Arrows step through supported amounts. Typed values snap to the nearest amount. Reset uses your equipment.";
+        if(auto spec=numericEffect(*info))
+            description+="  Range "+effect_tuner::format(*spec,spec->values[0])+" to "+effect_tuner::format(*spec,effect_range::maximum(*spec))+
+                ". Step "+effect_tuner::format(*spec,1./effect_range::units(*spec))+".";
+        if(info->key&&effect_tuner::binary(info->key))description+="  Reset uses your equipment and clears both buttons.";
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
         if(modal&&!sharing){

@@ -6,7 +6,7 @@ static bool automaticSlide(const char* target){
         double value=0;
         if(draft!=pending.end())value=draft->second.reset?0:draft->second.value;
         else read_tuning(target,key,&value);
-        if(value>0&&value<=4)return true;
+        if(value>0&&value<=effect_range::slideMax)return true;
     }
     return false;
 }

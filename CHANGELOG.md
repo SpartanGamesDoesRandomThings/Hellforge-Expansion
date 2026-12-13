@@ -1,5 +1,13 @@
 # Changelog
 
+## Testing — December 13, 2026
+
+- **Armor Sets and Individual Equipment Effects** now use linear sliders, steps and typed amounts for 35 numeric effects. Existing presets keep their meanings. Flinch when hit and Leg injury immunity use Off and On. Reset clears either selection.
+- **Share effect** stays within Armor Sets. Helldiver requests retain priority without writing to kit profiles. Slide speed and duration now accept up to 20× and retain automatic boost and reset behavior.
+- **Reload speed** now scales the matching primary, sidearm or support reload in solo missions. Automatic reload triggers are unchanged.
+- **Extra Armor** uses normal scaling through +2. Each additional +1 adds 10 percentage points of protection on the native armor plateau. Existing presets at +8.5 or above now block covered direct hits. The slider ends at +8.5, while typed and saved values up to +1,000 remain supported. Damage over time, drowning and forced kills remain possible.
+- **Research exports** now record reload timing inputs, armor damage intervals, sample evictions and six limb readings. Limb Health remains under investigation. The owner observed limb damage at 20×.
+
 ## Testing — Effect controls and selective revert
 
 - Slide speed or duration above zero automatically adds Oxygenator slide boost. Reset both to remove the automatic boost. Built-in passives remain intact.

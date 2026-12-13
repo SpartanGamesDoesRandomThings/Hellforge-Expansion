@@ -1,5 +1,6 @@
 #pragma once
 #include "json.h"
+#include "effect_range.h"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -31,7 +32,7 @@ template<size_t N> using Profile=std::array<unsigned,N>;
 template<size_t N,typename Effect>
 Profile<N> read(const hfjson::Value* group,const Effect (&effects)[N]){
     Profile<N> result{};
-    if(group)for(size_t i=0;i<N;++i)result[i]=choice(group->GetNumber(key(effects[i].name),0),effects[i].count);
+    if(group)for(size_t i=0;i<N;++i)result[i]=choice(group->GetNumber(key(effects[i].name),0),effect_range::limit(effects[i]));
     return result;
 }
 template<size_t N>
@@ -49,6 +50,19 @@ inline void count(uint32_t& n){if(n!=UINT32_MAX)++n;}
 // Only the SDK damage kinds with unambiguous equivalents in the catalog.
 inline uint32_t damageKey(uint32_t kind){
     return kind==4?0x1F98D152u:kind==5?0x25A59469u:0u;
+}
+// HfDamageEvent kinds. Only extend direct hits, never status ticks, flat
+// damage, drowning, bleed-out, or unknown categories.
+inline bool extendedHit(uint32_t kind){
+    return kind==0||kind==1||kind==3||kind==4||kind==5||kind==6;
+}
+// Extra Armor is the user-requested bonus, not total kit armor. The game
+// still applies its own armor factor. Only supply the marginal change.
+// A tenth of a bonus unit is one percentage point on the 65% plateau.
+inline double extendedFactor(double extra){
+    if(!std::isfinite(extra)||extra<=2)return 1;
+    if(extra>=effect_range::fullProtection)return 0;
+    return (85.-std::round(extra*10.))/65.;
 }
 inline int32_t scaleDamage(int32_t amount,double multiplier){
     if(amount<=0||!std::isfinite(multiplier)||multiplier<0)return amount;

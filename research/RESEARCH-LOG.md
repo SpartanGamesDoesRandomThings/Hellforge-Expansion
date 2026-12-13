@@ -72,3 +72,29 @@ Reviewed [SHODAN offline editor at 1072b9b](https://github.com/SHODAN-HORAI/SHOD
 HFE stores one-based choices in effects.inc. Index zero inherits equipment, and a positive index can request a real zero. Keep this distinction through stepping, typing, slider input and sharing. The comparison is the default extra amount or multiplier, not the total for the equipped armor. Use the existing 1.5 second baseline for the original package timer.
 
 Both the local and per-kit readers derive the existing slide boost choice when either multiplier is positive. The saved manual boost can still stand alone. An automatic boost follows the multipliers, so its popup row directs the user to reset both. Read the exact target and effect key for Added, independently of native and global effects. Popup tests cover mixed copy and revert, cancellation and the automatic state.
+
+## 2026-12-12 linear effect tuners
+
+Reviewed testing 29121bf and the historical native selector. The sharing helper translated local keys into kit keys, and the callback table had only 20 slots per effect. Removed the sharing route and populated stable per-effect tables at initialization using the existing native SDK callback paths. Verified legacy mappings, linear steps, kit fallback after local reset, and armor-only sharing with host tests. The new limits are editor choices. Actual game limits remain unverified.
+
+Extra armor had 10,016 saved slots for a 0 to 1,000 display range. The ordinary 10,000-unit slider guard hid that control. Use displayed bounds for visibility, position and dragging. Host coverage checks all 35 ranges and the original guard for ordinary fields.
+
+## 2026-12-12 — DP-40 reload and armor readback
+
+Owner session on build 25480438, SDK 20. All 187 events retained, 26 historical observations plus the current profile. DP-40 extra rating +1000 reached 211 kit reads. There was no paired HP evidence. Support reload 20x was accepted and persisted with zero entity lookups. No primary or sidearm reload edits in this capture. Limb health also had no reads. History includes five impacts with 20x incoming impact and ten at zero, so these are unsuitable for inferring a rating curve.
+
+The build-specific perk_data.h reloadSpeed notes and SDK HfPassiveStat describe general and slot stats from the spawn kit. Historical options.cpp only starts automatic reloads. StartReload, WeaponReloadRecord, HfWeaponReload and StartAbility document a separate speed input. Test that route on the matching held solo item, without changing shared records, ammo or animation events. SDK callback matches and speeds are not elapsed time. No new game offsets. Native C++ keeps the existing SDK event and ABI path.
+
+The community armor table (https://helldivers.wiki.gg/wiki/Damage_Falloff) covers normal ratings through 200. Do not extrapolate a formula to 50,000 or layer a second reduction over possible game mitigation. HP intervals use existing solo vitals samples. Test equal single hits with unchanged gear and all direct damage scalers reset. Host mocks passed for three slots, local precedence, reset, mismatches, speed forwarding and bounded HP samples.
+
+## 2026-12-12 — Owner reload confirmation and armor plateau
+
+[Evidence, upstream revision and proposed tests](ARMOR-CURVE-AND-RELOAD.md). Owner confirmed f427fa3 reload improvement. All nine tracked starts changed speed. Matched the HFE build fingerprint to HD2Runtime a8c53396, checked the DP-40 base and five requested values against its curve. This supersedes the earlier uncertainty about the curve above rating 200. A controlled in-game comparison is still outstanding. No raw user exports or upstream code copied.
+
+## 2026-12-12 — Extended scaling and limb evidence
+
+See [the implementation update](ARMOR-CURVE-AND-RELOAD.md#implementation-update--extended-scaling). Audited the existing SDK 20 damage and limb APIs and HD2Runtime a8c53396 passive definitions. Use the existing pre-damage path for the selected bonus only. The old explosion test inherited a +100 rating from a preceding assertion. Now exercise full protection explicitly and reset before the isolated blast test. Non-solo tests use the named SDK host constant because zero means solo. Check every tenth through +9, precedence, reset, excluded damage kinds, combined modifiers, retained samples and limb readback. Live results pending.
+
+## 2026-12-13 — Testing integration
+
+The owner confirmed the Extended Armor build and requested integration. [Retained observations](ARMOR-CURVE-AND-RELOAD.md#december-13-playtest) match the predicted pre-armor scaling. The 20× limb setting did not change reported maxima. Preserve the owner-tested runtime without speculative limb changes.

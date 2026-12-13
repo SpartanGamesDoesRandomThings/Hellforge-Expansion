@@ -27,7 +27,7 @@ inline int rank(std::string_view group){
 }
 inline std::string destination(std::string_view key){
     if(key=="extended.armor.passive"||armor_effect_profiles::isKey(key))return std::string(key);
-    return armor_effect_profiles::key(key);
+    return {};
 }
 // Decide before substituting the displayed native passive for Original.
 inline bool restoreDefault(double value,bool stagedReset){

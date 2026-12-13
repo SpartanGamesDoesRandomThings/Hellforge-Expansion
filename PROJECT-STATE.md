@@ -1,4 +1,14 @@
-# Project status — December 6, 2026
+# Project status — December 13, 2026
+
+## Testing baseline
+
+Merged effect-tuner-controls through 755acaa. The native files match the [owner-tested Windows candidate 6d27964](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523). The owner confirmed improved reload speed and Extended Extra Armor in solo play. Preserve the tested behavior and the separate Helldiver and kit settings. See [playtest evidence and limitations](research/ARMOR-CURVE-AND-RELOAD.md#december-13-playtest).
+
+The Limb Health multiplier has no confirmed gameplay effect. The reported limb maxima stayed constant. Earlier pending verification notes below are historical. This integration targets testing only.
+
+## December 12 linear effect controls
+
+Follow-up to the original effect controls below. Both menus use linear amounts and retain legacy saved selections. Helldiver requests remain separate from kit profiles. Windows and solo verification pending.
 
 ## December 12 effect controls
 

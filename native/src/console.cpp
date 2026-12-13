@@ -895,7 +895,8 @@ static std::string sectionFamily(const std::string& name){
 static void scrollbar(const HfDraw* d,const HfInput* in,int id,float x,int count,int& first,int visible=12){
     static int drag=0;static float grip=0;
     if(!(in->down&HF_MOUSE_LEFT))drag=0;if(count<=visible)return;
-    std::string sid="scrollbar/"+std::to_string(id);DevStyle base;base.fill=DARK;base.accent=PAPER;base.hover=ACCENT;base.border=0;auto style=devStyle(sid,"scrollbar",base);auto box=devBox({x,294,12,524},style,6,40);devRegister(sid,"scrollbar",id==1?"Items scrollbar":"Stats scrollbar",box,base);if(style.hidden)return;
+    const bool updateList=id==current_update::scrollbarId;
+    std::string sid="scrollbar/"+std::to_string(id);DevStyle base;base.fill=DARK;base.accent=PAPER;base.hover=ACCENT;base.border=0;auto style=devStyle(sid,"scrollbar",base);auto box=devBox({x,updateList?210.f:294.f,12,updateList?726.f:524.f},style,6,40);devRegister(sid,"scrollbar",updateList?"Update scrollbar":id==1?"Items scrollbar":"Stats scrollbar",box,base);if(style.hidden)return;
     float y=box.y,h=box.h;x=box.x;float thumb=std::max(20.f,h*visible/count),travel=h-thumb,pos=travel*first/(count-visible);
     if((in->pressed&HF_MOUSE_LEFT)&&devHit(in,box)&&!devClickClaimed){devClickClaimed=true;drag=id;grip=(in->y>=y+pos&&in->y<=y+pos+thumb)?in->y-y-pos:thumb/2;}
     if(drag==id){first=limit((int)std::lround((in->y-y-grip)*(count-visible)/travel),count-visible);pos=travel*first/(count-visible);}
@@ -1485,24 +1486,19 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }
         }else if(tab==6){reportPanel(d,in,left);
         }else if(tab==settings_navigation::Update){
-            if(in->wheel)scrollDoc+=in->wheel>0?-1:1;
-            scrollDoc=current_update::page(scrollDoc);
-            if(namedButton(d,in,left,870,152,"Previous",scrollDoc>0?0:-1,"settings/update/prev","utility"))
-                scrollDoc=current_update::page(scrollDoc-1);
-            if(namedButton(d,in,left+272,870,152,"Next",scrollDoc+1<current_update::count?0:-1,"settings/update/next","utility"))
-                scrollDoc=current_update::page(scrollDoc+1);
-            const auto& section=current_update::sections[scrollDoc];
             d->text(left,170,current_update::title,24,HF_FACE_TITLE,0,ACCENT);
-            d->text(left,226,section.heading,22,HF_FACE_TITLE,0,PAPER);
-            float row=278;
-            for(const char* line:section.lines){
-                if(!line)break;
-                d->text(left,row,line,18,0,0,PAPER);
-                row+=34;
+            scrollDoc=current_update::scroll(scrollDoc,in->wheel);
+            scrollbar(d,in,current_update::scrollbarId,d->width-44,current_update::count,scrollDoc,current_update::visible);
+            for(int i=0;i<current_update::visible && scrollDoc+i<current_update::count;++i){
+                const auto& row=current_update::rows[scrollDoc+i];
+                const float y=226+33*i;
+                if(row.heading){
+                    d->text(left,y,row.text,21,HF_FACE_TITLE,0,ACCENT);
+                }else{
+                    d->rect(left+3,y-3,left+9,y+3,ACCENT,0,0);
+                    d->text(left+22,y,row.text,18,0,0,PAPER);
+                }
             }
-            const auto position=std::to_string(scrollDoc+1)+" / "+std::to_string(current_update::count);
-            d->text(left+212,892,position.c_str(),18,0,1,PAPER);
-            d->text(left+456,892,"Scroll to change sections",17,0,0,PAPER);
         }else{
             int count=COUNT(credits);
             if(in->wheel)scrollDoc=limit(scrollDoc+(in->wheel>0?-4:4),count-22);

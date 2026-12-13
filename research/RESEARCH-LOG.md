@@ -110,3 +110,6 @@ Checked testing e74f16d and the archived Helldriver implementation. The existing
 
 ## 2026-12-13 — Current update in Settings
 Main 011800088b82 still showed 0.9.3 with a four-line limit. Per owner request, retire History (3), keep Update (4) and all other IDs, and leave editor Back/Forward intact. Native Settings now pages through docs/RELEASE-0.9.4.md highlights using the existing wheel and buttons. No saved data migration. Revert this change to restore the old pages. Navigation tests cover destination identity, bounds and text budgets. Check all six sections and adjacent Credits and Session logs in game before promotion.
+
+### 2026-12-13 — Continuous Update list
+Owner revision supersedes the six-page design. Render one bullet per change with a fixed title and the existing draggable scrollbar. Check wheel bounds, headings and line lengths in navigation tests. Logo and title clicks enter the arcade. F10 is the cycle fallback when unbound by other actions and no user preference overrides it. FPV is partially working per player feedback. Removing the on-screen prerelease label does not alter release metadata.

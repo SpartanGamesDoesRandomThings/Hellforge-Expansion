@@ -153,17 +153,20 @@ int main(int argc,char** argv){
     assert(shodan_groups::fallback("Throwables","G-12 High Explosive","")=="Standard");
     static_assert(isSettingsPage(ModLibrary) && !isSettingsPage(WeaponProfile));
     static_assert(isSettingsPage(Update) && !isSettingsPage(3));
-    static_assert(current_update::page(-1)==0);
-    static_assert(current_update::page(current_update::count)==current_update::count-1);
+    static_assert(current_update::scroll(0,1)==0);
+    constexpr int bottom=current_update::count-current_update::visible;
+    static_assert(current_update::scroll(bottom,-1)==bottom);
     assert(std::strstr(current_update::title,"0.9.4"));
+    assert(!std::strstr(current_update::title,"Prerelease"));
+    assert(current_update::rows[0].heading);
     for(int i=0;i<current_update::count;++i){
-        assert(current_update::page(i)==i);
-        const auto& section=current_update::sections[i];
-        assert(*section.heading && section.lines[0]);
-        bool ended=false;
-        for(auto line:section.lines){
-            if(!line){ended=true;continue;}
-            assert(!ended && *line && std::strlen(line)<=84);
+        const auto& row=current_update::rows[i];
+        assert(*row.text && std::strlen(row.text)<=84);
+        if(row.heading)assert(i+1<current_update::count && !current_update::rows[i+1].heading);
+        if(i<=bottom){
+            assert(current_update::scroll(i,0)==i);
+            if(i<bottom)assert(current_update::scroll(i,-1)>i);
+            if(i>0)assert(current_update::scroll(i,1)<i);
         }
     }
     std::set<int> settingsIds;

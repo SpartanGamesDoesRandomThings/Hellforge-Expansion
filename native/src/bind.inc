@@ -128,9 +128,10 @@ static void pollPresets(bool foreground){
         for(const auto& token:preset_library::cycle(presetBindings.at(k),active)){
             auto found=std::find_if(presetFiles.begin(),presetFiles.end(),[&](const auto& file){return presetToken(file)==token;});
             if(found==presetFiles.end())continue;
-            selectPreset(*found);loadNamed(*found);
-            if(pending.empty())continue;
-            applyPending();break;
+            selectPreset(*found);
+            if(!loadNamed(*found))continue;
+            if(!pending.empty())applyPending();
+            break;
         }
     }
 }

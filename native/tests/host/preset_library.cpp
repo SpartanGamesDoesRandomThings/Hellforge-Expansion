@@ -1,6 +1,7 @@
 #include "../../src/preset_library.h"
 #include <cassert>
 #include <fstream>
+#include <map>
 
 namespace fs = std::filesystem;
 static void put(const fs::path& p, const char* bytes) {
@@ -23,6 +24,27 @@ int main(int argc, char** argv) {
     assert(cycle(order,"private/b").front()=="private/c");
     assert(cycle(order,"private/c")==order);
     assert(cycle({"private/a"},"private/a")==Group{"private/a"});
+    // Replay the reported switch from eight overrides to one unrelated
+    // override, then to an intentionally empty preset and back again.
+    struct Draft { int index; double value; bool reset; };
+    std::map<std::string,double> active;
+    std::map<std::string,Draft> next;
+    for(int i=0;i<8;i++)active["A"+std::to_string(i)]=10+i;
+    active["unknown"]=5;
+    auto resolve=[](const std::string& key){return key=="unknown"?-1:key=="B"?8:key.back()-'0';};
+    next["B"]={8,77,false};
+    assert(stageMissing(active,next,resolve)==8&&next.size()==9);
+    assert(!next.at("B").reset&&next.at("B").value==77);
+    for(int i=0;i<8;i++)assert(next.at("A"+std::to_string(i)).reset);
+    active={{"B",77}};
+    next.clear();
+    assert(canSwitch(0,0,false,true)&&stageMissing(active,next,resolve)==1&&next.at("B").reset);
+    next.clear();active.clear();
+    assert(stageMissing(active,next,resolve)==0);
+    next["B"]={8,0,false};active["B"]=77;
+    assert(stageMissing(active,next,resolve)==0&&!next.at("B").reset);
+    assert(!canSwitch(0,0,true,true)&&!canSwitch(0,1,false,false)&&!canSwitch(0,0,false,false));
+    assert(canSwitch(1,2,true,false));
     const auto root = fs::path(argv[1]) / "preset-library-test";
     const auto home = root / "settings" / "presets";
     const auto old = root / "Downloads" / "HellForge Expansion" / "Presets";

@@ -631,8 +631,14 @@ static void applyPending(){
     readExternalValues(true);
     stageSlideCleanup();
     int accepted=0;std::string last,acceptedStatus;
-    for(auto it=pending.begin();it!=pending.end();){
+    // A reset via another name for the same shared record must run before
+    // its new value. Keep normal manual edits in their original order.
+    const bool switching=!stagedPreset.empty();
+    for(int pass=switching?0:1;pass<2;++pass){
+        if(switching&&pass==1&&std::any_of(pending.begin(),pending.end(),[](const auto& item){return item.second.reset;}))break;
+        for(auto it=pending.begin();it!=pending.end();){
         auto e=it->second;
+        if(switching&&e.reset!=(pass==0)){++it;continue;}
         const Field& field=fields[e.index];
         bool unavailable=false;
         bool ok=applyValue(field,e.value,e.reset,&unavailable);
@@ -661,6 +667,7 @@ static void applyPending(){
             auto legacy=oldKeys.find(it->first);if(legacy!=oldKeys.end())unsaved.insert(legacy->second.begin(),legacy->second.end());
             if(e.reset){forgetSharedSaved(field,it->first);desired.erase(it->first);}else desired[it->first]=e.value;}
             acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);it=pending.erase(it);accepted++;}else{last=message;++it;}
+        }
     }
     snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?acceptedStatus.c_str():last.c_str());
     if(accepted)refreshAppliedFields();

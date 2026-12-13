@@ -56,6 +56,27 @@ inline Group cycle(Group group, const std::string& current) {
     return group;
 }
 
+// A named preset is a full snapshot of the editor's tracked overrides.
+// Unknown journal keys belong to other builds and must survive the switch.
+template<class Values, class Drafts, class Resolve>
+size_t stageMissing(const Values& active, Drafts& next, Resolve resolve) {
+    size_t count = 0;
+    for (const auto& item : active) {
+        const auto& key = item.first;
+        if (next.count(key)) continue;
+        int index = resolve(key);
+        if (index < 0) continue;
+        next[key] = {index, 0, true};
+        ++count;
+    }
+    return count;
+}
+
+// An unsupported import is never a request to restore defaults.
+inline bool canSwitch(size_t matched, size_t skipped, bool archive, bool emptySnapshot) {
+    return matched || (!skipped && !archive && emptySnapshot);
+}
+
 // A missing directory is an empty library, but an inaccessible one is not.
 inline bool scan(const fs::path& dir, std::vector<fs::path>& files) {
     if (dir.empty()) return false;

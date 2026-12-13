@@ -37,6 +37,14 @@ inline bool valid(const hfjson::Value& root){
     for(const char* key:{"name","description"})if(auto* v=root.Find(key);v&&v->kind!=J::String)return false;
     return true;
 }
+// Removing private conversion metadata must never turn an unsupported
+// SHODAN archive into a portable request to reset every tracked setting.
+inline bool archiveOnly(const hfjson::Value& root){
+    using J=hfjson::Value;
+    const auto* fields=root.Find("fields",J::Array);
+    const auto* extra=root.Find("hellforgeExpansion",J::Object);
+    return root.Find("shodanTransfer")&&(!fields||fields->items.empty())&&(!extra||extra->members.empty());
+}
 inline hfjson::Value portable(const hfjson::Value& root){
     hfjson::Value out;out.kind=hfjson::Value::Object;
     for(const char* key:{"format","version","name","description","fields","hellforgeExpansion"})
@@ -59,7 +67,7 @@ inline void addNewMappings(hfjson::Value& root,const hfjson::Value& values,HasNa
     }
 }
 inline bool encode(const hfjson::Value& root,std::string& out){
-    if(!valid(root))return false;
+    if(!valid(root)||archiveOnly(root))return false;
     const auto bytes=hfjson::Write(portable(root));
     if(bytes.empty()||bytes.size()>maxPayload)return false;
     std::string code(prefix);
@@ -92,7 +100,7 @@ inline bool decode(std::string_view code,hfjson::Value& out){
         if(bytes.size()>maxPayload)return false;
     }
     hfjson::Value root;std::string why;
-    if(!hfjson::Parse(bytes,&root,&why)||!valid(root))return false;
+    if(!hfjson::Parse(bytes,&root,&why)||!valid(root)||archiveOnly(root))return false;
     out=portable(root);return true;
 }
 }

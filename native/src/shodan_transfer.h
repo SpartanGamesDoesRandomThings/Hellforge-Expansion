@@ -17,6 +17,7 @@
 namespace shodan_transfer {
 struct Candidate {
     std::string kind, name, description, body, source;
+    char slotNumber=0;
 };
 struct Value { uint64_t hash=0; std::string stat; double number=0; };
 inline std::string trim(const std::string& s) {
@@ -74,11 +75,29 @@ inline std::vector<Candidate> weapons(const std::string& raw,const std::string& 
         if(!(row>>hash>>slot>>stat)||!hashValue(hash,h)||slot.size()!=1||slot[0]<'1'||slot[0]>'5')continue;
         for(char& c:hash)c=(char)std::toupper((unsigned char)c);
         int n=slot[0]-'0';auto& item=groups[{hash,n}];
-        item.kind="weapon";item.name="Shodan "+hash+" slot "+slot;item.source=source;
+        item.slotNumber=slot[0];item.kind="weapon";item.name="Shodan "+hash+" slot "+slot;item.source=source;
         std::string rest;std::getline(row,rest);rest=trim(rest);
         if(stat!="-")item.body+=hash+" "+stat+(rest.empty()?"":" "+rest)+"\n";
     }
     std::vector<Candidate> out;for(auto& entry:groups)out.push_back(std::move(entry.second));return out;
+}
+// SHODAN stores independent slots per weapon. A combined slot is an
+// optional convenience view, never an inferred full SHODAN preset.
+inline std::vector<Candidate> weaponSlots(const std::string& raw,const std::string& source,bool individual) {
+    std::map<char,Candidate> slots;
+    std::vector<Candidate> separate;
+    for(auto& item:weapons(raw,source)){
+        if(item.body.empty())continue; // a "-" placeholder is not an edit
+        if(individual){separate.push_back(std::move(item));continue;}
+        auto slot=item.slotNumber;
+        auto& group=slots[slot];
+        group.kind="slot";group.name=std::string("All weapons - slot ")+slot;
+        group.source=source;
+        group.description="Combines saved changes across weapons with this slot number.";
+        group.body+=item.body;
+    }
+    for(auto& pair:slots)separate.push_back(std::move(pair.second));
+    return separate;
 }
 inline std::string fingerprint(const Candidate& c) {
     // Deduplicate identical full presets from the live and offline directories, including repeated scans.

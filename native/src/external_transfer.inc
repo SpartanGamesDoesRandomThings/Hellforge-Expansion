@@ -1,6 +1,8 @@
 // External transfer is separate from active gameplay and from the normal preset staging queue.
 #include "shodan_transfer.h"
 static bool transferOpen=false;
+enum class TransferView { Presets, Slots, Individual };
+static TransferView transferView=TransferView::Presets;
 static int transferTop=0;
 static std::string transferSelected;
 static Json externalTransfers;
@@ -10,7 +12,7 @@ static std::map<uint64_t,std::set<std::string>> transferWeaponNames;
 static std::string transferPreviewId,transferPreviewSummary;
 static int previewMapped=0,previewUnmapped=0,previewPreferences=0;
 static void closeExternalTransfers(){
-    transferOpen=false;transferTop=0;transferSelected.clear();transferPreviewId.clear();
+    transferView=TransferView::Presets;transferOpen=false;transferTop=0;transferSelected.clear();transferPreviewId.clear();
     externalTransfers=Json{};importedTransfers.clear();transferIds.clear();transferWeaponNames.clear();
 }
 static fs::path transferLocalAppData(){
@@ -67,6 +69,12 @@ static void scanExternalTransfers(){
             return !err&&size<=4*1024*1024&&hfjson::ReadFile(path.wstring(),&raw)&&raw.size()<=4*1024*1024;
         };
         std::string raw;shodan_transfer::Candidate c;
+        if(transferView!=TransferView::Presets){
+            if(read("weapon_presets.txt",raw)){
+                for(const auto& w:shodan_transfer::weaponSlots(raw,source+" / weapon_presets.txt",transferView==TransferView::Individual))add(w);
+            }
+            continue;
+        }
         if(read("config.txt",raw)&&shodan_transfer::full(raw,"config",source+" current config",source+" / config.txt",c)){
             // Same actual config in both editors: source label is metadata, not its identity.
             c.name="Shodan current config";add(c);
@@ -75,7 +83,6 @@ static void scanExternalTransfers(){
             char file[48];snprintf(file,sizeof file,"%s%02d.txt",enemy?"enemy_preset_":"preset_",n);
             if(read(file,raw)&&shodan_transfer::full(raw,enemy?"enemy":"full","Shodan preset "+std::to_string(n),source+" / "+file,c))add(c);
         }
-        if(read("weapon_presets.txt",raw))for(const auto& w:shodan_transfer::weapons(raw,source+" / weapon_presets.txt"))add(w);
     }
     for(const auto& e:items.members)transferIds.push_back(e.first);
     std::sort(transferIds.begin(),transferIds.end(),[&](const std::string& a,const std::string& b){
@@ -228,7 +235,7 @@ static bool finishExternal(const std::string& id){
 }
 static std::string externalKind(const Json& item){
     auto kind=item.GetString("kind");
-    return kind=="config"?"Current configuration":kind=="weapon"?"Weapon preset":kind=="enemy"?"Enemy difficulty":"Full preset";
+    return kind=="slot"?"Combined slot":kind=="config"?"Current configuration":kind=="weapon"?"Weapon preset":kind=="enemy"?"Enemy difficulty":"Full preset";
 }
 static std::string fitExternalText(const HfDraw* d,std::string text,float width){
     if(d->text_width(text.c_str(),18,0)<=width)return text;
@@ -246,7 +253,7 @@ static void openDownloads(){
 }
 static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
     for(unsigned i=0;i<in->key_count;i++)if(in->keys[i]==VK_ESCAPE){closeExternalTransfers();return;}
-    if(button(d,in,x,150,220,"SHODAN (non-HFE)",!showDownloads)){showDownloads=false;scanExternalTransfers();return;}
+    if(button(d,in,x,150,220,"SHODAN (non-HFE)",!showDownloads)){showDownloads=false;transferView=TransferView::Presets;scanExternalTransfers();return;}
     if(button(d,in,x+230,150,220,"Downloads",showDownloads)){openDownloads();return;}
     if(button(d,in,x+460,150,215,"Paste HFE code",0)){closeExternalTransfers();importNamedCode();return;}
     if(button(d,in,x+690,150,170,"Refresh scan",0)){if(showDownloads)openDownloads();else scanExternalTransfers();return;}
@@ -263,9 +270,16 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
         }
         return;
     }
-    d->text(x,210,("External Shodan presets and configs: "+std::to_string(transferIds.size())).c_str(),17,0,0,PAPER);
+    auto changeView=[&](TransferView view){
+        transferView=view;scanExternalTransfers();
+    };
+    if(button(d,in,x+870,331,205,"Full presets",transferView==TransferView::Presets)){changeView(TransferView::Presets);return;}
+    if(button(d,in,x+870,381,205,"Combined slots",transferView==TransferView::Slots)){changeView(TransferView::Slots);return;}
+    if(button(d,in,x+870,431,205,"Single weapons",transferView==TransferView::Individual)){changeView(TransferView::Individual);return;}
+    const char* heading=transferView==TransferView::Presets?"SHODAN presets and configs":transferView==TransferView::Slots?"All weapons grouped by slot number":"Individual weapon slots";
+    d->text(x,210,(std::string(heading)+" ("+std::to_string(transferIds.size())+")").c_str(),17,0,0,PAPER);
     if(transferIds.empty()){
-        d->text(x,260,"No supported Shodan preset files found in the known save folders.",19,0,0,PAPER);
+        d->text(x,260,"No entries in this view. Check the other lists on the right.",19,0,0,PAPER);
         d->text(x,293,"Refresh after restoring or adding the original files.",17,0,0,PAPER);return;
     }
     constexpr int visible=7;
@@ -278,7 +292,7 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
         if(button(d,in,x,228+48*j,550,name.c_str(),id==transferSelected)){transferSelected=id;}
         auto type=externalKind(item);
         if(importedTransfers.count(id))type+=" / Imported";
-        d->text(x+570,252+48*j,type.c_str(),17,0,0,importedTransfers.count(id)?ACCENT:PAPER);
+        d->text(x+570,252+48*j,fitExternalText(d,type,285).c_str(),17,0,0,importedTransfers.count(id)?ACCENT:PAPER);
     }
     d->text(x,590,("Showing "+std::to_string(transferTop+1)+"-"+std::to_string(std::min(transferTop+visible,(int)transferIds.size()))+" of "+std::to_string(transferIds.size())).c_str(),16,0,0,PAPER);
     d->text(x,624,"SELECTED PRESET DETAILS",20,HF_FACE_TITLE,0,ACCENT);

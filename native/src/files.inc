@@ -462,24 +462,32 @@ static fs::path extras(const fs::path& p){return dataHome()/L"preset-extras"/p.f
 static bool validStageField(int i,double v){
     return stage_field::valid(fields,options,i,v,HF_TYPE_F32);
 }
-static bool stageField(int i,double v){
-    if(!validStageField(i,v))return false;
-    const auto& f=fields[i];
-    pending[identity(f)]={i,v,false};return true;
-}
 static void refreshConversion(Json& root);
 static std::string stagedPreset;
 static void prepareBrowser();
-static void loadNamed(const fs::path& path){
+static bool loadNamed(const fs::path& path){
     prepareBrowser();
-    stagedPreset.clear();
-    Json root;if(!readDoc(path,root)){strcpy(message,"Could not read preset.");return;}
+    if(!pending.empty()){
+        strcpy(message,"Apply or discard pending edits before switching presets.");return false;
+    }
+    Json root;
+    if(!readDoc(path,root)){strcpy(message,"Could not read preset.");return false;}
+    // Decode into a separate draft so unreadable files cannot clear live settings.
+    decltype(pending) next;
+    auto stageField=[&](int i,double v){
+        if(!validStageField(i,v))return false;
+        next[identity(fields[i])]={i,v,false};return true;
+    };
+    bool emptySnapshot=false;
     int ok=0,skip=0;
     auto fromExtras=[&](const Json& j){for(auto& e:j.members){
         auto it=lookup.find(e.first);
         if(it!=lookup.end()&&e.second.kind==Json::Number&&stageField(it->second,e.second.AsNumber()))ok++;else skip++;
     }};
     if(standard(root)){
+        if(root.Find("hellforgeExpansion")&&!root.Find("hellforgeExpansion",Json::Object)){
+            strcpy(message,"Invalid preset values. No changes staged.");return false;
+        }
         refreshConversion(root);
         for(auto& entry:root.Find("fields")->items){
             auto key=entry.GetString("key");auto v=entry.Find("value");auto range=nativeCatalog.byHd2r.equal_range(key);bool matched=false;
@@ -489,14 +497,31 @@ static void loadNamed(const fs::path& path){
             }
             if(!matched)skip++;
         }
-        Json extra;if(auto embedded=root.Find("hellforgeExpansion",Json::Object))fromExtras(*embedded);
-        else if(readDoc(extras(path),extra)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))fromExtras(extra);
+        Json extra;
+        if(auto embedded=root.Find("hellforgeExpansion",Json::Object)){
+            fromExtras(*embedded);
+            emptySnapshot=embedded->members.empty()&&root.Find("fields")->items.empty();
+        }else if(readDoc(extras(path),extra)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))fromExtras(extra);
     }else if(path.parent_path()==legacyHome())fromExtras(root);
-    else{strcpy(message,"Unsupported preset format.");return;}
-    if(ok)stagedPreset=presetName;
-    sessionCapture.record("preset_stage","","","mapped entries",ok,ok>0);
+    else{strcpy(message,"Unsupported preset format.");return false;}
+    if(!preset_library::canSwitch(ok,skip,root.Find("shodanTransfer")!=nullptr,emptySnapshot)){
+        strcpy(message,"No compatible settings. Current changes kept.");return false;
+    }
+    const auto resets=preset_library::stageMissing(savedPresetValues(),next,[](const std::string& key){
+        auto it=lookup.find(key);
+        return it==lookup.end()||released.count(key)?-1:it->second;
+    });
+    pending.swap(next);
+    sessionCapture.record("preset_stage","","","mapped entries",ok,true);
+    sessionCapture.record("preset_stage_resets","","","omitted overrides",resets,true);
     if(skip)sessionCapture.record("preset_stage","","","unmapped entries",skip,false);
-    snprintf(message,sizeof message,"Staged %d entries. %d unmapped. Select Apply in Expansion.",ok,skip);
+    if(pending.empty()){
+        stagedPreset.clear();rememberPreset(presetName);
+        strcpy(message,"Already at defaults. No changes needed.");return true;
+    }
+    stagedPreset=presetName;
+    snprintf(message,sizeof message,"Staged %d settings and %zu resets. %d unmapped. Apply to switch.",ok,resets,skip);
+    return true;
 }
 static bool validPresetName(const std::string& n){
     if(n.empty()||n.size()>64||n.back()==' '||n.front()==' ')return false;
@@ -654,8 +679,11 @@ static void copyPreset(bool exporting,const fs::path& incoming={}){
     if(!readDoc(source,root)||!standard(root)||(importing&&!preset_share::valid(root))){
         strcpy(message,"Select a valid .hd2rpreset.json file.");return;
     }
+    if(!importing)refreshConversion(root);
+    if((importing||exporting)&&preset_share::archiveOnly(root)){
+        strcpy(message,"This SHODAN archive has no compatible settings to share yet.");return;
+    }
     if(importing)root=preset_share::portable(root);
-    else refreshConversion(root);
     if(!exporting){scanFiles();if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Copy cancelled.");return;}}
     auto folder=exporting?downloads:presetHome();std::error_code ec;fs::create_directories(folder,ec);
     if(ec){strcpy(message,"Could not open the destination folder.");return;}
@@ -741,6 +769,7 @@ static void copyNamedCode(){
             root.At("hellforgeExpansion")=side;
     }
     refreshConversion(root);
+    if(preset_share::archiveOnly(root)){strcpy(message,"This SHODAN archive has no compatible settings to share yet.");return;}
     std::string code;
     if(!preset_share::encode(root,code)){strcpy(message,"Preset is invalid, ambiguous or exceeds the 2 MiB code limit.");return;}
     if(!putPresetCode(code)){strcpy(message,"Could not copy code. Focus the game window and retry.");return;}
@@ -834,8 +863,10 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
     }
     d->text(x+680,291,("Saved presets: "+std::to_string(presetFiles.size())).c_str(),18,0,0,PAPER);
     d->text(x+680,331,"Bind several presets to one key to cycle.",17,0,0,PAPER);
-    d->text(x+680,363,"Add new saves a separate copy.",17,0,0,PAPER);
+    d->text(x+680,363,"Add new saves the current settings.",17,0,0,PAPER);
     if(button(d,in,x+680,392,225,"Refresh list",0)){scanFiles();return;}
+    d->text(x+680,470,"Switching resets HFE changes missing",17,0,0,PAPER);
+    d->text(x+680,495,"from the selected preset.",17,0,0,PAPER);
     std::string binding="Bind shortcut";
     if(!selectedFile.empty())for(const auto& entry:presetBindings)if(std::find(entry.second.begin(),entry.second.end(),presetToken(selectedFile))!=entry.second.end())
         binding="Bound: "+keyName(entry.first)+" ("+std::to_string(entry.second.size())+")";

@@ -68,6 +68,11 @@ int main(int argc,char** argv){
         extra.Erase("newKey");
         preset_share::addNewMappings(archive,updates,edited);
         assert(!extra.Find("newKey")&&!preset_share::portable(archive).Find("shodanTransfer"));
+        archive.At("fields").items.clear();extra.members.clear();
+        std::string shared;
+        assert(preset_share::archiveOnly(archive)&&!preset_share::encode(archive,shared));
+        archive.Erase("shodanTransfer");
+        assert(preset_share::encode(archive,shared));
     }
     const auto validDecoded=hfjson::Write(decoded);
     for(const std::string bad:{"","HFE2:AAAA","HFE1:AB==","HFE1:A===","HFE1:AA=A","HFE1:AAAA=","HFE1:YWJj"}){

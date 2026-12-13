@@ -60,3 +60,5 @@ Run [48988805057](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expa
 ## 2026-12-12 — Preserve the Extra Padding comparison
 
 [Run 49067283062](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067283062) on 13e69be stopped at tests/host/player_help.cpp:16 during host tests. The new scaling help omitted the reference passive even though the general UI contract passed. Restored the +1 comparison and retained the Extended threshold. Run the dedicated player-help test alongside the UI contract when changing effect descriptions. The unchanged player-help test passed locally.
+
+[Corrected run 49067396523](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523) at 6d27964 passed the unchanged host suite, both Windows profiles and package verification. In-game validation pending.

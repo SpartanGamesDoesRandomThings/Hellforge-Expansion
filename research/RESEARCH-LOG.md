@@ -72,3 +72,7 @@ Reviewed [SHODAN offline editor at 1072b9b](https://github.com/SHODAN-HORAI/SHOD
 HFE stores one-based choices in effects.inc. Index zero inherits equipment, and a positive index can request a real zero. Keep this distinction through stepping, typing, slider input and sharing. The comparison is the default extra amount or multiplier, not the total for the equipped armor. Use the existing 1.5 second baseline for the original package timer.
 
 Both the local and per-kit readers derive the existing slide boost choice when either multiplier is positive. The saved manual boost can still stand alone. An automatic boost follows the multipliers, so its popup row directs the user to reset both. Read the exact target and effect key for Added, independently of native and global effects. Popup tests cover mixed copy and revert, cancellation and the automatic state.
+
+## 2026-12-12 linear effect tuners
+
+Reviewed testing 29121bf and the historical native selector. The sharing helper translated local keys into kit keys, and the callback table had only 20 slots per effect. Removed the sharing route and populated stable per-effect tables at initialization using the existing native SDK callback paths. Verified legacy mappings, linear steps, kit fallback after local reset, and armor-only sharing with host tests. The new limits are editor choices. Actual game limits remain unverified.

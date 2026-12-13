@@ -5,6 +5,7 @@ static void startShare(const Field& source,double value,const char* display,bool
     auto& popup=sharePopup;
     popup.close();
     popup.key=armor_share::destination(source.key);
+    if(popup.key.empty())return;
     popup.reset=reset;
     popup.value=reset?0:value;
     popup.title=std::string(source.label)+"   /   "+(reset?"Restore each armor's default":display);

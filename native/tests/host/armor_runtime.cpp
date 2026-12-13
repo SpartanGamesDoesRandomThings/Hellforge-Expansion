@@ -7,9 +7,16 @@ int main(){
     api=&mock;
     nextPassiveValue=[](uint32_t,float base,uint32_t){return base;};
     nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return nullptr;};
-    for(size_t i=0;i<std::size(effects);i++)for(unsigned j=0;j<effects[i].count;j++)
-        attributes[i][j]={effects[i].key,effects[i].op,float(effects[i].values[j]),0};
+    initializeAttributes();
     active=45;activeArmorName=42;activeKitPassive=9;activeAppliedPassive=9;
+    activeArmorProfile[1]=effect_range::encode(effects[1],3.17);
+    selected[1]=effect_range::encode(effects[1],12.34);
+    assert(static_cast<Attribute*>(attribute(45,effects[1].key,3))->value==12.34f);
+    selected[1]=0;
+    assert(static_cast<Attribute*>(attribute(45,effects[1].key,3))->value==3.17f);
+    activeArmorProfile[1]=0;
+    activeArmorProfile[0]=effect_range::encode(effects[0],1000);
+    assert(armorValue(9,2,effects[0].key)==1002);
     activeArmorProfile[0]=4;
     assert(armorValue(9,2,effects[0].key)==3&&armorValue(1,2,effects[0].key)==2);
     activeArmorProfile[0]=11;

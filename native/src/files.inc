@@ -150,7 +150,7 @@ static void combinePages(){
                     control.key=local?(speed?"extended.diver.effect_oxygenator_speed":"extended.diver.effect_oxygenator_duration"):
                         (speed?"extended.armor.effect_oxygenator_speed":"extended.armor.effect_oxygenator_duration");
                     control.label=speed?"Slide speed multiplier":"Slide duration multiplier";
-                    control.type=HF_TYPE_F32;control.low=0;control.high=4;control.base=0;
+                    control.type=HF_TYPE_F32;control.low=0;control.high=effect_range::slideMax;control.base=0;
                     control.options=0;control.count=0;
                     control.help=keep(std::string(speed?"2 requests double slide speed. ":"2 requests double slide duration. ")+
                         "Any value above 0 adds slide boost automatically. Reset both slide multipliers to remove it. Terrain and Overall slide overrides take priority. "+
@@ -243,13 +243,13 @@ static void combinePages(){
                         f.help=keep(std::string(f.help)+" Apply saves your request. It waits for a valid solo record. Reset cancels it.");
                     if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&player_help::armorEffect(f.key)){
                         extendRating(f);
-                        f.help=keep(std::string(player_help::armorEffect(f.key))+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
+                        f.help=keep(std::string(player_help::armorEffect(f.key))+" Solo, across armors. Equipped bonuses take priority. Reset clears this request.");
                         if(!strcmp(f.key,"extended.diver.effect_impact_resistance")){
                             for(auto extra:extraEffects){
                                 auto extraId=identity(extra);
                                 if(!seen.insert(extraId).second)continue;
                                 if(strcmp(extra.key,"extended.diver.effect_death_delay"))
-                                    extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Use equipment clears this request.");
+                                    extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Reset clears this request.");
                                 lookup.emplace(extraId,(int)rows.size());rows.push_back(extra);
                                 if(armor_menu::slide==extra.key)appendSlideControls(extra,true);
                             }
@@ -270,7 +270,7 @@ static void combinePages(){
                             if(suffix!=std::string::npos&&suffix+8==label.size())label.erase(suffix);
                             effect.label=keep(label);
                             const char* plain=player_help::armorEffect(source.key);
-                            effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Use equipment removes the extra. Existing global Equipment Effects retain priority.");
+                            effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Reset removes the extra. Existing global Equipment Effects retain priority.");
                             effect.section="Additional armor effects";
                             const auto groupLabel=armor_menu::group(source.key);
                             if(!groupLabel.empty())effect.section=keep(groupLabel);
@@ -349,6 +349,12 @@ static void combinePages(){
         }
     }
     for(auto& a:aliases){auto it=lookup.find(a.second);if(it!=lookup.end()&&lookup.emplace(a.first,it->second).second){oldKeys[a.second].push_back(a.first);}}
+    // Convert after both menus are built so donor grouping still uses the original choices.
+    for(auto& field:rows)if(auto spec=numericEffect(field)){
+        field.high=effect_range::limit(*spec);
+        field.count=0;
+        field.options=0;
+    }
     uniqueFields=unique.size();fields.swap(rows);pages.swap(merged);cats.swap(labels);arranged=-2;
     for(int i=0;i<(int)cats.size();i++)if(!_stricmp(cats[i],"Helldiver"))category=i;
 }

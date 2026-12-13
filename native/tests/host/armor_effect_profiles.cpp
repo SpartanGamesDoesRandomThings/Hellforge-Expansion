@@ -16,7 +16,22 @@ int main(){
     for(const auto& spec:armor_menu::specs){
         const auto* tuner=effect_tuner::find(spec.name,int(spec.count)+1);
         assert(effect_tuner::find(key(spec.name),int(spec.count)+1)==tuner);
-        if(!spec.op){assert(!tuner);continue;}
+        assert(effect_tuner::binary(spec.name)==(!spec.op&&spec.count==2));
+        assert(effect_tuner::binary(key(spec.name))==effect_tuner::binary(spec.name));
+        if(!spec.op){assert(!tuner&&effect_range::limit(spec)==spec.count);continue;}
+        assert(effect_tuner::find(spec.name,0)==tuner&&effect_tuner::find(key(spec.name),0)==tuner);
+        const auto cap=effect_range::maximum(spec);
+        assert(cap>spec.values[spec.count-1]);
+        assert(effect_tuner::amount(spec,effect_tuner::closest(spec,cap+10))==cap);
+        int slot=effect_tuner::closest(spec,spec.values[0]);
+        for(unsigned tick=0;tick<unsigned((cap-spec.values[0])*effect_range::units(spec));++tick){
+            const auto next=effect_tuner::step(spec,slot,1);
+            assert(next>0&&unsigned(next)<=effect_range::limit(spec));
+            assert(std::abs(effect_tuner::amount(spec,next)-effect_tuner::amount(spec,slot)-1./effect_range::units(spec))<1e-9);
+            assert(effect_tuner::step(spec,next,-1)==slot);
+            slot=next;
+        }
+        assert(effect_tuner::amount(spec,slot)==cap);
         ++numericCount;
         assert(tuner==&spec);
         assert(effect_tuner::display(spec,0).find("Stock")==std::string::npos);
@@ -27,7 +42,7 @@ int main(){
         }
     }
     assert(numericCount==35);
-    assert(effect_tuner::step(armor_menu::specs[0],0,1)==2);
+    assert(effect_tuner::step(armor_menu::specs[0],0,5)==2);
     assert(effect_tuner::closest(armor_menu::specs[0],30)==11);
     struct Label {double value;const char* label;};
     const Label choices[]={{6,"Engineering Kit"},{17,"Integrated Explosives"},

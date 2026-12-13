@@ -1,5 +1,9 @@
 # Project status — December 6, 2026
 
+## December 12 linear effect controls
+
+Follow-up to the original effect controls below. Both menus use linear amounts and retain legacy saved selections. Helldiver requests remain separate from kit profiles. Windows and solo verification pending.
+
 ## December 12 effect controls
 
 The 35 numeric effect controls translate between real amounts and the existing saved choices. Slide boost is derived from either slide multiplier per armor or locally. Explicit standalone boosts remain supported. Verify the new controls and popup on Windows and in solo gameplay.

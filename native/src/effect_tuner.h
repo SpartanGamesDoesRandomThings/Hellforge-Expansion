@@ -1,6 +1,7 @@
 #pragma once
 #include "armor_effect_menu.h"
 #include "original_value.h"
+#include "effect_range.h"
 #include <algorithm>
 #include <cmath>
 
@@ -8,11 +9,11 @@ namespace effect_tuner {
 using armor_menu::Spec;
 // Stored zero means inherit. Even a numeric zero can be an explicit choice.
 inline const Spec* find(std::string_view key,int count){
-    if(count<2||key.size()<22)return nullptr;
+    if(key.size()<22)return nullptr;
     auto prefix=key.substr(0,22);
     if(prefix!="extended.armor.effect_"&&prefix!="extended.diver.effect_")return nullptr;
     for(auto& spec:armor_menu::specs)
-        if(spec.op&&int(spec.count)+1==count&&std::string_view(spec.name).substr(22)==key.substr(22))return &spec;
+        if(spec.op&&(!count||int(spec.count)+1==count)&&std::string_view(spec.name).substr(22)==key.substr(22))return &spec;
     return nullptr;
 }
 inline double baseline(const Spec& s){
@@ -20,21 +21,18 @@ inline double baseline(const Spec& s){
     return s.op==2?1.:0.;
 }
 inline double amount(const Spec& s,double index){
-    return index>=1&&index<=s.count&&index==std::floor(index)?s.values[int(index)-1]:baseline(s);
+    return index>=1&&index<=effect_range::limit(s)&&index==std::floor(index)
+        ?effect_range::decode(s,unsigned(index)):baseline(s);
 }
 inline int closest(const Spec& s,double value){
-    int best=0;
-    for(unsigned i=1;i<s.count;++i)
-        if(std::abs(value-s.values[i])<std::abs(value-s.values[best]))best=int(i);
-    return best+1;
+    return effect_range::encode(s,value);
 }
 inline int step(const Spec& s,int index,int delta){
-    if(!index){
-        const double stock=baseline(s);
-        index=closest(s,stock);
-        if(amount(s,index)>stock&&delta>0)--index;
-    }
-    return std::clamp(index+delta,1,int(s.count));
+    return closest(s,amount(s,index)+double(delta)/effect_range::units(s));
+}
+inline bool binary(std::string_view key){
+    return (key.substr(0,22)=="extended.armor.effect_"||key.substr(0,22)=="extended.diver.effect_")&&
+           (key.substr(22)=="flinch"||key.substr(22)=="leg_immunity");
 }
 inline std::string format(const Spec& s,double value){
     return hfe::tunerNumber(value)+(s.op==2?"x":s.op==3?" s":"");

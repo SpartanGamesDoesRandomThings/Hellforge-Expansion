@@ -1,5 +1,6 @@
 #pragma once
 #include "json.h"
+#include "effect_range.h"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -31,7 +32,7 @@ template<size_t N> using Profile=std::array<unsigned,N>;
 template<size_t N,typename Effect>
 Profile<N> read(const hfjson::Value* group,const Effect (&effects)[N]){
     Profile<N> result{};
-    if(group)for(size_t i=0;i<N;++i)result[i]=choice(group->GetNumber(key(effects[i].name),0),effects[i].count);
+    if(group)for(size_t i=0;i<N;++i)result[i]=choice(group->GetNumber(key(effects[i].name),0),effect_range::limit(effects[i]));
     return result;
 }
 template<size_t N>

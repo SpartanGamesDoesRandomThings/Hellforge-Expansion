@@ -5,7 +5,7 @@ inline const char* armorEffect(std::string_view key){
     constexpr std::string_view prefix="extended.diver.effect_";
     if(key.substr(0,prefix.size())!=prefix)return nullptr;
     auto k=key.substr(prefix.size());
-    if(k=="armor_rating")return "Adds protection in the same units as Extra Padding (+1). Higher asks for more armor. +30 is a bonus, not 30% damage reduction. Use equipment clears it.";
+    if(k=="armor_rating")return "Adds protection in the same units as Extra Padding (+1). Higher asks for more armor. +30 is a bonus, not 30% damage reduction. Reset clears it.";
     if(k=="enemy_detection_range")return "How far enemies can detect you. 0.5x requests half the range; 1x is neutral.";
     if(k=="crouch_prone_recoil")return "Recoil while crouching or lying down. 0.5x requests half recoil; 1x is neutral.";
     if(k=="explosive_resistance")return "Incoming explosion damage: 0.5x requests half damage; 1x is neutral. On a solo armor profile this scales blast hits before armor. Fragments are separate.";
@@ -38,7 +38,7 @@ inline const char* armorEffect(std::string_view key){
     if(k=="flinch")return "Off requests no flinch when hit. On allows flinch. Knockdown and knockback are separate.";
     if(k=="marker_scan")return "Adds seconds between radar scans at your map marker. Larger values make scans less frequent. Requires marker scanning.";
     if(k=="support_reload")return "How quickly you reload a support weapon. Higher speeds up reloads. Primary and sidearm reloads are separate. 1x leaves the value unchanged.";
-    if(k=="death_delay")return "Seconds between death and the existing armor explosion. Stock is 1.5 seconds. Requires Integrated Explosives on its original armor. Use equipment restores the usual delay. Local delay takes priority.";
+    if(k=="death_delay")return "Seconds between death and the existing armor explosion. Stock is 1.5 seconds. Requires Integrated Explosives on its original armor. Reset restores the usual delay. Local delay takes priority.";
     if(k=="slide_boost")return "Adds Oxygenator's faster, longer slide. Speed or duration above 0 turns this on automatically. Reset both to remove the added boost. Your armor keeps its built-in passive.";
     if(k=="slide_speed")return "Sprint speed while running at full pace. 1.5x requests 50% faster sprinting. 1x is neutral. Jogging and sliding are separate.";
     if(k=="arc_buildup")return "How quickly electrical hits build up a status effect. 0.5x halves buildup before rounding. A hit can still add one point. Arc damage is separate.";

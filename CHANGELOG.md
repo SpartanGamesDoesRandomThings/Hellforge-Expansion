@@ -1,5 +1,9 @@
 # Changelog
 
+## Experimental effect tuners
+
+Armor Sets and Individual Equipment Effects now use linear controls and higher limits. Flinch when hit and Leg injury immunity use Off and On. Reset clears either selection. Sharing is available only between armor sets.
+
 ## Testing — Effect controls and selective revert
 
 - Slide speed or duration above zero automatically adds Oxygenator slide boost. Reset both to remove the automatic boost. Built-in passives remain intact.

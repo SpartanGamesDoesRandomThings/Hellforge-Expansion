@@ -60,7 +60,16 @@ constexpr Effect effects[]={
 #include "effects.inc"
 };
 using Attribute=armor_effect_profiles::Modifier;
-Attribute attributes[std::size(effects)][20]{};
+// Allocate once at startup. SDK callbacks retain stable addresses.
+std::vector<Attribute> attributes[std::size(effects)];
+static void initializeAttributes(){
+    for(size_t i=0;i<std::size(effects);++i){
+        const auto& spec=effects[i];
+        attributes[i].resize(effect_range::limit(spec));
+        for(unsigned j=0;j<attributes[i].size();++j)
+            attributes[i][j]={spec.key,spec.op,float(effect_range::decode(spec,j+1)),0};
+    }
+}
 std::atomic<unsigned> selected[std::size(effects)]{};
 using ArmorProfile=armor_effect_profiles::Profile<std::size(effects)>;
 std::map<uint32_t,ArmorProfile> armorProfiles;
@@ -148,7 +157,7 @@ static std::map<uint32_t,SlideTuning> kitSlides;
 static SlideTuning readSlideTuning(const hfjson::Value* group,bool local){
     auto readScale=[&](const char* name){
         double n=group?group->GetNumber(name,0):0;
-        return n>0&&n<=4?float(n):0.0f;
+        return n>0&&n<=effect_range::slideMax?float(n):0.0f;
     };
     return {readScale(local?"extended.diver.effect_oxygenator_speed":"extended.armor.effect_oxygenator_speed"),
             readScale(local?"extended.diver.effect_oxygenator_duration":"extended.armor.effect_oxygenator_duration")};
@@ -267,7 +276,7 @@ void loadConfig(HfMod* mod)
     slideScale=scale>0 && scale<=4 ? float(scale) : 0;
     for (size_t i=0;i<std::size(effects);i++) {
         double choice=fields ? fields->GetNumber(effects[i].name,0) : 0;
-        const auto slot=armor_effect_profiles::choice(choice,effects[i].count);
+        const auto slot=armor_effect_profiles::choice(choice,effect_range::limit(effects[i]));
         selected[i]=i==36?withSlideBoost(slot,localSlide):slot;
     }
 }
@@ -424,7 +433,7 @@ static void scaleArmorHit(HfDamagePreEvent* event){
     for(size_t i=0;i<std::size(effects);++i)if(effects[i].key==key){
         const auto choice=activeArmorProfile[i];
         if(!choice||selected[i].load())return;
-        event->damage.amount=armor_effect_profiles::scaleDamage(event->damage.amount,effects[i].values[choice-1]);
+        event->damage.amount=armor_effect_profiles::scaleDamage(event->damage.amount,effect_range::decode(effects[i],choice));
         if(!event->damage.amount)event->cancel=1;
         armor_effect_profiles::count(armorEvidence[i].damageEvents);
         return;
@@ -556,9 +565,7 @@ extern "C" void extended_config_init(HfMod* mod)
 {
     owner=mod; api=HF_API(mod);damageListener=hf_on_damage_pre(mod,protectDiver,nullptr,0)==0; api->log(mod,"Expansion runtime 0.9.4 SDK %u",api->version); ammo_init(mod);
     waterWanted.fill(-1); dangerWanted.fill(-1); wanted.fill(-1); hitWanted.fill(-1);
-    for (size_t i=0;i<std::size(effects);i++)
-        for (unsigned j=0;j<effects[i].count;j++)
-            attributes[i][j]={effects[i].key,effects[i].op,float(effects[i].values[j]),0};
+    initializeAttributes();
 
 }
 extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar)
@@ -683,7 +690,7 @@ static hfjson::Value armorObservationReport(const ArmorObservation& obs){
     for(size_t i=0;i<std::size(effects);++i)if(auto choice=obs.profile[i]){
         hfjson::Value row;row.kind=hfjson::Value::Object;
         row.At("key")=hfjson::Value::MakeString(armor_effect_profiles::key(effects[i].name));
-        row.At("requested_value")=hfjson::Value::MakeNumber(effects[i].values[choice-1],false);
+        row.At("requested_value")=hfjson::Value::MakeNumber(effect_range::decode(effects[i],choice),false);
         row.At("fallback_returned")=hfjson::Value::MakeNumber(obs.counts[i].supplied,true);
         row.At("native_precedence")=hfjson::Value::MakeNumber(obs.counts[i].native,true);
         row.At("global_precedence")=hfjson::Value::MakeNumber(obs.counts[i].global,true);

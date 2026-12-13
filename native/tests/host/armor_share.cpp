@@ -57,7 +57,7 @@ int main(){
     using namespace armor_share;
     const char* key="extended.armor.effect_armor_rating";
     const Field local{"Helldiver","extended.diver.effect_armor_rating","Extra armor",1,4,0,0,3};
-    assert(destination(local.key)==key&&destination("extended.armor.weight").empty());
+    assert(destination(local.key).empty()&&destination("extended.armor.weight").empty());
     assert(!transferable(key,0,false)&&transferable(key,1,true)&&transferable(key,1,false));
     assert(!transferable("extended.armor.passive",17,false)&&!transferable("extended.armor.passive",19,false));
     struct Original {unsigned id;const char* name;};
@@ -73,37 +73,40 @@ int main(){
     }
     assert(counts[0]==33&&counts[1]==53&&counts[2]==30&&lookup.size()==116);
     startShare(local,2,"+1");
-    assert(sharePopup.targets.size()==116);
+    assert(!sharePopup.open()&&sharePopup.targets.empty()&&pending.empty());
+    const Field source=fields.front();
+    startShare(source,2,"+1");
+    assert(sharePopup.targets.size()==115);
     for(int i=0;i<13;++i)frame("share/next");
-    assert(seen.size()==116&&headers.size()==3);
-    frame("share/all");assert(sharePopup.chosen.size()==116);
+    assert(seen.size()==115&&headers.size()==3);
+    frame("share/all");assert(sharePopup.chosen.size()==115);
     auto last=sharePopup.targets.back();
     const auto prior=last.name+"|"+key;
     pending[prior]={last.index,3,false};
     frame("share/kit/"+last.name+"/select");
-    assert(sharePopup.chosen.size()==115&&pending.size()==1);
+    assert(sharePopup.chosen.size()==114&&pending.size()==1);
     frame("share/stage");
-    assert(!sharePopup.open()&&pending.size()==116&&pending.at(prior).value==3);
+    assert(!sharePopup.open()&&pending.size()==115&&pending.at(prior).value==3);
     for(auto& entry:pending)if(entry.first!=prior)assert(entry.second.value==2);
     pending.clear();
     startShare(fields.front(),1,"0");
     assert(sharePopup.targets.size()==115);
     sharePopup.query="Heavy";frame("share/all");assert(sharePopup.chosen.size()==30);
     frame("share/cancel");assert(!sharePopup.open()&&pending.empty());
-    startShare(local,1,"0");frame("share/all");frame("",true);
+    startShare(source,1,"0");frame("share/all");frame("",true);
     assert(!sharePopup.open()&&pending.empty());
     // Original can display an observed package-only passive. Never copy that ID.
     assert(restoreDefault(0,false)&&restoreDefault(2,true)&&!restoreDefault(1,false));
     assert(transferable("extended.armor.passive",17,true));
-    startShare(local,0,"Use equipment",restoreDefault(0,false));
-    assert(sharePopup.reset&&sharePopup.targets.size()==116);
+    startShare(source,0,"Use equipment",restoreDefault(0,false));
+    assert(sharePopup.reset&&sharePopup.targets.size()==115);
     frame("share/all");
     auto first=sharePopup.targets.front();
     frame("share/kit/"+first.name+"/select");
     pending[first.name+"|"+key]={first.index,2,false};
     pending["unrelated"]={0,1,false};
     frame("share/stage");
-    assert(!sharePopup.open()&&pending.size()==117);
+    assert(!sharePopup.open()&&pending.size()==116);
     for(auto& entry:pending){
         if(entry.first=="unrelated"||entry.first==first.name+"|"+key)assert(!entry.second.reset);
         else assert(entry.second.reset&&entry.second.value==0);
@@ -114,7 +117,7 @@ int main(){
     saved[prior]=2;
     saved[first.name+"|extended.armor.passive"]=38;
     pending[first.name+"|"+key]={first.index,1,false};
-    startShare(local,3,"+2");
+    startShare(source,3,"+2");
     seen.clear();frame("share/added");
     assert(seen.size()==1&&seen.count("share/kit/"+last.name));
     frame("share/kit/"+last.name+"/revert");
@@ -125,7 +128,7 @@ int main(){
     assert(pending.size()==2&&pending.at(prior).reset&&pending.at(first.name+"|"+key).value==3);
     pending.clear();
     lookup.erase(prior);
-    startShare(local,2,"+1");assert(sharePopup.targets.size()==115);
+    startShare(source,2,"+1");assert(sharePopup.targets.size()==114);
     const char* base="extended.armor.passive";
     for(int i=0;i<3;++i){
         lookup[std::string(kits[i].name)+"|"+base]=int(fields.size());
@@ -156,13 +159,15 @@ int main(){
     assert(automaticSlide(kit));
     stageSlideCleanup();assert(!pending.count(z));
     const Field boostSource{"Helldiver","extended.diver.effect_slide_boost","Slide boost",1,0,0,0,4};
-    startShare(boostSource,1,"On");frame("share/all");
+    startShare(boostSource,1,"On");assert(!sharePopup.open());
+    const Field armorBoost{kits[0].name,boost,"Slide boost",1,0,0,0,4};
+    startShare(armorBoost,1,"On");frame("share/all");
     assert(sharePopup.targets.size()==1&&sharePopup.targets.front().automatic&&sharePopup.chosen.empty());
     frame("share/cancel");
     pending[y]={lookup[y],0,true};
     assert(!automaticSlide(kit));
     stageSlideCleanup();assert(pending.at(z).reset);
     assert(!automaticSlide("Helldiver"));
-    pending["Helldiver|extended.diver.effect_oxygenator_speed"]={0,2,false};
+    pending["Helldiver|extended.diver.effect_oxygenator_speed"]={0,20,false};
     assert(automaticSlide("Helldiver")&&!automaticSlide(kit));
 }

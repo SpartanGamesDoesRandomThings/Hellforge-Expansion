@@ -37,3 +37,7 @@ Check a stock SS armor capture against passive 42. Compare aiming sway as one li
 ## 2026-12-12 — In-game verification pending
 
 With terrain and overall slide overrides cleared, try speed only, duration only and both. Reset each in turn. Check another kit and a native Oxygenator set. Share a numeric value and revert one recipient while a second bonus is stacked. Verify Added only reflects extra effects after Apply and reopen.
+
+## 2026-12-12 linear effect tuners
+
+In solo play, check Off, On and Reset on both targets. Set a 1.17x kit effect, apply a different Helldiver value, then reset the Helldiver and re-equip the kit. Check share and revert between two kits, saved preset reload and slide multipliers above 4x.

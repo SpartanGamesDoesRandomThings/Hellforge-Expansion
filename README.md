@@ -17,7 +17,7 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
-Published player builds are listed in descending version order. 0.9.4 is the latest release. Keep 0.9.2 as a rollback option.
+Published player builds are listed in descending version order. 0.9.4 is the latest release.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
 | :--- | :--- | :--- | :--- | :--- |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.4 — public prerelease — December 13, 2026
+- Published the exact successful main build `8055fa079dd7` as a direct-install player ZIP. Diagnostics Off by default, revised armor/equipment effects, persistent preset library with keybinds and SHODAN import, interface/catalog improvements and new arcade content.
+- [Full release notes and limitations](docs/RELEASE-0.9.4.md) · [GitHub release](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) · [Player ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip).
+- Earlier 0.9.4 experimental candidate entries below are historical. Stable rollback remains 0.9.2.
+
 ## Diagnostics performance default (2026-12-13)
 - Diagnostics now defaults Off in both build profiles. Enable it in Settings > Export logs to collect the full local research reports; disabling pauses automatic scans, checkpoints and optional armor/limb/reload sampling without disabling gameplay. Previous evidence remains exportable to Desktop.
 

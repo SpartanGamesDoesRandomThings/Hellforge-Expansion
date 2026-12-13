@@ -7,9 +7,9 @@
 
 Independent in-game customization for local/offline HellForge sessions.
 
-[![Download HFE 0.9.2](https://img.shields.io/badge/DOWNLOAD-HFE_0.9.2-C62828?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip)
+[![Download HFE 0.9.4](https://img.shields.io/badge/DOWNLOAD-HFE_0.9.4-C62828?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip)
 
-[All builds](#build-version-list) · [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) · [Installation](docs/INSTALLATION.md) · [Features](docs/FEATURES.md) · [Developers](docs/DEVELOPERS.md) · [Community](docs/COMMUNITY.md) · [Support](SUPPORT.md)
+[All builds](#build-version-list) · [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) · [Installation](docs/INSTALLATION.md) · [Features](docs/FEATURES.md) · [Developers](docs/DEVELOPERS.md) · [Community](docs/COMMUNITY.md) · [Support](SUPPORT.md)
 
 </div>
 
@@ -17,24 +17,23 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
-Published player builds and verified experimental candidates are listed here in descending version order. Choose the stable version for everyday use, or an experimental build if you want to help test upcoming changes.
+Published player builds are listed in descending version order. 0.9.4 is the newest public prerelease; 0.9.2 remains the stable rollback build.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **0.9.4 (ae13ffa26953)** | Experimental — newest candidate | Verified package; upload pending | Pending | [0.9.4 notes](docs/EXPERIMENTAL-0.9.4.md) |
-| **0.9.4 (25742e8f8993)** | Experimental — previous candidate | Verified package; upload pending | Pending | [0.9.4 notes](docs/EXPERIMENTAL-0.9.4.md) |
+| **0.9.4** | Public prerelease | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) |
 | **0.9.3** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.3-experimental.1/HellForge-Expansion-0.9.3-experimental-bd45ef52d0c8.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1) |
-| **0.9.2** | Stable — recommended | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) |
+| **0.9.2** | Stable — rollback | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) |
 
 **Latest stable: 0.9.2.** Windows x64 · HellForge SDK 17 · supported game build 25480438. The original owner-tested package (6.71 MB) is published unchanged; automated host tests passed. Not every in-game configuration has been tested.
 
-**Newest experimental: 0.9.4 (ae13ffa26953).** Built December 10, 2026 UTC. Both supplied candidates passed ZIP integrity and SHA-256 verification; their build reports record passing automated tests and Windows compilation. The reports mark in-game testing as not run. Player ZIP uploads are pending. Highlights include illuminated corner brackets, edge-only selection, recessed controls, sticky section banners, contextual tuner notes and a dimmed live background.
+**Newest public prerelease: 0.9.4.** Built from main commit `8055fa079dd7`; Linux and Windows CI, both DLL profiles and package validation passed. Includes opt-in diagnostics, expanded armor effects, preset library and shortcuts, interface improvements, new arcade content and expanded catalog mappings. [Full changes](docs/RELEASE-0.9.4.md). Download the player ZIP directly into HellForge without extracting it.
 
 Experimental builds can contain bugs or incomplete features. Keep the stable ZIP and back up your presets before switching. Download the attached player ZIP, not GitHub's automatically generated source archives.
 
 [All published releases](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases) · [Verify your download](docs/VERIFY_DOWNLOAD.md) · [Changelog](CHANGELOG.md)
 
-The older published 0.9.2 and 0.9.3 downloads temporarily remain in the former public repository until their release assets are moved. [Existing releases](https://github.com/SpartanGamesDoesRandomThings/0/releases).
+The older published 0.9.2 and 0.9.3 downloads remain available in the former public repository; 0.9.4 is hosted here. [Existing releases](https://github.com/SpartanGamesDoesRandomThings/0/releases).
 
 ## What is HFE?
 

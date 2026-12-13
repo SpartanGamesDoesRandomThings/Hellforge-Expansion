@@ -43,6 +43,21 @@ inline hfjson::Value portable(const hfjson::Value& root){
         if(const auto* value=root.Find(key))out.At(key)=*value;
     return out;
 }
+// Never reintroduce a previously converted value that a player later reset.
+template<class HasNativeEdit>
+inline void addNewMappings(hfjson::Value& root,const hfjson::Value& values,HasNativeEdit edited){
+    using J=hfjson::Value;
+    if(!root.Find("shodanTransfer",J::Object)||!root.Find("hellforgeExpansion",J::Object))return;
+    auto& history=root.At("shodanTransfer").At("mappedKeys");
+    if(history.kind==J::Null)history.kind=J::Object;
+    if(history.kind!=J::Object)return;
+    auto& extra=root.At("hellforgeExpansion");
+    for(const auto& entry:values.members){
+        if(history.Find(entry.first))continue;
+        history.At(entry.first)=J::MakeBool(true);
+        if(!extra.Find(entry.first)&&!edited(entry.first))extra.At(entry.first)=entry.second;
+    }
+}
 inline bool encode(const hfjson::Value& root,std::string& out){
     if(!valid(root))return false;
     const auto bytes=hfjson::Write(portable(root));

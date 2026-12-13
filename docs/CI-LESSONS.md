@@ -62,3 +62,7 @@ Run [48988805057](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expa
 [Run 49067283062](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067283062) on 13e69be stopped at tests/host/player_help.cpp:16 during host tests. The new scaling help omitted the reference passive even though the general UI contract passed. Restored the +1 comparison and retained the Extended threshold. Run the dedicated player-help test alongside the UI contract when changing effect descriptions. The unchanged player-help test passed locally.
 
 [Corrected run 49067396523](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523) at 6d27964 passed the unchanged host suite, both Windows profiles and package verification. In-game validation pending.
+
+## 2026-12-13 — Feature branch workflow checks
+
+[Run 49088861743](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49088861743) on 31380b3 failed the Linux CI policy step before the host suite. The workflow added the preset branch but the exact branch assertion still expected three entries. Reproduced with python3 tools/test_ci_scope.py. Keep the explicit allowlist and the full-validation and isolated artifact checks in sync whenever authorizing a temporary branch. All eight scope checks passed locally after adding the preset branch and its artifact assertions.

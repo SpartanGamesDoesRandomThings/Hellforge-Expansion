@@ -165,23 +165,14 @@ static void refreshConversion(Json& root){
     auto meta=root.Find("shodanTransfer",Json::Object);
     if(!meta||!meta->Find("body",Json::String)||!root.Find("hellforgeExpansion",Json::Object))return;
     auto conversion=convertExternal(*meta);
-    auto& extra=root.At("hellforgeExpansion");
-    auto& history=root.At("shodanTransfer").At("mappedKeys");
-    if(history.kind==Json::Null)history.kind=Json::Object;
-    if(history.kind!=Json::Object)return;
-    for(const auto& entry:conversion.values.members){
-        if(history.Find(entry.first))continue;
-        history.At(entry.first)=Json::MakeBool(true);
-        if(extra.Find(entry.first))continue;
-        auto field=lookup.find(entry.first);
-        if(field==lookup.end())continue;
+    preset_share::addNewMappings(root,conversion.values,[&](const std::string& id){
+        auto field=lookup.find(id);
+        if(field==lookup.end())return true;
         auto row=fields[field->second].native;
-        bool edited=false;
-        if(row)for(const auto& f:root.Find("fields")->items){
-            if(std::find(row->hd2r.begin(),row->hd2r.end(),f.GetString("key"))!=row->hd2r.end()){edited=true;break;}
-        }
-        if(!edited)extra.At(entry.first)=entry.second;
-    }
+        if(row)for(const auto& f:root.Find("fields")->items)
+            if(std::find(row->hd2r.begin(),row->hd2r.end(),f.GetString("key"))!=row->hd2r.end())return true;
+        return false;
+    });
 }
 static bool finishExternal(const std::string& id){
     auto item=externalTransfers.Find(id,Json::Object);

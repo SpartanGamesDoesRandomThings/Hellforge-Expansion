@@ -56,6 +56,19 @@ int main(int argc,char** argv){
     assert(decoded.Find("hellforgeExpansion")->GetNumber("local")==2.5);
     assert(decoded.Find("fields")->items.front().GetNumber("value")==7);
     assert(!decoded.Find("unrelated"));
+    {
+        auto archive=decoded;
+        archive.At("shodanTransfer").At("body")=hfjson::Value::MakeString("private");
+        hfjson::Value updates;
+        for(auto key:{"local","nativeEdit","newKey"})updates.At(key)=hfjson::Value::MakeNumber(9,true);
+        auto edited=[](const std::string& key){return key=="nativeEdit";};
+        preset_share::addNewMappings(archive,updates,edited);
+        auto& extra=archive.At("hellforgeExpansion");
+        assert(extra.GetNumber("local")==2.5&&!extra.Find("nativeEdit")&&extra.GetNumber("newKey")==9);
+        extra.Erase("newKey");
+        preset_share::addNewMappings(archive,updates,edited);
+        assert(!extra.Find("newKey")&&!preset_share::portable(archive).Find("shodanTransfer"));
+    }
     const auto validDecoded=hfjson::Write(decoded);
     for(const std::string bad:{"","HFE2:AAAA","HFE1:AB==","HFE1:A===","HFE1:AA=A","HFE1:AAAA=","HFE1:YWJj"}){
         assert(!preset_share::decode(bad,decoded));assert(hfjson::Write(decoded)==validDecoded);

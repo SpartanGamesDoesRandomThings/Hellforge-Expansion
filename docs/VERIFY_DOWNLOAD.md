@@ -10,6 +10,8 @@ Download [HellForge-Expansion-0.9.4.zip](https://github.com/SpartanGamesDoesRand
 Get-FileHash -Algorithm SHA256 -LiteralPath ".\HellForge-Expansion-0.9.4.zip"
 ```
 
+The expected SHA-256 for the updated player ZIP is `7039bd0d180243fadba1460ea0349f6a8fc616a4b10165cd49ae81986cee37eb`.
+
 Compare the result with SHA256SUMS.txt before installing. If they differ, download both files again.
 
 ## Stable 0.9.2

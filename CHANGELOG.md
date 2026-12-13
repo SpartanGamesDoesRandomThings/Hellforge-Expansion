@@ -1,5 +1,9 @@
 # Changelog
 
+## Experimental — Extended Extra Armor
+
+Extra Armor now extends direct hit protection above +2 in solo play. Existing values of +8.5 or more block covered hits. Reset or reduce older high presets for normal damage. Added read-only limb health observations.
+
 ## Experimental effect tuners
 
 Armor Sets and Individual Equipment Effects now use linear controls and higher limits. Flinch when hit and Leg injury immunity use Off and On. Reset clears either selection. Sharing is available only between armor sets.

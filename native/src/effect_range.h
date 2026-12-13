@@ -4,6 +4,7 @@
 
 namespace effect_range {
 inline constexpr unsigned slideMax=20;
+inline constexpr double fullProtection=8.5;
 // Preserve the shipped 1-based indices. Additional slots represent a linear
 // grid starting at the first supported value. Slot zero always means inherit.
 template<class S> constexpr unsigned units(const S& s){

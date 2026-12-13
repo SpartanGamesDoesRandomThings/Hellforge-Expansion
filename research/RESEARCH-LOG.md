@@ -90,3 +90,7 @@ The community armor table (https://helldivers.wiki.gg/wiki/Damage_Falloff) cover
 ## 2026-12-12 — Owner reload confirmation and armor plateau
 
 [Evidence, upstream revision and proposed tests](ARMOR-CURVE-AND-RELOAD.md). Owner confirmed f427fa3 reload improvement. All nine tracked starts changed speed. Matched the HFE build fingerprint to HD2Runtime a8c53396, checked the DP-40 base and five requested values against its curve. This supersedes the earlier uncertainty about the curve above rating 200. A controlled in-game comparison is still outstanding. No raw user exports or upstream code copied.
+
+## 2026-12-12 — Extended scaling and limb evidence
+
+See [the implementation update](ARMOR-CURVE-AND-RELOAD.md#implementation-update--extended-scaling). Audited the existing SDK 20 damage and limb APIs and HD2Runtime a8c53396 passive definitions. Use the existing pre-damage path for the selected bonus only. The old explosion test inherited a +100 rating from a preceding assertion. Now exercise full protection explicitly and reset before the isolated blast test. Non-solo tests use the named SDK host constant because zero means solo. Check every tenth through +9, precedence, reset, excluded damage kinds, combined modifiers, retained samples and limb readback. Live results pending.

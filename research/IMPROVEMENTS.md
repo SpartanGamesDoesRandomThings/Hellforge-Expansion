@@ -48,3 +48,5 @@ Check the same magazine state and item at default and 2x for all three selection
 ## 2026-12-12 — Extra Armor beyond rating 200
 
 [Research and acceptance criteria](ARMOR-CURVE-AND-RELOAD.md). Prioritize bounded per-setting health history and a kit-aware threshold explanation. Evaluate opt-in mitigation beyond the native plateau separately from the stock rating. Preserve the owner-tested reload baseline. Check ammo capacity, sidearm draw, sidearm recoil and limb health independently.
+
+Extended scaling is now implemented experimentally. Verify the +2, +3, +8 and +8.5 boundaries on DP-40 and compare live limb samples before considering any separate limb changes. See [test scope](ARMOR-CURVE-AND-RELOAD.md#implementation-update--extended-scaling).

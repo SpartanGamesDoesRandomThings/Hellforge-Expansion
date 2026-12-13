@@ -53,7 +53,41 @@ static void testIntervals(){
     t.hit(45,42,0,false,4,30,15);t.observe(46,1,80,100);
     assert(t.history.size()==1);
     for(int i=0;i<70;++i){t.hit(46,42,0,false,4,30,15);t.observe(46,1,80,100);}
-    assert(t.history.size()==64);
+    assert(t.history.size()==64&&t.evicted==7);
+    assert(t.history.front().submitted==15);
+}
+static void testExtendedArmor(HfApi& mock){
+    auto hit=[](unsigned kind=0,int amount=650,unsigned target=45){
+        HfDamagePreEvent e{};e.damage.target=target;e.damage.kind=kind;e.damage.amount=amount;
+        protectDiver(nullptr,&e,nullptr);
+        assert(bool(e.cancel)==(e.damage.amount==0));
+        return e.damage.amount;
+    };
+    auto set=[](double n){activeArmorProfile[0]=effect_range::encode(effects[0],n);};
+    for(int tenth=0;tenth<=90;++tenth){
+        set(tenth/10.);
+        assert(hit()==std::clamp(850-10*tenth,0,650));
+    }
+    set(1000);
+    for(unsigned kind:{0u,1u,3u,4u,5u,6u})assert(hit(kind)==0);
+    for(unsigned kind:{2u,7u,8u,9u,10u})assert(hit(kind)==650);
+    assert(hit(0,-1)==-1&&hit(0,650,47)==650);
+    mock.session=[](HfMod*,HfSession* s){s->role=HF_SESSION_HOST;};
+    assert(hit()==650);
+    mock.session=[](HfMod*,HfSession* s){s->role=HF_SESSION_SOLO;};
+    activeAppliedPassive=1;assert(hit()==650);activeAppliedPassive=9;
+    activeArmorName=0;assert(hit()==650);activeArmorName=42;
+    selected[0]=effect_range::encode(effects[0],3);
+    assert(hit()==550);
+    activeKitPassive=activeAppliedPassive=1;
+    assert(hit()==650); // Native padding takes priority over global.
+    activeKitPassive=activeAppliedPassive=9;
+    selected[0]=0;assert(hit()==0);
+    set(3);
+    activeArmorProfile[3]=3;assert(hit(4)==275);
+    activeArmorProfile[3]=0;activeArmorProfile[22]=3;assert(hit(5)==275);
+    activeArmorProfile[22]=0;
+    activeArmorProfile[0]=0;assert(hit()==650);
 }
 int main(){
     HfApi mock{};
@@ -64,6 +98,17 @@ int main(){
     initializeAttributes();
     active=45;activeArmorName=42;activeKitPassive=9;activeAppliedPassive=9;
     testIntervals();testReload(mock);
+    mock.limb_state=[](HfMod*,uint32_t entity,uint32_t part,HfLimbState* state)->int{
+        if(entity!=45)return 0;
+        state->health=state->max_health=35+int(part);return 1;
+    };
+    observeLimbs(nullptr,45);observeLimbs(nullptr,45);
+    assert(limbHistory.size()==1&&limbHistory.back().limbs[5].max_health==40);
+    activeArmorProfile[8]=effect_range::encode(effects[8],20);
+    observeLimbs(nullptr,45);observeLimbs(nullptr,47);
+    assert(limbHistory.size()==2&&limbHistory.back().slot==activeArmorProfile[8]);
+    assert(limbHistory.back().limbs[0].max_health==35);
+    activeArmorProfile[8]=0;
     activeArmorProfile[1]=effect_range::encode(effects[1],3.17);
     selected[1]=effect_range::encode(effects[1],12.34);
     assert(static_cast<Attribute*>(attribute(45,effects[1].key,3))->value==12.34f);
@@ -80,6 +125,7 @@ int main(){
     assert(armorValue(9,2,effects[0].key)==102);
     activeAppliedPassive=1;assert(armorValue(9,2,effects[0].key)==2);
     activeAppliedPassive=9;
+    testExtendedArmor(mock);
     damageListener=true;activeArmorProfile[3]=3;
     HfDamagePreEvent e{};e.damage.kind=4;e.damage.target=45;e.damage.amount=100;
     protectDiver(nullptr,&e,nullptr);assert(e.damage.amount==50&&!e.cancel);

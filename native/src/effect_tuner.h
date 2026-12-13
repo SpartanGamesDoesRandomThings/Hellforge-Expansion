@@ -22,6 +22,8 @@ struct SliderRange {
     bool visible()const{return high>low&&high-low<=10000;}
 };
 inline SliderRange sliderRange(const Spec* spec,double low,double high){
+    // Keep the full saved/typed range, but make the useful tenths draggable.
+    if(spec&&spec->key==0xAFAE3B47u)return {0,effect_range::fullProtection};
     if(spec)return {spec->values[0],double(effect_range::maximum(*spec))};
     return {low,high};
 }

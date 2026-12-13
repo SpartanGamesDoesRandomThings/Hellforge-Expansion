@@ -5,7 +5,7 @@ inline const char* armorEffect(std::string_view key){
     constexpr std::string_view prefix="extended.diver.effect_";
     if(key.substr(0,prefix.size())!=prefix)return nullptr;
     auto k=key.substr(prefix.size());
-    if(k=="armor_rating")return "Raises the armor rating shown on your kit. +1 equals one Extra Padding bonus. A higher rating may stop reducing damage at high values. Reset removes the bonus.";
+    if(k=="armor_rating")return "Normal scaling through +2. Each extra +1 adds 10 percentage points on medium armor. The slider stops at +8.5 for full direct hit protection. Damage over time and drowning still apply.";
     if(k=="enemy_detection_range")return "How far enemies can detect you. 0.5x requests half the range; 1x is neutral.";
     if(k=="crouch_prone_recoil")return "Recoil while crouching or lying down. 0.5x requests half recoil; 1x is neutral.";
     if(k=="explosive_resistance")return "Incoming explosion damage: 0.5x requests half damage; 1x is neutral. On a solo armor profile this scales blast hits before armor. Fragments are separate.";
@@ -13,7 +13,7 @@ inline const char* armorEffect(std::string_view key){
     if(k=="grenade_capacity")return "Number of grenades you can carry. +2 requests two extra grenades. Resupply or respawn may be needed.";
     if(k=="stim_capacity")return "Number of stims you can carry. +2 requests two extra stims. Resupply or respawn may be needed.";
     if(k=="throw_range")return "Throwing distance. 1.25x requests 25% more range; 1x is neutral.";
-    if(k=="limb_health")return "Limb health. 2x requests double; 0.5x half. Application is unverified.";
+    if(k=="limb_health")return "Limb health before injury. 2x requests double, 0.5x half. Separate from armor rating. Live effect unconfirmed.";
     if(k=="lethal_damage_survival")return "Native lethal-damage survival modifier. Higher requests a larger modifier, not guaranteed survival. Application is unverified.";
     if(k=="limb_injury_avoidance")return "Native limb-injury avoidance modifier. 1x is neutral; exact chance and live behavior are unverified.";
     if(k=="melee_damage")return "Melee attack damage. 2x requests double damage; 1x is neutral. Application is unverified.";

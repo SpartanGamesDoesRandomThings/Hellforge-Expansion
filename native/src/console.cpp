@@ -1084,8 +1084,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 auto stored=externalValues.find(id);auto label=std::string(staged?"Pending  ":edits.count(id)?"Applied  ":desired.count(id)?"Saved  ":stored!=externalValues.end()?"External file  ":"")+pages[pg].name+"  /  "+fields[idx].label;
                 if(itemHit)label=std::string(workspaces[pageRoutes[pg].area])+" / "+pageRoutes[pg].sub+" / "+pages[pg].name;
                 if(tab==7){
-                    auto amountText=[&](double n){
-                        auto effect=numericEffect(fields[idx]);
+                    const auto* effect=numericEffect(fields[idx]);
+                    auto amountText=[effect](double n){
                         if(!effect)return hfe::tunerNumber(n);
                         return n?effect_tuner::format(*effect,effect_tuner::amount(*effect,n)):std::string("default");
                     };

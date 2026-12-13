@@ -4,6 +4,7 @@ Read before every coding change and update after each newly investigated failure
 
 | Incident | Confirmed cause | Required prevention |
 |---|---|---|
+| Windows x64 build on ec19d61 | The changes-list formatter captured a structured binding from the results loop. Zig rejected the C++20 extension under C++17 with warnings treated as errors. | Resolve the effect before constructing the formatter and capture only its pointer. Verify the push workflow with the Windows compiler as well as the host tests. |
 | Oxygenator help regression | Automatic activation instructions displaced the description of the longer slide. The player help assertion caught the omission. | Retain what the effect does alongside trigger and reset instructions. Run the unchanged help check. |
 | Armor count headings | Moving the fallback inside the grouping helper removed the explicit Additional armor effects assignment checked by the UI contract. | Keep the fallback on the generated field and override it only for known group counts. Rerun the unchanged UI contract. |
 | Windows asset JSON name comparison | Default Windows CP1252 decoding misread UTF-8 middle dots; JSON escape decoding then differed | Explicit UTF-8 for text/JSON reads; preserve equality and asset assertions; run Windows asset checks when data is available. |

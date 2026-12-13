@@ -5,7 +5,7 @@ inline const char* armorEffect(std::string_view key){
     constexpr std::string_view prefix="extended.diver.effect_";
     if(key.substr(0,prefix.size())!=prefix)return nullptr;
     auto k=key.substr(prefix.size());
-    if(k=="armor_rating")return "Normal scaling through +2. Each extra +1 adds 10 percentage points on medium armor. The slider stops at +8.5 for full direct hit protection. Damage over time and drowning still apply.";
+    if(k=="armor_rating")return "+1 equals Extra Padding. Above +2, each +1 adds 10 percentage points of protection on medium armor. +8.5 blocks direct hits. Damage over time and drowning still apply.";
     if(k=="enemy_detection_range")return "How far enemies can detect you. 0.5x requests half the range; 1x is neutral.";
     if(k=="crouch_prone_recoil")return "Recoil while crouching or lying down. 0.5x requests half recoil; 1x is neutral.";
     if(k=="explosive_resistance")return "Incoming explosion damage: 0.5x requests half damage; 1x is neutral. On a solo armor profile this scales blast hits before armor. Fragments are separate.";

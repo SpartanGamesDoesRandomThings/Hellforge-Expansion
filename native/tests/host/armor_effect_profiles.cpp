@@ -21,6 +21,8 @@ int main(){
         if(!spec.op){assert(!tuner&&effect_range::limit(spec)==spec.count);continue;}
         assert(effect_tuner::find(spec.name,0)==tuner&&effect_tuner::find(key(spec.name),0)==tuner);
         const auto cap=effect_range::maximum(spec);
+        const auto bounds=effect_tuner::sliderRange(tuner,0,effect_range::limit(spec));
+        assert(bounds.visible()&&bounds.low==spec.values[0]&&bounds.high==cap);
         assert(cap>spec.values[spec.count-1]);
         assert(effect_tuner::amount(spec,effect_tuner::closest(spec,cap+10))==cap);
         int slot=effect_tuner::closest(spec,spec.values[0]);
@@ -42,6 +44,8 @@ int main(){
         }
     }
     assert(numericCount==35);
+    assert(!effect_tuner::sliderRange(nullptr,0,10001).visible());
+    assert(effect_tuner::sliderRange(nullptr,-5000,5000).visible());
     assert(effect_tuner::step(armor_menu::specs[0],0,5)==2);
     assert(effect_tuner::closest(armor_menu::specs[0],30)==11);
     struct Label {double value;const char* label;};

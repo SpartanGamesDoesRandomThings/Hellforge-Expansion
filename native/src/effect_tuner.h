@@ -16,6 +16,15 @@ inline const Spec* find(std::string_view key,int count){
         if(spec.op&&(!count||int(spec.count)+1==count)&&std::string_view(spec.name).substr(22)==key.substr(22))return &spec;
     return nullptr;
 }
+// The editor limits slider span in displayed units, never in saved slot IDs.
+struct SliderRange {
+    double low,high;
+    bool visible()const{return high>low&&high-low<=10000;}
+};
+inline SliderRange sliderRange(const Spec* spec,double low,double high){
+    if(spec)return {spec->values[0],double(effect_range::maximum(*spec))};
+    return {low,high};
+}
 inline double baseline(const Spec& s){
     if(s.key==0x54A69284u)return 1.5;
     return s.op==2?1.:0.;

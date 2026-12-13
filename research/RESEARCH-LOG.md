@@ -76,3 +76,5 @@ Both the local and per-kit readers derive the existing slide boost choice when e
 ## 2026-12-12 linear effect tuners
 
 Reviewed testing 29121bf and the historical native selector. The sharing helper translated local keys into kit keys, and the callback table had only 20 slots per effect. Removed the sharing route and populated stable per-effect tables at initialization using the existing native SDK callback paths. Verified legacy mappings, linear steps, kit fallback after local reset, and armor-only sharing with host tests. The new limits are editor choices. Actual game limits remain unverified.
+
+Extra armor had 10,016 saved slots for a 0 to 1,000 display range. The ordinary 10,000-unit slider guard hid that control. Use displayed bounds for visibility, position and dragging. Host coverage checks all 35 ranges and the original guard for ordinary fields.

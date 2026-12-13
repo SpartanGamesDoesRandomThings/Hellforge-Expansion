@@ -1876,14 +1876,15 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(merged){if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:staged?2:applied?3:shown[i]==selected,rowId+"/merged","dropdown",val)&&ok)activate();}
             else if(namedButton(d,in,rx,yy,labelWidth-2,rowLabel.c_str(),staged?2:applied?3:shown[i]==selected,rowId+"/label","stat label")){selected=shown[i];editing=searching=0;}
             static int sliding=-1;if(!(in->down&HF_MOUSE_LEFT))sliding=-1;
-            if(numeric && ok && f->high>f->low && f->high-f->low<=10000 && (!f->native||(f->native->hasMin&&f->native->hasMax))){
+            const auto sliderBounds=effect_tuner::sliderRange(effect,f->low,f->high);
+            if(numeric && ok && sliderBounds.visible() && (!f->native||(f->native->hasMin&&f->native->hasMax))){
                 auto labelBox=devBox({rx,yy,labelWidth-2,row.h},devStyle(rowId+"/label","stat label"));labelBox.w=std::max(10.f,std::min(labelBox.w,rx+labelWidth-2-labelBox.x));DevStyle sb;sb.fill=HF_RGBA(91,85,95,255);sb.accent=HF_RGBA(254,254,252,254);sb.radius=3;sb.border=0;
                 auto sid=rowId+"/slider";auto st=devStyle(sid,"slider",sb);auto slider=devBox({labelBox.x+8,labelBox.y+labelBox.h-8,labelBox.w-16,4},st,12,2);
                 devRegister(sid,"slider","Slider track and thumb",{slider.x,slider.y-5,slider.w,slider.h+10},sb);
                 if(!st.hidden){float lo=slider.x,hi=slider.x+slider.w,cy=slider.y+slider.h/2;
                     if((in->pressed&HF_MOUSE_LEFT)&&devHit(in,lo,slider.y-5,slider.w,slider.h+10))sliding=p->first+shown[i];
-                    const double minimum=effect?effect->values[0]:f->low;
-                    const double maximum=effect?effect_range::maximum(*effect):f->high;
+                    const double minimum=sliderBounds.low;
+                    const double maximum=sliderBounds.high;
                     if(sliding==p->first+shown[i]){
                         double n=minimum+(maximum-minimum)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);
                         if(effect)n=effect_tuner::closest(*effect,n);

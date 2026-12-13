@@ -34,6 +34,25 @@ int main(int argc, char** argv) {
         assert(layout.row.front().w>=250&&layout.toolbar.front().w>=460);
     }
     using namespace preset_library;
+    for(unsigned k:{1u,5u,9u,32u,49u,65u,97u,112u,135u,186u,256u,271u})assert(usableKey(k));
+    for(unsigned k:{0u,27u,119u,120u,255u,272u,999u})assert(!usableKey(k));
+    ShortcutEdges edges;
+    std::map<unsigned,Group> groups={{65,{"A","B"}},{5,{"Mouse"}},{266,{"Pad"}},{999,{"invalid"}}};
+    std::set<unsigned> held={65};
+    auto press=[&](bool enabled){return edges.sample(groups,enabled,[&](unsigned key){
+        assert(usableKey(key));return held.count(key)!=0;
+    });};
+    assert(!press(true)&&!press(true)); // already held at startup
+    held.clear();assert(!press(true));
+    held={65};assert(press(true)==65&&!press(true));
+    held={5};assert(!press(false)&&!press(true)); // held through menu close
+    held.clear();assert(!press(true));
+    held={5};assert(press(true)==5);
+    held={266};assert(press(true)==266);
+    held={5,65};assert(!press(true)&&!press(true)); // simultaneous presses
+    held.clear();assert(!press(false));
+    held={65};assert(!press(true)&&!press(true)); // focus regain
+
     assert(automaticName({})=="Preset 1");
     assert(automaticName({"PRESET 1.HD2RPRESET.JSON","Preset 3.hd2rpreset.json"})=="Preset 2");
     const Group order={"private/a","private/b","private/c"};

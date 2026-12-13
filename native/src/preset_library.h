@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <array>
 #include <set>
 #include <filesystem>
 #include <string>
@@ -7,6 +8,35 @@
 
 namespace preset_library {
 namespace fs = std::filesystem;
+
+// Windows virtual keys 1..254 and the editor's 16 controller inputs.
+// Escape cancels capture. F8 and F9 belong to the editor and Studio.
+constexpr unsigned keyLimit=272;
+constexpr bool usableKey(unsigned key){
+    return (key>0&&key<255&&key!=27&&key!=119&&key!=120)||(key>=256&&key<keyLimit);
+}
+struct ShortcutEdges {
+    std::array<bool,keyLimit> previous{};
+    bool enabled=false;
+    template<class Groups,class Down>
+    unsigned sample(const Groups& groups,bool focused,Down down){
+        std::array<bool,keyLimit> current{};
+        unsigned pressed=0;
+        bool ambiguous=false;
+        for(const auto& entry:groups){
+            unsigned key=entry.first;
+            if(!usableKey(key))continue;
+            current[key]=down(key);
+            if(focused&&enabled&&current[key]&&!previous[key]){
+                if(pressed)ambiguous=true;
+                pressed=key;
+            }
+        }
+        previous=current;
+        enabled=focused;
+        return ambiguous?0:pressed;
+    }
+};
 
 inline bool named(const fs::path& file) {
     auto name = file.filename().u8string();

@@ -824,7 +824,7 @@ static bool bindPreset(unsigned key,const PresetGroup& group){
     return true;
 }
 static bool forgetBinding(const std::string& token,const std::string& replacement="",unsigned keep=0){
-    for(unsigned k=VK_F1;k<=VK_F24;k++)if(k!=keep&&presetBindings.count(k)){
+    for(unsigned k=1;k<preset_library::keyLimit;k++)if(k!=keep&&presetBindings.count(k)){
         auto group=presetBindings.at(k);
         auto it=std::find(group.begin(),group.end(),token);
         if(it==group.end())continue;
@@ -836,6 +836,8 @@ static bool forgetBinding(const std::string& token,const std::string& replacemen
 #include "external_transfer.inc"
 #include "preset_layout.h"
 static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
+static void beginPresetCapture();
+static void capturePreset(const HfInput* in);
 static void presetPanel(const HfDraw*d,const HfInput* in,float x){
     if(transferOpen){externalTransferPanel(d,in,x);return;}
     if(confirmDelete){
@@ -846,22 +848,6 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
             confirmDelete=false;
         }
         if(button(d,in,x+195,220,160,"Cancel",0))confirmDelete=false;
-        return;
-    }
-    if(assigningKey){
-        std::string freeKeys="No detected assignment: ";for(unsigned k=VK_F1;k<=VK_F24;k++)if(!presetKeyConflict(k)&&!presetBindings.count(k))freeKeys+=keyName(k)+" ";
-        d->text(x,230,freeKeys.c_str(),18,0,0,PAPER);
-        d->text(x,180,"Press F1–F24. Sharing a preset key cycles in binding order. Escape cancels.",20,0,0,PAPER);
-        for(unsigned i=0;i<in->key_count;i++){unsigned k=in->keys[i];if(k==VK_ESCAPE){assigningKey=false;break;}
-            if(k<VK_F1||k>VK_F24)continue;
-            if(presetKeyConflict(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
-            auto token=presetToken(selectedFile);
-            auto group=presetBindings.count(k)?presetBindings.at(k):PresetGroup{};
-            if(std::find(group.begin(),group.end(),token)==group.end())group.push_back(token);
-            assigningKey=false;
-            if(bindPreset(k,group)&&forgetBinding(token,"",k))
-                snprintf(message,sizeof message,"%s now has %zu preset(s).",keyName(k).c_str(),group.size());
-            break;}
         return;
     }
     const auto grid=preset_layout::layout(x,d->width-2*x);
@@ -930,7 +916,7 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
         if(row(2,"Duplicate")){selectPreset(path);copyPreset(false);return;}
         if(row(3,"Remove")){selectPreset(path);confirmDelete=true;return;}
         if(row(4,binding.empty()?"Set key bind":"Set: "+binding)){
-            selectPreset(path);scanPresetKeys();assigningKey=true;return;
+            selectPreset(path);beginPresetCapture();return;
         }
         if(row(5,"Remove key bind",binding.empty()?-1:0)){
             if(forgetBinding(token))strcpy(message,"Shortcut removed from this preset.");

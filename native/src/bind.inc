@@ -72,6 +72,7 @@ static void setFpv(bool on){
     api->log(owner,"Expansion first-person preference %s",on?"enabled":"disabled");
 }
 static void setOpenKey(unsigned k){
+    if(presetBindings.count(k)){strcpy(message,"This key is assigned to a preset.");return;}
     if(ammoKeyUsed(k)||displayKeyUsed(k)){strcpy(message,"This key is assigned to ammunition.");return;}
     if(k && k==fpKey){strcpy(message,"This key is assigned to first person.");return;}
     if(k==VK_F8){strcpy(message,"F8 is reserved for HellForge Editor.");return;}
@@ -116,24 +117,99 @@ static void scanPresetKeys(){
 static int presetKeyConflict(unsigned key){
     return key==fpKey.load()||key==openKey.load()||key==VK_F8||key==VK_F9||reportedPresetKeys.count(key)||ammoKeyUsed(key)||displayKeyUsed(key);
 }
-static void pollPresets(bool foreground){
-    static bool previous[24]{};std::lock_guard<std::recursive_mutex> lock(editorMutex);
-    for(unsigned k=VK_F1;k<=VK_F24;k++){
-        bool down=(GetAsyncKeyState(k)&0x8000)!=0;bool edge=down&&!previous[k-VK_F1];previous[k-VK_F1]=down;
-        if(!foreground||visible.load()||!edge||!presetBindings.count(k)||presetKeyConflict(k))continue;
-        if(!pending.empty()){strcpy(message,"Finish pending edits before applying a preset shortcut.");continue;}
-        prepareBrowser();scanFiles();
-        if(presetScanFailed)continue;
-        auto active="private/"+activeName+".hd2rpreset.json";
-        for(const auto& token:preset_library::cycle(presetBindings.at(k),active)){
-            auto found=std::find_if(presetFiles.begin(),presetFiles.end(),[&](const auto& file){return presetToken(file)==token;});
-            if(found==presetFiles.end())continue;
-            selectPreset(*found);
-            if(!loadNamed(*found))continue;
-            if(!pending.empty())applyPending();
-            break;
-        }
+static void beginPresetCapture(){
+    scanPresetKeys();
+    waitingForRelease=true;assigningKey=true;capturing=true;
+}
+static void capturePreset(const HfInput* in){
+    const unsigned pad=padButtons();
+    const bool side1=(GetAsyncKeyState(VK_XBUTTON1)&0x8000)!=0;
+    const bool side2=(GetAsyncKeyState(VK_XBUTTON2)&0x8000)!=0;
+    unsigned key=in->key_count?in->keys[0]:0;
+    if(key==VK_ESCAPE){assigningKey=false;capturing=false;return;}
+    if(waitingForRelease){
+        if(in->down||pad||side1||side2)return;
+        waitingForRelease=false;
     }
+    if(!key){
+        if(in->pressed&HF_MOUSE_LEFT)key=VK_LBUTTON;
+        else if(in->pressed&HF_MOUSE_RIGHT)key=VK_RBUTTON;
+        else if(in->pressed&HF_MOUSE_MIDDLE)key=VK_MBUTTON;
+        else if(side1)key=VK_XBUTTON1;
+        else if(side2)key=VK_XBUTTON2;
+        else for(unsigned i=0;i<16;++i)if(pad&(1u<<i)){key=256+i;break;}
+    }
+    if(!key)return;
+    assigningKey=false;capturing=false;
+    if(!preset_library::usableKey(key)||presetKeyConflict(key)){
+        snprintf(message,sizeof message,"%s is reserved or already in use.",keyName(key).c_str());return;
+    }
+    if(selectedFile.empty()){strcpy(message,"Select a saved preset first.");return;}
+    auto token=presetToken(selectedFile);
+    auto group=presetBindings.count(key)?presetBindings.at(key):PresetGroup{};
+    if(std::find(group.begin(),group.end(),token)==group.end())group.push_back(token);
+    if(bindPreset(key,group)&&forgetBinding(token,"",key))
+        snprintf(message,sizeof message,"%s now has %zu preset(s).",keyName(key).c_str(),group.size());
+}
+
+static int presetNoticeScreen=0;
+static std::string presetNotice;
+static ULONGLONG presetNoticeUntil=0;
+static void notifyPreset(const std::string& label){
+    presetNotice=label;presetNoticeUntil=GetTickCount64()+2500;
+}
+static int drawPresetNotice(void*,const HfDraw* d,const HfInput* in,float){
+    if(in->closing)return 0;
+    std::lock_guard<std::recursive_mutex> lock(editorMutex);
+    if(visible.load()||capturing.load()||GetTickCount64()>=presetNoticeUntil||d->width<120||d->height<80)return 1;
+    const float mid=d->width*.5f,top=std::max(12.f,d->height*.04f);
+    auto text=fitExternalText(d,presetNotice,std::min(680.f,d->width-64));
+    const float half=d->text_width(text.c_str(),18,0)*.5f+16;
+    d->rect(mid-half,top,mid+half,top+40,HF_RGBA(10,10,14,240),0,0);
+    d->rect(mid-half,top,mid-half+4,top+40,ACCENT,0,0);
+    d->text(mid,top+20,text.c_str(),18,0,1,PAPER);
+    return 1;
+}
+static void pollPresets(HfMod* mod,bool foreground,unsigned pad){
+    static preset_library::ShortcutEdges edges;
+    static bool shown=false;
+    bool show=false;
+    {
+        std::lock_guard<std::recursive_mutex> lock(editorMutex);
+        const bool enabled=foreground&&!visible.load()&&!capturing.load();
+        if(!enabled)presetNoticeUntil=0;
+        const unsigned key=edges.sample(presetBindings,enabled,[&](unsigned k){
+            return k>=256?(pad&(1u<<(k-256)))!=0:(GetAsyncKeyState(k)&0x8000)!=0;
+        });
+        if(key&&!presetKeyConflict(key)){
+            if(!pending.empty()){
+                strcpy(message,"Finish pending edits before applying a preset shortcut.");
+                notifyPreset(message);
+            }else{
+                prepareBrowser();scanFiles();
+                notifyPreset("No readable preset on "+keyName(key));
+                if(!presetScanFailed){
+                    std::string active;
+                    const auto filenameOnDisk=hfjson::Wide(activeName)+L".hd2rpreset.json";
+                    for(const auto& file:presetFiles)if(!_wcsicmp(file.filename().c_str(),filenameOnDisk.c_str())){
+                        active=presetToken(file);break;
+                    }
+                    for(const auto& token:preset_library::cycle(presetBindings.at(key),active)){
+                        auto found=std::find_if(presetFiles.begin(),presetFiles.end(),[&](const auto& file){return presetToken(file)==token;});
+                        if(found==presetFiles.end())continue;
+                        selectPreset(*found);
+                        if(!loadNamed(*found))continue;
+                        if(!pending.empty())applyPending();
+                        if(!pending.empty()||activeName!=presetName)notifyPreset("Switch incomplete. Review pending changes.");
+                        else notifyPreset(keyName(key)+"  |  Preset: "+activeName);
+                        break;
+                    }
+                }
+            }
+        }
+        show=enabled&&GetTickCount64()<presetNoticeUntil;
+    }
+    if(presetNoticeScreen&&shown!=show){shown=show;api->screen_show(mod,presetNoticeScreen,show?1:0);}
 }
 static void watchBinding(HfMod* mod,float,void*){
     bool linked=bindingWire&&bindingWire[0];LONG edge=bindingWire?bindingWire[1]:0;
@@ -156,6 +232,7 @@ static void watchBinding(HfMod* mod,float,void*){
     }
     fpHeld=fpDown;lastFpvKey=shortcut;
     bool showAmmoDisplay=false;
+    const unsigned pad=padButtons();
     {
         std::lock_guard<std::recursive_mutex> lock(editorMutex);
         static ammo_wheel::ShortcutEdges edges;
@@ -163,7 +240,6 @@ static void watchBinding(HfMod* mod,float,void*){
         static unsigned previousDisplayKeys[2]={0,0};
         auto effective=ammoKeys;
         std::array<bool,ammo_wheel::shortcutCount> levels{};
-        const unsigned pad=padButtons();
         for(unsigned i=0;i<effective.size();++i){
             const unsigned key=effective[i];
             if(!ammo_wheel::validShortcut(key)||key==openKey||key==fpKey||
@@ -198,7 +274,7 @@ static void watchBinding(HfMod* mod,float,void*){
         api->screen_show(mod,ammoDisplayScreen,showAmmoDisplay?1:0);
         api->log(mod,"HFE ammo column %s (screen %d)",showAmmoDisplay?"shown":"hidden",ammoDisplayScreen);
     }
-    pollPresets(pid==GetCurrentProcessId());
+    pollPresets(mod,pid==GetCurrentProcessId(),pad);
     held=down;previousKey=k;observedEdge=edge;
 }
 static void captureBinding(const HfInput* in){

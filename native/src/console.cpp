@@ -955,11 +955,17 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     in=&navigated;
     struct BlankClickScope {bool pressed;~BlankClickScope(){if(pressed&&!devClickClaimed){typingName=typingDescription=typingComment=false;}}} blankClick{(in->pressed&HF_MOUSE_LEFT)!=0};
     previousHover=hoverNow;hoverNow=0;hoverField=nullptr;
-    if(in->closing){sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
+    if(in->closing){assigningKey=false;sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
     float left=24,x=left,y=142,side=d->width*.27f,right=x+side+16,rw=d->width-right-24;
     devCornerTrim(d,"window/background","Window background",{12,30,d->width-24,tab?1010.f:930.f},HF_RGBA(14,13,13,234),ACCENT,devOuterFrameBorder,devOuterFrameLeg);
     devTrim(d,"header/trim","Header trim",{12,30,8,48},ACCENT);
 
+    if(capturing&&assigningKey){
+        d->text(left,178,fitExternalText(d,"Set shortcut for "+presetName,d->width-64).c_str(),18,0,0,ACCENT);
+        d->text(left,220,"Press a keyboard key, mouse button or controller button. Escape cancels.",19,0,0,PAPER);
+        d->text(left,257,"Use the same shortcut for multiple presets to cycle. Choose a button you do not use for gameplay.",17,0,0,PAPER);
+        capturePreset(in);return 1;
+    }
     if(capturing){
         d->text(left,180,capturingAmmo>=(int)ammo_wheel::shortcutCount?"Press the existing weapon-menu hold binding. Esc cancels.":capturingAmmo>=0?"Press a key for this ammunition slot. Esc cancels.":capturingFpv?"Press a keyboard key for first person. Esc cancels.":"Press the new keyboard, mouse or controller button. Esc cancels.",23,0,0,ACCENT);
         captureBinding(in);return 1;
@@ -990,6 +996,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     const HfInput* actual=in;HfInput blocked=*in;
     if(modal){blocked.pressed=blocked.down=blocked.key_count=0;blocked.wheel=0;blocked.x=blocked.y=-100;in=&blocked;}
     auto enter=[&](int t){if(tab==9&&t!=9)pauseArcade();confirmRevert=confirmDelete=assigningKey=false;if(hoverEnabled)playPending=7;libraryPanel=settings_navigation::panelOnEnter(tab,t,libraryPanel);tab=t;scrollDoc=editing=searching=picking=0;message[0]=0;closeExternalTransfers();if(t==1)scanFiles();};
+    static bool refreshConflictList=false;
     static std::string query;
     if(devLogoVisible){DevStyle base;auto st=devStyle("header/logo","logo",base);auto box=devBox({left,39,40,40},st);if(!st.hidden)drawLogo(d,box.x,box.y,box.w,box.h,st.text);devRegister("header/logo","logo","Menu logo",box,base);}
     float titleX=left+(devLogoVisible?46:0);
@@ -1085,12 +1092,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             static std::vector<bool> itemMatches;
             if(tab==7){
                 if(confirmRevert){
-                    d->text(left,167,"Reset all tracked changes, including external editor values?",19,0,0,PAPER);
+                    d->text(left,167,"Reset all HFE changes? External editor files stay unchanged.",19,0,0,PAPER);
                     if(button(d,in,left+730,146,160,"Confirm reset",0)){confirmRevert=false;revertUserChanges();}
                     if(button(d,in,left+900,146,120,"Cancel",0))confirmRevert=false;
                     hoverFinish();return 1;
                 }
                 if(button(d,in,left+340,146,220,"Reset all changes",0))confirmRevert=true;
+                if(!externalValues.empty()&&button(d,in,left+570,146,250,"View external changes",0)){
+                    enter(settings_navigation::ModLibrary);libraryPanel=settings_navigation::LibraryPanel::Conflicts;refreshConflictList=true;
+                    hoverFinish();return 1;
+                }
                 if(button(d,in,left,146,160,"Apply pending",pending.empty()?0:2))applyPending();
                 if(button(d,in,left+170,146,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
             }
@@ -1102,7 +1113,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     for(auto& e:pending)ids.insert(e.second.index);
                     for(auto& e:desired){auto it=lookup.find(e.first);if(it!=lookup.end())ids.insert(it->second);}
                     for(auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end())ids.insert(it->second);}
-                    for(auto& item:externalValues){if(released.count(item.first))continue;auto it=lookup.find(item.first);if(it!=lookup.end())ids.insert(it->second);}
+                    // External saved entries are read-only evidence in Mod conflicts.
+                    // Only HFE drafts and tracked overrides belong in this resettable list.
                     for(int index:ids){auto pageIt=std::upper_bound(pages.begin(),pages.end(),index,[](int i,const Page& p){return i<p.first;});
                         if(pageIt!=pages.begin()){--pageIt;hits.emplace_back((int)(pageIt-pages.begin()),index);}}
                 }else{
@@ -1174,7 +1186,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     tab=0;typing=false;break;}
                 if(tab==7&&button(d,in,d->width-120,210+44*j,95,"Reset",0,"changed/reset/"+std::to_string(idx)))commit(&fields[idx],1);
             }
-            if(hits.empty())d->text(left,230,tab==7?"No changed fields.":query.empty()?"Type an item, stat, or record ID.":nextPage<(int)pages.size()?"Searching...":"No matching items or fields.",20,0,0,PAPER);
+            if(hits.empty())d->text(left,230,tab==7?"No HFE changes.":query.empty()?"Type an item, stat, or record ID.":nextPage<(int)pages.size()?"Searching...":"No matching items or fields.",20,0,0,PAPER);
             if(tab==8 && (!pending.empty() || !unsaved.empty()) && button(d,in,d->width-200,845,176,"Apply changes",2))applyPending();
             d->text(left,980,message,19,0,0,PAPER);hoverFinish();return 1;
         }
@@ -1379,7 +1391,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 d->text(left,279,"Loader order may affect priority. Stock editor / Local Stats may outrank HFE.",18,0,0,PAPER);
                 d->text(left,307,"Reset releases HFE only. No external files are changed.",18,0,0,PAPER);
                 static std::vector<int> candidates;static int top=0;static bool loaded=false;
-                if(namedButton(d,in,left,329,190,"Refresh evidence",0,"settings/mod-library/refresh-conflicts","utility")||!loaded){
+                if(namedButton(d,in,left,329,190,"Refresh evidence",0,"settings/mod-library/refresh-conflicts","utility")||!loaded||refreshConflictList){
+                    refreshConflictList=false;
                     readExternalValues(true);candidates=ownershipCandidates();top=0;loaded=true;
                 }
                 auto count="Known candidates: "+std::to_string(candidates.size())+" (not an exhaustive scan)";
@@ -2311,12 +2324,12 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     eyeCentimeters=std::clamp((int)GetPrivateProfileIntW(L"screen",L"fpEyeCm",24,pref),-20,60);
     unsigned shortcut=GetPrivateProfileIntW(L"screen",L"fpKey",0,pref);
     fpKey=shortcut>7 && shortcut<255 && shortcut!=openKey && shortcut!=VK_ESCAPE && shortcut!=VK_F8 && shortcut!=VK_F9?shortcut:0;
-    for(unsigned k=VK_F1;k<=VK_F24;k++){
-        std::wstring value(8192,L'\0');
-        auto nread=GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",value.data(),8192,pref);
+    std::wstring presetKeyBuffer(8192,L'\0');
+    for(unsigned k=1;k<preset_library::keyLimit;++k){
+        if(!preset_library::usableKey(k))continue;
+        auto nread=GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",presetKeyBuffer.data(),8192,pref);
         if(!nread||nread>=8191)continue;
-        value.resize(nread);
-        auto group=preset_library::parseGroup(fs::path(value).u8string());
+        auto group=preset_library::parseGroup(fs::path(presetKeyBuffer.substr(0,nread)).u8string());
         if(!group.empty())presetBindings[k]=std::move(group);
     }
     if(!presetBindings.empty())scanPresetKeys();
@@ -2352,6 +2365,9 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     ammoDisplayScreen=hf->add_screen(mod,&ammoDisplay);
     if(ammoDisplayScreen<=0){ammoDisplayScreen=0;hf->log(mod,"HFE passive ammo display unavailable; native selector and shortcuts remain independent.");}
     hf->log(mod,"HFE ammo-column runtime v2: screen=%d keyboard=%u controller=%u cycle=%u mode=%u",ammoDisplayScreen,ammoDisplayKeys[0],ammoDisplayKeys[1],ammoKeys[ammo_wheel::cycleShortcut],ammoCycleMode);
+    HfScreen presetHud={sizeof presetHud,"HFE preset notification",0,0,nullptr,drawPresetNotice,nullptr,nullptr};
+    presetNoticeScreen=hf->add_screen(mod,&presetHud);
+    if(presetNoticeScreen<=0){presetNoticeScreen=0;hf->log(mod,"HFE preset notifications unavailable.");}
     return !screenId || hf_on_game_thread(mod,watchBinding,nullptr)!=0;
 }
 

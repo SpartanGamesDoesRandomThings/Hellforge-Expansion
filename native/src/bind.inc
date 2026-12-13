@@ -122,8 +122,16 @@ static void pollPresets(bool foreground){
         bool down=(GetAsyncKeyState(k)&0x8000)!=0;bool edge=down&&!previous[k-VK_F1];previous[k-VK_F1]=down;
         if(!foreground||visible.load()||!edge||!presetBindings.count(k)||presetKeyConflict(k))continue;
         if(!pending.empty()){strcpy(message,"Finish pending edits before applying a preset shortcut.");continue;}
-        prepareBrowser();scanFiles();auto found=std::find_if(presetFiles.begin(),presetFiles.end(),[&](const auto& file){return presetToken(file)==presetBindings.at(k);});
-        if(found!=presetFiles.end()){selectPreset(*found);loadNamed(*found);if(!pending.empty())applyPending();}
+        prepareBrowser();scanFiles();
+        if(presetScanFailed)continue;
+        auto active="private/"+activeName+".hd2rpreset.json";
+        for(const auto& token:preset_library::cycle(presetBindings.at(k),active)){
+            auto found=std::find_if(presetFiles.begin(),presetFiles.end(),[&](const auto& file){return presetToken(file)==token;});
+            if(found==presetFiles.end())continue;
+            selectPreset(*found);loadNamed(*found);
+            if(pending.empty())continue;
+            applyPending();break;
+        }
     }
 }
 static void watchBinding(HfMod* mod,float,void*){

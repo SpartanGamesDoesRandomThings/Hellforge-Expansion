@@ -159,6 +159,30 @@ static TransferConversion convertExternal(const Json& item){
     }
     return result;
 }
+// Replay the archived source against the current catalog. Only add newly
+// recognized keys. Previously mapped keys may have been edited or reset.
+static void refreshConversion(Json& root){
+    auto meta=root.Find("shodanTransfer",Json::Object);
+    if(!meta||!meta->Find("body",Json::String)||!root.Find("hellforgeExpansion",Json::Object))return;
+    auto conversion=convertExternal(*meta);
+    auto& extra=root.At("hellforgeExpansion");
+    auto& history=root.At("shodanTransfer").At("mappedKeys");
+    if(history.kind==Json::Null)history.kind=Json::Object;
+    if(history.kind!=Json::Object)return;
+    for(const auto& entry:conversion.values.members){
+        if(history.Find(entry.first))continue;
+        history.At(entry.first)=Json::MakeBool(true);
+        if(extra.Find(entry.first))continue;
+        auto field=lookup.find(entry.first);
+        if(field==lookup.end())continue;
+        auto row=fields[field->second].native;
+        bool edited=false;
+        if(row)for(const auto& f:root.Find("fields")->items){
+            if(std::find(row->hd2r.begin(),row->hd2r.end(),f.GetString("key"))!=row->hd2r.end()){edited=true;break;}
+        }
+        if(!edited)extra.At(entry.first)=entry.second;
+    }
+}
 static bool finishExternal(const std::string& id){
     auto item=externalTransfers.Find(id,Json::Object);
     if(!item||importedTransfers.count(id))return false;
@@ -177,6 +201,8 @@ static bool finishExternal(const std::string& id){
         root.At("version")=Json::MakeNumber(1,true);root.At("fields").kind=Json::Array;
         root.At("hellforgeExpansion")=converted.values;
         root.At("shodanTransfer")=*item;auto& meta=root.At("shodanTransfer");
+        meta.At("mappedKeys").kind=Json::Object;
+        for(const auto& entry:converted.values.members)meta.At("mappedKeys").At(entry.first)=Json::MakeBool(true);
         meta.At("id")=Json::MakeString(id);meta.At("mapped")=Json::MakeNumber(mapped,true);
         meta.At("unmapped")=Json::MakeNumber(unmapped,true);meta.At("preferences")=Json::MakeNumber(converted.preferences,true);
         auto base=externalSafeName(externalDisplayName(*item));
@@ -220,12 +246,33 @@ static std::string fitExternalText(const HfDraw* d,std::string text,float width)
     }
     return text+"...";
 }
+static bool showDownloads=false,downloadsReadable=false;
+static std::vector<fs::path> downloadPresets;
+static void openDownloads(){
+    transferOpen=showDownloads=true;typingName=typingDescription=false;transferTop=0;
+    downloadPresets.clear();
+    downloadsReadable=preset_library::scan(downloadsFolder(),downloadPresets);
+}
 static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
     for(unsigned i=0;i<in->key_count;i++)if(in->keys[i]==VK_ESCAPE){closeExternalTransfers();return;}
-    d->text(x,176,"TRANSFER CONFIGS",24,HF_FACE_TITLE,0,ACCENT);
-    if(button(d,in,x+690,150,170,"Refresh scan",0)){scanExternalTransfers();return;}
+    if(button(d,in,x,150,220,"SHODAN (non-HFE)",!showDownloads)){showDownloads=false;scanExternalTransfers();return;}
+    if(button(d,in,x+230,150,220,"Downloads",showDownloads)){openDownloads();return;}
+    if(button(d,in,x+460,150,215,"Paste HFE code",0)){closeExternalTransfers();importNamedCode();return;}
+    if(button(d,in,x+690,150,170,"Refresh scan",0)){if(showDownloads)openDownloads();else scanExternalTransfers();return;}
     if(button(d,in,x+870,150,180,"Back to presets",0)){closeExternalTransfers();return;}
-    d->text(x,207,("External Shodan presets and configs: "+std::to_string(transferIds.size())).c_str(),17,0,0,PAPER);
+    if(showDownloads){
+        d->text(x,220,!downloadsReadable?"Cannot read Downloads.":downloadPresets.empty()?"No .hd2rpreset.json files in Downloads.":"Choose a file to import a copy. Stage and Apply separately. Scroll for more.",17,0,0,PAPER);
+        if(in->wheel)transferTop=limit(transferTop+(in->wheel>0?-3:3),(int)downloadPresets.size()-11);
+        for(int j=0;j<11&&j+transferTop<(int)downloadPresets.size();++j){
+            auto file=downloadPresets[j+transferTop];
+            auto label=fitExternalText(d,filename(file),970);
+            if(button(d,in,x,250+j*51,1010,label.c_str(),0,"preset/import/"+filename(file))){
+                closeExternalTransfers();copyPreset(false,file);return;
+            }
+        }
+        return;
+    }
+    d->text(x,210,("External Shodan presets and configs: "+std::to_string(transferIds.size())).c_str(),17,0,0,PAPER);
     if(transferIds.empty()){
         d->text(x,260,"No supported Shodan preset files found in the known save folders.",19,0,0,PAPER);
         d->text(x,293,"Refresh after restoring or adding the original files.",17,0,0,PAPER);return;
@@ -236,7 +283,7 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
     if(button(d,in,x+870,268,180,"Next page",transferTop+visible>=(int)transferIds.size()?-1:0))transferTop=limit(transferTop+visible,(int)transferIds.size()-visible);
     for(int j=0;j<visible&&j+transferTop<(int)transferIds.size();j++){
         const auto& id=transferIds[j+transferTop];const auto& item=*externalTransfers.Find(id);
-        auto name=fitExternalText(d,externalDisplayName(item),520);
+        auto name=fitExternalText(d,"[Non-HFE] "+externalDisplayName(item),520);
         if(button(d,in,x,228+48*j,550,name.c_str(),id==transferSelected)){transferSelected=id;}
         auto type=externalKind(item);
         if(importedTransfers.count(id))type+=" / Imported";
@@ -269,7 +316,7 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
     d->text(x,805,(std::to_string(previewMapped)+" mapped / "+std::to_string(previewUnmapped)+" unsupported / "+std::to_string(previewPreferences)+" preferences").c_str(),17,0,0,PAPER);
     if(!previewMapped)d->text(x,829,"No compatible values yet: this transfer is archive-only.",16,0,0,ACCENT);
     bool imported=importedTransfers.count(transferSelected)!=0;
-    if(button(d,in,x,858,250,imported?"Already imported":"Confirm transfer",imported?-1:0)){
+    if(button(d,in,x,858,250,imported?"Already imported":"Convert to HFE preset",imported?-1:0)){
         auto id=transferSelected;finishExternal(id);return;
     }
     if(button(d,in,x+260,858,160,"Cancel",0)){closeExternalTransfers();return;}

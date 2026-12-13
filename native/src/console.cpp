@@ -2275,7 +2275,14 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     eyeCentimeters=std::clamp((int)GetPrivateProfileIntW(L"screen",L"fpEyeCm",24,pref),-20,60);
     unsigned shortcut=GetPrivateProfileIntW(L"screen",L"fpKey",0,pref);
     fpKey=shortcut>7 && shortcut<255 && shortcut!=openKey && shortcut!=VK_ESCAPE && shortcut!=VK_F8 && shortcut!=VK_F9?shortcut:0;
-    for(unsigned k=VK_F1;k<=VK_F24;k++){wchar_t value[256]{};if(GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",value,256,pref))presetBindings[k]=fs::path(value).u8string();}
+    for(unsigned k=VK_F1;k<=VK_F24;k++){
+        std::wstring value(8192,L'\0');
+        auto nread=GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",value.data(),8192,pref);
+        if(!nread||nread>=8191)continue;
+        value.resize(nread);
+        auto group=preset_library::parseGroup(fs::path(value).u8string());
+        if(!group.empty())presetBindings[k]=std::move(group);
+    }
     if(!presetBindings.empty())scanPresetKeys();
     // Preferences are local controls, not part of weapon-stat presets.
     ammoKeys.fill(0);

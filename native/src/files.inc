@@ -377,10 +377,13 @@ static fs::path sandboxPresets(){
 }
 static fs::path downloadsFolder();
 #include "preset_library.h"
+static fs::path transferLocalAppData();
 static fs::path presetHome(){
-    // Keep named presets in the same copy-back storage as the active journal,
-    // independent of the shell's Downloads path and mod installation folder.
-    return pref[0]?dataHome()/L"presets":fs::path{};
+    if(!pref[0])return {};
+    // The launcher may redirect the environment to a short-lived session.
+    // Use the Windows profile known folder, independent of session copy-back.
+    static const auto profile=transferLocalAppData();
+    return profile.is_absolute()?profile/L"HellForge Expansion Settings"/L"Preset Library":dataHome()/L"presets";
 }
 static bool presetScanFailed=false,presetMigrationFailed=false;
 static bool publishMigratedPreset(const fs::path& source,const fs::path& dest){
@@ -402,6 +405,15 @@ static void scanFiles(){
     auto legacy=legacyHome();
     bool migrated=true;
     if(!home.empty()){
+        migrated=preset_library::migrate(dataHome()/L"presets",home,L".settings-migrated-v1",publishMigratedPreset,completePresetMigration);
+        // Carry forward completed migrations so deleted presets stay deleted.
+        if(migrated&&home!=dataHome()/L"presets"){
+            for(auto marker:{L".downloads-migrated-v1",L".local-migrated-v1",L".install-migrated-v1"}){
+                std::error_code ec;
+                if(fs::is_regular_file(dataHome()/L"presets"/marker,ec)&&!fs::exists(home/marker,ec))
+                    migrated=completePresetMigration(home/marker)&&migrated;
+            }
+        }
         if(!downloads.empty())migrated=preset_library::migrate(downloads/L"HellForge Expansion"/L"Presets",home,L".downloads-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
         if(!legacy.empty())migrated=preset_library::migrate(legacy/L"HellForge Expansion"/L"presets",home,L".local-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
         if(!planets::path.empty())migrated=preset_library::migrate(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"presets",home,L".install-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
@@ -455,6 +467,7 @@ static bool stageField(int i,double v){
     const auto& f=fields[i];
     pending[identity(f)]={i,v,false};return true;
 }
+static void refreshConversion(Json& root);
 static std::string stagedPreset;
 static void prepareBrowser();
 static void loadNamed(const fs::path& path){
@@ -467,6 +480,7 @@ static void loadNamed(const fs::path& path){
         if(it!=lookup.end()&&e.second.kind==Json::Number&&stageField(it->second,e.second.AsNumber()))ok++;else skip++;
     }};
     if(standard(root)){
+        refreshConversion(root);
         for(auto& entry:root.Find("fields")->items){
             auto key=entry.GetString("key");auto v=entry.Find("value");auto range=nativeCatalog.byHd2r.equal_range(key);bool matched=false;
             for(auto it=range.first;v&&it!=range.second;it++){
@@ -491,14 +505,30 @@ static bool validPresetName(const std::string& n){
     return u!="CON"&&u!="PRN"&&u!="AUX"&&u!="NUL"&&!(u.size()==4&&(u.substr(0,3)=="COM"||u.substr(0,3)=="LPT")&&isdigit(u[3]));
 }
 static void prepareBrowser();
-static void saveNamed(){
+static void revealPreset(const fs::path& file){
+    auto it=std::find(presetFiles.begin(),presetFiles.end(),file);
+    if(it==presetFiles.end())return;
+    int index=(int)(it-presetFiles.begin());
+    presetTop=std::clamp(presetTop,std::max(0,index-9),index);
+}
+static void saveNamed(bool create=false){
     prepareBrowser();
 
-    if(!validPresetName(presetName)){strcpy(message,"Enter a preset name using letters, numbers, spaces, hyphens or underscores.");return;}
+
     if(!pref[0]){strcpy(message,"Expansion settings folder unavailable.");return;}
     scanFiles();
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Save cancelled to protect existing presets.");return;}
     auto folder=presetHome();
+    if(create){
+        selectedFile.clear();presetDescription.clear();
+        auto typed=hfjson::Wide(presetName)+L".hd2rpreset.json";
+        for(const auto& file:presetFiles)if(!_wcsicmp(file.filename().c_str(),typed.c_str()))presetName.clear();
+    }
+    if(presetName.empty()||presetName.find_first_not_of(' ')==std::string::npos){
+        presetName=preset_library::automaticName(presetFiles);
+        selectedFile.clear();
+    }
+    if(!validPresetName(presetName)){strcpy(message,"Use letters, numbers, spaces, hyphens or underscores.");return;}
     auto dest=folder/(hfjson::Wide(presetName)+L".hd2rpreset.json");
     // Preserve the actual on-disk casing for an existing selection.
     if(!selectedFile.empty()&&!_wcsicmp(dest.c_str(),selectedFile.c_str()))dest=selectedFile;
@@ -508,6 +538,7 @@ static void saveNamed(){
     Json root,extra;root.kind=extra.kind=Json::Object;
     if(!selectedFile.empty()){
         if(!readDoc(selectedFile,root)||!standard(root)){strcpy(message,"Original preset could not be read. Save cancelled.");return;}
+        refreshConversion(root);
         if(auto old=root.Find("hellforgeExpansion",Json::Object))extra=*old;
         else{
             bool found=false;
@@ -555,10 +586,16 @@ static void saveNamed(){
     }
     root.At("hellforgeExpansion")=extra;
     fs::create_directories(folder,ec);
-    if(ec||!hfjson::WriteAtomically(dest.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
+    if(ec){strcpy(message,"Could not open preset folder.");return;}
+    auto output=dest;
+    if(!exists)output+=L".new."+std::to_wstring(GetCurrentProcessId())+L".tmp";
+    if(!hfjson::WriteAtomically(output.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
+    if(!exists&&!MoveFileExW(output.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){
+        fs::remove(output,ec);strcpy(message,"Save failed. Check the name and folder permissions.");return;
+    }
     Json verified;
     if(!readDoc(dest,verified)||!standard(verified)){strcpy(message,"Preset write could not be verified.");return;}
-    selectedFile=dest;sessionCapture.record("preset_save","","","saved",snapshot.size(),true);if(hoverEnabled)playPending=4;scanFiles();snprintf(message,sizeof message,"Saved %s (%zu values).",presetName.c_str(),snapshot.size());
+    selectedFile=dest;sessionCapture.record("preset_save","","","saved",snapshot.size(),true);if(hoverEnabled)playPending=4;scanFiles();revealPreset(dest);typingName=false;snprintf(message,sizeof message,"Saved %s (%zu values).",presetName.c_str(),snapshot.size());
 }
 static void manageNamed(bool remove){
     scanFiles();
@@ -601,33 +638,47 @@ static fs::path downloadsFolder();
 
 static bool typingDescription=false;
 static void selectPreset(const fs::path& file){
-    selectedFile=file;presetName=filename(file);
+    revealPreset(file);selectedFile=file;presetName=filename(file);
     if(preset_library::named(file))presetName.resize(presetName.size()-std::string(".hd2rpreset.json").size());
     Json root;presetDescription=readDoc(file,root)?root.GetString("description"):"";
     typingName=typingDescription=false;
 }
-static void copyPreset(bool exporting,bool importing){
+#include "preset_share.h"
+static void copyPreset(bool exporting,const fs::path& incoming={}){
+    bool importing=!incoming.empty();
     auto downloads=downloadsFolder();
     if((exporting||importing)&&downloads.empty()){strcpy(message,"Could not locate Downloads.");return;}
-    if(!validPresetName(presetName)){strcpy(message,"Enter a valid preset name first.");return;}
-    auto name=hfjson::Wide(presetName)+L".hd2rpreset.json";
-    auto source=importing?downloads/name:selectedFile;
+    if(!importing&&!validPresetName(presetName)){strcpy(message,"Enter a valid preset name first.");return;}
+    auto source=importing?incoming:selectedFile;
     Json root;
-    if(!readDoc(source,root)||!standard(root)){
-        strcpy(message,importing?"No matching v1 preset in Downloads. Enter its filename without .hd2rpreset.json.":"Select a readable v1 preset.");return;
+    if(!readDoc(source,root)||!standard(root)||(importing&&!preset_share::valid(root))){
+        strcpy(message,"Select a valid .hd2rpreset.json file.");return;
     }
+    if(importing)root=preset_share::portable(root);
+    else refreshConversion(root);
     if(!exporting){scanFiles();if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Copy cancelled.");return;}}
     auto folder=exporting?downloads:presetHome();std::error_code ec;fs::create_directories(folder,ec);
     if(ec){strcpy(message,"Could not open the destination folder.");return;}
     std::string targetName=presetName;
-    if(!exporting&&!importing)targetName=presetName.substr(0,59)+" copy";
-    if(!root.Find("hellforgeExpansion",Json::Object)){
+    if(importing){
+        targetName=root.GetString("name");
+        if(!validPresetName(targetName))targetName=preset_library::automaticName(presetFiles);
+        if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
+    }else if(!exporting)targetName=presetName.substr(0,59)+" copy";
+    if(!importing&&!root.Find("hellforgeExpansion",Json::Object)){
         Json side;
         if(readDoc(extras(source),side)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))
            ||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))root.At("hellforgeExpansion")=side;
     }
-    root.At("name")=Json::MakeString(targetName);
+    if(exporting)root=preset_share::portable(root);
+    auto base=targetName;
     auto dest=folder/(hfjson::Wide(targetName)+L".hd2rpreset.json");
+    for(int n=2;fs::exists(dest,ec)&&n<=10000;++n){
+        targetName=base.substr(0,58)+" "+std::to_string(n);
+        dest=folder/(hfjson::Wide(targetName)+L".hd2rpreset.json");
+    }
+    if(ec){strcpy(message,"Could not check the destination.");return;}
+    root.At("name")=Json::MakeString(targetName);
     // Publish a complete temporary file with a no-replace rename, including across simultaneous sessions.
     auto tmp=dest;tmp+=L"."+std::to_wstring(GetCurrentProcessId())+L".tmp";
     if(!hfjson::WriteAtomically(tmp.wstring(),hfjson::Write(root))){strcpy(message,"Could not write the preset copy.");return;}
@@ -640,7 +691,6 @@ static void copyPreset(bool exporting,bool importing){
 }
 // Preset codes are user-initiated clipboard exchange, not game writes.
 // Keep imports in the same library and require the existing Load/Apply flow.
-#include "preset_share.h"
 static bool putPresetCode(const std::string& code){
     HWND window=GetForegroundWindow();DWORD pid=0;
     if(!window||!GetWindowThreadProcessId(window,&pid)||pid!=GetCurrentProcessId())return false;
@@ -690,6 +740,7 @@ static void copyNamedCode(){
             (!legacyHome().empty()&&readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),side)))
             root.At("hellforgeExpansion")=side;
     }
+    refreshConversion(root);
     std::string code;
     if(!preset_share::encode(root,code)){strcpy(message,"Preset is invalid, ambiguous or exceeds the 2 MiB code limit.");return;}
     if(!putPresetCode(code)){strcpy(message,"Could not copy code. Focus the game window and retry.");return;}
@@ -707,6 +758,7 @@ static void importNamedCode(){
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Import cancelled.");return;}
     auto folder=presetHome();std::error_code ec;fs::create_directories(folder,ec);
     if(ec){strcpy(message,"Could not open preset library.");return;}
+    if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
     auto name=root.GetString("name");
     if(!validPresetName(name))name="Imported preset";
     fs::path dest;bool available=false;
@@ -730,16 +782,27 @@ static void importNamedCode(){
     if(hoverEnabled)playPending=4;
 }
 
-static std::map<unsigned,std::string> presetBindings;
+using PresetGroup=preset_library::Group;
+static std::map<unsigned,PresetGroup> presetBindings;
 static std::string keyName(unsigned);
 static std::string presetToken(const fs::path& path){return (path.parent_path()==presetHome()?"private/":"shared/")+filename(path);}
-static void bindPreset(unsigned key,const std::string& token){
-    if(token.empty())presetBindings.erase(key);else presetBindings[key]=token;
-    auto value=hfjson::Wide(token);
-    WritePrivateProfileStringW(L"presetKeys",std::to_wstring(key).c_str(),token.empty()?nullptr:value.c_str(),pref);
+static bool bindPreset(unsigned key,const PresetGroup& group){
+    const auto value=hfjson::Wide(preset_library::serialize(group));
+    if(value.size()>=8191||!WritePrivateProfileStringW(L"presetKeys",std::to_wstring(key).c_str(),group.empty()?nullptr:value.c_str(),pref)){
+        strcpy(message,"Could not save shortcut group. Check settings or use another key.");return false;
+    }
+    if(group.empty())presetBindings.erase(key);else presetBindings[key]=group;
+    return true;
 }
-static void forgetBinding(const std::string& token){
-    for(int k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,"");
+static bool forgetBinding(const std::string& token,const std::string& replacement="",unsigned keep=0){
+    for(unsigned k=VK_F1;k<=VK_F24;k++)if(k!=keep&&presetBindings.count(k)){
+        auto group=presetBindings.at(k);
+        auto it=std::find(group.begin(),group.end(),token);
+        if(it==group.end())continue;
+        if(replacement.empty())group.erase(it);else *it=replacement;
+        if(!bindPreset(k,group))return false;
+    }
+    return true;
 }
 #include "external_transfer.inc"
 static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
@@ -753,46 +816,56 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
     if(assigningKey){
         std::string freeKeys="No detected assignment: ";for(unsigned k=VK_F1;k<=VK_F24;k++)if(!presetKeyConflict(k)&&!presetBindings.count(k))freeKeys+=keyName(k)+" ";
         d->text(x,230,freeKeys.c_str(),18,0,0,PAPER);
-        d->text(x,180,"Press F1–F24 to bind the selected preset. Escape cancels.",20,0,0,PAPER);
+        d->text(x,180,"Press F1–F24. Sharing a preset key cycles in binding order. Escape cancels.",20,0,0,PAPER);
         for(unsigned i=0;i<in->key_count;i++){unsigned k=in->keys[i];if(k==VK_ESCAPE){assigningKey=false;break;}
             if(k<VK_F1||k>VK_F24)continue;
-            if(presetKeyConflict(k)||presetBindings.count(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
-            auto token=presetToken(selectedFile);forgetBinding(token);bindPreset(k,token);assigningKey=false;strcpy(message,"Preset shortcut saved.");break;}
+            if(presetKeyConflict(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
+            auto token=presetToken(selectedFile);
+            auto group=presetBindings.count(k)?presetBindings.at(k):PresetGroup{};
+            if(std::find(group.begin(),group.end(),token)==group.end())group.push_back(token);
+            assigningKey=false;
+            if(bindPreset(k,group)&&forgetBinding(token,"",k))
+                snprintf(message,sizeof message,"%s now has %zu preset(s).",keyName(k).c_str(),group.size());
+            break;}
         return;
     }
-    if(button(d,in,x+680,220,225,"Transfer configs",0,"preset/transfer-configs")){
-        typingName=typingDescription=false;transferOpen=true;scanExternalTransfers();return;
+    if(button(d,in,x+680,220,225,"Import presets",0,"preset/transfer-configs")){
+        typingName=typingDescription=false;transferOpen=true;showDownloads=false;scanExternalTransfers();return;
     }
+    d->text(x+680,291,("Saved presets: "+std::to_string(presetFiles.size())).c_str(),18,0,0,PAPER);
+    d->text(x+680,331,"Bind several presets to one key to cycle.",17,0,0,PAPER);
+    d->text(x+680,363,"Add new saves a separate copy.",17,0,0,PAPER);
+    if(button(d,in,x+680,392,225,"Refresh list",0)){scanFiles();return;}
     std::string binding="Bind shortcut";
-    if(!selectedFile.empty())for(const auto& entry:presetBindings)if(entry.second==presetToken(selectedFile))binding="Bound: "+keyName(entry.first);
+    if(!selectedFile.empty())for(const auto& entry:presetBindings)if(std::find(entry.second.begin(),entry.second.end(),presetToken(selectedFile))!=entry.second.end())
+        binding="Bound: "+keyName(entry.first)+" ("+std::to_string(entry.second.size())+")";
     if(button(d,in,x+810,150,180,binding.c_str(),selectedFile.empty()?-1:0)){scanPresetKeys();assigningKey=true;}
     if(button(d,in,x+1000,150,160,"Remove shortcut",selectedFile.empty()?-1:0))forgetBinding(presetToken(selectedFile));
     if(button(d,in,x+820,785,220,"Reset all changes",0))confirmRevert=true;
     textKeys(in,presetName,64,typingName);textKeys(in,presetDescription,150,typingDescription);
     if(button(d,in,x,150,420,("Name: "+presetName).c_str(),typingName,"preset/name")){typingName=true;typingDescription=false;}
     if(button(d,in,x+430,150,170,"Save preset",0))saveNamed();
-    if(button(d,in,x+610,150,170,"Add new",0)){
-        scanFiles();std::set<std::wstring> names;
-        for(auto& p:presetFiles){auto n=p.filename().wstring();std::transform(n.begin(),n.end(),n.begin(),towlower);names.insert(n);}
-        int i=1;while(names.count(L"preset "+std::to_wstring(i)+L".hd2rpreset.json"))++i;
-        auto typed=hfjson::Wide(presetName)+L".hd2rpreset.json";std::transform(typed.begin(),typed.end(),typed.begin(),towlower);
-        if(!validPresetName(presetName)||names.count(typed))presetName="Preset "+std::to_string(i);
-        selectedFile.clear();presetDescription.clear();saveNamed();typingName=false;
-    }
+    if(button(d,in,x+610,150,170,"Add new",0))saveNamed(true);
     if(button(d,in,x,712,760,("Description: "+presetDescription).c_str(),typingDescription,"preset/description")){typingDescription=true;typingName=false;}
     if(button(d,in,x+770,712,170,"Copy preset code",selectedFile.empty()?-1:0,"preset/copy-code"))copyNamedCode();
     if(button(d,in,x+950,712,210,"Import clipboard code",0,"preset/import-code"))importNamedCode();
-    if(button(d,in,x+448,852,150,"Duplicate",0))copyPreset(false,false);
-    if(button(d,in,x+605,852,220,"Import from Downloads",0))copyPreset(false,true);
-    if(button(d,in,x+833,852,220,"Export to Downloads",0))copyPreset(true,false);
-    d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"For import, enter the Downloads filename without .hd2rpreset.json.",18,0,0,PAPER);
-    d->text(x,870,("Last applied preset: "+(activeName.empty()?std::string("None"):activeName)).c_str(),20,0,0,PAPER);
+    if(button(d,in,x+448,852,150,"Duplicate",selectedFile.empty()?-1:0))copyPreset(false);
+    if(button(d,in,x+605,852,220,"Import from Downloads",0)){openDownloads();return;}
+    if(button(d,in,x+833,852,220,"Export to Downloads",selectedFile.empty()?-1:0))copyPreset(true);
+    d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"Blank names are automatic. Share a file or clipboard code. Stage, then Apply to use a preset.",18,0,0,PAPER);
+    auto last=activeName.empty()?std::string("None"):activeName;
+    if(!activeName.empty()&&!presetScanFailed){
+        auto file=hfjson::Wide(activeName)+L".hd2rpreset.json";
+        if(std::none_of(presetFiles.begin(),presetFiles.end(),[&](const auto& path){return !_wcsicmp(path.filename().c_str(),file.c_str());}))
+            last+=" (file missing)";
+    }
+    d->text(x,870,fitExternalText(d,"Last applied: "+last,430).c_str(),17,0,0,PAPER);
     if(!pending.empty()&&button(d,in,x,785,190,("Apply ("+std::to_string(pending.size())+")").c_str(),pending.empty()?0:2))applyPending();
     if(!pending.empty()&&button(d,in,x+200,785,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
     if(button(d,in,x+375,785,160,"Rename",0)){
         auto old=selectedFile;auto token=presetToken(old);manageNamed(false);
         if(!old.empty()&&!selectedFile.empty()&&old!=selectedFile){
-            for(unsigned k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,presetToken(selectedFile));
+            forgetBinding(token,presetToken(selectedFile));revealPreset(selectedFile);
         }
     }
     if(button(d,in,x+540,785,190,"Remove preset",selectedFile.empty()?-1:0))confirmDelete=true;

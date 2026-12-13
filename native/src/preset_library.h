@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include <set>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -13,6 +14,46 @@ inline bool named(const fs::path& file) {
     const std::string suffix = ".hd2rpreset.json";
     return name.size() > suffix.size() &&
            name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
+}
+
+inline std::string automaticName(const std::vector<fs::path>& files) {
+    std::set<std::string> used;
+    for (const auto& file : files) {
+        auto name = file.filename().u8string();
+        for (char& c : name) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        used.insert(name);
+    }
+    unsigned i = 1;
+    while (used.count("preset " + std::to_string(i) + ".hd2rpreset.json")) ++i;
+    return "Preset " + std::to_string(i);
+}
+
+// A pipe is illegal in Windows filenames. A single old token needs no migration.
+using Group = std::vector<std::string>;
+inline Group parseGroup(const std::string& raw) {
+    Group group;
+    for (size_t pos = 0; pos < raw.size();) {
+        auto end = raw.find('|', pos);
+        auto token = raw.substr(pos, end - pos);
+        if (!token.empty() && std::find(group.begin(), group.end(), token) == group.end())
+            group.push_back(token);
+        if (end == std::string::npos) break;
+        pos = end + 1;
+    }
+    return group;
+}
+inline std::string serialize(const Group& group) {
+    std::string raw;
+    for (const auto& token : group) {
+        if (!raw.empty()) raw += '|';
+        raw += token;
+    }
+    return raw;
+}
+inline Group cycle(Group group, const std::string& current) {
+    auto it = std::find(group.begin(), group.end(), current);
+    if (it != group.end()) std::rotate(group.begin(), it + 1, group.end());
+    return group;
 }
 
 // A missing directory is an empty library, but an inaccessible one is not.

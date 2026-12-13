@@ -11,6 +11,18 @@ static std::string read(const fs::path& p) {
 }
 int main(int argc, char** argv) {
     assert(argc == 2);
+    using namespace preset_library;
+    assert(automaticName({})=="Preset 1");
+    assert(automaticName({"PRESET 1.HD2RPRESET.JSON","Preset 3.hd2rpreset.json"})=="Preset 2");
+    const Group order={"private/a","private/b","private/c"};
+    assert(parseGroup("private/a")==Group{"private/a"});
+    assert(parseGroup(serialize(order))==order);
+    assert(parseGroup("|private/a|private/b||private/a|private/c|")==order);
+    assert(cycle(order,"missing")==order);
+    assert(cycle(order,"private/a")==Group({"private/b","private/c","private/a"}));
+    assert(cycle(order,"private/b").front()=="private/c");
+    assert(cycle(order,"private/c")==order);
+    assert(cycle({"private/a"},"private/a")==Group{"private/a"});
     const auto root = fs::path(argv[1]) / "preset-library-test";
     const auto home = root / "settings" / "presets";
     const auto old = root / "Downloads" / "HellForge Expansion" / "Presets";

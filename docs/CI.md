@@ -10,3 +10,7 @@ See [development pipeline](DEVELOPMENT_PIPELINE.md), [public baseline](PUBLIC-BA
 ## Arcade branch • 2026-12-13
 
 Trusted arcade-extraction pushes also run full validation and upload an isolated HFE-arcade-extraction-windows candidate. No release or promotion.
+
+## Preset library branch • 2026-12-13
+
+Pushes to `feature/preset-library` run the full host and Windows checks and upload an isolated HFE-preset-library-windows candidate for seven days. This does not publish a release.

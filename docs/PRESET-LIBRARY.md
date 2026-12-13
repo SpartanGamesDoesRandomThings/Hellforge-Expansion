@@ -1,0 +1,14 @@
+# Presets
+
+Save preset uses the first free Preset number when the name is blank. Select an existing preset to update it, or choose Add new for a separate snapshot. A save includes pending edits. Stage previews a preset in the pending changes list. Apply commits those changes.
+
+The library uses the Windows Local AppData known folder under `HellForge Expansion Settings/Preset Library`. If known folders are unavailable it falls back to the previous session settings path. Old HFE folders are copied once, keeping originals and existing destinations. A remembered name and applied changes are separate from the saved file. If a file is missing, review the current changes and save a new snapshot. This cannot recover a lost description or settings that are no longer present.
+
+* Export to Downloads creates a .hd2rpreset.json file. Put a received file in Downloads, then choose Import presets → Downloads. Name collisions create separate copies.
+* Copy preset code places an HFE1 code on the clipboard. Paste it into a message. The recipient chooses Import clipboard code. Large codes may exceed chat limits, so use file export for those. Both sharing paths omit the archived SHODAN source.
+* Import presets → SHODAN (non-HFE) scans the known Live and Offline folders. Select a source to review the counts, then choose Convert to HFE preset. Only verified mappings are included. A zero-match conversion is an archive. HFE retains the source locally and checks it for new mappings during Stage, Save and sharing. Save to persist the refreshed values. Existing edits take priority. Originals remain untouched.
+* Bind presets to the same available function key in the desired order. With the menu closed, each press advances from the last applied preset and wraps. Missing files are skipped. Finish pending changes first. Only fields present in the next preset are applied. Use explicit values for settings that should switch both ways.
+
+## Windows playtest
+
+Save two distinct snapshots with one changed value. Close and reopen the menu, then restart the game. Check both names and values. Bind both to one key, verify each press advances once, then rename one and remove its binding. Exchange both a file and a code, including a name collision. Confirm a SHODAN preview matches the staged values and that the source is unchanged.

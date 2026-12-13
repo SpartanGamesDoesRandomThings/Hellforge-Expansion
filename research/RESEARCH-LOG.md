@@ -86,3 +86,7 @@ Owner session on build 25480438, SDK 20. All 187 events retained, 26 historical 
 The build-specific perk_data.h reloadSpeed notes and SDK HfPassiveStat describe general and slot stats from the spawn kit. Historical options.cpp only starts automatic reloads. StartReload, WeaponReloadRecord, HfWeaponReload and StartAbility document a separate speed input. Test that route on the matching held solo item, without changing shared records, ammo or animation events. SDK callback matches and speeds are not elapsed time. No new game offsets. Native C++ keeps the existing SDK event and ABI path.
 
 The community armor table (https://helldivers.wiki.gg/wiki/Damage_Falloff) covers normal ratings through 200. Do not extrapolate a formula to 50,000 or layer a second reduction over possible game mitigation. HP intervals use existing solo vitals samples. Test equal single hits with unchanged gear and all direct damage scalers reset. Host mocks passed for three slots, local precedence, reset, mismatches, speed forwarding and bounded HP samples.
+
+## 2026-12-12 — Owner reload confirmation and armor plateau
+
+[Evidence, upstream revision and proposed tests](ARMOR-CURVE-AND-RELOAD.md). Owner confirmed f427fa3 reload improvement. All nine tracked starts changed speed. Matched the HFE build fingerprint to HD2Runtime a8c53396, checked the DP-40 base and five requested values against its curve. This supersedes the earlier uncertainty about the curve above rating 200. A controlled in-game comparison is still outstanding. No raw user exports or upstream code copied.

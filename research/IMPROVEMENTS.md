@@ -44,3 +44,7 @@ In solo play, check Off, On and Reset on both targets. Set a 1.17x kit effect, a
 
 ## Solo retest — reload and health
 Check the same magazine state and item at default and 2x for all three selections. Compare reload_session_totals with elapsed refill and ready-to-fire times. Compare single-hit armor_health_intervals with rating reset, +1 and +1000. Avoid simultaneous healing, shields, other damage changes or changes in hit location. Check limb health after a fresh spawn. Check the separate native stat paths for ammo capacity, sidearm handling and recoil before assuming they respond to entity modifiers.
+
+## 2026-12-12 — Extra Armor beyond rating 200
+
+[Research and acceptance criteria](ARMOR-CURVE-AND-RELOAD.md). Prioritize bounded per-setting health history and a kit-aware threshold explanation. Evaluate opt-in mitigation beyond the native plateau separately from the stock rating. Preserve the owner-tested reload baseline. Check ammo capacity, sidearm draw, sidearm recoil and limb health independently.

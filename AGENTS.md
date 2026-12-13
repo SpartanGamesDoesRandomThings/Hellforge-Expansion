@@ -73,3 +73,9 @@ The owner confirmed successful stacked effects on testing commit 63be202. Preser
 Run the armor contract and callback tests in native/tests/run-host.sh and tools/check_ui_contract.py for changes to settings, menu generation or runtime routing. Preserve the owner-tested fixture. Investigate failures before changing production code. Any intentional migration needs owner approval and tests proving existing presets and stacking still work. Distinguish SDK readback and callback counts from measured gameplay.
 
 Keep numeric effect controls mapped to their supported amounts. Preserve saved picker indices, including explicit zero bonuses. Stock comparisons describe the added modifier. Derive slide boost from either speed or duration for the same target. Revert acts on a single armor and effect. Never use a built-in passive match to mark a row Added.
+
+## Owner-tested reload timing and armor limits (2026-12-12)
+
+Before changing equipment effects, read [the reload evidence and armor curve](research/ARMOR-CURVE-AND-RELOAD.md). The owner confirmed the reload fix in f427fa3. Preserve the matching solo StartReload / StartAbility path in native/src/reload_effects.inc for all three slots, local precedence, reset, and the separate automatic reload feature. The old attribute-only approach accepted edits without changing reload time. Keep Share exclusive to armor sets.
+
+For build 25480438 the documented armor curve stops improving at 200 displayed rating. Stock DP-40 reaches that point with +2. Preserve saved values, including higher requests. Raising the slider maximum cannot extend the curve. Keep shared curve data read-only. Any extra mitigation is a separate experimental gameplay decision. Do not double-count native armor or existing damage modifiers. Protect the rating, slide and reload regression tests and report callback counts separately from gameplay results.

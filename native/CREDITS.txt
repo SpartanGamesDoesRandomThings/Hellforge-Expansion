@@ -335,4 +335,6 @@ Hellpod Runner legacy music (retained asset, no longer default): Inevitable Doom
 
 Weapon portraits from the Helldivers Wiki via DionathaGoulart/Helldivers-api. Mission difficulty artwork from star-blink05/Helldivers2_Intel_Web_Application_Frontend. LAS-22 Shear uses an original HFE laser icon.
 
-Hellpod Runner current music: Hellpod Overdrive, original HFE procedural chiptune. No third-party music or samples are used by the synthesizer.
+Arcade fallback music: Hellpod Overdrive, original HFE procedural chiptune. No third-party music or samples are used by the synthesizer.
+
+Arcade playlist — nine project owner-supplied MP3s from sounds.zip. Track names in the menu are display titles. No separate music license is granted here.

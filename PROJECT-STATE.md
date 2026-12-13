@@ -72,3 +72,8 @@ The active development starting point is public Hellforge-Expansion `main`, with
 
 ## Main consolidation (2026-12-10)
 `main` is the only permanent active development branch. The former develop and SHODAN feature history, the staged migration history, and the public research library are retained. The pre-merge develop workflow passed; this merged tree requires fresh CI. No new stable release is authorized.
+
+
+## Arcade branch • 2026-12-13
+
+Arcade changes are experimental on arcade-extraction from testing e74f16d. Pending Windows gameplay and listening checks.

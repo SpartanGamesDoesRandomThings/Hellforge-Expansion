@@ -4,7 +4,7 @@ struct Runner {
     float height=0,velocity=0,obstacle=670,time=0,delay=0,slideTime=0,jumpBuffer=0;
     int score=0,best=0,kind=Barricade;
     bool playing=false,over=false,paused=false,passed=false;
-    float speed()const{return 280.f+std::min(240,score*8);}
+    float speed()const{return 280.f+std::min(240,score*9);}
     int stage()const{return 1+score/5;}
     int hurdleHeight()const{return kind==Drone?23:kind==Mine?18:30+std::min(22,score);}
     int hurdleWidth()const{return kind==Drone?45:kind==Mine?26:22+std::min(18,score/2);}
@@ -30,8 +30,8 @@ struct Runner {
     void spawn(){
         // Deterministic, varied sequence; each hazard has at least one second of approach time.
         constexpr int sequence[]={Barricade,Mine,Barricade,Drone,Mine,Drone,Barricade};
-        kind=sequence[score%7];if(score<3&&kind==Drone)kind=Barricade;
-        obstacle=std::max(650.f,105.f+speed()*1.05f)+float((score*37)%60);
+        kind=sequence[(score+score/7)%7];if(score<3&&kind==Drone)kind=Barricade;
+        obstacle=std::max(650.f,105.f+speed()*1.05f)+float((score*37)%std::max(8,80-score*2));
         passed=false;
     }
     void step(float dt){
@@ -87,12 +87,20 @@ static void drawRunner(const HfDraw* d,const HfInput* in,float dt){
     std::string stage="THREAT "+std::to_string(runner.stage());
     label(742,-261,stage.c_str(),17,gold,2);
     pixel(0,-225,760,225,sky);
+    pixel(581,-205,58,54,HF_RGBA(202,81,48,255));
+    pixel(588,-212,44,68,HF_RGBA(202,81,48,255));
+    for(int i=0;i<26;++i)pixel(float((i*137+13)%750),-219+(i*71)%90,2,2,steel);
     // Parallax skyline and moving deck stripes, clipped manually to the playfield.
     for(int i=0;i<10;++i){
         float a=float(i*88)-float(int(runner.time*20)%88);
         float h=30.f+float((i*37)%70);
         float left=std::max(0.f,a),right=std::min(760.f,a+56);
         if(right>left)pixel(left,-h,right-left,h,farColor);
+        if(a>0&&a+48<760){
+            pixel(a+10,-h-14,2,14,steel);
+            pixel(a+9,-h-17,4,3,ACCENT);
+            for(int w=0;w<4;++w)pixel(a+5+w*11,-h+8,5,3,w==i%4?gold:nearColor);
+        }
     }
     for(int i=0;i<13;++i){
         float a=float(i*64)-float(int(runner.time*64)%64);
@@ -111,6 +119,8 @@ static void drawRunner(const HfDraw* d,const HfInput* in,float dt){
     }else{
         pixel(96,j-43,26,17,PAPER);pixel(109,j-39,13,5,ACCENT);
         pixel(98,j-26,22,16,steel);pixel(96,j-25,7,13,ACCENT);
+        pixel(88,j-24,10,9,ACCENT);pixel(79,j-26,10,5,ACCENT);
+        pixel(113,j-38,7,2,gold);pixel(107,j-21,13,4,PAPER);
         int stride=runner.height==0&&int(runner.time*10)%2?3:0;
         pixel(98-stride/2,j-10,7,10,PAPER);pixel(111+stride,j-10,7,10,PAPER);
     }
@@ -120,6 +130,17 @@ static void drawRunner(const HfDraw* d,const HfInput* in,float dt){
         pixel(left,-b-h,right-left,h,runner.kind==Runner::Mine?gold:ACCENT);
         pixel(left,-b-h+4,right-left,3,PAPER);
         if(runner.kind==Runner::Drone)pixel(left,-b-4,right-left,4,steel);
+        if(right-left>=runner.hurdleWidth()){
+            if(runner.kind==Runner::Drone){
+                pixel(left+8,-b-16,29,9,panel);pixel(left+12,-b-14,6,4,gold);
+                for(int off:{3,34})pixel(left+off,-b,7,3+int(runner.time*24)%5,gold);
+            }else if(runner.kind==Runner::Mine){
+                pixel(left+4,-13,18,9,panel);pixel(left+10,-11,6,5,int(runner.time*8)%2?ACCENT:PAPER);
+            }else{
+                for(int row=0;row<3;++row)pixel(left+3+row*4,-h+10+row*4,8,4,panel);
+                pixel(left,-5,right-left,5,steel);
+            }
+        }
         if(runner.kind==Runner::Mine)pixel(left,-b-3,right-left,3,nearColor);
     }
     if(!runner.playing||runner.paused){

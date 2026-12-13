@@ -54,3 +54,8 @@ Extended scaling is now implemented experimentally. Verify the +2, +3, +8 and +8
 ## 2026-12-13 — Follow-up after owner testing
 
 Extended Armor and reload speed are owner-tested. Keep the [Limb Health investigation](ARMOR-CURVE-AND-RELOAD.md#december-13-playtest) open. Establish why negative HP samples can coexist with clear injury flags before inferring health pool or injury behavior.
+
+
+## Arcade branch • 2026-12-13
+
+Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.

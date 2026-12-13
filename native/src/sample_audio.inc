@@ -1,3 +1,5 @@
+#include "arcade_playlist.h"
+static std::filesystem::path arcadeFolder;
 #include <mmsystem.h>
 #include "runner_music.h"
 struct CueSample {std::string name;WAVEFORMATEX format{};std::vector<short> pcm;};
@@ -25,8 +27,9 @@ static bool readSample(const std::filesystem::path& path,CueSample& sample){
         fmt.wBitsPerSample==16 && fmt.nBlockAlign==fmt.nChannels*2 &&
         fmt.nSamplesPerSec && !sample.pcm.empty() && sample.pcm.size()%fmt.nChannels==0;
 }
-// Optional local override; never distribute commercial soundtrack files.
+// Keep the original custom WAV and synthesized loop as offline fallback.
 static void loadRunnerMusic(const std::filesystem::path& folder){
+    arcadeFolder=folder/L"arcade";
     CueSample custom;
     if(readSample(folder/L"runner-custom.wav",custom)){runnerMusic=std::move(custom);return;}
     runnerMusic={};
@@ -78,12 +81,14 @@ static void playSample(unsigned index,int gain){
 
 static std::atomic<bool> runnerAudioPage{};
 static std::atomic<int> runnerEffect{};
+#include "arcade_audio.inc"
 static void runnerAudioTick(bool stop=false){
     static Voice music;
     static int lastGain=-1;
     static ULONGLONG retryAt=0;
     bool want=!stop && runnerAudioPage.load() && hoverEnabled.load();
-    int gain=want?runner_music::playbackGain(runnerGain[0].load()):0;
+    int requested=want?runnerGain[0].load():0;
+    int gain=streamArcade(requested,stop)?0:runner_music::playbackGain(requested);
     if(gain!=lastGain && (!gain || GetTickCount64()>=retryAt)){
         if(music.device){
             auto reset=reinterpret_cast<decltype(&waveOutReset)>(GetProcAddress(waveModule,"waveOutReset"));

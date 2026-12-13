@@ -70,6 +70,8 @@ c++ -std=c++17 -O1 tests/host/runner_music.cpp -o "$tmp/runner-music"
 "$tmp/runner-music"
 c++ -std=c++17 -O1 -Itests/host tests/host/helldriver.cpp -o "$tmp/helldriver"
 "$tmp/helldriver"
+c++ -std=c++17 -O1 -Itests/host tests/host/extraction.cpp -o "$tmp/extraction"
+"$tmp/extraction"
 c++ -std=c++17 -O1 tests/host/worn_armor.cpp src/json.cpp -o "$tmp/worn-armor"
 "$tmp/worn-armor"
 

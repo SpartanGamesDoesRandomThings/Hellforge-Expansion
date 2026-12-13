@@ -899,8 +899,9 @@ static void tunerSectionBand(const HfDraw* d,const std::string& scope,const Pane
 #include "bind.inc"
 #include "runner.inc"
 #include "helldriver.inc"
-static int arcadeGame=0; // 0: Hellpod Runner, 1: Helldriver
-static void pauseArcade(){if(runner.playing&&!runner.paused)runner.pause();if(helldriver.playing&&!helldriver.paused)helldriver.pause();}
+#include "extraction.inc"
+static int arcadeGame=0;
+static void pauseArcade(){if(runner.playing&&!runner.paused)runner.pause();if(helldriver.playing&&!helldriver.paused)helldriver.pause();if(extraction.playing&&!extraction.paused)extraction.pause();}
 static int draw(void*,const HfDraw*,const HfInput*,float);
 #ifndef HFE_RELEASE_UI
 #define EXPANSION_DEV_DESIGN
@@ -982,15 +983,38 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     if(namedButton(d,in,closeX,39,42,"X",0,"header/close","utility")){api->screen_show(owner,screenId,0);return 1;}
     if(tab==9){
         int selection=arcadeGame;
-        float arcadeWidth=std::min(600.f,d->width-64.f),arcadeX=(d->width-arcadeWidth)/2;
-        if(namedButton(d,in,arcadeX,109,arcadeWidth/2-6,"1  Hellpod Runner",arcadeGame==0,"arcade/runner","utility"))selection=0;
-        if(namedButton(d,in,arcadeX+arcadeWidth/2+6,109,arcadeWidth/2-6,"2  Helldriver",arcadeGame==1,"arcade/helldriver","utility"))selection=1;
-        for(unsigned k=0;k<in->key_count;++k){
-            if(in->keys[k]=='1')selection=0;
-            if(in->keys[k]=='2')selection=1;
-        }
+        float width=std::min(1024.f,d->width-64.f),start=(d->width-width)/2;
+        const char* names[]={"1  Hellpod Runner","2  Helldriver","3  Pelican Extraction","4  Playlist"};
+        const char* ids[]={"arcade/runner","arcade/helldriver","arcade/extraction","arcade/playlist"};
+        for(int i=0;i<4;++i)
+            if(namedButton(d,in,start+i*width/4,109,width/4-8,names[i],arcadeGame==i,ids[i],"utility"))selection=i;
+        for(unsigned k=0;k<in->key_count;++k)
+            if(in->keys[k]>='1'&&in->keys[k]<='4')selection=in->keys[k]-'1';
         if(selection!=arcadeGame){pauseArcade();runnerEffect=0;arcadeGame=selection;}
-        if(arcadeGame==0)drawRunner(d,in,dt);else drawHellDriver(d,in,dt);
+        if(arcadeGame==0)drawRunner(d,in,dt);
+        else if(arcadeGame==1)drawHellDriver(d,in,dt);
+        else if(arcadeGame==2)drawExtraction(d,in,dt);
+        else{
+            d->text(d->width/2,225,"ARCADE RADIO",32,HF_FACE_TITLE,1,ACCENT);
+            d->text(d->width/2,272,"Choose a song to play it now. Music continues across all three games.",18,0,1,PAPER);
+            for(int i=0;i<arcade_music::count;++i){
+                std::string title=std::to_string(i+1)+"   "+arcade_music::tracks[i].title;
+                if(namedButton(d,in,start+(i%3)*width/3,325+(i/3)*72,width/3-10,title.c_str(),
+                    arcadeCurrent==i&&!arcadeFallback,"arcade/song/"+std::to_string(i),"utility"))arcadeRequest=i;
+            }
+            const char* modes[]={"Shuffle","In order","Repeat one"};
+            for(int i=0;i<3;++i)
+                if(namedButton(d,in,start+i*width/4,590,width/4-8,modes[i],arcadeMode==i,
+                    "arcade/mode/"+std::to_string(i),"utility"))arcadeMode=i;
+            if(namedButton(d,in,start+3*width/4,590,width/4-8,"Next song",0,"arcade/next","utility"))arcadeRequest=arcade_music::count;
+            d->text(d->width/2,675,"Shuffle plays each song once per set. Repeat loops your selection until you skip.",17,0,1,PAPER);
+            d->text(d->width/2,723,"Change arcade volume in Settings > Sounds. New installations start at 50%.",17,0,1,PAPER);
+        }
+        int current=arcadeCurrent.load();
+        std::string status=!hoverEnabled?"Menu sounds muted":!runnerGain[0]?"Music muted":arcadeFallback?"Local fallback":
+            current<0?"Tuning in":arcade_music::tracks[current].title;
+        status+="   /   "+std::to_string(runnerGain[0].load())+"%";
+        d->text(d->width/2,976,status.c_str(),18,0,1,PAPER);
         return 1;
     }
     float globalSearchWidth=std::min(d->width*.41f,d->width-2*left);

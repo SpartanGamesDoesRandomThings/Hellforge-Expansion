@@ -98,3 +98,8 @@ See [the implementation update](ARMOR-CURVE-AND-RELOAD.md#implementation-update-
 ## 2026-12-13 — Testing integration
 
 The owner confirmed the Extended Armor build and requested integration. [Retained observations](ARMOR-CURVE-AND-RELOAD.md#december-13-playtest) match the predicted pre-armor scaling. The 20× limb setting did not change reported maxima. Preserve the owner-tested runtime without speculative limb changes.
+
+
+## Arcade branch • 2026-12-13
+
+Checked testing e74f16d and the archived Helldriver implementation. The existing native overlay owns input, fixed steps and game-thread sound. Kept those paths to avoid a separate Lua runtime. Stream the nine owner-provided Wand MP3s via Windows WinMM instead of loading decoded songs into cue memory. File titles were absent. Host simulations verified rescue scoring, hazards, 60 gates and shuffle cycles. A shallow checkout initially lacked the UI reference. Fetching history restored the unchanged UI check. Windows playback and gameplay remain unverified.

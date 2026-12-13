@@ -50,3 +50,8 @@
 - Owner-tested baseline; automated host tests passed. Actual game modes and combinations still have limitations.
 
 Only approved stable versions are listed here. The original tested ZIP is available unchanged on the [v0.9.2 release page](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2).
+
+
+## Arcade branch • 2026-12-13
+
+Hidden arcade candidate — Helldriver now rewards SEAF-Chan rescues. Runner has new scenery and difficulty progression. Added Pelican Extraction and nine-track arcade radio.

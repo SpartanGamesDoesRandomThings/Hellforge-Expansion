@@ -29,6 +29,7 @@
 #include "weapon_workspace.h"
 #include "click_selection.h"
 #include "settings_navigation.h"
+#include "current_update.h"
 #include "page_history.h"
 #include "section_copy.h"
 #include "shodan_reload.h"
@@ -1483,14 +1484,25 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
             }
         }else if(tab==6){reportPanel(d,in,left);
-        }else if(tab==4||tab==3){
-            float row=172;
-            int begin=tab==4?0:1,end=tab==4?1:std::min(4,COUNT(releases));
-            for(int n=begin;n<end;++n){
-                d->text(left,row,releases[n].version,24,HF_FACE_TITLE,0,ACCENT);row+=48;
-                for(auto line:releases[n].lines)if(line){d->text(left,row,line,18,0,0,PAPER);row+=36;}
-                row+=16;
+        }else if(tab==settings_navigation::Update){
+            if(in->wheel)scrollDoc+=in->wheel>0?-1:1;
+            scrollDoc=current_update::page(scrollDoc);
+            if(namedButton(d,in,left,870,152,"Previous",scrollDoc>0?0:-1,"settings/update/prev","utility"))
+                scrollDoc=current_update::page(scrollDoc-1);
+            if(namedButton(d,in,left+272,870,152,"Next",scrollDoc+1<current_update::count?0:-1,"settings/update/next","utility"))
+                scrollDoc=current_update::page(scrollDoc+1);
+            const auto& section=current_update::sections[scrollDoc];
+            d->text(left,170,current_update::title,24,HF_FACE_TITLE,0,ACCENT);
+            d->text(left,226,section.heading,22,HF_FACE_TITLE,0,PAPER);
+            float row=278;
+            for(const char* line:section.lines){
+                if(!line)break;
+                d->text(left,row,line,18,0,0,PAPER);
+                row+=34;
             }
+            const auto position=std::to_string(scrollDoc+1)+" / "+std::to_string(current_update::count);
+            d->text(left+212,892,position.c_str(),18,0,1,PAPER);
+            d->text(left+456,892,"Scroll to change sections",17,0,0,PAPER);
         }else{
             int count=COUNT(credits);
             if(in->wheel)scrollDoc=limit(scrollDoc+(in->wheel>0?-4:4),count-22);

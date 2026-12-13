@@ -18,6 +18,7 @@ struct HfField {
 #include "../../src/shodan_weapon_options.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
+#include "../../src/current_update.h"
 #include <algorithm>
 #include <cassert>
 #include <cctype>
@@ -151,8 +152,24 @@ int main(int argc,char** argv){
     assert(shodan_groups::fallback("Secondary","AR-23 Liberator","").empty());
     assert(shodan_groups::fallback("Throwables","G-12 High Explosive","")=="Standard");
     static_assert(isSettingsPage(ModLibrary) && !isSettingsPage(WeaponProfile));
+    static_assert(isSettingsPage(Update) && !isSettingsPage(3));
+    static_assert(current_update::page(-1)==0);
+    static_assert(current_update::page(current_update::count)==current_update::count-1);
+    assert(std::strstr(current_update::title,"0.9.4"));
+    for(int i=0;i<current_update::count;++i){
+        assert(current_update::page(i)==i);
+        const auto& section=current_update::sections[i];
+        assert(*section.heading && section.lines[0]);
+        bool ended=false;
+        for(auto line:section.lines){
+            if(!line){ended=true;continue;}
+            assert(!ended && *line && std::strlen(line)<=84);
+        }
+    }
     std::set<int> settingsIds;
     for(const auto& destination:destinations){
+        assert(std::string(destination.title)!="History");
+        assert((std::string(destination.title)=="Update")==(destination.id==Update));
         assert(settingsIds.insert(destination.id).second);
         assert(std::string(destination.title)!="Mod conflicts");
         assert(isSettingsPage(destination.id));

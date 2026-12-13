@@ -107,3 +107,6 @@ Checked testing e74f16d and the archived Helldriver implementation. The existing
 
 ### 2026-12-13 — opt-in diagnostics and release preparation
 - Source review on testing 882bdaa: the prior detailed-research Off mode still polled status and wrote baseline reports; limb, hit and reload evidence ran outside that switch. The new shared preference starts Off for both profiles and gates these research paths independently of gameplay. Preserve live readback and edit verification; pause retains the last full report. Old per-profile settings are deliberately not treated as opt-in. Actual frame-time improvement and toggle transitions require a local gameplay test; CI is not gameplay evidence.
+
+## 2026-12-13 — Current update in Settings
+Main 011800088b82 still showed 0.9.3 with a four-line limit. Per owner request, retire History (3), keep Update (4) and all other IDs, and leave editor Back/Forward intact. Native Settings now pages through docs/RELEASE-0.9.4.md highlights using the existing wheel and buttons. No saved data migration. Revert this change to restore the old pages. Navigation tests cover destination identity, bounds and text budgets. Check all six sections and adjacent Credits and Session logs in game before promotion.

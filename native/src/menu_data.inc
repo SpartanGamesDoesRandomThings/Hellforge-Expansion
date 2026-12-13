@@ -13239,11 +13239,3 @@ static const Choice options[]={
 {1,"On"},
 };
 static const char*const credits[]={"Game and development","Arrowhead Game Studios - HELLDIVERS 2","Spartan Games - HellForge Expansion","SkyeShade and HellForge contributors - SDK, catalogs, artwork lookup and preset format","SHODAN-HORAI and contributors - offline stat editor research","HD2Runtime contributors - live mappings","CowboyBingus and contributors - optional bindings and loader","HadePasianax and contributors - explosives registry research","Community testers and mod authors - gameplay reports and compatibility research","","Full upstream references and notices are in CREDITS.txt."};
-struct ReleaseNote { const char* version; const char* lines[4]; };
-static constexpr ReleaseNote releases[]={
-    {"0.9.3",{"Camera settings add independent height and optional body turning.","Choose first-person view separately for recon vehicles, tanks, exosuits and GATER.","Reset clears accepted startup overrides even when their live value updates on restart."}},
-    {"0.9.2",{"Weapon artwork and faction tabs; grouped support weapons.","Reload assistance now lives in Settings > HF Expansion.","Camera tracking, ammunition cycling and saved-field resets revised."}},
-    {"0.9.1",{"Settings opens on HF Expansion. Pause the mission timer there.","Choose a named accent, browse with arrow keys, and mute hover independently.","Weapon pages separate factory rounds, added ammunition and flame fuel.","Equipment icons, field reset ownership and on-foot camera selection have been revised."}},
-    {"0.9.0",{"Separate Settings sections, shared record users and first-person shortcuts."}},
-
-};

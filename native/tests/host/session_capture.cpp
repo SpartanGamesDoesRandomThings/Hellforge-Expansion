@@ -10,6 +10,8 @@
 #include <limits>
 int main(){
     using namespace hfecapture;
+    static_assert(!diagnosticsDefault);
+    assert(!researchEnabled.load()&&!editorOpen.load());
     assert(desktopReportName("research-values.jsonl"));
     assert(desktopReportName("expansion-report.json"));
     assert(!desktopReportName("modloader.log"));
@@ -60,7 +62,8 @@ int main(){
     assert(list->items[0].GetNumber("seq")==2);assert(!list->items[0].GetBool("accepted",true));
     assert(!list->items[1].Find("requested_value"));
     hfjson::Value parsed;std::string error;assert(hfjson::Parse(hfjson::Write(snap),&parsed,&error));
-    j.enable(false);j.record("ignored");assert(j.version()==3);
+    j.enable(false);j.record("ignored");j.record("pre_edit_readback","disabled");assert(j.version()==3&&!j.active()&&!j.needsPreEdit("disabled"));
+    assert(!j.snapshot().GetBool("recording_enabled"));
     j.enable(true);j.record("tuner_apply","id","label","accepted",7.25,true,7.25,3.);
     auto last=j.snapshot();assert(last.Find("events")->items.back().GetNumber("requested_value")==7.25);
     assert(last.Find("events")->items.back().GetNumber("observed_value")==7.25);

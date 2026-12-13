@@ -103,3 +103,7 @@ The owner confirmed the Extended Armor build and requested integration. [Retaine
 ## Arcade branch • 2026-12-13
 
 Checked testing e74f16d and the archived Helldriver implementation. The existing native overlay owns input, fixed steps and game-thread sound. Kept those paths to avoid a separate Lua runtime. Stream the nine owner-provided Wand MP3s via Windows WinMM instead of loading decoded songs into cue memory. File titles were absent. Host simulations verified rescue scoring, hazards, 60 gates and shuffle cycles. A shallow checkout initially lacked the UI reference. Fetching history restored the unchanged UI check. Windows playback and gameplay remain unverified.
+
+
+### 2026-12-13 — opt-in diagnostics and release preparation
+- Source review on testing 882bdaa: the prior detailed-research Off mode still polled status and wrote baseline reports; limb, hit and reload evidence ran outside that switch. The new shared preference starts Off for both profiles and gates these research paths independently of gameplay. Preserve live readback and edit verification; pause retains the last full report. Old per-profile settings are deliberately not treated as opt-in. Actual frame-time improvement and toggle transitions require a local gameplay test; CI is not gameplay evidence.

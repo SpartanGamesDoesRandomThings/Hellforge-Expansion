@@ -1,5 +1,8 @@
 # Changelog
 
+## Diagnostics performance default (2026-12-13)
+- Diagnostics now defaults Off in both build profiles. Enable it in Settings > Export logs to collect the full local research reports; disabling pauses automatic scans, checkpoints and optional armor/limb/reload sampling without disabling gameplay. Previous evidence remains exportable to Desktop.
+
 ## Testing — December 13, 2026
 
 - **Armor Sets and Individual Equipment Effects** now use linear sliders, steps and typed amounts for 35 numeric effects. Existing presets keep their meanings. Flinch when hit and Leg injury immunity use Off and On. Reset clears either selection.

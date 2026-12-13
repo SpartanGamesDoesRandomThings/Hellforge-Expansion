@@ -97,6 +97,11 @@ int main(){
     nextAttribute=[](uint32_t,uint32_t,uint32_t)->void*{return nullptr;};
     initializeAttributes();
     active=45;activeArmorName=42;activeKitPassive=9;activeAppliedPassive=9;
+    assert(!hfecapture::researchEnabled.load());
+    observeLimbs(nullptr,45);assert(limbHistory.empty());
+    observeArmorHealth(45,1,100,100);assert(hitTrace.avatar==0);
+    // Exercise the original research assertions explicitly in opt-in mode.
+    hfecapture::researchEnabled=true;
     testIntervals();testReload(mock);
     mock.limb_state=[](HfMod*,uint32_t entity,uint32_t part,HfLimbState* state)->int{
         if(entity!=45)return 0;
@@ -158,6 +163,13 @@ int main(){
     selected[5]=3;
     assert(attribute(45,effects[5].key,3)==&source);
     assert(armorEvidence[5].composed==1&&armorEvidence[5].native==1);
+    hfecapture::researchEnabled=false;
+    selected[5]=0;
+    assert(static_cast<Attribute*>(attribute(45,effects[5].key,3))->value==4);
+    assert(armorEvidence[5].composed==1&&armorEvidence[5].native==1);
+    selected[5]=3;
+    resetArmorResearchInterval();
+    hfecapture::researchEnabled=true;
 
     static_assert(effects[37].key==armor_effect_profiles::deathDelayKey);
     activeArmorProfile[37]=3;

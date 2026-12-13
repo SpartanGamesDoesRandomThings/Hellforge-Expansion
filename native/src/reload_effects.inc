@@ -37,7 +37,7 @@ static Context resolve(uint32_t weapon){
     if(session.role!=HF_SESSION_SOLO||api->game_state(owner)!=HF_STATE_MISSION)return {};
     const float factor=factorFor(indices[item.selection-1]);
     if(factor==1||!std::isfinite(factor)||factor<=0)return {};
-    {std::lock_guard<std::mutex> lock(armorProfileGuard);armor_effect_profiles::count(evidence[item.selection-1].starts);}
+    if(hfecapture::researchEnabled.load()){std::lock_guard<std::mutex> lock(armorProfileGuard);if(hfecapture::researchEnabled.load())armor_effect_profiles::count(evidence[item.selection-1].starts);}
     auto desc=descriptor(weapon);
     uint64_t resource=0;
     uint32_t entity=0,ability=0;
@@ -58,16 +58,17 @@ static uint64_t abilityStart(void* manager,uint32_t entity,uint32_t ability,uint
        (entity==current.weapon||entity==current.avatar)){
         const auto context=current;
         current={}; // At most one matching start per reload, even on re-entry.
-        std::lock_guard<std::mutex> lock(armorProfileGuard);
-        auto& observed=evidence[context.selection-1];
-        armor_effect_profiles::count(observed.matched);
         const float scaled=speed*context.factor;
-        if(speed>0&&scaled>0&&std::isfinite(scaled)){
-            observed.lastInput=speed;
-            observed.lastOutput=scaled;
-            speed=scaled;
-            armor_effect_profiles::count(observed.scaled);
+        const bool valid=speed>0&&scaled>0&&std::isfinite(scaled);
+        if(hfecapture::researchEnabled.load()){
+            std::lock_guard<std::mutex> lock(armorProfileGuard);
+            if(hfecapture::researchEnabled.load()){
+                auto& observed=evidence[context.selection-1];
+                armor_effect_profiles::count(observed.matched);
+                if(valid){observed.lastInput=speed;observed.lastOutput=scaled;armor_effect_profiles::count(observed.scaled);}
+            }
         }
+        if(valid)speed=scaled;
     }
     return originalAbility(manager,entity,ability,mode,speed,s6,s7);
 }

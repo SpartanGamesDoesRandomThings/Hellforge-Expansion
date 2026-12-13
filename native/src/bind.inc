@@ -329,6 +329,7 @@ static LRESULT CALLBACK modalShortcut(int code,WPARAM remove,LPARAM ptr){
     return CallNextHookEx(nullptr,code,remove,ptr);
 }
 static void openedScreen(void*,int shown){
+    hfecapture::editorOpen=shown!=0;
     bool wasVisible=visible.exchange(shown!=0);if(wasVisible!=(shown!=0))sessionCapture.record("editor","","",shown?"opened":"closed");if(hoverEnabled&&(shown||wasVisible))playPending=shown?3:6;
     if(!shown){runnerAudioPage=false;capturing=false;capturingAmmo=-1;if(f8Filter){UnhookWindowsHookEx(f8Filter);f8Filter=nullptr;}return;}
     if(tab==1)scanFiles(); // Reopening the overlay on Presets must refresh the library too.

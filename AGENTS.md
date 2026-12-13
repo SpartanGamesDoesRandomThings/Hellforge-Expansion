@@ -60,7 +60,7 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - Use Shodan's automated build/update-channel approach as an infrastructure reference, not evidence of AI-authored commits. Keep Studio separate and preserve rollback points.
 
 ## Mandatory session diagnostics
-- Every future HFE development build must include detailed local session diagnostics by default (`HFE_DEV_CAPTURE=1`); every future stable build must retain the refined baseline profile (`HFE_DEV_CAPTURE=0`). Never remove diagnostics to fix a build. Preserve SDK session logging, periodic crash-recovery ZIP and byte-identical manual session/Downloads exports. Keep collection bounded, local-only and raw external log content opt-in. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention in gameplay before stable promotion.
+- Owner direction 2026-12-13: both development and stable profiles ship with Diagnostics Off by default. Preserve all research capabilities, but gate automatic scans, journal/checkpoints and research-only sampling behind explicit opt-in. Normal gameplay and live editor readback remain independent. Keep collection bounded and local-only; manual Desktop export retains previously collected evidence while paused. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention/performance in gameplay.
 
 ## Public development baseline
 - Read docs/CI-LESSONS.md. Investigate the first causal failure, document the evidence and prevention, and rerun the unchanged tests; no repetitive blind retry or skipped-check claims.

@@ -7,6 +7,7 @@
 #include "knockback_policy.h"
 #include "armor_effect_profiles.h"
 #include "armor_samples.h"
+#include "session_export.h"
 #include <windows.h>
 #include <array>
 #include <atomic>
@@ -127,10 +128,13 @@ static void observeAvatarMovement(uintptr_t copy,uintptr_t base,bool enabled){
     auto shared=sampleMovement(base,moveFields,sharedMove);
     auto local=sampleMovement(enabled&&copy!=base?copy:0,moveFields,privateMove);
     static std::map<std::string,std::pair<float,hfe::MovementStatus>> last;
+    const bool diagnostics=hfecapture::researchEnabled.load();
+    if(!diagnostics&&!last.empty())last.clear();
     for(size_t i=0;i<std::size(moveFields);++i){
         const auto& field=moveFields[i];
         auto& sample=local[field.key];
         sample=hfe::movementSources(sample,shared.at(field.key));
+        if(!diagnostics)continue; // still publish normal live values for the editor
         if(wanted[i]<0){last.erase(field.key);continue;}
         const auto status=hfe::movementStatus(sample,wanted[i]);
         auto old=last.find(field.key);
@@ -399,7 +403,7 @@ struct LimbSnapshot {
 static std::deque<LimbSnapshot> limbHistory;
 static void observeLimbs(HfMod* mod,uint32_t entity){
     static_assert(effects[8].key==0x86A99BB9u);
-    if(!entity||!api->limb_state)return;
+    if(!hfecapture::researchEnabled.load()||!entity||!api->limb_state)return;
     LimbSnapshot sample;
     {
         std::lock_guard<std::mutex> lock(armorProfileGuard);
@@ -412,6 +416,7 @@ static void observeLimbs(HfMod* mod,uint32_t entity){
     for(unsigned i=0;i<sample.limbs.size();++i)
         if(!api->limb_state(mod,entity,i,&sample.limbs[i]))return;
     std::lock_guard<std::mutex> lock(armorProfileGuard);
+    if(!hfecapture::researchEnabled.load())return;
     if(!limbHistory.empty()){
         const auto& last=limbHistory.back();
         if(last.kit==sample.kit&&last.slot==sample.slot&&last.local==sample.local&&
@@ -434,7 +439,7 @@ static void refreshArmorProfile(bool enabled){
     const uint32_t applied=known?pv.armor:UINT32_MAX;
     std::lock_guard<std::mutex> lock(armorProfileGuard);
     if(kit!=activeArmorName||next!=activeArmorProfile||primary!=activeKitPassive||applied!=activeAppliedPassive){
-        armorHistory.preserve({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
+        if(hfecapture::researchEnabled.load())armorHistory.preserve({activeArmorName,activeKitPassive,activeAppliedPassive,activeArmorProfile,armorEvidence});
         activeArmorName=kit;activeArmorProfile=next;armorEvidence={};
         activeKitPassive=primary;activeAppliedPassive=applied;
     }
@@ -462,7 +467,7 @@ static float armorValue(uint32_t passive,float base,uint32_t key){
     const auto global=selected[0].load();
     const auto slot=ratingSlot(global);
     if(!slot)return original;
-    if(!global)armor_effect_profiles::count(armorEvidence[0].ratingReads);
+    if(!global&&hfecapture::researchEnabled.load())armor_effect_profiles::count(armorEvidence[0].ratingReads);
     return original+attributes[0][slot-1].value;
 }
 static void scaleArmorHit(HfDamagePreEvent* event){
@@ -476,19 +481,19 @@ static void scaleArmorHit(HfDamagePreEvent* event){
     double factor=1;
     if(slot&&nextPassiveValue&&armor_effect_profiles::extendedHit(hit.kind)){
         factor=armor_effect_profiles::extendedFactor(effect_range::decode(effects[0],slot));
-        if(factor<1&&!local)armor_effect_profiles::count(armorEvidence[0].damageEvents);
+        if(factor<1&&!local&&hfecapture::researchEnabled.load())armor_effect_profiles::count(armorEvidence[0].damageEvents);
     }
     if(key)for(size_t i=0;i<std::size(effects);++i)if(effects[i].key==key){
         const auto choice=activeArmorProfile[i];
         if(choice&&!selected[i].load()){
             factor*=effect_range::decode(effects[i],choice);
-            armor_effect_profiles::count(armorEvidence[i].damageEvents);
+            if(hfecapture::researchEnabled.load())armor_effect_profiles::count(armorEvidence[i].damageEvents);
         }
         break;
     }
     hit.amount=armor_effect_profiles::scaleDamage(incoming,factor);
     if(!hit.amount)event->cancel=1;
-    hitTrace.hit(hit.target,activeArmorName,slot,slot&&local,hit.kind,incoming,hit.amount);
+    if(hfecapture::researchEnabled.load())hitTrace.hit(hit.target,activeArmorName,slot,slot&&local,hit.kind,incoming,hit.amount);
 }
 static void* armorAttribute(size_t i,void* native,bool global){
     std::lock_guard<std::mutex> lock(armorProfileGuard);
@@ -497,7 +502,7 @@ static void* armorAttribute(size_t i,void* native,bool global){
     auto& evidence=armorEvidence[i];
     // Never alter original global effect semantics, including native precedence.
     if(global){
-        armor_effect_profiles::count(native?evidence.native:evidence.global);
+        if(hfecapture::researchEnabled.load())armor_effect_profiles::count(native?evidence.native:evidence.global);
         return native;
     }
     // The event already scales this hit before native gear. Do not multiply twice.
@@ -505,18 +510,18 @@ static void* armorAttribute(size_t i,void* native,bool global){
                         effects[i].key==armor_effect_profiles::damageKey(5)))return native;
     const auto& extra=attributes[i][choice-1];
     if(!native){
-        armor_effect_profiles::count(evidence.supplied);
+        if(hfecapture::researchEnabled.load())armor_effect_profiles::count(evidence.supplied);
         return &attributes[i][choice-1];
     }
     Attribute row{};
     if(api->read(reinterpret_cast<uintptr_t>(native),&row,sizeof row)==0){
         if(auto* combined=armorComposition.resolve(row,extra)){
-            armor_effect_profiles::count(evidence.composed);
+            if(hfecapture::researchEnabled.load())armor_effect_profiles::count(evidence.composed);
             return combined;
         }
     }
-    armor_effect_profiles::count(evidence.native);
-    armor_effect_profiles::count(evidence.composeUnavailable);
+    if(hfecapture::researchEnabled.load())armor_effect_profiles::count(evidence.native);
+    if(hfecapture::researchEnabled.load())armor_effect_profiles::count(evidence.composeUnavailable);
     return native;
 }
 void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
@@ -535,7 +540,7 @@ void* attribute(uint32_t entity,uint32_t key,uint32_t flags)
             for(const auto& kit:kitNames)if(kit.id==activeArmorName&&armor_effect_profiles::integratedKit(kit.name)){
                 Attribute row{};
                 if(api->read(reinterpret_cast<uintptr_t>(native),&row,sizeof row)||row.key!=key||row.op!=3)return native;
-                armor_effect_profiles::count(armorEvidence[i].supplied);
+                if(hfecapture::researchEnabled.load())armor_effect_profiles::count(armorEvidence[i].supplied);
                 return &attributes[i][delay-1];
             }
             return native;
@@ -656,7 +661,7 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
     updateBeacons(enabled);
     applyArmor(enabled);
     refreshArmorProfile(enabled);
-    if(enabled)observeLimbs(mod,entity);
+    if(enabled&&hfecapture::researchEnabled.load())observeLimbs(mod,entity);
     if(enabled)reload_effects::install(mod);
 
     uint32_t stride=0;
@@ -701,8 +706,13 @@ extern "C" void extended_config_tick(HfMod* mod,uint32_t entity,HfAvatar* avatar
 }
 
 void observeArmorHealth(uint32_t entity,uint32_t life,int hp,int maximum){
+    if(!hfecapture::researchEnabled.load())return;
     std::lock_guard<std::mutex> lock(armorProfileGuard);
-    hitTrace.observe(entity,life,hp,maximum);
+    if(hfecapture::researchEnabled.load())hitTrace.observe(entity,life,hp,maximum);
+}
+void resetArmorResearchInterval(){
+    std::lock_guard<std::mutex> lock(armorProfileGuard);
+    hitTrace.pending={};hitTrace.avatar=0;hitTrace.life=0;hitTrace.mixed=false;
 }
 void observeReloadItem(const HfWeaponEvent& item){
     std::lock_guard<std::mutex> lock(reload_effects::heldLock);

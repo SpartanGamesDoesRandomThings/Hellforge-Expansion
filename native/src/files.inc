@@ -959,24 +959,36 @@ static void discover(){
     }
 }
 #include "log_export.inc"
-static const wchar_t* researchPreference(){return hfecapture::development?L"devSessionResearch":L"stableSessionResearch";}
+// New shared preference: old development defaults must not silently opt players in.
+static const wchar_t* researchPreference(){return L"diagnosticsEnabledV2";}
 static void setResearch(bool on){
     if(research==on)return;
-    research=on;sessionCapture.detail(on);
-    WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref);
-    sessionCapture.record("capture","","",on?"detailed research enabled":"basic diagnostics only");
-    captureCheckpoint(true);captureReport(true);
+    if(!on){
+        hfecapture::researchEnabled=false;shipActionTraceRequested=false;
+        resetArmorResearchInterval();
+        sessionCapture.record("capture","","","capture paused");
+        // Save the last full research report once, not a reduced report over it.
+        captureCheckpoint(true);captureReport(true);
+        sessionCapture.enable(false);research=false;
+        captureStatus="Diagnostics paused. Existing research retained.";
+    }else{
+        research=true;sessionCapture.enable(true);hfecapture::researchEnabled=true;
+        sessionCapture.record("capture","","","detailed research enabled");
+        captureCheckpoint(true);captureReport(true);
+    }
+    if(!WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref))
+        captureStatus="Diagnostics changed for this session; preference could not be saved.";
 }
 static void reportPanel(const HfDraw*d,const HfInput* in,float x){
     d->text(x,170,"Session logs",26,HF_FACE_TITLE,0,ACCENT);
-    d->text(x,225,"Automatic session reporting is always on.",19,0,0,PAPER);
+    d->text(x,225,"Diagnostics are optional. Normal gameplay does not need them.",19,0,0,PAPER);
     d->text(x,275,captureStatus,17,0,0,PAPER);
-    d->text(x,345,"Detailed research mode",19,0,0,PAPER);
+    d->text(x,345,"Diagnostics / research",19,0,0,PAPER);
     if(button(d,in,x+300,322,90,"Off",!research))setResearch(false);
     if(button(d,in,x+400,322,90,"On",research))setResearch(true);
-    d->text(x,405,"Automatically checks mappings and values while you play.",17,0,0,PAPER);
-    d->text(x,445,"Automatically saved in the active HellForge session logs / hfe-capture.",17,0,0,PAPER);
-    d->text(x,485,"No raw logs, personal details or uploads in the export.",17,0,0,PAPER);
+    d->text(x,405,"Off (default): no automatic research scans or reports. Gameplay unchanged.",17,0,0,PAPER);
+    d->text(x,445,"On: collects mappings, values and detailed evidence; may affect performance.",17,0,0,PAPER);
+    d->text(x,485,"Saved locally in session logs. No raw logs or uploads.",17,0,0,PAPER);
     if(research){
         auto progress=std::to_string(researchObserved)+" readable / "+std::to_string(researchUnavailable)+" unavailable samples";
         d->text(x,555,progress.c_str(),17,0,0,PAPER);

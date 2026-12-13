@@ -49,6 +49,7 @@ static bool capturingFpv=false;
 int basePassiveFor(const char*);
 bool readPassiveNumber(const char*,uint64_t,unsigned,double&);
 hfjson::Value armorEffectReport();
+void resetArmorResearchInterval();
 unsigned armorPassiveSyncStatus();
 bool ammo_use(const char*,uint32_t);
 uint32_t ammo_selected_projectile();
@@ -127,6 +128,7 @@ static std::wstring ownFolder;
 #include "session_export.h"
 static hfecapture::Journal sessionCapture(hfecapture::eventCapacity);
 void recordMovementOutcome(const char* key,double requested,const MovementReadback& sample){
+    if(!sessionCapture.active())return;
     const auto status=hfe::movementStatus(sample,requested);
     // The observation is a component sample, not a measured movement speed.
     std::optional<double> observed;
@@ -650,7 +652,7 @@ static void applyPending(){
             ammo_rate_changed(field.ref);
         outcome(it->first+" | "+field.label+" | "+message);
         sessionCapture.record(e.reset?"tuner_reset":"tuner_apply",it->first,field.label,ok?"accepted":unavailable?"unavailable":"rejected",e.reset?std::nullopt:std::optional<double>(e.value),ok);
-        if(ok && field.target && !field.native && !planetary(field)){
+        if(sessionCapture.active() && ok && field.target && !field.native && !planetary(field)){
             double stored=0;
             const bool present=read_tuning(field.target,field.key,&stored);
             const bool matches=e.reset?!present:present && stored==e.value;
@@ -1251,13 +1253,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     for(unsigned i=0;i<3;++i)if(namedButton(d,in,left+220+i*128,388,124,trials[i],trial==i,
                         std::string("ship-trace/trial/")+std::to_string(i),"utility"))trial=i;
                     settingSwitch(460,"Trace movement actions",[&]{return shipActionTraceRequested.load();},[&](bool on){
-                        if(on)startShipActionTrace(trial);else shipActionTraceRequested=false;
+                        if(on&&research)startShipActionTrace(trial);else shipActionTraceRequested=false;
                     });
-                    if(button(d,in,left,528,220,"Start new capture",0))startShipActionTrace(trial);
+                    if(button(d,in,left,528,220,"Start new capture",0)&&research)startShipActionTrace(trial);
                     d->text(left,598,shipActionTraceSummary().c_str(),17,0,0,PAPER);
                     d->text(left,638,"Choose a test, start capture, close HFE and use your normal controls.",17,0,0,PAPER);
                     d->text(left,675,"Repeat each test on the ship and in a mission; then export HFE logs.",17,0,0,PAPER);
-                    d->text(left,712,"Up to 256 transitions per capture. Read-only; off at launch.",17,0,0,PAPER);
+                    d->text(left,712,research?"Up to 256 transitions per capture. Read-only; off at launch.":"Enable Diagnostics in Settings > Export logs to capture.",17,0,0,PAPER);
                     hoverFinish();return 1;
                 }
                 if(expansionPanel==ExpansionPanel::Camera){
@@ -2227,7 +2229,7 @@ static void captureTick(HfMod* mod,float,void*){
     static ULONGLONG next=0,nextScan=0;
     static unsigned previousState=~0u,previousRole=~0u;
     static std::string previousCamera,previousScale;
-    auto now=GetTickCount64();if(now<next)return;next=now+(research?250:1000);
+    auto now=GetTickCount64();if(now<next)return;next=now+250;
     std::unique_lock<std::recursive_mutex> lock(editorMutex,std::try_to_lock);
     if(!lock.owns_lock()||!sessionCapture.active())return;
     unsigned scene=api->game_state(mod);HfSession context{};api->session(mod,&context);
@@ -2350,12 +2352,12 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     ammoDisplayY=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayY",50,pref),20u,80u);
     ammoDisplayScale=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayScale",100,pref),50u,150u);
     ammoDisplayDelay=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayDelay",350,pref),100u,1000u);
-    research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::development?1:0,pref)!=0;
+    research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::diagnosticsDefault?1:0,pref)!=0;
     // Ignore legacy opt-in to raw logs; structured technical diagnostics only.
-    sessionCapture.enable(true);sessionCapture.detail(research);
-    sessionCapture.record("session_start",hfecapture::profile,"","capture enabled");
+    sessionCapture.detail(true);sessionCapture.enable(research);
+    hfecapture::researchEnabled=research;
     api->log(owner,"HFE session capture initialized (%s, research %s).",hfecapture::profile,research?"on":"off");
-    captureCheckpoint(true);captureReport(true);
+    if(research){sessionCapture.record("session_start",hfecapture::profile,"","capture enabled");captureCheckpoint(true);captureReport(true);}
     if(hf_on_game_thread(mod,captureTick,nullptr)!=0)api->log(owner,"HFE automatic session logging callback registration failed.");
     bindingInit();hf_on_game_thread(mod,syncAmmoDefaults,nullptr);hf_on_game_thread(mod,timerTick,nullptr);hf_on_game_thread(mod,restoreTick,nullptr);
     HfScreen screen={sizeof screen,"Expansion field editor",0,HF_SCREEN_MODAL,nullptr,scaledDraw,
@@ -2374,7 +2376,8 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
 extern "C" HF_MOD_EXPORT int hellforge_mod_unload(const HfApi*,HfMod*,uint32_t){
     openedScreen(nullptr,0);
     {std::lock_guard<std::recursive_mutex> lock(editorMutex);
-     sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
+     if(sessionCapture.active()){sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
+      hfecapture::researchEnabled=false;sessionCapture.enable(false);}
     playPending=0;runnerAudioTick(true);cleanSamples(true);
     if(bindingWire){UnmapViewOfFile(const_cast<const LONG*>(bindingWire));bindingWire=nullptr;}
     return 0;

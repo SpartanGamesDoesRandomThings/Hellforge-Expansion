@@ -26,7 +26,7 @@ class ArtifactPolicyTests(unittest.TestCase):
     def test_main_candidate_uploads(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/host-tests.yml").read_text(encoding="utf-8")
-        self.assertIn("  push:\n    branches: [main]", workflow)
+        self.assertIn("  push:\n    branches: [main, testing, arcade-extraction, feature/preset-library]", workflow)
         expected = "        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
         for name, path in (
             ("Upload public experimental candidate (not a release)", "ci-out/"),
@@ -38,6 +38,20 @@ class ArtifactPolicyTests(unittest.TestCase):
                 self.assertIn("          path: " + path, block.splitlines())
                 self.assertIn("          if-no-files-found: error", block.splitlines())
         self.assertIn("    needs: [host-tests, windows-native]", workflow)
+        self.assertIn("github.ref == 'refs/heads/arcade-extraction' || github.ref == 'refs/heads/testing'", workflow)
+        self.assertIn("name: HFE-arcade-extraction-windows-", workflow)
+        self.assertIn("HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/feature/preset-library' ||", workflow)
+        preset = workflow.split("      - name: Upload isolated preset-library candidate (not a release)\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("        if: github.ref == 'refs/heads/feature/preset-library' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", preset.splitlines())
+        self.assertIn("          path: ci-out/", preset.splitlines())
+        self.assertIn("          if-no-files-found: error", preset.splitlines())
+        self.assertIn("name: HFE-preset-library-windows-", preset)
+        testing = workflow.split("      - name: Upload isolated testing candidate (not a release)\n", 1)[1].split("\n  #", 1)[0]
+        self.assertIn("        if: github.ref == 'refs/heads/testing' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", testing.splitlines())
+        self.assertIn("          path: ci-out/", testing.splitlines())
+        self.assertIn("          if-no-files-found: error", testing.splitlines())
+        self.assertIn("name: HFE-testing-windows-", testing)
+        self.assertIn("github.ref == 'refs/heads/testing' || github.base_ref", workflow)
 
 if __name__ == "__main__":
     unittest.main()

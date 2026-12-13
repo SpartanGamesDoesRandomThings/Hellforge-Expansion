@@ -5,22 +5,22 @@ struct HellDriver {
     static constexpr int lanes=4;
     static constexpr float carY=465.f;
     std::vector<Target> targets;
-    int lane=1,score=0,best=0,hull=3,combo=0,kills=0,waves=0;
-    int factionHits[3]={},saved=0,friendlyHits=0;
+    int lane=1,score=0,best=0,hull=3,combo=0,waves=0;
+    int saved=0,missed=0;
     float time=0,accumulator=0,nextWave=.35f,flash=0,noticeTime=0;
     const char* notice="";
     uint32_t rng=0x4f6a218du;
     bool playing=false,paused=false,over=false;
     int threat()const{return 1+waves/8;}
-    float speed()const{return 190.f+std::min(210.f,waves*3.f);}
-    float interval()const{return std::max(.82f,1.6f-waves*.015f);}
+    float speed()const{return 190.f+std::min(210.f,waves*4.f);}
+    float interval()const{return std::max(.82f,1.6f-waves*.018f);}
     int multiplier()const{return 1+std::min(4,combo/5);}
     uint32_t random(){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;}
     void points(int n){score=std::max(0,score+n);best=std::max(best,score);}
     void message(const char* s){notice=s;noticeTime=1.25f;}
     void reset(){
-        targets.clear();lane=1;score=combo=kills=waves=saved=friendlyHits=0;hull=3;
-        for(auto& n:factionHits)n=0;
+        targets.clear();lane=1;score=combo=waves=saved=missed=0;hull=3;
+
         time=accumulator=flash=noticeTime=0;nextWave=.35f;notice="";
         playing=paused=over=false;
     }
@@ -30,14 +30,14 @@ struct HellDriver {
     void spawn(){
         // Distinct lanes, always at least one completely open lane per wave.
         const int freeLane=int(random()%lanes);
-        const int count=waves<4?1:waves<12?2:2+int(random()%2);
+        const int count=waves<4?1:waves<12?2:waves<22?2+int(random()%2):3;
+        const bool rescue=waves%3!=2;
         int available[3],n=0;
         for(int i=0;i<lanes;++i)if(i!=freeLane)available[n++]=i;
         for(int i=0;i<count;++i){
             int j=i+int(random()%uint32_t(n-i));std::swap(available[i],available[j]);
-            // Introduce every enemy faction early; later waves mix enemies and hazards.
-            int k=(waves<3)?waves:int(random()%7);
-            k=k>=5?Seaf:k;
+            constexpr int hazards[]={Terminid,Automaton,Illuminate,Debris};
+            int k=rescue&&i==0?Seaf:hazards[random()%4];
             targets.push_back({available[i],k,-20.f,false});
         }
         ++waves;
@@ -46,19 +46,17 @@ struct HellDriver {
         if(t.resolved)return;
         t.resolved=true;
         if(t.lane!=lane){
-            if(t.kind==Seaf){++saved;points(25);message("SEAF SAFE +25");}
+            if(t.kind==Seaf){++missed;combo=0;message("RESCUE MISSED");}
             return;
         }
-        if(t.kind<=Illuminate){
-            constexpr int reward[]={100,150,200};
-            ++kills;++factionHits[t.kind];++combo;
-            points(reward[t.kind]*multiplier());
-            message(t.kind==Terminid?"TERMINID CLEARED":t.kind==Automaton?"AUTOMATON CLEARED":"ILLUMINATE CLEARED");
+        if(t.kind==Seaf){
+            ++saved;++combo;
+            points(100*multiplier());
+            message("SEAF-CHAN ABOARD");
             if(hoverEnabled&&runnerEffect!=2)runnerEffect=1;
         }else{
             combo=0;--hull;flash=.3f;
-            if(t.kind==Seaf){++friendlyHits;points(-100);message("FRIENDLY HIT -100");}
-            else message("VEHICLE DAMAGED");
+            message("HULL DAMAGED");
             if(hoverEnabled)runnerEffect=2;
             if(hull==0){playing=false;over=true;}
         }
@@ -108,7 +106,7 @@ static void drawHellDriver(const HfDraw* d,const HfInput* in,float dt){
     const char* const bug[]={"O......O",".O.OO.O.","..OOOO..","OOOOOOOO",".OOOOOO.","OO.OO.OO","O..OO..O","..O..O.."};
     const char* const bot[]={"..MMMM..",".MRMMRM.",".MMMMMM.","..MMMM..","MMMMMMMM","M.MMMM.M","..M..M..",".MM..MM."};
     const char* const squid[]={".CCCCCC.","CCWCCWCC","CCCCCCCC",".CCCCCC.","..CCCC..",".C.CC.C.","C..CC..C",".C....C."};
-    const char* const seaf[]={"..BBBB..","..BYYB..","..BBBB..",".BBBBBB.","BB.BB.BB","...BB...","..B..B..",".BB..BB."};
+    const char* const seaf[]={"..BBBB..",".BBWWBB.","BBYYYYBB","BYKYYKYB","B.YYYY.B","WWBBBBWW","..BWWB..",".BB..BB."};
     const char* const debris[]={"...MM...","..MMMM..",".MMMMMM.","MMYMMYMM","MMMMMMMM",".MMMMMM.","..M..M..","........"};
     auto sprite=[&](float cx,float cy,const char* const* art,float px){
         for(int row=0;row<8;++row)for(int col=0;col<8;++col){
@@ -126,7 +124,7 @@ static void drawHellDriver(const HfDraw* d,const HfInput* in,float dt){
     label(18,30,"HELLDRIVER",34,ACCENT,0,HF_FACE_TITLE);
     label(742,30,("SCORE "+std::to_string(helldriver.score)+"  BEST "+std::to_string(helldriver.best)).c_str(),20,PAPER,2);
     label(18,66,("THREAT "+std::to_string(helldriver.threat())+"   COMBO x"+std::to_string(helldriver.multiplier())).c_str(),18,gold);
-    label(742,66,("HULL "+std::to_string(helldriver.hull)+"/3  SEAF SAFE "+std::to_string(helldriver.saved)).c_str(),18,green,2);
+    label(742,66,("HULL "+std::to_string(helldriver.hull)+"/3  RESCUED "+std::to_string(helldriver.saved)).c_str(),18,green,2);
     pixel(0,90,760,540,dirt);pixel(60,90,640,540,road);
     for(int i=0;i<2;++i)pixel(i?700:56,90,4,540,gold);
     for(int lane=1;lane<4;++lane){
@@ -143,21 +141,36 @@ static void drawHellDriver(const HfDraw* d,const HfInput* in,float dt){
     // Target sprites and car remain inside the road. The hit line is shown explicitly.
     pixel(60,90+HellDriver::carY,640,2,stripe);
     for(const auto& t:helldriver.targets){
-        if(t.resolved||t.y<24||t.y>510)continue;
+        if(t.resolved||t.y<44||t.y>510)continue;
         const char* const* art=t.kind==HellDriver::Terminid?bug:t.kind==HellDriver::Automaton?bot:t.kind==HellDriver::Illuminate?squid:t.kind==HellDriver::Seaf?seaf:debris;
+        float cx=laneX(t.lane),cy=90+t.y;
+        pixel(cx-21,cy+17,42,6,shadow);
+        if(t.kind==HellDriver::Seaf){
+            pixel(cx-30,cy-24,60,48,HF_RGBA(28,65,99,255));
+            pixel(cx-30,cy+22,60,3,green);
+            pixel(cx-4,cy-21,8,42,blue);
+            label(cx,cy-34,"+ SEAF-Chan",16,green,1);
+        }else{
+            pixel(cx-15,cy+21,30,3,red);
+        }
         sprite(laneX(t.lane),90+t.y,art,5);
-        if(t.kind==HellDriver::Seaf)label(laneX(t.lane),90+t.y-32,"SEAF",13,blue,1);
+
     }
     if(helldriver.flash>0)pixel(laneX(helldriver.lane)-31,90+HellDriver::carY-35,62,70,red);
+    for(int sign:{-1,1}){
+        float cx=laneX(helldriver.lane)+sign*17;
+        pixel(cx-4,526,8,21,HF_RGBA(255,230,142,64));
+        pixel(cx-4,583,8,6+int(helldriver.time*22)%7,orange);
+    }
     sprite(laneX(helldriver.lane),90+HellDriver::carY,car,7);
     if(helldriver.noticeTime>0)label(380,605,helldriver.notice,19,gold,1);
     if(!helldriver.playing||helldriver.paused){
         pixel(130,246,500,126,black);
-        label(380,276,helldriver.over?"VEHICLE LOST":helldriver.paused?"PAUSED":"ROAD TO DEMOCRACY",29,ACCENT,1,HF_FACE_TITLE);
+        label(380,276,helldriver.over?"VEHICLE LOST":helldriver.paused?"PAUSED":"RESCUE CONVOY",29,ACCENT,1,HF_FACE_TITLE);
         label(380,316,helldriver.over?"Space to redeploy":helldriver.paused?"P to resume":"Space to start your engine",18,PAPER,1);
-        label(380,345,("ENEMIES "+std::to_string(helldriver.kills)+"  FRIENDLY HITS "+std::to_string(helldriver.friendlyHits)).c_str(),16,gold,1);
+        label(380,345,("RESCUED "+std::to_string(helldriver.saved)+"  MISSED "+std::to_string(helldriver.missed)).c_str(),16,gold,1);
     }
     label(380,653,"LEFT / A    RIGHT / D     SPACE: START     P: PAUSE     R: RESET",17,PAPER,1);
-    label(380,682,"TERMINIDS +100   AUTOMATONS +150   ILLUMINATE +200",17,gold,1);
-    label(380,710,"Avoid blue SEAF troops (+25 safe, -100 hit) and debris. Five hits raise your combo.",15,metal,1);
+    label(380,682,"Collect blue SEAF-Chan for 100 points. Avoid everything else.",17,gold,1);
+    label(380,710,"Every five rescues raises the bonus. A miss or crash breaks the streak.",15,metal,1);
 }

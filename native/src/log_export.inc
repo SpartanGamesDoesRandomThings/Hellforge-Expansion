@@ -129,7 +129,7 @@ static fs::path captureFolder(){
     }
     return path;
 }
-static const char* captureStatus="Session logging: waiting for first checkpoint.";
+static const char* captureStatus="Diagnostics off. No automatic research collection.";
 static bool captureWrite(const wchar_t* name,const Json& data){
     auto folder=captureFolder();if(folder.empty()){captureStatus="Session logging: logs folder unavailable.";return false;}
     std::error_code ec;fs::create_directories(folder,ec);
@@ -138,6 +138,7 @@ static bool captureWrite(const wchar_t* name,const Json& data){
     return ok;
 }
 static void captureCheckpoint(bool force=false){
+    if(!sessionCapture.active())return;
     static uint64_t saved=0;static ULONGLONG next=0;
     auto now=GetTickCount64();if(!force&&now<next)return;next=now+10000;
     auto version=sessionCapture.version();
@@ -287,6 +288,7 @@ static void captureResearchValues(unsigned scene){
     researchPass=unsigned(researchSweeps[0].cursor==researchOrder.size())+unsigned(researchSweeps[1].cursor==researchOrder.size());
 }
 static void captureReport(bool force=false){
+    if(!sessionCapture.active())return;
     static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return;
     Json report;report.kind=Json::Object;
     report.At("schema")=Json::MakeString("hfe.session.report.v3");
@@ -344,10 +346,8 @@ static void captureReport(bool force=false){
             report.At("passive_override_held")=Json::MakeBool(p.held!=0);
             const char* armorStates[]={"idle","waiting_for_slot","kit_and_slot_matched","unavailable_or_write_failed","other_slot_request_or_conflict","package_required"};
             report.At("armor_base_sync_status")=Json::MakeString(armorStates[std::min(armorPassiveSyncStatus(),5u)]);
-            const auto donors=oxygenatorDonorSources();
-            report.At("oxygenator_armor_stack_requested")=Json::MakeBool((donors&1)!=0);
-            report.At("oxygenator_global_donor_requested")=Json::MakeBool((donors&2)!=0);
         }
+        report.At("armor_effect_profile")=armorEffectReport();
     }
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");
     auto& applied=report.At("applied_values");applied.kind=Json::Object;
@@ -355,7 +355,7 @@ static void captureReport(bool force=false){
     next=now+(captureWrite(L"expansion-report.json",report)?10000:5000);
 }
 
-static std::string desktopExportStatus="Copy a fresh research snapshot to your Desktop.";
+static std::string desktopExportStatus="Copy collected research to your Desktop.";
 static bool ordinaryExportPath(const fs::path& p,bool directory){
     DWORD attrs=GetFileAttributesW(p.c_str());
     return attrs!=INVALID_FILE_ATTRIBUTES&&!(attrs&FILE_ATTRIBUTE_REPARSE_POINT)&&
@@ -364,9 +364,11 @@ static bool ordinaryExportPath(const fs::path& p,bool directory){
 // The editor lock also serializes capture writes. Export only the explicit
 // structured report allowlist; never traverse the parent SDK session folder.
 static void exportResearchDesktop(){
-    captureCheckpoint(true);
-    captureReport(true);
+    if(sessionCapture.active()){captureCheckpoint(true);captureReport(true);}
     const auto src=captureFolder(),desktop=desktopFolder();
+    if(!sessionCapture.active()&&(src.empty()||!ordinaryExportPath(src,true))){
+        desktopExportStatus="No research captured this session. Turn Diagnostics on to collect it.";return;
+    }
     if(src.empty()||desktop.empty()||!ordinaryExportPath(src,true)){
         desktopExportStatus="Export unavailable: session or Desktop folder not found.";return;
     }

@@ -2,6 +2,7 @@
 #include "hellforge_mod.h"
 #include "refresh.h"
 #include "ship_action_trace.h"
+#include "session_export.h"
 #include <string.h>
 #include <windows.h>
 #include <mutex>
@@ -23,6 +24,7 @@ static std::atomic<unsigned> shipTraceTrial{}, shipTraceGeneration{};
 static std::mutex shipTraceMutex;
 static shiptrace::Archive shipTraceArchive;
 void startShipActionTrace(unsigned trial){
+    if(!hfecapture::researchEnabled.load())return;
     shipTraceTrial=std::min(trial,2u);
     ++shipTraceGeneration;
     shipActionTraceRequested=true;
@@ -73,10 +75,12 @@ extern "C" void ammo_tick(HfMod*, uint32_t);
 extern "C" void reload_assist(HfMod*,const HfWeaponEvent*);
 extern "C" void extended_config_init(HfMod*);
 
+void observeReloadItem(const HfWeaponEvent&);
 static void weapon(HfMod *mod, const HfWeaponEvent *ev, void *user)
 {
     AcquireSRWLockExclusive(&heldLock);
     held = *ev;
+    observeReloadItem(*ev);
     ReleaseSRWLockExclusive(&heldLock);
 }
 
@@ -102,7 +106,7 @@ static void trace_ship_actions(HfMod* mod, uint32_t phase)
 {
     static shiptrace::Trace trace;
     static unsigned generation=0;
-    if (!shipActionTraceRequested.load()) { trace.stop(); return; }
+    if (!hfecapture::researchEnabled.load()||!shipActionTraceRequested.load()) { trace.stop(); return; }
     const unsigned requested=shipTraceGeneration.load();
     if (generation!=requested) {
         generation=requested;
@@ -160,7 +164,7 @@ static void tick(HfMod *mod, float dt, void *user)
     if (!refreshNext.exchange(false) && elapsed < 0.25f && !tuning_changed()) return;
     elapsed = 0;
     uint32_t now=solo_diver(mod);
-    observeHealth(mod,now);
+    if(hfecapture::researchEnabled.load()||hfecapture::editorOpen.load())observeHealth(mod,now);
     model_scale::tick(mod,now);
     if (!now) now=item.avatar;
     if (avatar!=now) { avatar=now;memset(samples,0,sizeof(samples)); }

@@ -1,6 +1,6 @@
 # HellForge Expansion — coding agent instructions
 
-These instructions apply throughout this repository. Read [source policy](SOURCE-POLICY.md), [CI documentation](docs/CI.md) and [CI lessons](docs/CI-LESSONS.md) before editing. Only authorized maintainers may publish changes; use small reviewable commits on `main`. Keep the public homepage and established branding intact. The current product is the native HellForge mod for authorized local/offline sessions, not the retired standalone application. Keep Developer Studio separate and optional; preserve F7 and do not make stock F8 mandatory.
+These instructions apply throughout this repository. Read [source policy](SOURCE-POLICY.md), [CI documentation](docs/CI.md) and [CI lessons](docs/CI-LESSONS.md) before editing. Only authorized maintainers may publish changes; use small reviewable commits on `testing`; never promote to `main` without explicit owner approval. Keep the public homepage and established branding intact. The current product is the native HellForge mod for authorized local/offline sessions, not the retired standalone application. Keep Developer Studio separate and optional; preserve F7 and do not make stock F8 mandatory.
 
 ## Mandatory adaptive engineering policy (owner direction, 2026-12-10)
 
@@ -9,7 +9,7 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - When an Action fails, read the failed job and step logs, identify the first causal error (not just the final exit code), reproduce it locally where practical, and distinguish code defects from toolchain, missing dependencies, checkout, permissions, network, quota, and runner failures.
 - Fix the confirmed root cause, add or strengthen a targeted regression test when possible, and rerun the relevant checks on the corrected commit. If a rerun is unavailable, record that explicitly; do not claim success. Do not blindly rerun a deterministic failure, repeat a rejected approach, disable assertions, loosen warnings, suppress errors, or remove functionality to make CI green.
 - Record durable lessons in `docs/CI-LESSONS.md`: date, commit/run (when safe to publish), job and symptom, evidence, confirmed cause or hypothesis, fix, prevention rule, regression test, and rerun result. Check for existing incidents before adding a duplicate. If a repeated mistake occurs, update the existing lesson and the enforcement/test mechanism.
-- Follow the current public main-branch CI policy. Standard trusted main pushes and manual dispatch run development CI; do not enable write-enabled repairs or release publishing without owner approval. Windows x64 is the deployment target; distinguish source-only, full asset/catalog, Windows build, loader and actual gameplay validation.
+- Follow the current public main-branch CI policy. Trusted testing and main pushes and manual dispatch run CI; do not enable write-enabled repairs or release publishing without owner approval. Windows x64 is the deployment target; distinguish source-only, full asset/catalog, Windows build, loader and actual gameplay validation.
 
 ### Choose the right technology, not just C++
 - HFE is an independent mod for authorized local/offline HellForge sessions. Do not constrain all new features to native C++ merely because much of the current editor is C++. Preserve the existing working native module and ABI.
@@ -31,9 +31,18 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - Use ordered historical table parts or reconstruct verified originals with tools/reconstruct_research.py. Do not mistake historical mapping coverage for actual gameplay verification. Keep private material out of public commits.
 
 
-## Single-branch policy (2026-12-10)
-- `main` is the sole permanent active development branch and source of truth. Use small incremental commits on `main`; do not recreate `develop` or the old migration/feature branches. Do not automatically synchronize private archives. Stable promotion still requires owner gameplay approval.
-- Run `python native/tools/restore-runtime-data.py` before builds. Preserve exact data parts and manifest identities; do not commit stale DLLs, private logs or personal information. CI on main pushes builds experimental artifacts only.
+## Two-branch policy (owner direction, 2026-12-12)
+- Only main (owner-approved release baseline) and testing (active development) are permanent. Work on testing; never merge to main or create temporary branches without explicit owner approval. Do not automatically synchronize private archives.
+- Run python native/tools/restore-runtime-data.py before builds. Preserve exact data parts and manifest identities; do not commit stale DLLs, private logs or personal information. Testing pushes run full CI and publish isolated downloadable candidates, not releases.
+
+## Mandatory UI, functionality and player-facing language contract (owner direction, 2026-12-12)
+**Preservation is an acceptance criterion for every change, not optional polish.** Read [UI preservation](docs/UI-PRESERVATION.md) and [UI standard](native/docs/UI_STANDARD.md) before editing. Current testing and owner-tested behavior supersede older reference builds.
+- Inspect actual navigation, neighboring sections, control identity, apply/reset/persistence handlers, search, layout, help, and tests before adding or changing anything. Extend the correct existing workspace/item/section. No duplicate owners, arbitrary tabs, unrelated moves, or hidden functioning controls.
+- Preserve all existing working functionality, including input, scrolling, presets, reset, stock/readback, icons, diagnostics, and original global Individual Equipment Effects. Preserve stable field/record identities and preset aliases. A new feature is not permission to remove an old one.
+- Every new or changed visible tuner, toggle, picker, button or function must have a plain-language label and help: gameplay purpose, higher/lower or On/Off meaning, units, neutral/default/reset, useful verified examples, timing, and local/shared scope where relevant. Lead with practical information; technical IDs come after. Never invent examples or present unverified behavior as working.
+- Review existing help and recover better explanations selectively from authorized Historical Archives and SHODAN research. Never reduce meaningful help to a field name or generic placeholder. Preserve richer existing guidance. Do not publish private material.
+- Run python3 tools/check_ui_contract.py and existing host/Windows/overlay tests. Review affected and adjacent pages, actual layout, input, edit/apply/reset, saved values and gameplay. Distinguish compile, readback and gameplay evidence.
+- No intentional removal, relocation, identity break, protected baseline change or weakened regression gate without explicit owner approval. Document exact impact, rationale, migration, rollback and replacement tests. Never silently rebaseline a regression.
 
 ## Additional preserved development requirements
 - Current product is the independent native HellForge mod for authorized local/offline sessions. Do not reintroduce the standalone launcher or make the stock F8 editor a dependency. No official online service or anti-cheat interference.
@@ -51,9 +60,29 @@ These instructions apply throughout this repository. Read [source policy](SOURCE
 - Use Shodan's automated build/update-channel approach as an infrastructure reference, not evidence of AI-authored commits. Keep Studio separate and preserve rollback points.
 
 ## Mandatory session diagnostics
-- Every future HFE development build must include detailed local session diagnostics by default (`HFE_DEV_CAPTURE=1`); every future stable build must retain the refined baseline profile (`HFE_DEV_CAPTURE=0`). Never remove diagnostics to fix a build. Preserve SDK session logging, periodic crash-recovery ZIP and byte-identical manual session/Downloads exports. Keep collection bounded, local-only and raw external log content opt-in. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention in gameplay before stable promotion.
+- Owner direction 2026-12-13: both development and stable profiles ship with Diagnostics Off by default. Preserve all research capabilities, but gate automatic scans, journal/checkpoints and research-only sampling behind explicit opt-in. Normal gameplay and live editor readback remain independent. Keep collection bounded and local-only; manual Desktop export retains previously collected evidence while paused. See [docs/HFE-SESSION-CAPTURE.md](docs/HFE-SESSION-CAPTURE.md). Validate both profiles in CI and actual session retention/performance in gameplay.
 
 ## Public development baseline
 - Read docs/CI-LESSONS.md. Investigate the first causal failure, document the evidence and prevention, and rerun the unchanged tests; no repetitive blind retry or skipped-check claims.
 - Evaluate LuaJIT, Lua, SDK interfaces and other relevant technologies alongside C++ when warranted. Preserve existing UI, mappings, settings and behavior; record research, provenance and alternatives. No official online service or anti-cheat interference.
 
+
+## Owner-tested armor stacking baseline (2026-12-12)
+The owner confirmed successful stacked effects on testing commit 63be202. Preserve per-kit selection and reset, global Individual Equipment Effects precedence, solo carrier checks, native composition, kit rating reads, and single application of explosion and impact scaling. Treat these paths as regression-sensitive. Keep the shipped effect keys and all existing picker indices stable. Append choices and new verified modifiers only. Never duplicate a shared attribute for each donor passive. Keep the base passive first. Group armor effects by passive count. Keep donor names in help and leave Helldiver local effects without donor dividers. Sharing a default must reset only the selected setting per recipient. Preserve separate slide speed and duration controls, explicit terrain override priority and reset on gear changes. The saved slide_speed effect key controls sprint. The separate slide_boost record uses presence with a zero payload.
+
+Run the armor contract and callback tests in native/tests/run-host.sh and tools/check_ui_contract.py for changes to settings, menu generation or runtime routing. Preserve the owner-tested fixture. Investigate failures before changing production code. Any intentional migration needs owner approval and tests proving existing presets and stacking still work. Distinguish SDK readback and callback counts from measured gameplay.
+
+Keep numeric effect controls mapped to their supported amounts. Preserve saved picker indices, including explicit zero bonuses. Stock comparisons describe the added modifier. Derive slide boost from either speed or duration for the same target. Revert acts on a single armor and effect. Never use a built-in passive match to mark a row Added.
+
+## Owner-tested reload timing and armor limits (2026-12-12)
+
+Before changing equipment effects, read [the reload evidence and armor curve](research/ARMOR-CURVE-AND-RELOAD.md). The owner confirmed the reload fix in f427fa3. Preserve the matching solo StartReload / StartAbility path in native/src/reload_effects.inc for all three slots, local precedence, reset, and the separate automatic reload feature. The old attribute-only approach accepted edits without changing reload time. Keep Share exclusive to armor sets.
+
+For build 25480438 the documented armor curve stops improving at 200 displayed rating. Stock DP-40 reaches that point with +2. Preserve saved values, including higher requests. Raising the slider maximum cannot extend the curve. Keep shared curve data read-only. Any extra mitigation is a separate experimental gameplay decision. Do not double-count native armor or existing damage modifiers. Protect the rating, slide and reload regression tests and report callback counts separately from gameplay results.
+
+## Extended Extra Armor (owner requested, 2026-12-12)
+The owner chose Extended as the default when Extra Armor exceeds +2. Preserve the fixed bonus threshold, 10 percentage points per +1 on the native 65% plateau, full protection at +8.5 for covered hits, and existing higher saved amounts. Keep the single combined damage calculation. The game applies native armor afterward. Do not transfer this formula to unrelated multipliers without verified equivalent behavior. See research/ARMOR-CURVE-AND-RELOAD.md for scope and test cases.
+
+## December 13 testing integration
+
+Preserve the owner-tested native behavior from 6d27964 for Extended Extra Armor and reload speed. [Playtest evidence](research/ARMOR-CURVE-AND-RELOAD.md#december-13-playtest) distinguishes confirmed direct hit scaling from unresolved Limb Health behavior. Keep limb diagnostics read-only until a separate change is verified. Check the dedicated player-help, armor runtime, saved choice, sharing and UI tests together.

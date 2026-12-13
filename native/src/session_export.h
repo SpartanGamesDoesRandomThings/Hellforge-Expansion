@@ -1,9 +1,14 @@
 // Platform-independent policy and dual-destination writer for a single immutable ZIP.
 #pragma once
 #include <string>
+#include <atomic>
 #include <filesystem>
 
 namespace hfecapture {
+// Both packaged profiles start in normal gameplay mode.
+inline constexpr bool diagnosticsDefault=false;
+inline std::atomic<bool> researchEnabled{diagnosticsDefault};
+inline std::atomic<bool> editorOpen{false};
 #if defined(HFE_DEV_CAPTURE) && HFE_DEV_CAPTURE
 inline constexpr bool development=true;
 #else

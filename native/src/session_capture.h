@@ -2,6 +2,7 @@
 #pragma once
 #include "json.h"
 #include <chrono>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <deque>
@@ -19,7 +20,8 @@ class Journal {
     const size_t limit;
     struct FirstSample {std::optional<double> observed, sdkBase; std::string source;};
     std::map<std::string,FirstSample> firstSamples;
-    bool enabled=false, detailed=true;
+    std::atomic<bool> enabled{false};
+    bool detailed=true;
     uint64_t sequence=0, dropped=0, revision=0;
     const Clock::time_point start=Clock::now();
     const double started=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
@@ -28,17 +30,19 @@ public:
     explicit Journal(size_t capacity=8192):limit(capacity?capacity:1){}
     void enable(bool value){std::lock_guard<std::mutex> lock(mutex);enabled=value;}
     void detail(bool value){std::lock_guard<std::mutex> lock(mutex);if(detailed!=value){detailed=value;++revision;}}
-    bool active() const {std::lock_guard<std::mutex> lock(mutex);return enabled;}
+    bool active() const {return enabled.load();}
     uint64_t version() const {std::lock_guard<std::mutex> lock(mutex);return revision;}
     // The first attempted pre-edit sample per identity is never replaced by a later write or reset.
     // It is an effective session observation, not proof of factory stock.
     bool needsPreEdit(const std::string& id) const {
+        if(!active())return false;
         std::lock_guard<std::mutex> lock(mutex);
         return enabled&&detailed&&firstSamples.size()<limit&&!firstSamples.count(id);
     }
     void record(const std::string& kind,const std::string& id="",const std::string& label="",
                 const std::string& status="",std::optional<double> value={},std::optional<bool> accepted={},
                 std::optional<double> observed={},std::optional<double> baseline={},const std::string& baselineSource=""){
+        if(!active())return;
         std::lock_guard<std::mutex> lock(mutex);
         if(!enabled)return;
         if(!detailed&&(kind=="tuner_stage"||kind=="tuner_stage_reset"||kind=="content_scan"||kind=="studio_design"||
@@ -86,7 +90,7 @@ public:
         j.At("first_pre_edit_capacity")=Json::MakeNumber(limit,true);
         j.At("first_pre_edit_identities")=Json::MakeNumber(firstSamples.size(),true);
         j.At("started_unix_seconds")=Json::MakeNumber(started,false);
-        j.At("recording_enabled")=Json::MakeBool(enabled);
+        j.At("recording_enabled")=Json::MakeBool(enabled.load());
         j.At("detailed")=Json::MakeBool(detailed);
         j.At("total_events")=Json::MakeNumber(sequence,true);
         j.At("dropped_oldest")=Json::MakeNumber(dropped,true);

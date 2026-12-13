@@ -12,26 +12,6 @@
 #include <set>
 #include "../../src/record_users.inc"
 namespace {
-// Equipment effects are append-only: the original 23 entries remain
-// in their existing order and saved selectors retain their meanings.
-struct EffectFixture {const char* name;unsigned key,op,count;double values[20];};
-constexpr EffectFixture effectFixtures[]={
-#include "../../src/effects.inc"
-};
-void checkEquipmentEffects(){
-    static_assert(sizeof(effectFixtures)/sizeof(effectFixtures[0])==27);
-    assert(std::string(effectFixtures[21].name)=="extended.diver.effect_movement_speed");
-    assert(effectFixtures[21].key==0xCD79A687u && effectFixtures[21].op==2);
-    assert(effectFixtures[23].key==0xF6D67313u && effectFixtures[23].op==2);
-    assert(effectFixtures[23].count==effectFixtures[21].count);
-    for(unsigned i=0;i<effectFixtures[21].count;++i)assert(effectFixtures[21].values[i]==effectFixtures[23].values[i]);
-    assert(effectFixtures[24].key==0x93EB16A7u&&effectFixtures[24].op==3&&effectFixtures[24].values[2]==2);
-    assert(effectFixtures[25].key==0x8933E7F4u&&effectFixtures[25].op==2&&effectFixtures[25].values[1]==0.05);
-    assert(effectFixtures[26].key==0xA68930C2u&&effectFixtures[26].op==2&&effectFixtures[26].values[0]==0);
-    std::set<unsigned> keys;
-    std::set<std::string> names;
-    for(const auto& e:effectFixtures){assert(keys.insert(e.key).second&&names.insert(e.name).second);assert(e.count<=20&&e.count>0);}
-}
 struct CommaDecimal : std::numpunct<char> {
     char do_decimal_point() const override { return ','; }
 };
@@ -67,7 +47,6 @@ void checkJsonCompatibility(){
 }
 int main(int argc,char** argv){
     checkJsonCompatibility();
-    checkEquipmentEffects();
     // Text exchange preserves known fields and HFE-only values, never applies them.
     hfjson::Value preset,decoded;std::string code,reason;
     assert(hfjson::Parse(R"({"format":"hd2r-editor-preset","version":1,"name":"Fixture","description":"\u2603","fields":[{"key":"sample","value":7}],"hellforgeExpansion":{"local":2.5},"unrelated":"not exported"})",&preset,&reason));
@@ -77,6 +56,24 @@ int main(int argc,char** argv){
     assert(decoded.Find("hellforgeExpansion")->GetNumber("local")==2.5);
     assert(decoded.Find("fields")->items.front().GetNumber("value")==7);
     assert(!decoded.Find("unrelated"));
+    {
+        auto archive=decoded;
+        archive.At("shodanTransfer").At("body")=hfjson::Value::MakeString("private");
+        hfjson::Value updates;
+        for(auto key:{"local","nativeEdit","newKey"})updates.At(key)=hfjson::Value::MakeNumber(9,true);
+        auto edited=[](const std::string& key){return key=="nativeEdit";};
+        preset_share::addNewMappings(archive,updates,edited);
+        auto& extra=archive.At("hellforgeExpansion");
+        assert(extra.GetNumber("local")==2.5&&!extra.Find("nativeEdit")&&extra.GetNumber("newKey")==9);
+        extra.Erase("newKey");
+        preset_share::addNewMappings(archive,updates,edited);
+        assert(!extra.Find("newKey")&&!preset_share::portable(archive).Find("shodanTransfer"));
+        archive.At("fields").items.clear();extra.members.clear();
+        std::string shared;
+        assert(preset_share::archiveOnly(archive)&&!preset_share::encode(archive,shared));
+        archive.Erase("shodanTransfer");
+        assert(preset_share::encode(archive,shared));
+    }
     const auto validDecoded=hfjson::Write(decoded);
     for(const std::string bad:{"","HFE2:AAAA","HFE1:AB==","HFE1:A===","HFE1:AA=A","HFE1:AAAA=","HFE1:YWJj"}){
         assert(!preset_share::decode(bad,decoded));assert(hfjson::Write(decoded)==validDecoded);

@@ -37,14 +37,37 @@ inline bool valid(const hfjson::Value& root){
     for(const char* key:{"name","description"})if(auto* v=root.Find(key);v&&v->kind!=J::String)return false;
     return true;
 }
+// Removing private conversion metadata must never turn an unsupported
+// SHODAN archive into a portable request to reset every tracked setting.
+inline bool archiveOnly(const hfjson::Value& root){
+    using J=hfjson::Value;
+    const auto* fields=root.Find("fields",J::Array);
+    const auto* extra=root.Find("hellforgeExpansion",J::Object);
+    return root.Find("shodanTransfer")&&(!fields||fields->items.empty())&&(!extra||extra->members.empty());
+}
 inline hfjson::Value portable(const hfjson::Value& root){
     hfjson::Value out;out.kind=hfjson::Value::Object;
     for(const char* key:{"format","version","name","description","fields","hellforgeExpansion"})
         if(const auto* value=root.Find(key))out.At(key)=*value;
     return out;
 }
+// Never reintroduce a previously converted value that a player later reset.
+template<class HasNativeEdit>
+inline void addNewMappings(hfjson::Value& root,const hfjson::Value& values,HasNativeEdit edited){
+    using J=hfjson::Value;
+    if(!root.Find("shodanTransfer",J::Object)||!root.Find("hellforgeExpansion",J::Object))return;
+    auto& history=root.At("shodanTransfer").At("mappedKeys");
+    if(history.kind==J::Null)history.kind=J::Object;
+    if(history.kind!=J::Object)return;
+    auto& extra=root.At("hellforgeExpansion");
+    for(const auto& entry:values.members){
+        if(history.Find(entry.first))continue;
+        history.At(entry.first)=J::MakeBool(true);
+        if(!extra.Find(entry.first)&&!edited(entry.first))extra.At(entry.first)=entry.second;
+    }
+}
 inline bool encode(const hfjson::Value& root,std::string& out){
-    if(!valid(root))return false;
+    if(!valid(root)||archiveOnly(root))return false;
     const auto bytes=hfjson::Write(portable(root));
     if(bytes.empty()||bytes.size()>maxPayload)return false;
     std::string code(prefix);
@@ -77,7 +100,7 @@ inline bool decode(std::string_view code,hfjson::Value& out){
         if(bytes.size()>maxPayload)return false;
     }
     hfjson::Value root;std::string why;
-    if(!hfjson::Parse(bytes,&root,&why)||!valid(root))return false;
+    if(!hfjson::Parse(bytes,&root,&why)||!valid(root)||archiveOnly(root))return false;
     out=portable(root);return true;
 }
 }

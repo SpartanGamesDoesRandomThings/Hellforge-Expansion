@@ -24,3 +24,5 @@ This is a public, curated working knowledge base migrated from the Historical Ar
 - Preserve upstream references and licenses. Do not reproduce unlicensed code or publish private logs, credentials, personal identifiers, user profile snapshots or unpublished game assets. Private archive material remains accessible only to authorized agents. Public research is not a blanket authorization to publish any private material.
 
 The historical standalone program is a reference, not a current deployment target. The 0.9.4 experimental player build remains the functional/visual baseline, and current native source is the development foundation.
+
+- [Extra Armor plateau and owner-tested reload timing](ARMOR-CURVE-AND-RELOAD.md)

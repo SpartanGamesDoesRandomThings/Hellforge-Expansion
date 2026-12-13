@@ -6,6 +6,7 @@ std::string healthObservation(){
     std::lock_guard<std::mutex> guard(vitalsLock);
     return latestVitals.entity?std::to_string(latestVitals.hp)+" / "+std::to_string(latestVitals.max):"No live solo avatar sample";
 }
+void observeArmorHealth(uint32_t,uint32_t,int,int);
 static void observeHealth(HfMod* mod,uint32_t entity){
     auto api=HF_API(mod);auto manager=hf_global_HealthManager(mod);
     HfHealthManager hdr{};Vitals current;static uint32_t lastIndex=0;
@@ -22,5 +23,6 @@ static void observeHealth(HfMod* mod,uint32_t entity){
                !api->read((uintptr_t)hdr.ext+lastIndex*0x1c+0x14,&current.max,4))current.entity=entity;
         }
     }
+    observeArmorHealth(current.entity,current.life,current.hp,current.max);
     std::lock_guard<std::mutex> guard(vitalsLock);latestVitals=current;
 }

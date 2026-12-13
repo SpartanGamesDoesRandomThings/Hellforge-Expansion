@@ -5,8 +5,8 @@ constexpr KitChoice kitNames[] = {
 };
 std::map<uint32_t, uint32_t> weights;
 std::map<uint32_t, uint32_t> kitPassives;
-std::map<uint32_t,std::array<uint32_t,5>> kitStacks;
-std::array<std::atomic<uint32_t>,5> wornExtras{};
+// Only observed native kit identity; never a saved selection or user identifier.
+static uint32_t observedArmorName=0,observedArmorId=0;
 std::map<std::string,uint32_t> kitBase;
 std::mutex kitBaseMutex;
 constexpr uint32_t kitPassiveIds[] = {
@@ -22,7 +22,7 @@ static bool packagePassive(uint32_t id){return id==17||id==19;}
 static void releaseArmorSync(const HfPassives& pv){
     if(armorSyncRequest==noArmorRequest)return;
     // A different request is not ours. Preserve the second-slot request.
-    if(pv.want_armor==armorSyncRequest)api->set_passives(owner,noArmorRequest,pv.want_second);
+    if(pv.want_armor==armorSyncRequest&&!api->set_passives(owner,noArmorRequest,pv.want_second))return;
     armorSyncRequest=noArmorRequest;armorSyncKit=0;
 }
 static bool syncEquippedPassive(uint32_t kit,uint32_t current,uint32_t target,const HfPassives& pv){
@@ -41,17 +41,13 @@ static bool syncEquippedPassive(uint32_t kit,uint32_t current,uint32_t target,co
 void loadArmor(const hfjson::Value* group)
 {
     weights.clear();
-    kitPassives.clear();kitStacks.clear();
+    kitPassives.clear();
     if (!group) return;
     for (const auto& kit : kitNames) {
         const auto* entry = group->Find(kit.name);
         double choice = entry ? entry->GetNumber("extended.armor.weight",0) : 0;
         double passive = entry ? entry->GetNumber("extended.armor.passive",0) : 0;
-        if(entry){
-            int n=std::clamp((int)entry->GetNumber("extended.armor.stack_count",0),0,5);
-            for(int i=0;i<n;i++){auto value=entry->GetNumber("extended.armor.slot_"+std::to_string(i+1),0);
-                for(auto id:kitPassiveIds)if(value==id)kitStacks[kit.id][i]=id;}
-        }
+        // Legacy whole-passive slots are deliberately inert; never guess effect values from donor IDs.
         for (auto id : kitPassiveIds) if (passive == id) kitPassives[kit.id] = id;
         if (choice >= 1 && choice <= 3 && choice == std::floor(choice))
             weights[kit.id] = uint32_t(choice)-1;
@@ -77,10 +73,10 @@ void updateKitField(uint32_t name, uintptr_t field, uint32_t value, const uint32
 void applyArmor(bool solo)
 {
     static uint64_t next = 0;
-    if(!solo)for(auto& id:wornExtras)id=0;
+    if(!solo){observedArmorName=0;observedArmorId=0;}
     if(GetTickCount64()<next)return;
-    std::array<uint32_t,5> worn{};
-    struct Publish{std::array<uint32_t,5>& values;~Publish(){for(size_t i=0;i<5;i++)wornExtras[i]=values[i];}} publish{worn};
+    observedArmorName=0;observedArmorId=0;
+    unsigned equippedMatches=0;
     next = GetTickCount64()+1000;
     const auto manager = uintptr_t(hf_global_CustomizationManager(owner));
     uintptr_t table = 0;
@@ -89,15 +85,18 @@ void applyArmor(bool solo)
     uint32_t equipped=0,records=0;
     HfPassives pv{};
     // HellForge build 25480438: the single applied customization record is 68 bytes; armor kit id at +12.
-    const bool slotReadable=api->get_passives(owner,&pv)&&pv.players==1;
+    const bool readable=api->get_passives(owner,&pv)!=0;
+    bool slotReadable=readable&&pv.players==1;
     if(slotReadable&&read(manager+0x8e8,records)&&records==1)read(manager+0x96c+12,equipped);
     // Restore our SDK request before an unrelated kit is handled.
-    if(slotReadable&&armorSyncRequest!=noArmorRequest&&(!solo||equipped!=armorSyncKit)){
+    if(readable&&armorSyncRequest!=noArmorRequest&&(!solo||equipped!=armorSyncKit||
+        pv.want_armor!=armorSyncRequest)){
         releaseArmorSync(pv);
-        api->get_passives(owner,&pv);
+        slotReadable=api->get_passives(owner,&pv)&&pv.players==1;
     }
     armorSyncStatus=0;
     std::map<std::string,uint32_t> observed;
+    std::string wornName;uint32_t wornBase=UINT32_MAX;
     std::set<uintptr_t> visited;
     for (uint32_t i=0; i<count; ++i) {
         uintptr_t kit=0,bodies=0; uint32_t type=0,name=0,n=0;
@@ -105,12 +104,34 @@ void applyArmor(bool solo)
         uint32_t kitId=0,base=0;
         if(read(kit,kitId)&&read(kit+28,base)&&base<42){
             auto prior=armorEdits.find(kit+28);
-            for(const auto& named:kitNames)if(named.id==name){observed[named.name]=prior==armorEdits.end()?base:prior->second.base;break;}
-            // The equipped kit identity and its applied passive are separate.
-            if(solo && equipped && kitId==equipped && kitStacks.count(name))worn=kitStacks.at(name);
+            for(const auto& named:kitNames)if(named.id==name){
+                const uint32_t baseline=prior==armorEdits.end()?base:prior->second.base;
+                auto item=observed.emplace(named.name,baseline);
+                if(!item.second&&item.first->second!=baseline)item.first->second=UINT32_MAX;
+                if(slotReadable&&equipped&&kitId==equipped&&pv.kit_armor==base){
+                    wornName=named.name;wornBase=baseline;
+                }
+                break;
+            }
+            // Resolve a unique known armor carrier independently of the passive ID.
+            if(solo && equipped && kitId==equipped){
+                ++equippedMatches;
+                for(const auto& named:kitNames)if(named.id==name){observedArmorName=name;observedArmorId=kitId;break;}
+            }
         }
         auto wanted=weights.find(name);
         auto passive=kitPassives.find(name);
+        // A reset or a different selection may arrive while the SDK is
+        // applying a swap, before any kit edit exists to drive restoration.
+        const bool cancelPending=slotReadable&&equipped==kitId&&armorSyncKit==kitId&&kitId&&
+           (passive==kitPassives.end()||passive->second!=armorSyncRequest)&&
+           !(passive==kitPassives.end()&&armorEdits.count(kit+28)&&
+             armorEdits.at(kit+28).base==armorSyncRequest);
+        if(cancelPending){
+            releaseArmorSync(pv);
+            armorSyncStatus=1;
+            visited.insert(kit+28);
+        }
         if (wanted==weights.end() && passive==kitPassives.end() && armorEdits.empty()) continue;
         // Passive identity has its own validation; weight-piece geometry is not
         // a prerequisite for changing a kit's existing passive field.
@@ -125,7 +146,13 @@ void applyArmor(bool solo)
                 if(ready&&solo&&(!slotReadable||!equipped)){
                     armorSyncStatus=3;ready=false;
                 }
-                if(ready&&solo&&equipped==kitId){
+                // The SDK refuses a package passive until its original kit
+                // supplies it. Restore only our own unchanged edit first.
+                const bool restorePackage=!desired&&prior!=armorEdits.end()&&packagePassive(target)&&
+                    prior->second.kit==name&&!prior->second.conflict&&prior->second.last==current;
+                if(ready&&solo&&equipped==kitId&&restorePackage){
+                    if(pv.want_armor!=noArmorRequest){armorSyncStatus=4;ready=false;}
+                }else if(ready&&solo&&equipped==kitId){
                     // A kit write first makes the old applied value look like
                     // a foreign edit to the loader. Wait for the SDK to prove
                     // the slot matches before updating the kit definition.
@@ -136,7 +163,7 @@ void applyArmor(bool solo)
                     uint32_t after=0;
                     if(equipped==kitId&&solo){
                         if(read(kit+28,after)&&after==target){
-                            armorSyncStatus=2;
+                            armorSyncStatus=pv.armor==target?2:5;
                             if(armorSyncKit==kitId)releaseArmorSync(pv);
                         }else armorSyncStatus=3;
                     }
@@ -162,7 +189,24 @@ void applyArmor(bool solo)
             updateKitField(name, field, value, solo && wanted!=weights.end() ? &wanted->second : nullptr);
         }
     }
+    if(equippedMatches!=1){observedArmorName=0;observedArmorId=0;}
+    if(equippedMatches==1&&!wornName.empty())observed[wornName]=wornBase;
+    for(auto i=observed.begin();i!=observed.end();){
+        if(i->second==UINT32_MAX)i=observed.erase(i);else ++i;
+    }
     {std::lock_guard<std::mutex> lock(kitBaseMutex);kitBase.swap(observed);}
     for (auto it=armorEdits.begin(); it!=armorEdits.end();)
         if (!visited.count(it->first)) it=armorEdits.erase(it); else ++it;
+}
+
+// Recheck the live applied carrier every tick, even between catalog scans.
+// Fail closed during equip transitions; no native commit or cache writes.
+static uint32_t verifiedArmorName(bool solo){
+    if(!solo||!observedArmorId||!observedArmorName)return 0;
+    HfPassives p{};uint32_t records=0,id=0;
+    const auto manager=uintptr_t(hf_global_CustomizationManager(owner));
+    if(!manager||!api->get_passives(owner,&p)||p.players!=1||
+       !read(manager+0x8e8,records)||records!=1||
+       !read(manager+0x96c+12,id)||id!=observedArmorId)return 0;
+    return observedArmorName;
 }

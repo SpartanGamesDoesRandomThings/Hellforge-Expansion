@@ -2,6 +2,12 @@
 #include <cassert>
 using namespace hfe;
 int main(){
+    StatEvidence external;
+    external.readable=true;external.float32=true;external.live=.5;external.externalFile=.5;
+    external.stock=.9;external.sdkBase=.9;
+    assert(statState(external)==StatState::ExternalEvidence&&!external.requested);
+    external.requested=.5;
+    assert(statState(external)==StatState::HfeMatch);
     StatEvidence e;assert(statState(e)==StatState::Unavailable);
     e.readable=true;e.live=80;e.sdkBase=80;assert(statState(e)==StatState::Unknown);
     e.stock=80;assert(statState(e)==StatState::StockMatch);

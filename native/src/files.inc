@@ -7,7 +7,72 @@ static size_t authoredRows,uniqueFields;
 static std::map<std::string,std::vector<std::string>> oldKeys;
 #include "record_users.inc"
 #include "support_ammo.h"
+#include "player_help.h"
+#include "armor_effect_menu.h"
+#include "original_value.h"
+// Keep the shipped option indices intact. Build both menus from the runtime choices.
+static std::vector<Field> extraEquipmentFields(){
+    const auto& specs=armor_menu::specs;
+    static constexpr std::pair<const char*,const char*> labels[]={
+    {"extended.diver.effect_stim_duration","Stim duration (diver)"},
+    {"extended.diver.effect_bleeding","Chest bleeding damage (diver)"},
+    {"extended.diver.effect_primary_reload","Primary reload speed (diver)"},
+    {"extended.diver.effect_ammo_capacity","Ammo capacity (diver)"},
+    {"extended.diver.effect_secondary_reload","Sidearm reload speed (diver)"},
+    {"extended.diver.effect_secondary_draw","Sidearm draw speed (diver)"},
+    {"extended.diver.effect_secondary_recoil","Sidearm recoil (diver)"},
+    {"extended.diver.effect_flinch","Flinch when hit (diver)"},
+    {"extended.diver.effect_marker_scan","Map marker scan interval (diver)"},
+    {"extended.diver.effect_support_reload","Support reload speed (diver)"},
+    {"extended.diver.effect_slide_speed","Sprint speed multiplier (diver)"},
+    {"extended.diver.effect_slide_boost","Oxygenator slide boost (diver)"},
+    {"extended.diver.effect_arc_buildup","Arc status buildup (diver)"},
+    {"extended.diver.effect_death_delay","Integrated Explosives delay (diver)"},
+    {"extended.diver.effect_leg_immunity","Leg injury immunity (diver)"},
+    };
+    std::vector<Field> result;
+    for(const auto& label:labels)for(const auto& spec:specs){
+        if(strcmp(label.first,spec.name))continue;
+        const int first=(int)options.size();
+        options.push_back({0,"Use equipment"});
+        for(unsigned i=0;i<spec.count;++i){
+            std::string value=hfe::tunerNumber(spec.values[i]);
+            if(armor_menu::slide==spec.name)value="Add slide boost";
+            else if(spec.op==0)value=i?"On":"Off";
+            else if(spec.key==armor_effect_profiles::deathDelayKey)value+=" s";
+            else if(spec.op==3)value="+"+value+" s";
+            else value+="x";
+            options.push_back({double(i+1),keep(value)});
+        }
+        result.push_back({label.second,"",0,0,HF_TYPE_U32,0,double(spec.count),
+            player_help::armorEffect(spec.name),0,"Helldiver",spec.name,0,first,int(spec.count+1),"now",nullptr,nullptr});
+    }
+    return result;
+}
 static void combinePages(){
+    const auto extraEffects=extraEquipmentFields();
+    // Extend both rating pickers without renumbering any saved selection.
+    const auto& ratingSpec=armor_menu::specs[0];
+    const int ratingStart=(int)options.size();
+    options.push_back({0,"Use equipment"});
+    for(unsigned n=0;n<ratingSpec.count;++n)
+        options.push_back({double(n+1),keep("+"+hfe::tunerNumber(ratingSpec.values[n])+" armor bonus")});
+    auto extendRating=[&](Field& field){
+        if(armor_menu::rating!=field.key)return;
+        field.options=ratingStart;
+        field.count=int(ratingSpec.count)+1;
+        field.high=ratingSpec.count;
+        field.label="Extra armor (diver)";
+    };
+    std::vector<Field> equipment;
+    for(const auto& source:builtinFields)
+        if(source.target&&!strcmp(source.target,"Helldiver")&&source.key&&player_help::armorEffect(source.key))
+            equipment.push_back(source);
+    for(auto& field:equipment)extendRating(field);
+    equipment.insert(equipment.end(),extraEffects.begin(),extraEffects.end());
+    std::stable_sort(equipment.begin(),equipment.end(),[](const Field& a,const Field& b){
+        return armor_menu::sources(a.key)>armor_menu::sources(b.key);
+    });
     // The same shipped index drives the runtime selector. Do not advertise donors it cannot resolve.
     Json ammoIndex;std::string ammoRaw,ammoWhy;
     if(hfjson::ReadFile(ownFolder+L"\\ammo-index.json",&ammoRaw))hfjson::Parse(ammoRaw,&ammoIndex,&ammoWhy);
@@ -79,9 +144,27 @@ static void combinePages(){
         for(auto& bucket:buckets){
             int start=(int)rows.size();int pageIndex=(int)merged.size();
             std::set<std::string> seen;std::map<std::string,std::string> nativeAddresses;
+            auto appendSlideControls=[&](const Field& boost,bool local){
+                for(bool speed:{true,false}){
+                    auto control=boost;
+                    control.key=local?(speed?"extended.diver.effect_oxygenator_speed":"extended.diver.effect_oxygenator_duration"):
+                        (speed?"extended.armor.effect_oxygenator_speed":"extended.armor.effect_oxygenator_duration");
+                    control.label=speed?"Slide speed multiplier":"Slide duration multiplier";
+                    control.type=HF_TYPE_F32;control.low=0;control.high=effect_range::slideMax;control.base=0;
+                    control.options=0;control.count=0;
+                    control.help=keep(std::string(speed?"2 requests double slide speed. ":"2 requests double slide duration. ")+
+                        "Any value above 0 adds slide boost automatically. Reset both slide multipliers to remove it. Terrain and Overall slide overrides take priority. "+
+                        (local?"Applies across armor sets.":"Only for this armor. Local slide settings take priority."));
+                    const auto controlId=identity(control);
+                    if(!seen.insert(controlId).second)continue;
+                    lookup.emplace(controlId,(int)rows.size());rows.push_back(control);
+                }
+            };
             for(int pass=0;pass<2;pass++)for(int i:bucket.second){
                 for(int n=0;n<pages[i].count;n++){
                     auto f=fields[pages[i].first+n];if((f.native==nullptr)!=(pass==1))continue;
+                    // Do not register obsolete passive controls from legacy catalog data.
+                    if(diver_workspace::retiredPassive(f.key?f.key:""))continue;
                     // Retire local reaction tuners; the settings toggle is their only owner.
                     if(diver_workspace::retiredReaction(f.key?f.key:"",f.target?f.target:"",
                        f.native&&f.native->object?f.native->object->id:"",f.component?f.component:""))continue;
@@ -91,7 +174,7 @@ static void combinePages(){
                     auto id=identity(f);
                     if(f.native){
                         auto r=f.native;
-                        if(!pageObjects.count(pageIndex) || r->object->id!="helldiver/armor-perks")pageObjects[pageIndex]=r->object;
+                        pageObjects[pageIndex]=r->object;
                         auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
                         if(note!=privateHelp.end())f.help=note->second.c_str();
                         if(!*f.help){
@@ -138,24 +221,66 @@ static void combinePages(){
                         if(source){f.options=source->options;f.count=source->count;}
                     }
                     if(!seen.insert(id).second)continue;
+                    if(f.component&&!strcmp(f.component,"EnemyRoster"))
+                        f.help="How often this enemy is picked at this difficulty. Double the weight for twice the relative chance against an unchanged alternative. This does not double the squad size.";
+                    else if(f.component&&!strcmp(f.component,"EnemyComposition")&&!strcmp(f.label,"Weight"))
+                        f.help="Raise this group's weight to favor it over other eligible groups. The number of units inside the group stays the same.";
+                    else if(f.key&&!planetary(f)){
+                        const char* plain=player_help::direction(f.key);
+                        const bool customDiver=f.native&&f.native->object->id=="helldiver/Helldiver"&&
+                            (f.native->key=="unit.scale_min"||f.native->key=="unit.radius"||f.native->key=="entity.health");
+                        if(plain&&!customDiver){
+                            const std::string original=f.help?f.help:"";
+                            f.help=keep(std::string(plain)+(original.empty()||original==f.label?"":"  "+original));
+                        }
+                    }
                     if(!f.native && !f.target && f.ref && !planetary(f)){
                         auto addr=address(f);auto alias=nativeAddresses.find(addr);if(alias!=nativeAddresses.end()){aliases.emplace(id,alias->second);continue;}
                         nativeAddresses.emplace(addr,id);
                     }
-                    if(f.target && f.key && !strcmp(f.key,"extended.diver.passive_1")){
-                        auto count=f;count.key="extended.diver.passive_count";count.label="Number of extra armor passives";count.low=0;count.high=14;
-                        count.help="Choose how many extra passives the Helldiver carries independently of worn armor.";
-                        count.options=(int)options.size();for(int n=0;n<=14;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=15;
-                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
+                    if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&
+                       (!strncmp(f.key,"extended.diver.water_",21)||!strncmp(f.key,"extended.diver.danger_",22)))
+                        f.help=keep(std::string(f.help)+" Apply saves your request. It waits for a valid solo record. Reset cancels it.");
+                    if(f.target&&f.key&&!strcmp(f.target,"Helldiver")&&player_help::armorEffect(f.key)){
+                        extendRating(f);
+                        f.help=keep(std::string(player_help::armorEffect(f.key))+" Solo, across armors. Equipped bonuses take priority. Reset clears this request.");
+                        if(!strcmp(f.key,"extended.diver.effect_impact_resistance")){
+                            for(auto extra:extraEffects){
+                                auto extraId=identity(extra);
+                                if(!seen.insert(extraId).second)continue;
+                                if(strcmp(extra.key,"extended.diver.effect_death_delay"))
+                                    extra.help=keep(std::string(extra.help)+" Solo, across armors. Equipped bonuses take priority. Reset clears this request.");
+                                lookup.emplace(extraId,(int)rows.size());rows.push_back(extra);
+                                if(armor_menu::slide==extra.key)appendSlideControls(extra,true);
+                            }
+                        }
                     }
                     if(f.target && f.key && !strcmp(f.key,"extended.armor.passive")){
-                        auto count=f;count.key="extended.armor.stack_count";count.label="Extra passives on this armor";count.high=5;count.base=0;
-                        count.help="Choose up to five extra passives that follow this armor when equipped.";
-                        count.options=(int)options.size();for(int n=0;n<=5;n++)options.push_back({(double)n,keep(std::to_string(n))});count.count=6;
-                        lookup.emplace(identity(count),(int)rows.size());rows.push_back(count);
-                        for(int n=1;n<=5;n++){auto slot=f;slot.key=keep("extended.armor.slot_"+std::to_string(n));slot.label=keep("Extra passive "+std::to_string(n));
-                            slot.help="Adds the selected passive while this armor is worn in solo play. Edit passive opens its shared tuning page.";
-                            lookup.emplace(identity(slot),(int)rows.size());rows.push_back(slot);}
+                        f.label="Base armor passive";
+                        f.help="Changes this armor in solo play. Original restores its own passive. Re-equip for cached bonuses. Integrated Explosives and Adreno-Defibrillator require their original armor package.";
+                        for(const auto& source:equipment){
+                            if(!source.target||strcmp(source.target,"Helldiver")||!source.key||source.native)continue;
+                            if(!strcmp(source.key,"extended.diver.effect_death_delay")&&
+                               !armor_effect_profiles::integratedKit(f.target))continue;
+                            auto profileKey=armor_effect_profiles::key(source.key);
+                            if(profileKey.empty()||!source.count)continue;
+                            auto effect=source;effect.target=f.target;effect.key=keep(profileKey);
+                            std::string label=source.label;
+                            const auto suffix=label.rfind(" (diver)");
+                            if(suffix!=std::string::npos&&suffix+8==label.size())label.erase(suffix);
+                            effect.label=keep(label);
+                            const char* plain=player_help::armorEffect(source.key);
+                            effect.help=keep(std::string(plain?plain:"Additional effect; gameplay behavior unverified.")+"  Saved for this armor only. Reset removes the extra. Existing global Equipment Effects retain priority.");
+                            effect.section="Additional armor effects";
+                            const auto groupLabel=armor_menu::group(source.key);
+                            if(!groupLabel.empty())effect.section=keep(groupLabel);
+                            const auto donors=armor_menu::heading(source.key,options.data()+f.options,f.count);
+                            if(!donors.empty())effect.help=keep(std::string(effect.help)+"  "+donors+".");
+                            const auto effectId=identity(effect);
+                            if(!seen.insert(effectId).second)continue;
+                            lookup.emplace(effectId,(int)rows.size());rows.push_back(effect);
+                            if(armor_menu::slide==source.key)appendSlideControls(effect,false);
+                        }
                     }
                     if(f.native)rowIndices[f.native]=(int)rows.size();
                     lookup.emplace(id,(int)rows.size());rows.push_back(f);
@@ -224,6 +349,12 @@ static void combinePages(){
         }
     }
     for(auto& a:aliases){auto it=lookup.find(a.second);if(it!=lookup.end()&&lookup.emplace(a.first,it->second).second){oldKeys[a.second].push_back(a.first);}}
+    // Convert after both menus are built so donor grouping still uses the original choices.
+    for(auto& field:rows)if(auto spec=numericEffect(field)){
+        field.high=effect_range::limit(*spec);
+        field.count=0;
+        field.options=0;
+    }
     uniqueFields=unique.size();fields.swap(rows);pages.swap(merged);cats.swap(labels);arranged=-2;
     for(int i=0;i<(int)cats.size();i++)if(!_stricmp(cats[i],"Helldiver"))category=i;
 }
@@ -246,10 +377,13 @@ static fs::path sandboxPresets(){
 }
 static fs::path downloadsFolder();
 #include "preset_library.h"
+static fs::path transferLocalAppData();
 static fs::path presetHome(){
-    // Keep named presets in the same copy-back storage as the active journal,
-    // independent of the shell's Downloads path and mod installation folder.
-    return pref[0]?dataHome()/L"presets":fs::path{};
+    if(!pref[0])return {};
+    // The launcher may redirect the environment to a short-lived session.
+    // Use the Windows profile known folder, independent of session copy-back.
+    static const auto profile=transferLocalAppData();
+    return profile.is_absolute()?profile/L"HellForge Expansion Settings"/L"Preset Library":dataHome()/L"presets";
 }
 static bool presetScanFailed=false,presetMigrationFailed=false;
 static bool publishMigratedPreset(const fs::path& source,const fs::path& dest){
@@ -271,6 +405,15 @@ static void scanFiles(){
     auto legacy=legacyHome();
     bool migrated=true;
     if(!home.empty()){
+        migrated=preset_library::migrate(dataHome()/L"presets",home,L".settings-migrated-v1",publishMigratedPreset,completePresetMigration);
+        // Carry forward completed migrations so deleted presets stay deleted.
+        if(migrated&&home!=dataHome()/L"presets"){
+            for(auto marker:{L".downloads-migrated-v1",L".local-migrated-v1",L".install-migrated-v1"}){
+                std::error_code ec;
+                if(fs::is_regular_file(dataHome()/L"presets"/marker,ec)&&!fs::exists(home/marker,ec))
+                    migrated=completePresetMigration(home/marker)&&migrated;
+            }
+        }
         if(!downloads.empty())migrated=preset_library::migrate(downloads/L"HellForge Expansion"/L"Presets",home,L".downloads-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
         if(!legacy.empty())migrated=preset_library::migrate(legacy/L"HellForge Expansion"/L"presets",home,L".local-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
         if(!planets::path.empty())migrated=preset_library::migrate(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"presets",home,L".install-migrated-v1",publishMigratedPreset,completePresetMigration)&&migrated;
@@ -319,23 +462,33 @@ static fs::path extras(const fs::path& p){return dataHome()/L"preset-extras"/p.f
 static bool validStageField(int i,double v){
     return stage_field::valid(fields,options,i,v,HF_TYPE_F32);
 }
-static bool stageField(int i,double v){
-    if(!validStageField(i,v))return false;
-    const auto& f=fields[i];
-    pending[identity(f)]={i,v,false};return true;
-}
+static void refreshConversion(Json& root);
 static std::string stagedPreset;
 static void prepareBrowser();
-static void loadNamed(const fs::path& path){
+static bool loadNamed(const fs::path& path){
     prepareBrowser();
-    stagedPreset.clear();
-    Json root;if(!readDoc(path,root)){strcpy(message,"Could not read preset.");return;}
+    if(!pending.empty()){
+        strcpy(message,"Apply or discard pending edits before switching presets.");return false;
+    }
+    Json root;
+    if(!readDoc(path,root)){strcpy(message,"Could not read preset.");return false;}
+    // Decode into a separate draft so unreadable files cannot clear live settings.
+    decltype(pending) next;
+    auto stageField=[&](int i,double v){
+        if(!validStageField(i,v))return false;
+        next[identity(fields[i])]={i,v,false};return true;
+    };
+    bool emptySnapshot=false;
     int ok=0,skip=0;
     auto fromExtras=[&](const Json& j){for(auto& e:j.members){
         auto it=lookup.find(e.first);
         if(it!=lookup.end()&&e.second.kind==Json::Number&&stageField(it->second,e.second.AsNumber()))ok++;else skip++;
     }};
     if(standard(root)){
+        if(root.Find("hellforgeExpansion")&&!root.Find("hellforgeExpansion",Json::Object)){
+            strcpy(message,"Invalid preset values. No changes staged.");return false;
+        }
+        refreshConversion(root);
         for(auto& entry:root.Find("fields")->items){
             auto key=entry.GetString("key");auto v=entry.Find("value");auto range=nativeCatalog.byHd2r.equal_range(key);bool matched=false;
             for(auto it=range.first;v&&it!=range.second;it++){
@@ -344,14 +497,31 @@ static void loadNamed(const fs::path& path){
             }
             if(!matched)skip++;
         }
-        Json extra;if(auto embedded=root.Find("hellforgeExpansion",Json::Object))fromExtras(*embedded);
-        else if(readDoc(extras(path),extra)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))fromExtras(extra);
+        Json extra;
+        if(auto embedded=root.Find("hellforgeExpansion",Json::Object)){
+            fromExtras(*embedded);
+            emptySnapshot=embedded->members.empty()&&root.Find("fields")->items.empty();
+        }else if(readDoc(extras(path),extra)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/path.filename(),extra))fromExtras(extra);
     }else if(path.parent_path()==legacyHome())fromExtras(root);
-    else{strcpy(message,"Unsupported preset format.");return;}
-    if(ok)stagedPreset=presetName;
-    sessionCapture.record("preset_stage","","","mapped entries",ok,ok>0);
+    else{strcpy(message,"Unsupported preset format.");return false;}
+    if(!preset_library::canSwitch(ok,skip,root.Find("shodanTransfer")!=nullptr,emptySnapshot)){
+        strcpy(message,"No compatible settings. Current changes kept.");return false;
+    }
+    const auto resets=preset_library::stageMissing(savedPresetValues(),next,[](const std::string& key){
+        auto it=lookup.find(key);
+        return it==lookup.end()||released.count(key)?-1:it->second;
+    });
+    pending.swap(next);
+    sessionCapture.record("preset_stage","","","mapped entries",ok,true);
+    sessionCapture.record("preset_stage_resets","","","omitted overrides",resets,true);
     if(skip)sessionCapture.record("preset_stage","","","unmapped entries",skip,false);
-    snprintf(message,sizeof message,"Staged %d entries. %d unmapped. Select Apply in Expansion.",ok,skip);
+    if(pending.empty()){
+        stagedPreset.clear();rememberPreset(presetName);
+        strcpy(message,"Already at defaults. No changes needed.");return true;
+    }
+    stagedPreset=presetName;
+    snprintf(message,sizeof message,"Staged %d settings and %zu resets. %d unmapped. Apply to switch.",ok,resets,skip);
+    return true;
 }
 static bool validPresetName(const std::string& n){
     if(n.empty()||n.size()>64||n.back()==' '||n.front()==' ')return false;
@@ -360,14 +530,30 @@ static bool validPresetName(const std::string& n){
     return u!="CON"&&u!="PRN"&&u!="AUX"&&u!="NUL"&&!(u.size()==4&&(u.substr(0,3)=="COM"||u.substr(0,3)=="LPT")&&isdigit(u[3]));
 }
 static void prepareBrowser();
-static void saveNamed(){
+static void revealPreset(const fs::path& file){
+    auto it=std::find(presetFiles.begin(),presetFiles.end(),file);
+    if(it==presetFiles.end())return;
+    int index=(int)(it-presetFiles.begin());
+    presetTop=std::clamp(presetTop,std::max(0,index-9),index);
+}
+static void saveNamed(bool create=false){
     prepareBrowser();
 
-    if(!validPresetName(presetName)){strcpy(message,"Enter a preset name using letters, numbers, spaces, hyphens or underscores.");return;}
+
     if(!pref[0]){strcpy(message,"Expansion settings folder unavailable.");return;}
     scanFiles();
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Save cancelled to protect existing presets.");return;}
     auto folder=presetHome();
+    if(create){
+        selectedFile.clear();presetDescription.clear();
+        auto typed=hfjson::Wide(presetName)+L".hd2rpreset.json";
+        for(const auto& file:presetFiles)if(!_wcsicmp(file.filename().c_str(),typed.c_str()))presetName.clear();
+    }
+    if(presetName.empty()||presetName.find_first_not_of(' ')==std::string::npos){
+        presetName=preset_library::automaticName(presetFiles);
+        selectedFile.clear();
+    }
+    if(!validPresetName(presetName)){strcpy(message,"Use letters, numbers, spaces, hyphens or underscores.");return;}
     auto dest=folder/(hfjson::Wide(presetName)+L".hd2rpreset.json");
     // Preserve the actual on-disk casing for an existing selection.
     if(!selectedFile.empty()&&!_wcsicmp(dest.c_str(),selectedFile.c_str()))dest=selectedFile;
@@ -377,6 +563,7 @@ static void saveNamed(){
     Json root,extra;root.kind=extra.kind=Json::Object;
     if(!selectedFile.empty()){
         if(!readDoc(selectedFile,root)||!standard(root)){strcpy(message,"Original preset could not be read. Save cancelled.");return;}
+        refreshConversion(root);
         if(auto old=root.Find("hellforgeExpansion",Json::Object))extra=*old;
         else{
             bool found=false;
@@ -424,10 +611,16 @@ static void saveNamed(){
     }
     root.At("hellforgeExpansion")=extra;
     fs::create_directories(folder,ec);
-    if(ec||!hfjson::WriteAtomically(dest.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
+    if(ec){strcpy(message,"Could not open preset folder.");return;}
+    auto output=dest;
+    if(!exists)output+=L".new."+std::to_wstring(GetCurrentProcessId())+L".tmp";
+    if(!hfjson::WriteAtomically(output.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
+    if(!exists&&!MoveFileExW(output.c_str(),dest.c_str(),MOVEFILE_WRITE_THROUGH)){
+        fs::remove(output,ec);strcpy(message,"Save failed. Check the name and folder permissions.");return;
+    }
     Json verified;
     if(!readDoc(dest,verified)||!standard(verified)){strcpy(message,"Preset write could not be verified.");return;}
-    selectedFile=dest;sessionCapture.record("preset_save","","","saved",snapshot.size(),true);if(hoverEnabled)playPending=4;scanFiles();snprintf(message,sizeof message,"Saved %s (%zu values).",presetName.c_str(),snapshot.size());
+    selectedFile=dest;sessionCapture.record("preset_save","","","saved",snapshot.size(),true);if(hoverEnabled)playPending=4;scanFiles();revealPreset(dest);typingName=false;snprintf(message,sizeof message,"Saved %s (%zu values).",presetName.c_str(),snapshot.size());
 }
 static void manageNamed(bool remove){
     scanFiles();
@@ -470,33 +663,50 @@ static fs::path downloadsFolder();
 
 static bool typingDescription=false;
 static void selectPreset(const fs::path& file){
-    selectedFile=file;presetName=filename(file);
+    revealPreset(file);selectedFile=file;presetName=filename(file);
     if(preset_library::named(file))presetName.resize(presetName.size()-std::string(".hd2rpreset.json").size());
     Json root;presetDescription=readDoc(file,root)?root.GetString("description"):"";
     typingName=typingDescription=false;
 }
-static void copyPreset(bool exporting,bool importing){
+#include "preset_share.h"
+static void copyPreset(bool exporting,const fs::path& incoming={}){
+    bool importing=!incoming.empty();
     auto downloads=downloadsFolder();
     if((exporting||importing)&&downloads.empty()){strcpy(message,"Could not locate Downloads.");return;}
-    if(!validPresetName(presetName)){strcpy(message,"Enter a valid preset name first.");return;}
-    auto name=hfjson::Wide(presetName)+L".hd2rpreset.json";
-    auto source=importing?downloads/name:selectedFile;
+    if(!importing&&!validPresetName(presetName)){strcpy(message,"Enter a valid preset name first.");return;}
+    auto source=importing?incoming:selectedFile;
     Json root;
-    if(!readDoc(source,root)||!standard(root)){
-        strcpy(message,importing?"No matching v1 preset in Downloads. Enter its filename without .hd2rpreset.json.":"Select a readable v1 preset.");return;
+    if(!readDoc(source,root)||!standard(root)||(importing&&!preset_share::valid(root))){
+        strcpy(message,"Select a valid .hd2rpreset.json file.");return;
     }
+    if(!importing)refreshConversion(root);
+    if((importing||exporting)&&preset_share::archiveOnly(root)){
+        strcpy(message,"This SHODAN archive has no compatible settings to share yet.");return;
+    }
+    if(importing)root=preset_share::portable(root);
     if(!exporting){scanFiles();if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Copy cancelled.");return;}}
     auto folder=exporting?downloads:presetHome();std::error_code ec;fs::create_directories(folder,ec);
     if(ec){strcpy(message,"Could not open the destination folder.");return;}
     std::string targetName=presetName;
-    if(!exporting&&!importing)targetName=presetName.substr(0,59)+" copy";
-    if(!root.Find("hellforgeExpansion",Json::Object)){
+    if(importing){
+        targetName=root.GetString("name");
+        if(!validPresetName(targetName))targetName=preset_library::automaticName(presetFiles);
+        if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
+    }else if(!exporting)targetName=presetName.substr(0,59)+" copy";
+    if(!importing&&!root.Find("hellforgeExpansion",Json::Object)){
         Json side;
         if(readDoc(extras(source),side)||(!planets::path.empty()&&readDoc(planets::path.parent_path()/L"expansion-settings"/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))
            ||readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/source.filename(),side))root.At("hellforgeExpansion")=side;
     }
-    root.At("name")=Json::MakeString(targetName);
+    if(exporting)root=preset_share::portable(root);
+    auto base=targetName;
     auto dest=folder/(hfjson::Wide(targetName)+L".hd2rpreset.json");
+    for(int n=2;fs::exists(dest,ec)&&n<=10000;++n){
+        targetName=base.substr(0,58)+" "+std::to_string(n);
+        dest=folder/(hfjson::Wide(targetName)+L".hd2rpreset.json");
+    }
+    if(ec){strcpy(message,"Could not check the destination.");return;}
+    root.At("name")=Json::MakeString(targetName);
     // Publish a complete temporary file with a no-replace rename, including across simultaneous sessions.
     auto tmp=dest;tmp+=L"."+std::to_wstring(GetCurrentProcessId())+L".tmp";
     if(!hfjson::WriteAtomically(tmp.wstring(),hfjson::Write(root))){strcpy(message,"Could not write the preset copy.");return;}
@@ -509,7 +719,6 @@ static void copyPreset(bool exporting,bool importing){
 }
 // Preset codes are user-initiated clipboard exchange, not game writes.
 // Keep imports in the same library and require the existing Load/Apply flow.
-#include "preset_share.h"
 static bool putPresetCode(const std::string& code){
     HWND window=GetForegroundWindow();DWORD pid=0;
     if(!window||!GetWindowThreadProcessId(window,&pid)||pid!=GetCurrentProcessId())return false;
@@ -559,6 +768,8 @@ static void copyNamedCode(){
             (!legacyHome().empty()&&readDoc(legacyHome()/L"HellForge Expansion"/L"preset-extras"/selectedFile.filename(),side)))
             root.At("hellforgeExpansion")=side;
     }
+    refreshConversion(root);
+    if(preset_share::archiveOnly(root)){strcpy(message,"This SHODAN archive has no compatible settings to share yet.");return;}
     std::string code;
     if(!preset_share::encode(root,code)){strcpy(message,"Preset is invalid, ambiguous or exceeds the 2 MiB code limit.");return;}
     if(!putPresetCode(code)){strcpy(message,"Could not copy code. Focus the game window and retry.");return;}
@@ -576,6 +787,7 @@ static void importNamedCode(){
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Import cancelled.");return;}
     auto folder=presetHome();std::error_code ec;fs::create_directories(folder,ec);
     if(ec){strcpy(message,"Could not open preset library.");return;}
+    if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
     auto name=root.GetString("name");
     if(!validPresetName(name))name="Imported preset";
     fs::path dest;bool available=false;
@@ -599,77 +811,117 @@ static void importNamedCode(){
     if(hoverEnabled)playPending=4;
 }
 
-static std::map<unsigned,std::string> presetBindings;
+using PresetGroup=preset_library::Group;
+static std::map<unsigned,PresetGroup> presetBindings;
 static std::string keyName(unsigned);
 static std::string presetToken(const fs::path& path){return (path.parent_path()==presetHome()?"private/":"shared/")+filename(path);}
-static void bindPreset(unsigned key,const std::string& token){
-    if(token.empty())presetBindings.erase(key);else presetBindings[key]=token;
-    auto value=hfjson::Wide(token);
-    WritePrivateProfileStringW(L"presetKeys",std::to_wstring(key).c_str(),token.empty()?nullptr:value.c_str(),pref);
+static bool bindPreset(unsigned key,const PresetGroup& group){
+    const auto value=hfjson::Wide(preset_library::serialize(group));
+    if(value.size()>=8191||!WritePrivateProfileStringW(L"presetKeys",std::to_wstring(key).c_str(),group.empty()?nullptr:value.c_str(),pref)){
+        strcpy(message,"Could not save shortcut group. Check settings or use another key.");return false;
+    }
+    if(group.empty())presetBindings.erase(key);else presetBindings[key]=group;
+    return true;
 }
-static void forgetBinding(const std::string& token){
-    for(int k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,"");
+static bool forgetBinding(const std::string& token,const std::string& replacement="",unsigned keep=0){
+    for(unsigned k=1;k<preset_library::keyLimit;k++)if(k!=keep&&presetBindings.count(k)){
+        auto group=presetBindings.at(k);
+        auto it=std::find(group.begin(),group.end(),token);
+        if(it==group.end())continue;
+        if(replacement.empty())group.erase(it);else *it=replacement;
+        if(!bindPreset(k,group))return false;
+    }
+    return true;
 }
 #include "external_transfer.inc"
+#include "preset_layout.h"
 static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
+static void beginPresetCapture();
+static void capturePreset(const HfInput* in);
 static void presetPanel(const HfDraw*d,const HfInput* in,float x){
     if(transferOpen){externalTransferPanel(d,in,x);return;}
-    if(confirmRevert||confirmDelete){
-        d->text(x,180,confirmRevert?"Reset all tracked gameplay changes, including external editor values?":"Move the selected preset to removed-presets?",21,0,0,PAPER);
-        if(button(d,in,x,220,180,"Confirm",0)){if(confirmRevert)revertUserChanges();else{auto token=presetToken(selectedFile);manageNamed(true);if(selectedFile.empty())forgetBinding(token);}confirmRevert=confirmDelete=false;}
-        if(button(d,in,x+195,220,160,"Cancel",0))confirmRevert=confirmDelete=false;return;
-    }
-    if(assigningKey){
-        std::string freeKeys="No detected assignment: ";for(unsigned k=VK_F1;k<=VK_F24;k++)if(!presetKeyConflict(k)&&!presetBindings.count(k))freeKeys+=keyName(k)+" ";
-        d->text(x,230,freeKeys.c_str(),18,0,0,PAPER);
-        d->text(x,180,"Press F1–F24 to bind the selected preset. Escape cancels.",20,0,0,PAPER);
-        for(unsigned i=0;i<in->key_count;i++){unsigned k=in->keys[i];if(k==VK_ESCAPE){assigningKey=false;break;}
-            if(k<VK_F1||k>VK_F24)continue;
-            if(presetKeyConflict(k)||presetBindings.count(k)){snprintf(message,sizeof message,"%s is already assigned.",keyName(k).c_str());assigningKey=false;break;}
-            auto token=presetToken(selectedFile);forgetBinding(token);bindPreset(k,token);assigningKey=false;strcpy(message,"Preset shortcut saved.");break;}
+    if(confirmDelete){
+        d->text(x,180,fitExternalText(d,"Move "+presetName+" to removed-presets?",1100).c_str(),18,0,0,PAPER);
+        if(button(d,in,x,220,180,"Confirm",0)){
+            auto token=presetToken(selectedFile);manageNamed(true);
+            if(selectedFile.empty())forgetBinding(token);
+            confirmDelete=false;
+        }
+        if(button(d,in,x+195,220,160,"Cancel",0))confirmDelete=false;
         return;
     }
-    if(button(d,in,x+680,220,225,"Transfer configs",0,"preset/transfer-configs")){
-        typingName=typingDescription=false;transferOpen=true;scanExternalTransfers();return;
-    }
-    std::string binding="Bind shortcut";
-    if(!selectedFile.empty())for(const auto& entry:presetBindings)if(entry.second==presetToken(selectedFile))binding="Bound: "+keyName(entry.first);
-    if(button(d,in,x+810,150,180,binding.c_str(),selectedFile.empty()?-1:0)){scanPresetKeys();assigningKey=true;}
-    if(button(d,in,x+1000,150,160,"Remove shortcut",selectedFile.empty()?-1:0))forgetBinding(presetToken(selectedFile));
-    if(button(d,in,x+820,785,220,"Reset all changes",0))confirmRevert=true;
+    const auto grid=preset_layout::layout(x,d->width-2*x);
+    auto control=[&](preset_layout::Cell cell,float y,const std::string& label,int state,const std::string& key){
+        return button(d,in,cell.x,y,cell.w,label.c_str(),state,"preset/grid/"+key);
+    };
     textKeys(in,presetName,64,typingName);textKeys(in,presetDescription,150,typingDescription);
-    if(button(d,in,x,150,420,("Name: "+presetName).c_str(),typingName,"preset/name")){typingName=true;typingDescription=false;}
-    if(button(d,in,x+430,150,170,"Save preset",0))saveNamed();
-    if(button(d,in,x+610,150,170,"Add new",0)){
-        scanFiles();std::set<std::wstring> names;
-        for(auto& p:presetFiles){auto n=p.filename().wstring();std::transform(n.begin(),n.end(),n.begin(),towlower);names.insert(n);}
-        int i=1;while(names.count(L"preset "+std::to_wstring(i)+L".hd2rpreset.json"))++i;
-        auto typed=hfjson::Wide(presetName)+L".hd2rpreset.json";std::transform(typed.begin(),typed.end(),typed.begin(),towlower);
-        if(!validPresetName(presetName)||names.count(typed))presetName="Preset "+std::to_string(i);
-        selectedFile.clear();presetDescription.clear();saveNamed();typingName=false;
+    const auto& bar=grid.toolbar;
+    if(control(bar[0],150,"Name: "+presetName,typingName,"name")){typingName=true;typingDescription=false;}
+    if(control(bar[1],150,"Save preset",0,"save"))saveNamed();
+    if(control(bar[2],150,"Add new",0,"new"))saveNamed(true);
+    if(control(bar[3],150,"Import from Downloads",0,"import")){openDownloads();return;}
+    if(control(bar[4],150,"Export to Downloads",selectedFile.empty()?-1:0,"export"))copyPreset(true);
+    const auto side=grid.notes;
+    auto note=[&](float y,const std::string& text){
+        helpText(d,side.x,y,side.w,text.c_str());
+    };
+    note(240,"Saved presets: "+std::to_string(presetFiles.size()));
+    note(285,"Set the same key on several presets to cycle through them.");
+    note(370,"Add new saves the current settings as a separate preset.");
+    note(455,"Switching resets HFE changes missing from the selected preset.");
+    note(540,"For SHODAN files, open Import from Downloads and select SHODAN.");
+    if(control(side,637,"Refresh list",0,"refresh")){scanFiles();return;}
+    const float right=side.x+side.w;
+    if(control({x,right-x-448},724,"Description: "+presetDescription,typingDescription,"description")){
+        typingDescription=true;typingName=false;
     }
-    if(button(d,in,x,712,760,("Description: "+presetDescription).c_str(),typingDescription,"preset/description")){typingDescription=true;typingName=false;}
-    if(button(d,in,x+770,712,170,"Copy preset code",selectedFile.empty()?-1:0,"preset/copy-code"))copyNamedCode();
-    if(button(d,in,x+950,712,210,"Import clipboard code",0,"preset/import-code"))importNamedCode();
-    if(button(d,in,x+448,852,150,"Duplicate",0))copyPreset(false,false);
-    if(button(d,in,x+605,852,220,"Import from Downloads",0))copyPreset(false,true);
-    if(button(d,in,x+833,852,220,"Export to Downloads",0))copyPreset(true,false);
-    d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"For import, enter the Downloads filename without .hd2rpreset.json.",18,0,0,PAPER);
-    d->text(x,870,("Last applied preset: "+(activeName.empty()?std::string("None"):activeName)).c_str(),20,0,0,PAPER);
+    if(control({right-440,200},724,"Copy preset code",selectedFile.empty()?-1:0,"copy-code"))copyNamedCode();
+    if(control({right-232,232},724,"Import clipboard code",0,"import-code"))importNamedCode();
+    d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"Blank names are automatic. Share a file or clipboard code. Stage, then Apply to use a preset.",18,0,0,PAPER);
+    auto last=activeName.empty()?std::string("None"):activeName;
+    if(!activeName.empty()&&!presetScanFailed){
+        auto file=hfjson::Wide(activeName)+L".hd2rpreset.json";
+        if(std::none_of(presetFiles.begin(),presetFiles.end(),[&](const auto& path){return !_wcsicmp(path.filename().c_str(),file.c_str());}))
+            last+=" (file missing)";
+    }
+    d->text(x,870,fitExternalText(d,"Last applied: "+last,430).c_str(),17,0,0,PAPER);
     if(!pending.empty()&&button(d,in,x,785,190,("Apply ("+std::to_string(pending.size())+")").c_str(),pending.empty()?0:2))applyPending();
     if(!pending.empty()&&button(d,in,x+200,785,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
     if(button(d,in,x+375,785,160,"Rename",0)){
         auto old=selectedFile;auto token=presetToken(old);manageNamed(false);
         if(!old.empty()&&!selectedFile.empty()&&old!=selectedFile){
-            for(unsigned k=VK_F1;k<=VK_F24;k++)if(presetBindings.count(k)&&presetBindings.at(k)==token)bindPreset(k,presetToken(selectedFile));
+            forgetBinding(token,presetToken(selectedFile));revealPreset(selectedFile);
         }
     }
-    if(button(d,in,x+540,785,190,"Remove preset",selectedFile.empty()?-1:0))confirmDelete=true;
     if(in->wheel)presetTop=limit(presetTop+(in->wheel>0?-3:3),(int)presetFiles.size()-10);
     for(int j=0;j<10&&j+presetTop<(int)presetFiles.size();j++){
-        auto& p=presetFiles[j+presetTop];auto n=filename(p);if(preset_library::named(p))n.resize(n.size()-std::string(".hd2rpreset.json").size());
-        if(button(d,in,x,220+50*j,510,(p.parent_path()==presetHome()?n:n+"  (shared)").c_str(),p==selectedFile,"preset/select/"+p.u8string())){selectPreset(p);}
-        if(button(d,in,x+520,220+50*j,130,"Stage",0,"preset/stage/"+p.u8string())){selectPreset(p);loadNamed(p);}
+        // Copy the path before any operation that can rescan the library.
+        const auto path=presetFiles[j+presetTop];
+        auto name=filename(path);
+        if(preset_library::named(path))name.resize(name.size()-std::string(".hd2rpreset.json").size());
+        if(path.parent_path()!=presetHome())name+=" (shared)";
+        const auto token=presetToken(path);
+        std::string binding;
+        for(const auto& entry:presetBindings){
+            if(std::find(entry.second.begin(),entry.second.end(),token)==entry.second.end())continue;
+            binding=keyName(entry.first);
+            if(entry.second.size()>1)binding+=" ("+std::to_string(entry.second.size())+")";
+            break;
+        }
+        const auto row=[&](int col,const std::string& label,int state=0){
+            return control(grid.row[col],220+50*j,label,state,std::to_string(j+presetTop)+"/"+std::to_string(col));
+        };
+        if(row(0,name,path==selectedFile))selectPreset(path);
+        if(row(1,"Stage")){selectPreset(path);loadNamed(path);return;}
+        if(row(2,"Duplicate")){selectPreset(path);copyPreset(false);return;}
+        if(row(3,"Remove")){selectPreset(path);confirmDelete=true;return;}
+        if(row(4,binding.empty()?"Set key bind":"Set: "+binding)){
+            selectPreset(path);beginPresetCapture();return;
+        }
+        if(row(5,"Remove key bind",binding.empty()?-1:0)){
+            if(forgetBinding(token))strcpy(message,"Shortcut removed from this preset.");
+            return;
+        }
     }
 }
 static Json discovery;static std::string discoverySummary;
@@ -707,24 +959,36 @@ static void discover(){
     }
 }
 #include "log_export.inc"
-static const wchar_t* researchPreference(){return hfecapture::development?L"devSessionResearch":L"stableSessionResearch";}
+// New shared preference: old development defaults must not silently opt players in.
+static const wchar_t* researchPreference(){return L"diagnosticsEnabledV2";}
 static void setResearch(bool on){
     if(research==on)return;
-    research=on;sessionCapture.detail(on);
-    WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref);
-    sessionCapture.record("capture","","",on?"detailed research enabled":"basic diagnostics only");
-    captureCheckpoint(true);captureReport(true);
+    if(!on){
+        hfecapture::researchEnabled=false;shipActionTraceRequested=false;
+        resetArmorResearchInterval();
+        sessionCapture.record("capture","","","capture paused");
+        // Save the last full research report once, not a reduced report over it.
+        captureCheckpoint(true);captureReport(true);
+        sessionCapture.enable(false);research=false;
+        captureStatus="Diagnostics paused. Existing research retained.";
+    }else{
+        research=true;sessionCapture.enable(true);hfecapture::researchEnabled=true;
+        sessionCapture.record("capture","","","detailed research enabled");
+        captureCheckpoint(true);captureReport(true);
+    }
+    if(!WritePrivateProfileStringW(L"screen",researchPreference(),on?L"1":L"0",pref))
+        captureStatus="Diagnostics changed for this session; preference could not be saved.";
 }
 static void reportPanel(const HfDraw*d,const HfInput* in,float x){
     d->text(x,170,"Session logs",26,HF_FACE_TITLE,0,ACCENT);
-    d->text(x,225,"Automatic session reporting is always on.",19,0,0,PAPER);
+    d->text(x,225,"Diagnostics are optional. Normal gameplay does not need them.",19,0,0,PAPER);
     d->text(x,275,captureStatus,17,0,0,PAPER);
-    d->text(x,345,"Detailed research mode",19,0,0,PAPER);
+    d->text(x,345,"Diagnostics / research",19,0,0,PAPER);
     if(button(d,in,x+300,322,90,"Off",!research))setResearch(false);
     if(button(d,in,x+400,322,90,"On",research))setResearch(true);
-    d->text(x,405,"Automatically checks mappings and values while you play.",17,0,0,PAPER);
-    d->text(x,445,"Automatically saved in the active HellForge session logs / hfe-capture.",17,0,0,PAPER);
-    d->text(x,485,"No raw logs, personal details or uploads in the export.",17,0,0,PAPER);
+    d->text(x,405,"Off (default): no automatic research scans or reports. Gameplay unchanged.",17,0,0,PAPER);
+    d->text(x,445,"On: collects mappings, values and detailed evidence; may affect performance.",17,0,0,PAPER);
+    d->text(x,485,"Saved locally in session logs. No raw logs or uploads.",17,0,0,PAPER);
     if(research){
         auto progress=std::to_string(researchObserved)+" readable / "+std::to_string(researchUnavailable)+" unavailable samples";
         d->text(x,555,progress.c_str(),17,0,0,PAPER);

@@ -16,3 +16,46 @@ These are starting points from historical evidence, not newly confirmed defects 
 | Documentation and provenance | Research coverage and source policy | Update investigation log, source/version/license evidence, implementation status and test results for every new finding |
 
 For each item, append a dated research log entry, add a focused regression test when possible, and update status only with evidence. Do not introduce an unnecessary rewrite or stable promotion.
+
+### 2026-12-12 | Open gameplay validation
+Compare kit rating reads, per-hit event counts, status buildup and elemental damage independently. Check spawn-cached reload, reserve and draw stats after respawn. Resolve unidentified modifiers only with build-specific evidence. Check water, suppression and reaction records in both ship and mission sessions.
+
+### 2026-12-12 | Stacking follow-up
+Sprint identity confirmed by the owner. Verify the new independent slide boost and armor values above +30. All three requested water fields lacked mission readback despite completion of the lookup scan. Keep pending separate from confirmed. The unnamed shared state on Peak Physique and Rock-Solid lacks a confirmed gameplay meaning. Integrated Explosives requires its own package.
+
+### 2026-12-12 | Independent slide control checks
+Use slide_records to distinguish active movement from template-only readings. Check speed separately from duration and check that a kit change restores the previous values. Confirm the stock 1.5-second Integrated Explosives delay and reset only on original compatible armor.
+
+## 2026-12-12 — Armor sharing, awaiting owner testing
+
+In solo play, share a bonus to one set in each class, cancel one before staging and Apply. Re-equip each recipient and the canceled set with the matching Helldiver override cleared. Confirm unrelated stacked bonuses survive, then reset one recipient and check the other.
+
+## 2026-12-12 — Stationary Shroud, research needed
+
+Check a stock SS armor capture against passive 42. Compare aiming sway as one linked choice and stationary concealment separately. Verify movement cancels concealment, all three sway values restore independently, and gear changes preserve the existing stack.
+
+## 2026-12-12 — In-game verification pending
+
+With terrain and overall slide overrides cleared, try speed only, duration only and both. Reset each in turn. Check another kit and a native Oxygenator set. Share a numeric value and revert one recipient while a second bonus is stacked. Verify Added only reflects extra effects after Apply and reopen.
+
+## 2026-12-12 linear effect tuners
+
+In solo play, check Off, On and Reset on both targets. Set a 1.17x kit effect, apply a different Helldiver value, then reset the Helldiver and re-equip the kit. Check share and revert between two kits, saved preset reload and slide multipliers above 4x.
+
+## Solo retest — reload and health
+Check the same magazine state and item at default and 2x for all three selections. Compare reload_session_totals with elapsed refill and ready-to-fire times. Compare single-hit armor_health_intervals with rating reset, +1 and +1000. Avoid simultaneous healing, shields, other damage changes or changes in hit location. Check limb health after a fresh spawn. Check the separate native stat paths for ammo capacity, sidearm handling and recoil before assuming they respond to entity modifiers.
+
+## 2026-12-12 — Extra Armor beyond rating 200
+
+[Research and acceptance criteria](ARMOR-CURVE-AND-RELOAD.md). Prioritize bounded per-setting health history and a kit-aware threshold explanation. Evaluate opt-in mitigation beyond the native plateau separately from the stock rating. Preserve the owner-tested reload baseline. Check ammo capacity, sidearm draw, sidearm recoil and limb health independently.
+
+Extended scaling is now implemented experimentally. Verify the +2, +3, +8 and +8.5 boundaries on DP-40 and compare live limb samples before considering any separate limb changes. See [test scope](ARMOR-CURVE-AND-RELOAD.md#implementation-update--extended-scaling).
+
+## 2026-12-13 — Follow-up after owner testing
+
+Extended Armor and reload speed are owner-tested. Keep the [Limb Health investigation](ARMOR-CURVE-AND-RELOAD.md#december-13-playtest) open. Establish why negative HP samples can coexist with clear injury flags before inferring health pool or injury behavior.
+
+
+## Arcade branch • 2026-12-13
+
+Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.

@@ -25,6 +25,12 @@ int main(){
     // the normal and narrow custom tuner columns, with and without merged rows.
     for(float width:{180.f,240.f,320.f,520.f,630.f,960.f,1440.f}){
         const float x=123.f;
+        for(bool numeric:{false,true}){
+            const auto share=tunerLayout(x,width,numeric,numeric?120.f:232.f,true);
+            assert(share.valueEnd>x+share.labelWidth+2);
+            assert(share.valueEnd+4*share.stepPitch+share.actionWidth<share.resetX);
+            assert(share.actionWidth>2);
+        }
         const auto baseline=tunerLayout(x,width,true,0);
         for(int slots:{0,1,2,3,0}){
             (void)slots; // slot count must never enter the geometry calculation

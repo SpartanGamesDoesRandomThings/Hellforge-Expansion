@@ -256,13 +256,8 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
     if(r.choice=="shodan_holster"||r.choice=="shodan_suppressed")return shodanCompound(r,live,change,reset);
     if(r.key==spray_profiles::referenceKey && write && !reset &&
        (!change||!spray_profiles::validProfile(*change)||!r.OptionOf(*change)))return 0;
-    if(r.choice=="armor"||r.choice=="second"){
-        HfPassives v{};if(!api->get_passives(owner,&v))return 0;
-        bool armor=r.choice=="armor";live.now.number=armor?v.armor:v.second;live.base.number=armor?v.kit_armor:v.kit_second;
-        if(!write)return 1;
-        unsigned n=reset||*change<0?HF_PASSIVE_KIT:(unsigned)*change;
-        return api->set_passives(owner,armor?n:v.want_armor,armor?v.want_second:n);
-    }
+    // Reject obsolete character-level passive selectors even if old data reaches this path.
+    if(r.choice=="armor"||r.choice=="second")return 0;
     if(r.choice=="aplabel"){
         const catalog::Row* firstEmpty=nullptr;
         for(auto s:r.object->rows){

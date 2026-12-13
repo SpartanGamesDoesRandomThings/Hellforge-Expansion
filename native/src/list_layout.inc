@@ -23,13 +23,13 @@ template<class Group> static bool layoutRow(int index,int first,Group group,floa
 struct TunerLayout {
     float labelWidth,valueEnd,stepPitch,stepButtonWidth,actionWidth,resetX,resetWidth;
 };
-static TunerLayout tunerLayout(float x,float width,bool numeric,float requestedAction){
+static TunerLayout tunerLayout(float x,float width,bool numeric,float requestedAction,bool reserveValue=false){
     const float resetSlot=std::min(64.f,width*.25f);
     const float available=width-resetSlot;
     const float stepPitch=numeric?std::min(std::clamp(width*.055f,30.f,39.f),available*.60f/4):0.f;
     const float actionSlot=std::min(requestedAction,(available-4*stepPitch)*.35f);
     const float content=available-4*stepPitch-actionSlot;
-    const float labelWidth=numeric?std::min(width*.48f,content):
+    const float labelWidth=numeric&&!reserveValue?std::min(width*.48f,content):
         std::min(width*.48f,content-std::min(112.f,content*.5f));
     auto buttonWidth=[](float slot){return slot-std::min(2.f,slot*.15f);};
     return {labelWidth,x+content,stepPitch,buttonWidth(stepPitch),buttonWidth(actionSlot),

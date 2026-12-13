@@ -30,6 +30,13 @@ int main(){
     assert(full("changes off\nA8A91EB54892B6B2 damage 1\n","config","fallback","Live",b));
     auto w=weapons("a8a91eb54892b6b2 1 damage 20\r\nA8A91EB54892B6B2 2 -\r\nA8A91EB54892B6B2 1 rename A8A91EB54892B6B2 name new\r\nA8A91EB54892B6B2 6 damage 2\n","Offline");
     assert(w.size()==2&&w[1].body.empty()&&w[0].body.find("rename")!=std::string::npos);
+    const std::string slots="A8A91EB54892B6B2 1 damage 10\nA8A91EB54892B6B2 1 velocity 12\n"
+        "A8A91EB54892B6B3 1 damage 14\nA8A91EB54892B6B3 2 damage 20\nA8A91EB54892B6B3 3 -\n";
+    auto combined=weaponSlots(slots,"Offline",false);
+    assert(combined.size()==2&&combined[0].kind=="slot"&&combined[0].name=="All weapons - slot 1");
+    assert(combined[0].body=="A8A91EB54892B6B2 damage 10\nA8A91EB54892B6B2 velocity 12\nA8A91EB54892B6B3 damage 14\n");
+    assert(combined[1].body=="A8A91EB54892B6B3 damage 20\n");
+    assert(weaponSlots(slots,"Offline",true).size()==3);
     Value v;
     assert(parseValue("A8A91EB54892B6B2 damage 123.25",v)&&v.hash==0xA8A91EB54892B6B2ULL&&v.number==123.25);
     assert(!parseValue("A8A91EB54892B6B2 damage nan",v));

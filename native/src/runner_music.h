@@ -8,7 +8,7 @@
 // 150 BPM, 16 bars, four synth voices; exact integer sixteenth-note duration.
 namespace runner_music {
 constexpr int sampleRate=22050, stepFrames=2205, bars=16, frames=bars*16*stepFrames;
-constexpr int defaultGain[3]={35,50,45};
+constexpr int defaultGain[3]={50,50,45};
 inline int playbackGain(int percent){return std::clamp(percent,0,100)*55/100;}
 inline double hz(int note){return 440.0*std::pow(2.0,(note-69)/12.0);}
 inline double pulse(double phase,double duty){return phase-std::floor(phase)<duty?1.0:-1.0;}

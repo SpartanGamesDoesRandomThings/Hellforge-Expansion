@@ -21,6 +21,9 @@
 #include <vector>
 #include <atomic>
 #include "state.h"
+#include "armor_effect_profiles.h"
+#include "armor_share.h"
+#include "effect_tuner.h"
 #include "stage_field_validation.h"
 #include "catalog.h"
 #include "weapon_workspace.h"
@@ -45,7 +48,8 @@ static std::atomic<unsigned> fpKey{};
 static bool capturingFpv=false;
 int basePassiveFor(const char*);
 bool readPassiveNumber(const char*,uint64_t,unsigned,double&);
-unsigned oxygenatorDonorSources();
+hfjson::Value armorEffectReport();
+void resetArmorResearchInterval();
 unsigned armorPassiveSyncStatus();
 bool ammo_use(const char*,uint32_t);
 uint32_t ammo_selected_projectile();
@@ -124,6 +128,7 @@ static std::wstring ownFolder;
 #include "session_export.h"
 static hfecapture::Journal sessionCapture(hfecapture::eventCapacity);
 void recordMovementOutcome(const char* key,double requested,const MovementReadback& sample){
+    if(!sessionCapture.active())return;
     const auto status=hfe::movementStatus(sample,requested);
     // The observation is a component sample, not a measured movement speed.
     std::optional<double> observed;
@@ -165,6 +170,10 @@ static std::string rawSectionName(const Field& f){
     std::string key=f.key?f.key:"";
     if(f.native && f.native->object && f.native->object->category=="vehicles")return vehicle_ui::section(f.section?f.section:"",key,f.component?f.component:"");
     if(const char* diver=diver_workspace::section(key,f.native&&f.native->object?f.native->object->id:"");*diver)return diver;
+    if(armor_effect_profiles::isKey(key)){
+        if(f.section&&*f.section)return f.section;
+        return "Additional armor effects";
+    }
     if(key.rfind("extended.armor.",0)==0 && key!="extended.armor.weight")return "Armor passives";
     if(!f.native && f.section && *f.section)return f.section;
     if(key=="extended.ammo.supply")return "Ammunition";
@@ -300,10 +309,6 @@ static int addedAmmoSlots(const char* target){
     return ammoSetting(target,"extended.ammo.slots",it==lookup.end()?2:(int)fields[it->second].base);
 }
 #include "search.inc"
-static int passiveSlots(){
-    int legacy=0;for(int i=1;i<=14;i++)if(ammoSetting("Helldiver",("extended.diver.passive_"+std::to_string(i)).c_str(),0)>0)legacy=i;
-    return ammoSetting("Helldiver","extended.diver.passive_count",legacy);
-}
 static unsigned paneRevision=0;
 static void arrange(){
     ++paneRevision;
@@ -334,14 +339,14 @@ static void arrange(){
     }
     std::string current=section>=0&&section<(int)sections.size()?sections[section]:std::string();
     sections=flowList("stat sections/"+std::string(pages[page].name),std::move(sections));
+    // Keep the primary picker above all donor headings, even with a saved layout.
+    auto primary=std::find(sections.begin(),sections.end(),"Armor passives");
+    if(primary!=sections.end())std::rotate(sections.begin(),primary,primary+1);
     auto currentSection=std::find(sections.begin(),sections.end(),current);
     section=currentSection!=sections.end()?int(currentSection-sections.begin()):-1;
     shown.clear();
     for(int i=0;i<pages[page].count;i++){
         auto& f=fields[pages[page].first+i];
-        if(f.target && !strncmp(f.key,"extended.armor.slot_",20) && atoi(f.key+20)>ammoSetting(f.target,"extended.armor.stack_count",0))continue;
-        if(f.target && !strncmp(f.key,"extended.diver.passive_",23) && isdigit((unsigned char)f.key[23]) &&
-           atoi(f.key+23)>passiveSlots())continue;
         if(f.target && !strcmp(f.key,"extended.ammo.firstExtra") &&
            !addedAmmoSlots(f.target))continue;
         if(f.target&&(!strcmp(f.key,"extended.ammo.third")||!strcmp(f.key,"extended.ammo.fourth"))&&
@@ -356,7 +361,7 @@ static void arrange(){
         auto name=sectionName(f);
         int rank=0;
         if(!strcmp(pages[page].name,"Helldiver") && f.key)rank=diver_workspace::fieldRank(f.key);
-        if(name=="Armor passives" && f.key)rank=!strcmp(f.key,"extended.armor.passive")?0:!strcmp(f.key,"extended.armor.stack_count")?1:2+atoi(f.key+std::min<size_t>(strlen(f.key),20));
+        if(name=="Armor passives" && f.key)rank=!strcmp(f.key,"extended.armor.passive")?0:1;
         if(name=="Programmable ammunition"||name==weapon_workspace::mainSelection||name==weapon_workspace::underbarrelSelection){
             const char* keys[]={"attack.primary.projectile","function_ammo.projectile","extended.ammo.slots","extended.ProjectileWeaponComponentData.weapon_function_projectile_type","extended.ammo.firstExtra","extended.ammo.third","extended.ammo.fourth"};
             rank=COUNT(keys);
@@ -399,7 +404,10 @@ static std::map<std::pair<int,std::string>,int> lastItem;
 static std::vector<std::string> subgroups[COUNT(workspaces)];
 static void indexRoutes(){
     browseHistory.clear();vehicleClipboard.clear();vehicleClipboardSection.clear();vehicleClipboardPage=-1;pageRoutes.clear();for(auto& v:subgroups)v.clear();
-    for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
+    for(int i=0;i<(int)pages.size();i++){auto r=routeOf(i);
+        if(r.area==3&&r.sub=="Armor sets")
+            r.group=armor_share::label(armor_share::weightOf(pages[i].name));
+        pageRoutes.push_back(r);if(r.sub=="Reload assistance")continue;auto& v=subgroups[r.area];
         if(std::find(v.begin(),v.end(),r.sub)==v.end())v.emplace_back(r.sub);}
     for(auto& v:subgroups)std::sort(v.begin(),v.end());
     const std::map<int,std::vector<std::string>> priority={
@@ -438,6 +446,7 @@ static void filter(void){
         if(match)filtered[matches++]=i;
     }
     std::stable_sort(filtered.begin(),filtered.begin()+matches,[](int a,int b){if(pageRoutes[a].group!=pageRoutes[b].group){
+            if(area==3&&sub=="Armor sets")return armor_share::rank(pageRoutes[a].group)<armor_share::rank(pageRoutes[b].group);
             if(sub=="Planets" && (pageRoutes[a].group=="All planets"||pageRoutes[b].group=="All planets"))return pageRoutes[a].group=="All planets";
             if(sub=="Vehicle call-ins"){auto aRank=vehicle_ui::familyRank(pageRoutes[a].group),bRank=vehicle_ui::familyRank(pageRoutes[b].group);if(aRank!=bRank)return aRank<bRank;}
             if(area==2&&sub=="Defensive"){
@@ -510,10 +519,20 @@ static void saveNavigation(){
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
 #include "apply.inc"
+static const armor_menu::Spec* numericEffect(const Field& f){
+    return !f.native&&f.target&&f.key?effect_tuner::find(f.key,f.count):nullptr;
+}
 static void commit(const Field* f,int reset){
+    auto effect=numericEffect(*f);
     char* end=nullptr;double v=reset?0:strtod(number,&end);
-    if(!reset && (end==number||*end||!isfinite(v)||(f->type!=HF_TYPE_F32 && v!=trunc(v)))){
+    if(!reset && (end==number||*end||!isfinite(v)||(!effect && f->type!=HF_TYPE_F32 && v!=trunc(v)))){
         strcpy(message,"Enter a valid numeric value.");if(hoverEnabled)playPending=5;return;
+    }
+    if(effect&&!reset){
+        const int index=effect_tuner::closest(*effect,v);
+        if(effect_tuner::amount(*effect,index)!=v)
+            snprintf(message,sizeof message,"Nearest supported setting is %s.",effect_tuner::format(*effect,effect_tuner::amount(*effect,index)).c_str());
+        v=index;
     }
     v=fmin(fmax(v,f->low),f->high);
     pending[identity(*f)]={(int)(f-fields.data()),v,reset!=0};editing=0;
@@ -608,12 +627,20 @@ static void forgetSharedSaved(const Field& f,const std::string& id){
         it=desired.erase(it);
     }
 }
+#include "slide_editor.inc"
 static void applyPending(){
     readJournal();
     readExternalValues(true);
+    stageSlideCleanup();
     int accepted=0;std::string last,acceptedStatus;
-    for(auto it=pending.begin();it!=pending.end();){
+    // A reset via another name for the same shared record must run before
+    // its new value. Keep normal manual edits in their original order.
+    const bool switching=!stagedPreset.empty();
+    for(int pass=switching?0:1;pass<2;++pass){
+        if(switching&&pass==1&&std::any_of(pending.begin(),pending.end(),[](const auto& item){return item.second.reset;}))break;
+        for(auto it=pending.begin();it!=pending.end();){
         auto e=it->second;
+        if(switching&&e.reset!=(pass==0)){++it;continue;}
         const Field& field=fields[e.index];
         bool unavailable=false;
         bool ok=applyValue(field,e.value,e.reset,&unavailable);
@@ -625,7 +652,7 @@ static void applyPending(){
             ammo_rate_changed(field.ref);
         outcome(it->first+" | "+field.label+" | "+message);
         sessionCapture.record(e.reset?"tuner_reset":"tuner_apply",it->first,field.label,ok?"accepted":unavailable?"unavailable":"rejected",e.reset?std::nullopt:std::optional<double>(e.value),ok);
-        if(ok && field.target && !field.native && !planetary(field)){
+        if(sessionCapture.active() && ok && field.target && !field.native && !planetary(field)){
             double stored=0;
             const bool present=read_tuning(field.target,field.key,&stored);
             const bool matches=e.reset?!present:present && stored==e.value;
@@ -642,6 +669,7 @@ static void applyPending(){
             auto legacy=oldKeys.find(it->first);if(legacy!=oldKeys.end())unsaved.insert(legacy->second.begin(),legacy->second.end());
             if(e.reset){forgetSharedSaved(field,it->first);desired.erase(it->first);}else desired[it->first]=e.value;}
             acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);it=pending.erase(it);accepted++;}else{last=message;++it;}
+        }
     }
     snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?acceptedStatus.c_str():last.c_str());
     if(accepted)refreshAppliedFields();
@@ -719,7 +747,18 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     else if(kind=="number row"||kind=="stat label"||kind=="stat value"||kind=="dropdown"){base.fill=HF_RGBA(32,32,39,0);base.outline=HF_RGBA(53,51,61,220);}
     else {base.fill=HF_RGBA(32,32,39,1);base.outline=0;}
     if(id=="header/close")base.hover=ACCENT;
-    auto style=devStyle(id,kind,base);auto box=devBox({x,y,w,40+devRowHeight},style,16,12);if(capControl){
+    auto style=devStyle(id,kind,base);auto box=devBox({x,y,w,40+devRowHeight},style,16,12);
+    // Keep preset controls inside their own cells even with saved button offsets.
+    if(tab==1&&id.rfind("preset/grid/",0)==0){
+        box={x,y,w,40};
+        style.font=18;style.face=0;style.pad=8;style.label.clear();
+        style.align=kind=="search"?0:1;
+        if(kind!="search"&&style.font>15&&d->text_width(label,style.font,0)>w-16)
+            style.font=std::max(15.f,style.font*(w-16)/d->text_width(label,style.font,0));
+    }
+    // Saved tuner offsets and widths do not fit the fixed popup grid.
+    if(id.rfind("share/",0)==0)box={x,y,w,40};
+    if(capControl){
         float right=x+w;
         if(kind=="stat value" && style.x>0)box.w=right-box.x+std::min(0.f,style.x+style.w);
         const float minimum=kind=="stat value"?80.f:
@@ -808,6 +847,20 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     return clicked;
 }
 static int button(const HfDraw*d,const HfInput*in,float x,float y,float w,const char*label,int active,const std::string& selectionKey){
+    if(tab==1&&selectionKey.rfind("preset/grid/",0)==0){
+        const bool input=selectionKey=="preset/grid/name"||selectionKey=="preset/grid/description";
+        std::string text=label;
+        if(input&&active){
+            // Follow the caret when a description is longer than its visible box.
+            size_t start=0;
+            while(start<text.size()&&d->text_width(text.c_str()+start,18,0)>w-24){
+                ++start;
+                while(start<text.size()&&((unsigned char)text[start]&0xc0)==0x80)++start;
+            }
+            text.erase(0,start);
+        }else if(input||d->text_width(label,15,0)>w-16)text=fitExternalText(d,text,w-24);
+        return namedButton(d,in,x,y,w,text.c_str(),active,selectionKey,input?"search":"utility");
+    }
     auto id=devId(label);
     auto key=selectionKey.empty()?"screen/"+std::to_string(tab)+"/"+id:selectionKey;
     return namedButton(d,in,x,y,w,label,active,id,devBinaryLabel(label)?"yes/no":"button",nullptr,0,key);
@@ -822,7 +875,17 @@ static void sectionBand(const HfDraw* d,const std::string& id,const std::string&
     devTrim(d,id+"/trim","Section header",{x,y,w,20},(theme?((ACCENT&0xfefefeu)>>1)|0xf8000000u:HF_RGBA(76,12,18,248)));
     devTrim(d,id+"/accent","Section accent",{x,y,3,20},ACCENT);
     d->clip_push(x,y,x+w,y+20);
-    devLabel(d,id+"/name",label.c_str(),x+9,y+10,16,PAPER,HF_FACE_TITLE);
+    int fontSize=16;
+    std::string title=label;
+    if(label.rfind("Shared by ",0)==0){
+        while(fontSize>13&&d->text_width(title.c_str(),fontSize,HF_FACE_TITLE)>w-18)--fontSize;
+        while(title.size()>4&&d->text_width(title.c_str(),fontSize,HF_FACE_TITLE)>w-18){
+            auto cut=title.rfind(" + ");
+            if(cut==std::string::npos)break;
+            title.resize(cut);title+="...";
+        }
+    }
+    devLabel(d,id+"/name",title.c_str(),x+9,y+10,fontSize,PAPER,HF_FACE_TITLE);
     d->clip_pop();
 }
 static std::string sectionFamily(const std::string& name){
@@ -867,8 +930,9 @@ static void tunerSectionBand(const HfDraw* d,const std::string& scope,const Pane
 #include "bind.inc"
 #include "runner.inc"
 #include "helldriver.inc"
-static int arcadeGame=0; // 0: Hellpod Runner, 1: Helldriver
-static void pauseArcade(){if(runner.playing&&!runner.paused)runner.pause();if(helldriver.playing&&!helldriver.paused)helldriver.pause();}
+#include "extraction.inc"
+static int arcadeGame=0;
+static void pauseArcade(){if(runner.playing&&!runner.paused)runner.pause();if(helldriver.playing&&!helldriver.paused)helldriver.pause();if(extraction.playing&&!extraction.paused)extraction.pause();}
 static int draw(void*,const HfDraw*,const HfInput*,float);
 #ifndef HFE_RELEASE_UI
 #define EXPANSION_DEV_DESIGN
@@ -877,6 +941,7 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "ammo_wheel_preview.inc"
 #include "studio_host.inc"
 #include "scale.inc"
+#include "share_popup.inc"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
     struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
@@ -888,15 +953,21 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     static bool typing=false;
     clickSelection.begin(in->pressed!=0,in->closing!=0,(in->down&HF_MOUSE_LEFT)!=0);
     HfInput navigated=*in;
-    navigateControls(navigated,arrowNavigation&&!capturing&&!devMode&&!editing&&!picking&&!searching&&!typingField&&!(tab==8&&typing)&&!(tab==1&&(typingName||typingDescription||assigningKey))&&tab!=9);
+    navigateControls(navigated,arrowNavigation&&!sharePopup.open()&&!capturing&&!devMode&&!editing&&!picking&&!searching&&!typingField&&!(tab==8&&typing)&&!(tab==1&&(typingName||typingDescription||assigningKey))&&tab!=9);
     in=&navigated;
     struct BlankClickScope {bool pressed;~BlankClickScope(){if(pressed&&!devClickClaimed){typingName=typingDescription=typingComment=false;}}} blankClick{(in->pressed&HF_MOUSE_LEFT)!=0};
     previousHover=hoverNow;hoverNow=0;hoverField=nullptr;
-    if(in->closing){pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
+    if(in->closing){assigningKey=false;sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
     float left=24,x=left,y=142,side=d->width*.27f,right=x+side+16,rw=d->width-right-24;
     devCornerTrim(d,"window/background","Window background",{12,30,d->width-24,tab?1010.f:930.f},HF_RGBA(14,13,13,234),ACCENT,devOuterFrameBorder,devOuterFrameLeg);
     devTrim(d,"header/trim","Header trim",{12,30,8,48},ACCENT);
 
+    if(capturing&&assigningKey){
+        d->text(left,178,fitExternalText(d,"Set shortcut for "+presetName,d->width-64).c_str(),18,0,0,ACCENT);
+        d->text(left,220,"Press a keyboard key, mouse button or controller button. Escape cancels.",19,0,0,PAPER);
+        d->text(left,257,"Use the same shortcut for multiple presets to cycle. Choose a button you do not use for gameplay.",17,0,0,PAPER);
+        capturePreset(in);return 1;
+    }
     if(capturing){
         d->text(left,180,capturingAmmo>=(int)ammo_wheel::shortcutCount?"Press the existing weapon-menu hold binding. Esc cancels.":capturingAmmo>=0?"Press a key for this ammunition slot. Esc cancels.":capturingFpv?"Press a keyboard key for first person. Esc cancels.":"Press the new keyboard, mouse or controller button. Esc cancels.",23,0,0,ACCENT);
         captureBinding(in);return 1;
@@ -905,8 +976,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     HfInput wheelInput;
     if(!devMode && editing && page>=0 && in->wheel && devHit(in,editingBox)){
         const auto& f=fields[pages[page].first+selected];double value=std::strtod(number,nullptr);
-        value=std::clamp(value+(f.type==HF_TYPE_F32?.1:1.)*std::round(in->wheel),f.low,f.high);
-        snprintf(number,sizeof number,"%.9g",value);replaceOnKey=false;wheelEdited=true;
+        auto effect=numericEffect(f);
+        if(effect){
+            double current=0;
+            auto draft=pending.find(identity(f));
+            if(draft!=pending.end())current=draft->second.reset?0:draft->second.value;
+            else read_tuning(f.target,f.key,&current);
+            value=effect_tuner::step(*effect,int(current),int(std::round(in->wheel)));
+        }
+        else value=std::clamp(value+(f.type==HF_TYPE_F32?.1:1.)*std::round(in->wheel),f.low,f.high);
+        snprintf(number,sizeof number,"%.9g",effect?effect_tuner::amount(*effect,value):value);replaceOnKey=false;wheelEdited=true;
         pending[identity(f)]={pages[page].first+selected,value,false};wheelInput=*in;wheelInput.wheel=0;in=&wheelInput;
     }
     if(editing && (in->pressed&HF_MOUSE_LEFT) && !devHit(in,editingBox)){
@@ -914,10 +993,12 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         editing=0;
     }
     prepareBrowser();readJournal();readExternalValues();
-    bool modal=picking!=0;
+    const bool sharing=sharePopup.open();
+    bool modal=picking!=0||sharing;
     const HfInput* actual=in;HfInput blocked=*in;
     if(modal){blocked.pressed=blocked.down=blocked.key_count=0;blocked.wheel=0;blocked.x=blocked.y=-100;in=&blocked;}
     auto enter=[&](int t){if(tab==9&&t!=9)pauseArcade();confirmRevert=confirmDelete=assigningKey=false;if(hoverEnabled)playPending=7;libraryPanel=settings_navigation::panelOnEnter(tab,t,libraryPanel);tab=t;scrollDoc=editing=searching=picking=0;message[0]=0;closeExternalTransfers();if(t==1)scanFiles();};
+    static bool refreshConflictList=false;
     static std::string query;
     if(devLogoVisible){DevStyle base;auto st=devStyle("header/logo","logo",base);auto box=devBox({left,39,40,40},st);if(!st.hidden)drawLogo(d,box.x,box.y,box.w,box.h,st.text);devRegister("header/logo","logo","Menu logo",box,base);}
     float titleX=left+(devLogoVisible?46:0);
@@ -940,15 +1021,38 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     if(namedButton(d,in,closeX,39,42,"X",0,"header/close","utility")){api->screen_show(owner,screenId,0);return 1;}
     if(tab==9){
         int selection=arcadeGame;
-        float arcadeWidth=std::min(600.f,d->width-64.f),arcadeX=(d->width-arcadeWidth)/2;
-        if(namedButton(d,in,arcadeX,109,arcadeWidth/2-6,"1  Hellpod Runner",arcadeGame==0,"arcade/runner","utility"))selection=0;
-        if(namedButton(d,in,arcadeX+arcadeWidth/2+6,109,arcadeWidth/2-6,"2  Helldriver",arcadeGame==1,"arcade/helldriver","utility"))selection=1;
-        for(unsigned k=0;k<in->key_count;++k){
-            if(in->keys[k]=='1')selection=0;
-            if(in->keys[k]=='2')selection=1;
-        }
+        float width=std::min(1024.f,d->width-64.f),start=(d->width-width)/2;
+        const char* names[]={"1  Hellpod Runner","2  Helldriver","3  Pelican Extraction","4  Playlist"};
+        const char* ids[]={"arcade/runner","arcade/helldriver","arcade/extraction","arcade/playlist"};
+        for(int i=0;i<4;++i)
+            if(namedButton(d,in,start+i*width/4,109,width/4-8,names[i],arcadeGame==i,ids[i],"utility"))selection=i;
+        for(unsigned k=0;k<in->key_count;++k)
+            if(in->keys[k]>='1'&&in->keys[k]<='4')selection=in->keys[k]-'1';
         if(selection!=arcadeGame){pauseArcade();runnerEffect=0;arcadeGame=selection;}
-        if(arcadeGame==0)drawRunner(d,in,dt);else drawHellDriver(d,in,dt);
+        if(arcadeGame==0)drawRunner(d,in,dt);
+        else if(arcadeGame==1)drawHellDriver(d,in,dt);
+        else if(arcadeGame==2)drawExtraction(d,in,dt);
+        else{
+            d->text(d->width/2,225,"ARCADE RADIO",32,HF_FACE_TITLE,1,ACCENT);
+            d->text(d->width/2,272,"Choose a song to play it now. Music continues across all three games.",18,0,1,PAPER);
+            for(int i=0;i<arcade_music::count;++i){
+                std::string title=std::to_string(i+1)+"   "+arcade_music::tracks[i].title;
+                if(namedButton(d,in,start+(i%3)*width/3,325+(i/3)*72,width/3-10,title.c_str(),
+                    arcadeCurrent==i&&!arcadeFallback,"arcade/song/"+std::to_string(i),"utility"))arcadeRequest=i;
+            }
+            const char* modes[]={"Shuffle","In order","Repeat one"};
+            for(int i=0;i<3;++i)
+                if(namedButton(d,in,start+i*width/4,590,width/4-8,modes[i],arcadeMode==i,
+                    "arcade/mode/"+std::to_string(i),"utility"))arcadeMode=i;
+            if(namedButton(d,in,start+3*width/4,590,width/4-8,"Next song",0,"arcade/next","utility"))arcadeRequest=arcade_music::count;
+            d->text(d->width/2,675,"Shuffle plays each song once per set. Repeat loops your selection until you skip.",17,0,1,PAPER);
+            d->text(d->width/2,723,"Change arcade volume in Settings > Sounds. New installations start at 50%.",17,0,1,PAPER);
+        }
+        int current=arcadeCurrent.load();
+        std::string status=!hoverEnabled?"Menu sounds muted":!runnerGain[0]?"Music muted":arcadeFallback?"Local fallback":
+            current<0?"Tuning in":arcade_music::tracks[current].title;
+        status+="   /   "+std::to_string(runnerGain[0].load())+"%";
+        d->text(d->width/2,976,status.c_str(),18,0,1,PAPER);
         return 1;
     }
     float globalSearchWidth=std::min(d->width*.41f,d->width-2*left);
@@ -989,6 +1093,17 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             static std::vector<std::string> words;
             static std::vector<bool> itemMatches;
             if(tab==7){
+                if(confirmRevert){
+                    d->text(left,167,"Reset all HFE changes? External editor files stay unchanged.",19,0,0,PAPER);
+                    if(button(d,in,left+730,146,160,"Confirm reset",0)){confirmRevert=false;revertUserChanges();}
+                    if(button(d,in,left+900,146,120,"Cancel",0))confirmRevert=false;
+                    hoverFinish();return 1;
+                }
+                if(button(d,in,left+340,146,220,"Reset all changes",0))confirmRevert=true;
+                if(!externalValues.empty()&&button(d,in,left+570,146,250,"View external changes",0)){
+                    enter(settings_navigation::ModLibrary);libraryPanel=settings_navigation::LibraryPanel::Conflicts;refreshConflictList=true;
+                    hoverFinish();return 1;
+                }
                 if(button(d,in,left,146,160,"Apply pending",pending.empty()?0:2))applyPending();
                 if(button(d,in,left+170,146,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
             }
@@ -1000,7 +1115,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     for(auto& e:pending)ids.insert(e.second.index);
                     for(auto& e:desired){auto it=lookup.find(e.first);if(it!=lookup.end())ids.insert(it->second);}
                     for(auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end())ids.insert(it->second);}
-                    for(auto& item:externalValues){if(released.count(item.first))continue;auto it=lookup.find(item.first);if(it!=lookup.end())ids.insert(it->second);}
+                    // External saved entries are read-only evidence in Mod conflicts.
+                    // Only HFE drafts and tracked overrides belong in this resettable list.
                     for(int index:ids){auto pageIt=std::upper_bound(pages.begin(),pages.end(),index,[](int i,const Page& p){return i<p.first;});
                         if(pageIt!=pages.begin()){--pageIt;hits.emplace_back((int)(pageIt-pages.begin()),index);}}
                 }else{
@@ -1041,8 +1157,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 auto [pg,idx]=hits[j+top];bool itemHit=idx<0;if(itemHit)idx=pages[pg].first;auto id=identity(fields[idx]);bool staged=pending.count(id);
                 auto stored=externalValues.find(id);auto label=std::string(staged?"Pending  ":edits.count(id)?"Applied  ":desired.count(id)?"Saved  ":stored!=externalValues.end()?"External file  ":"")+pages[pg].name+"  /  "+fields[idx].label;
                 if(itemHit)label=std::string(workspaces[pageRoutes[pg].area])+" / "+pageRoutes[pg].sub+" / "+pages[pg].name;
-                if(tab==7){auto it=pending.find(id);char value[96]="";if(it!=pending.end()){if(it->second.reset)strcpy(value,"  -> default");else snprintf(value,sizeof value,"  -> %s",hfe::tunerNumber(it->second.value).c_str());}
-                    else if(edits.count(id)||desired.count(id)||stored!=externalValues.end())snprintf(value,sizeof value,"  %s",hfe::tunerNumber(edits.count(id)?edits.at(id):desired.count(id)?desired.at(id):stored->second).c_str());
+                if(tab==7){
+                    const auto* effect=numericEffect(fields[idx]);
+                    const bool binary=fields[idx].key&&effect_tuner::binary(fields[idx].key);
+                    auto amountText=[effect,binary](double n){
+                        if(binary)return std::string(n==2?"On":n==1?"Off":"default");
+                        if(!effect)return hfe::tunerNumber(n);
+                        return n?effect_tuner::format(*effect,effect_tuner::amount(*effect,n)):std::string("default");
+                    };
+                    auto it=pending.find(id);char value[96]="";if(it!=pending.end()){if(it->second.reset)strcpy(value,"  -> default");else snprintf(value,sizeof value,"  -> %s",amountText(it->second.value).c_str());}
+                    else if(edits.count(id)||desired.count(id)||stored!=externalValues.end())snprintf(value,sizeof value,"  %s",amountText(edits.count(id)?edits.at(id):desired.count(id)?desired.at(id):stored->second).c_str());
                     label+=value;auto observed=scalarSummary(fields[idx]);if(!observed.empty())label+="    "+observed;}
                 if(button(d,in,left,210+44*j,d->width-(tab==7?165:50),label.c_str(),staged?2:edits.count(id)||desired.count(id)||stored!=externalValues.end()?3:0,"search/result/"+std::to_string(tab)+"/"+std::to_string(pg)+"/"+std::to_string(itemHit?-1:idx))){
                     if(pageRoutes[pg].sub=="Reload assistance"){expansionPanel=ExpansionPanel::Reload;enter(11);typing=false;break;}
@@ -1064,7 +1188,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     tab=0;typing=false;break;}
                 if(tab==7&&button(d,in,d->width-120,210+44*j,95,"Reset",0,"changed/reset/"+std::to_string(idx)))commit(&fields[idx],1);
             }
-            if(hits.empty())d->text(left,230,tab==7?"No changed fields.":query.empty()?"Type an item, stat, or record ID.":nextPage<(int)pages.size()?"Searching...":"No matching items or fields.",20,0,0,PAPER);
+            if(hits.empty())d->text(left,230,tab==7?"No HFE changes.":query.empty()?"Type an item, stat, or record ID.":nextPage<(int)pages.size()?"Searching...":"No matching items or fields.",20,0,0,PAPER);
             if(tab==8 && (!pending.empty() || !unsaved.empty()) && button(d,in,d->width-200,845,176,"Apply changes",2))applyPending();
             d->text(left,980,message,19,0,0,PAPER);hoverFinish();return 1;
         }
@@ -1129,13 +1253,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     for(unsigned i=0;i<3;++i)if(namedButton(d,in,left+220+i*128,388,124,trials[i],trial==i,
                         std::string("ship-trace/trial/")+std::to_string(i),"utility"))trial=i;
                     settingSwitch(460,"Trace movement actions",[&]{return shipActionTraceRequested.load();},[&](bool on){
-                        if(on)startShipActionTrace(trial);else shipActionTraceRequested=false;
+                        if(on&&research)startShipActionTrace(trial);else shipActionTraceRequested=false;
                     });
-                    if(button(d,in,left,528,220,"Start new capture",0))startShipActionTrace(trial);
+                    if(button(d,in,left,528,220,"Start new capture",0)&&research)startShipActionTrace(trial);
                     d->text(left,598,shipActionTraceSummary().c_str(),17,0,0,PAPER);
                     d->text(left,638,"Choose a test, start capture, close HFE and use your normal controls.",17,0,0,PAPER);
                     d->text(left,675,"Repeat each test on the ship and in a mission; then export HFE logs.",17,0,0,PAPER);
-                    d->text(left,712,"Up to 256 transitions per capture. Read-only; off at launch.",17,0,0,PAPER);
+                    d->text(left,712,research?"Up to 256 transitions per capture. Read-only; off at launch.":"Enable Diagnostics in Settings > Export logs to capture.",17,0,0,PAPER);
                     hoverFinish();return 1;
                 }
                 if(expansionPanel==ExpansionPanel::Camera){
@@ -1269,7 +1393,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 d->text(left,279,"Loader order may affect priority. Stock editor / Local Stats may outrank HFE.",18,0,0,PAPER);
                 d->text(left,307,"Reset releases HFE only. No external files are changed.",18,0,0,PAPER);
                 static std::vector<int> candidates;static int top=0;static bool loaded=false;
-                if(namedButton(d,in,left,329,190,"Refresh evidence",0,"settings/mod-library/refresh-conflicts","utility")||!loaded){
+                if(namedButton(d,in,left,329,190,"Refresh evidence",0,"settings/mod-library/refresh-conflicts","utility")||!loaded||refreshConflictList){
+                    refreshConflictList=false;
                     readExternalValues(true);candidates=ownershipCandidates();top=0;loaded=true;
                 }
                 auto count="Known candidates: "+std::to_string(candidates.size())+" (not an exhaustive scan)";
@@ -1460,7 +1585,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(ch && n<46){buf[n]=ch;buf[n+1]=0;if(searching)filter();}
         if(editing&&page>=0&&*number){
             const auto& f=fields[pages[page].first+selected];char* tail;double parsed=strtod(number,&tail);
-            if(!*tail&&isfinite(parsed)&&(f.type==HF_TYPE_F32||trunc(parsed)==parsed))
+            if(auto effect=numericEffect(f)){
+                if(ch&&!*tail&&isfinite(parsed))
+                    pending[identity(f)]={pages[page].first+selected,double(effect_tuner::closest(*effect,parsed)),false};
+            }else if(!*tail&&isfinite(parsed)&&(f.type==HF_TYPE_F32||trunc(parsed)==parsed))
                 pending[identity(f)]={pages[page].first+selected,std::clamp(parsed,f.low,f.high),false};
         }
     }
@@ -1633,7 +1761,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(devHit(in,hoverBox)){
                 hoverField=f;
             }
-            int ok=1;bool original=false;int mode=0;
+            int ok=1;bool original=false,queueMovement=false;int mode=0;
             if(planetary(*f)){mode=(!strcmp(f->component,"WarEffect")?war::get:planets::get)((unsigned)f->ref,f->key);ok=mode!=-2;}
             else if(f->native)ok=stockAccess(*f->native,v,nullptr,false);
             else if(f->target){
@@ -1643,11 +1771,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     if(!configured && movement.available)v.now.number=movement.current;
                     else if(!configured && movement.templateKnown)v.now.number=movement.templateValue;
                     ok=configured||movement.available||movement.templateKnown;
+                    queueMovement=!ok&&f->type==HF_TYPE_F32&&!f->count;
                     if(movement.stockKnown)v.base.number=movement.stock;
                     else if(movement.baselineKnown)v.base.number=movement.baseline;
                 }else{
                     v.now.number=f->base;original=!read_tuning(f->target,f->key,&v.now.number);
-                    if(original && !strcmp(f->key,"extended.diver.passive_count")){v.now.number=passiveSlots();original=false;}
                 }
             }
             else ok=api->get_live(owner,f->ref,&key,&v);
@@ -1662,7 +1790,16 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!staged&&!f->native&&f->key&&!strcmp(f->key,"extended.StratagemDefinition.multiple_vehicle"))
                 v.now.number=((uint32_t)v.now.number&HF_TRAIT_VEHICLE)==0;
             bool armorBase=f->target && f->key && !strcmp(f->key,"extended.armor.passive");
-            if(armorBase && (!v.now.number || (staged&&draft->second.reset))){auto base=basePassiveFor(f->target);if(base>=0)v.now.number=base;}
+            const auto effect=numericEffect(*f);
+            const bool slideScaleRow=f->key&&strstr(f->key,".effect_oxygenator_");
+            if(staged&&draft->second.reset&&(effect||slideScaleRow))v.now.number=0;
+            const bool boostRow=f->key&&(!strcmp(f->key,"extended.armor.effect_slide_boost")||armor_menu::slide==f->key);
+            const bool automatic=boostRow&&automaticSlide(f->target);
+            if(automatic){v.now.number=1;canReset=false;}
+            const bool shareReset=!automatic&&armor_share::restoreDefault(v.now.number,staged&&draft->second.reset);
+            const bool showingArmorBase=armorBase&&shareReset;
+            const int observedArmorBase=showingArmorBase?basePassiveFor(f->target):-1;
+            if(showingArmorBase&&observedArmorBase>=0)v.now.number=observedArmorBase;
             char val[96];
             if(ok){if(f->type==HF_TYPE_F32)snprintf(val,sizeof val,"%s",hfe::tunerNumber(v.now.number).c_str());else snprintf(val,sizeof val,"%.0f",v.now.number);}else strcpy(val,"Unavailable");
             if(ok && planetary(*f)){const char* names[]={"Original","Surge x10","Suppress"};const char* mods[]={"Original",f->high==1?"Added":"+40 seconds",""," +10 seconds","+20 seconds","+60 seconds"};strcpy(val,mode<0?"Mixed":!strcmp(f->component,"WarEffect")?mods[mode]:names[mode]);}
@@ -1691,16 +1828,21 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(f->key && ammo_ui::bindingKey(f->key) && ok && !v.now.number)strcpy(val,"Not assigned");
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
-            const bool check=!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32));
-            if(armorBase && original && !v.now.number && basePassiveFor(f->target)==0)strcpy(val,"Standard Issue");
-            if(check && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
-            if(check && ok)strcpy(val,v.now.number?"Yes":"No");
+            if(effect)snprintf(val,sizeof val,"%s",effect_tuner::format(*effect,effect_tuner::amount(*effect,v.now.number)).c_str());
+            const bool binary=f->target&&f->key&&!f->native&&effect_tuner::binary(f->key);
+            const bool check=binary||(!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32)));
+            if(showingArmorBase&&observedArmorBase<0)strcpy(val,"Original (unverified)");
+            else if(showingArmorBase&&observedArmorBase==0)strcpy(val,"Standard Issue");
+            if(check && !automatic && staged && draft->second.reset){double stock;if(originalValue(*f,stock,&v,ok!=0))v.now.number=stock;}
+            if(binary&&ok)strcpy(val,v.now.number==2?"On":v.now.number==1?"Off":"Default");
+            else if(check && ok)strcpy(val,v.now.number?"Yes":"No");
+
             if(!staged && f->target && !strcmp(f->target,"Helldiver")){
                 MovementReadback sample;double request=0;
                 if(read_movement_value(f->target,f->key,sample)){
                     if(read_tuning(f->target,f->key,&request)){
                         const auto status=hfe::movementStatus(sample,request);
-                        if(!sample.available)snprintf(val,sizeof val,"%s (%s)",hfe::tunerNumber(request).c_str(),hfe::movementStatusText(status));
+                        if(!sample.available)snprintf(val,sizeof val,"%s (%s)",hfe::tunerNumber(request).c_str(),sample.templateKnown?hfe::movementStatusText(status):"waiting for record");
                         else snprintf(val,sizeof val,"%s (%s %s)",hfe::tunerNumber(request).c_str(),sample.activeRecord?"active":"record",hfe::tunerNumber(sample.current).c_str());
                     }else if(!sample.available && sample.templateKnown)
                         snprintf(val,sizeof val,"%s (template)",hfe::tunerNumber(sample.templateValue).c_str());
@@ -1711,15 +1853,17 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             auto row=devBox({right,rowY,rw,40},rowStyle,16,16);
             float yy=row.y,rx=row.x;
             devRegister(rowId,"row",f->label,row,rowBase);if(rowStyle.hidden)continue;devRowHeight=row.h-40;
-            bool numeric=!check&&!planetary(*f)&&!f->count;
+            bool numeric=!check&&!planetary(*f)&&(!f->count||effect);
 
             capControl=true;
             bool applied=desired.count(identity(*f))||edits.count(identity(*f));
             bool merged=devMerge&&!numeric&&!check;
             const bool ammoAction=!numeric && !check && f->key && (!strcmp(f->key,"extended.ammo.third") || !strcmp(f->key,"extended.ammo.fourth") || !strcmp(f->key,"extended.ammo.firstExtra"));
-            const bool armorAction=f->target && f->key && (armorBase||(!strncmp(f->key,"extended.armor.slot_",20)&&v.now.number>0));
+            const bool armorAction=armorBase;
             const bool cycleAction=f->target && f->key && !strcmp(f->key,"extended.ammo.slots");
-            const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?112.f:0.f);
+            const bool shareAction=f->target&&f->key&&!f->native&&!armor_share::destination(f->key).empty();
+            const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?232.f:shareAction?120.f:0.f,shareAction);
+            const float shareWidth=armorAction?(layout.actionWidth-2)*.5f:layout.actionWidth;
             const float labelWidth=layout.labelWidth,valueX=rx+labelWidth,resetX=layout.resetX;
             const float stepWidth=layout.stepPitch,valueEnd=layout.valueEnd;
             if(cycleAction){
@@ -1736,7 +1880,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }
             if(armorAction){
                 const char* destination=val;switch((int)v.now.number){
-                    case 0:destination="Standard Issue";break;
+                    case 0:destination=observedArmorBase==0?"Standard Issue":"Original (unverified)";break;
                     case 1:destination="Extra Padding";break;
                     case 2:destination="Scout";break;
                     case 3:destination="Fortified";break;
@@ -1770,19 +1914,20 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     case 41:destination="True Grit";break;
                 }
                 int target=-1;for(int n=0;n<(int)pages.size();n++)if(perkKey(pages[n].name)==perkKey(destination) && !_stricmp(cats[pages[n].category],"Armor perks")){target=n;break;}
-                if(namedButton(d,in,valueEnd,yy,layout.actionWidth,"Edit passive",target<0?-1:0,rowId+"/perk","utility")&&target>=0){
+                if(namedButton(d,in,valueEnd,yy,shareWidth,shareWidth>=99?"Edit passive":"Edit",target<0?-1:0,rowId+"/perk","utility")&&target>=0){
                     area=pageRoutes[target].area;sub=lastGroup[area]=pageRoutes[target].sub;lastItem[{area,sub}]=target;
                     search[0]=0;filter();page=target;arranged=-2;arrange();capControl=false;listClipping=false;listClipTop=294;d->clip_pop();return 1;
                 }
             }
             auto activate=[&](){selected=shown[i];searching=0;editing=0;
-                if(check)pending[identity(*f)]={p->first+selected,v.now.number?0.:1.,false};
+                if(check)pending[identity(*f)]={p->first+selected,binary?(v.now.number==2?1.:2.):(v.now.number?0.:1.),false};
                 else if(!numeric){if(hoverEnabled)playPending=7;picking=1;choiceTop=0;choiceCursor=-1;choiceQuery.clear();choiceFocus=true;auto anchor=devBox({merged?rx:valueX,yy,merged?valueEnd-rx-2:valueEnd-valueX-2,row.h},devStyle(rowId+(merged?"/merged":"/value"),merged?"dropdown":"stat value"));popY=std::clamp(anchor.y+anchor.h+1,12.f,600.f);popW=std::clamp(anchor.w,230.f,d->width-48);popX=std::clamp(anchor.x,24.f,d->width-popW-24);}
-                else{snprintf(number,sizeof number,f->type==HF_TYPE_F32?"%.9g":"%.0f",v.now.number);editing=1;editingBox=devBox({valueX,yy,valueEnd-valueX-2,row.h},devStyle(rowId+"/value","stat value"));replaceOnKey=true;wheelEdited=false;}};
+                else{snprintf(number,sizeof number,effect||f->type==HF_TYPE_F32?"%.9g":"%.0f",effect?effect_tuner::amount(*effect,v.now.number):v.now.number);editing=1;editingBox=devBox({valueX,yy,valueEnd-valueX-2,row.h},devStyle(rowId+"/value","stat value"));replaceOnKey=true;wheelEdited=false;}};
             if(numeric){
                 bool focus=editing&&selected==shown[i];
                 // Keep the input buffer precise; only the automatic presentation is rounded.
                 auto adjusted=focus?(replaceOnKey||wheelEdited?hfe::tunerNumber(v.now.number):std::string(number)):std::string(val);
+                if(queueMovement&&!focus&&!staged)adjusted="Set value (waiting for record)";
                 auto comparison=v;
                 bool typed=false;
                 if(focus&&!replaceOnKey&&!wheelEdited){
@@ -1791,25 +1936,53 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
                 if(staged&&!draft->second.reset&&!ok)adjusted=hfe::tunerNumber(draft->second.value)+" (pending)";
                 auto display=tunerValueLabel(*f,comparison,ok!=0,adjusted.c_str(),staged||applied||typed);
-                if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&ok){
-                    activate();editingBox={rx,yy,valueEnd-rx-2,row.h};
+                if(effect){
+                    display=effect_tuner::display(*effect,v.now.number);
+                    if(focus&&!replaceOnKey&&!wheelEdited){
+                        auto split=display.find("  |  ");
+                        display=(split==std::string::npos?std::string():display.substr(0,split+5))+number;
+                    }
+                }
+                if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),(!ok&&!queueMovement)?-1:focus?4:staged?2:applied?3:shown[i]==selected,rowId+"/number","number row",display.c_str())&&(ok||queueMovement)){
+                    activate();
+                    if(queueMovement&&!staged){number[0]=0;replaceOnKey=false;}
+                    editingBox={rx,yy,valueEnd-rx-2,row.h};
                 }
             }else if(merged){if(namedButton(d,in,rx,yy,valueEnd-rx-2,rowLabel.c_str(),!ok?-1:staged?2:applied?3:shown[i]==selected,rowId+"/merged","dropdown",val)&&ok)activate();}
             else if(namedButton(d,in,rx,yy,labelWidth-2,rowLabel.c_str(),staged?2:applied?3:shown[i]==selected,rowId+"/label","stat label")){selected=shown[i];editing=searching=0;}
             static int sliding=-1;if(!(in->down&HF_MOUSE_LEFT))sliding=-1;
-            if(numeric && ok && f->high>f->low && f->high-f->low<=10000 && (!f->native||(f->native->hasMin&&f->native->hasMax))){
+            const auto sliderBounds=effect_tuner::sliderRange(effect,f->low,f->high);
+            if(numeric && ok && sliderBounds.visible() && (!f->native||(f->native->hasMin&&f->native->hasMax))){
                 auto labelBox=devBox({rx,yy,labelWidth-2,row.h},devStyle(rowId+"/label","stat label"));labelBox.w=std::max(10.f,std::min(labelBox.w,rx+labelWidth-2-labelBox.x));DevStyle sb;sb.fill=HF_RGBA(91,85,95,255);sb.accent=HF_RGBA(254,254,252,254);sb.radius=3;sb.border=0;
                 auto sid=rowId+"/slider";auto st=devStyle(sid,"slider",sb);auto slider=devBox({labelBox.x+8,labelBox.y+labelBox.h-8,labelBox.w-16,4},st,12,2);
                 devRegister(sid,"slider","Slider track and thumb",{slider.x,slider.y-5,slider.w,slider.h+10},sb);
                 if(!st.hidden){float lo=slider.x,hi=slider.x+slider.w,cy=slider.y+slider.h/2;
                     if((in->pressed&HF_MOUSE_LEFT)&&devHit(in,lo,slider.y-5,slider.w,slider.h+10))sliding=p->first+shown[i];
-                    if(sliding==p->first+shown[i]){double n=f->low+(f->high-f->low)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);if(f->type!=HF_TYPE_F32)n=std::round(n);pending[identity(*f)]={sliding,n,false};selected=shown[i];editing=0;v.now.number=n;}
-                    float thumb=lo+(hi-lo)*std::clamp((v.now.number-f->low)/(f->high-f->low),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
+                    const double minimum=sliderBounds.low;
+                    const double maximum=sliderBounds.high;
+                    if(sliding==p->first+shown[i]){
+                        double n=minimum+(maximum-minimum)*std::clamp((in->x-lo)/(hi-lo),0.f,1.f);
+                        if(effect)n=effect_tuner::closest(*effect,n);
+                        else if(f->type!=HF_TYPE_F32)n=std::round(n);
+                        pending[identity(*f)]={sliding,n,false};selected=shown[i];editing=0;v.now.number=n;}
+                    const double position=effect?effect_tuner::amount(*effect,v.now.number):v.now.number;
+                    float thumb=lo+(hi-lo)*std::clamp((position-minimum)/(maximum-minimum),0.,1.);devDrawShape(d,slider,st.fill,st.outline,st.border,st.radius);d->circle(thumb,cy,std::max(2.f,st.radius),st.accent,st.outline,st.border);}
             }
             if(!merged&&!numeric){
-                if(check&&ok){
+                if(automatic){
+                    namedButton(d,in,valueX,yy,valueEnd-valueX-2,"Auto On",1,rowId+"/auto","utility");
+                }else if(check&&ok){
                     float half=(valueEnd-valueX-4)/2;
-                    for(int state=0;state<2;state++)if(namedButton(d,in,valueX+state*(half+2),yy,half,state?"Yes":"No",(v.now.number!=0)==(state!=0),rowId+(state?"/yes":"/no"),"yes/no")){selected=shown[i];searching=editing=0;pending[identity(*f)]={p->first+selected,(double)state,false};}
+                    for(int state=0;state<2;state++){
+                        // These two Set effects reserve 0 for inheritance, 1 for Off and 2 for On.
+                        const double slot=binary?state+1:state;
+                        const bool pressed=binary?v.now.number==slot:(v.now.number!=0)==(state!=0);
+                        const char* caption=(boostRow||binary)?(state?"On":"Off"):(state?"Yes":"No");
+                        if(namedButton(d,in,valueX+state*(half+2),yy,half,caption,pressed,rowId+(state?"/yes":"/no"),"yes/no")){
+                            selected=shown[i];searching=editing=0;
+                            pending[identity(*f)]={p->first+selected,slot,boostRow&&!state};
+                        }
+                    }
                 }else{
                     auto vid=rowId+"/value";
                     if(namedButton(d,in,valueX,yy,valueEnd-valueX-2,editing&&selected==shown[i]?number:val,!ok?-1:editing&&selected==shown[i]?4:staged?2:applied?3:0,vid,"stat value")&&ok)activate();
@@ -1820,7 +1993,19 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 const int multiples[]={-10,-1,1,10};
                 for(int n=0;n<4;n++)if(namedButton(d,in,valueEnd+n*stepWidth,yy,layout.stepButtonWidth,devTunerLabel(multiples[n]),ok?0:-1,rowId+ids[n],"step button")&&ok){
                     selected=shown[i];editing=0;double step=f->type==HF_TYPE_F32?.1:1.;
-                    pending[identity(*f)]={p->first+selected,std::clamp(v.now.number+step*multiples[n],f->low,f->high),false};
+                    const double next=effect?effect_tuner::step(*effect,int(v.now.number),multiples[n]):std::clamp(v.now.number+step*multiples[n],f->low,f->high);
+                    pending[identity(*f)]={p->first+selected,next,false};
+                }
+            }
+            if(shareAction){
+                const float shareX=valueEnd+(numeric?4*stepWidth:armorAction?shareWidth+2:0.f);
+                if(namedButton(d,in,shareX,yy,shareWidth,shareWidth>=101?"Share effect":"Share",0,rowId+"/share","utility")){
+                    if(!ok||!armor_share::transferable(f->key,v.now.number,shareReset))
+                        strcpy(message,armorBase?"This passive requires its original armor package.":"This effect value is unavailable.");
+                    else{
+                        editing=searching=0;typingField=false;
+                        startShare(*f,v.now.number,val,shareReset);
+                    }
                 }
             }
             if(namedButton(d,in,resetX,yy,layout.resetWidth,"Reset",canReset?0:-1,rowId+"/reset","reset button")&&canReset){selected=shown[i];commit(f,1);}
@@ -1915,9 +2100,11 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         auto description=std::string(info->help);
         if(info->native && support_equipment::isCallIn(*info->native->object)){
             const auto& row=*info->native;
-            description=support_equipment::evidence(row)+".  "+support_equipment::fieldHelp(row);
-            if(info->help && *info->help && row.note!=info->help)
-                description+="  "+std::string(info->help);
+            const auto detail=support_equipment::fieldHelp(row);
+            if(description.empty())description=detail;
+            else if(!detail.empty()&&description.find(detail)==std::string::npos&&
+                    (support_equipment::statusField(row)||!row.note.empty()))description+="  "+detail;
+            description+="  "+support_equipment::evidence(row);
         }
         if(info->native&&info->native->object&&!info->native->object->modDescription.empty())
             description+="  Mod description: "+info->native->object->modDescription;
@@ -1964,15 +2151,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 browseTo(destination);return 1;
             }
         }
-        auto recordIt=consumers.find(related);
-        if(recordIt!=consumers.end()){
-            const auto* users=&recordIt->second;
-            std::string record=related.first+" #"+std::to_string(related.second);
-            description=record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.  ":".  ")+description;
-        }
-        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
-            description+="  Source reference: "+info->native->object->sourceDetail;
-        if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
         if(const auto* reload=shodan_reload::field(info->component,info->ref,info->offset)){
             HfLiveValue sample{};auto staged=pending.find(identity(*info));
             if(staged!=pending.end()&&!staged->second.reset)
@@ -1981,10 +2159,31 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 description+="  "+shodan_reload::describe(*reload,sample.now.number);
             else description+="  SHODAN default animation reference: "+hfe::tunerNumber(reload->animationSeconds)+" s.";
         }
-        if(!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
+        auto recordIt=consumers.find(related);
+        if(recordIt!=consumers.end()){
+            const auto* users=&recordIt->second;
+            std::string record=related.first+" #"+std::to_string(related.second);
+            description+="  Shared record: "+record+"  |  "+*users->begin()+(users->size()>1?" and "+std::to_string(users->size()-1)+" more.":".");
+        }
+        if(info->native && info->native->object && !info->native->object->sourceDetail.empty())
+            description+="  Source reference: "+info->native->object->sourceDetail;
+        if(info->native&&!info->native->unit.empty())description+="  Unit: "+info->native->unit+".";
+        if(!numericEffect(*info)&&!info->count&&info->high>info->low&&info->low>-1e12&&info->high<1e12){char range[96];snprintf(range,sizeof range,"  Range %s to %s.",hfe::tunerNumber(info->low).c_str(),hfe::tunerNumber(info->high).c_str());description+=range;}
+        if(info->key&&!strcmp(info->key,"extended.armor.passive")){
+            const char* sync[]={"","Waiting for the worn slot to update. ","Worn kit and passive slot matched. ",
+                "Waiting for readable solo armor data. ","Another request owns the worn slot. ",
+                "Package required. Re-equip the original armor to reload its passive. "};
+            description=std::string(sync[std::min(armorPassiveSyncStatus(),5u)])+description;
+        }
+        if(info->target&&info->key&&!info->native&&!armor_share::destination(info->key).empty())
+            description+="  Share effect copies this value. Sharing a default resets only this setting on selected sets. Stage, then Apply.";
+        if(auto spec=numericEffect(*info))
+            description+="  Range "+effect_tuner::format(*spec,spec->values[0])+" to "+effect_tuner::format(*spec,effect_range::maximum(*spec))+
+                ". Step "+effect_tuner::format(*spec,1./effect_range::units(*spec))+".";
+        if(info->key&&effect_tuner::binary(info->key))description+="  Reset uses your equipment and clears both buttons.";
         if(!hoveredHeader.empty())description=hoveredHeader;
         helpText(d,x,907,d->width-x-24,description.c_str());
-        if(modal){
+        if(modal&&!sharing){
 
             float px=popX,py=popY;
             float pw=popW;int count=planetary(*f)?(!strcmp(f->component,"WarEffect")?(f->high==1?2:5):3):f->count;
@@ -2015,11 +2214,12 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             for(int i=0;i<cap;i++){int j=found[choiceTop+i];if((selectByKey && choiceCursor==choiceTop+i) || button(d,actual,px,py+head+i*41,pw-2,label(j),choiceCursor==choiceTop+i || (!planetary(*f)&&pending.count(identity(*f))&&!pending.at(identity(*f)).reset&&options[f->options+j].value==pending.at(identity(*f)).value))){
                 {double v=planetary(*f)?(!strcmp(f->component,"WarEffect")&&j>=2?j+1:j):options[f->options+j].value;pending[identity(*f)]={p->first+selected,v,false};}
                 close=true;break;}}
-            if(close){picking=0;query.clear();choiceTop=0;if(f->key&&(!strcmp(f->key,"extended.diver.passive_count")||!strcmp(f->key,"extended.armor.stack_count")))arrange();}
+            if(close){picking=0;query.clear();choiceTop=0;}
         }
 
     }
     d->text(x,950,message,16,0,0,PAPER);
+    if(sharing)drawShare(d,actual);
     hoverFinish();
     return 1;
 }
@@ -2029,7 +2229,7 @@ static void captureTick(HfMod* mod,float,void*){
     static ULONGLONG next=0,nextScan=0;
     static unsigned previousState=~0u,previousRole=~0u;
     static std::string previousCamera,previousScale;
-    auto now=GetTickCount64();if(now<next)return;next=now+(research?250:1000);
+    auto now=GetTickCount64();if(now<next)return;next=now+250;
     std::unique_lock<std::recursive_mutex> lock(editorMutex,std::try_to_lock);
     if(!lock.owns_lock()||!sessionCapture.active())return;
     unsigned scene=api->game_state(mod);HfSession context{};api->session(mod,&context);
@@ -2126,7 +2326,14 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     eyeCentimeters=std::clamp((int)GetPrivateProfileIntW(L"screen",L"fpEyeCm",24,pref),-20,60);
     unsigned shortcut=GetPrivateProfileIntW(L"screen",L"fpKey",0,pref);
     fpKey=shortcut>7 && shortcut<255 && shortcut!=openKey && shortcut!=VK_ESCAPE && shortcut!=VK_F8 && shortcut!=VK_F9?shortcut:0;
-    for(unsigned k=VK_F1;k<=VK_F24;k++){wchar_t value[256]{};if(GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",value,256,pref))presetBindings[k]=fs::path(value).u8string();}
+    std::wstring presetKeyBuffer(8192,L'\0');
+    for(unsigned k=1;k<preset_library::keyLimit;++k){
+        if(!preset_library::usableKey(k))continue;
+        auto nread=GetPrivateProfileStringW(L"presetKeys",std::to_wstring(k).c_str(),L"",presetKeyBuffer.data(),8192,pref);
+        if(!nread||nread>=8191)continue;
+        auto group=preset_library::parseGroup(fs::path(presetKeyBuffer.substr(0,nread)).u8string());
+        if(!group.empty())presetBindings[k]=std::move(group);
+    }
     if(!presetBindings.empty())scanPresetKeys();
     // Preferences are local controls, not part of weapon-stat presets.
     ammoKeys.fill(0);
@@ -2145,12 +2352,12 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     ammoDisplayY=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayY",50,pref),20u,80u);
     ammoDisplayScale=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayScale",100,pref),50u,150u);
     ammoDisplayDelay=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayDelay",350,pref),100u,1000u);
-    research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::development?1:0,pref)!=0;
+    research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::diagnosticsDefault?1:0,pref)!=0;
     // Ignore legacy opt-in to raw logs; structured technical diagnostics only.
-    sessionCapture.enable(true);sessionCapture.detail(research);
-    sessionCapture.record("session_start",hfecapture::profile,"","capture enabled");
+    sessionCapture.detail(true);sessionCapture.enable(research);
+    hfecapture::researchEnabled=research;
     api->log(owner,"HFE session capture initialized (%s, research %s).",hfecapture::profile,research?"on":"off");
-    captureCheckpoint(true);captureReport(true);
+    if(research){sessionCapture.record("session_start",hfecapture::profile,"","capture enabled");captureCheckpoint(true);captureReport(true);}
     if(hf_on_game_thread(mod,captureTick,nullptr)!=0)api->log(owner,"HFE automatic session logging callback registration failed.");
     bindingInit();hf_on_game_thread(mod,syncAmmoDefaults,nullptr);hf_on_game_thread(mod,timerTick,nullptr);hf_on_game_thread(mod,restoreTick,nullptr);
     HfScreen screen={sizeof screen,"Expansion field editor",0,HF_SCREEN_MODAL,nullptr,scaledDraw,
@@ -2160,13 +2367,17 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     ammoDisplayScreen=hf->add_screen(mod,&ammoDisplay);
     if(ammoDisplayScreen<=0){ammoDisplayScreen=0;hf->log(mod,"HFE passive ammo display unavailable; native selector and shortcuts remain independent.");}
     hf->log(mod,"HFE ammo-column runtime v2: screen=%d keyboard=%u controller=%u cycle=%u mode=%u",ammoDisplayScreen,ammoDisplayKeys[0],ammoDisplayKeys[1],ammoKeys[ammo_wheel::cycleShortcut],ammoCycleMode);
+    HfScreen presetHud={sizeof presetHud,"HFE preset notification",0,0,nullptr,drawPresetNotice,nullptr,nullptr};
+    presetNoticeScreen=hf->add_screen(mod,&presetHud);
+    if(presetNoticeScreen<=0){presetNoticeScreen=0;hf->log(mod,"HFE preset notifications unavailable.");}
     return !screenId || hf_on_game_thread(mod,watchBinding,nullptr)!=0;
 }
 
 extern "C" HF_MOD_EXPORT int hellforge_mod_unload(const HfApi*,HfMod*,uint32_t){
     openedScreen(nullptr,0);
     {std::lock_guard<std::recursive_mutex> lock(editorMutex);
-     sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
+     if(sessionCapture.active()){sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
+      hfecapture::researchEnabled=false;sessionCapture.enable(false);}
     playPending=0;runnerAudioTick(true);cleanSamples(true);
     if(bindingWire){UnmapViewOfFile(const_cast<const LONG*>(bindingWire));bindingWire=nullptr;}
     return 0;

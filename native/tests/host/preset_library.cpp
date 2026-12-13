@@ -1,6 +1,8 @@
+#include "../../src/preset_layout.h"
 #include "../../src/preset_library.h"
 #include <cassert>
 #include <fstream>
+#include <map>
 
 namespace fs = std::filesystem;
 static void put(const fs::path& p, const char* bytes) {
@@ -11,6 +13,78 @@ static std::string read(const fs::path& p) {
 }
 int main(int argc, char** argv) {
     assert(argc == 2);
+    // Use the same logical minimum and scaling as the live overlay.
+    for(float width:{1080.f,1280.f,1320.f,1440.f,1920.f,2560.f,3440.f})
+    for(float height:{720.f,900.f,1080.f,1440.f})for(float scale:{.75f,.85f,1.f}){
+        const float zoom=std::min({scale,width/1320.f,height/1080.f});
+        const float canvas=std::max(1320.f,width),offset=(width-canvas*zoom)/2;
+        const auto layout=preset_layout::layout(24,canvas-48);
+        auto check=[&](const auto& cells){
+            float right=0;
+            for(const auto& cell:cells){
+                assert(cell.w>=80&&cell.x>=right+8);
+                right=cell.x+cell.w;
+                assert(offset+cell.x*zoom>=0&&offset+right*zoom<=width);
+            }
+            return right;
+        };
+        assert(check(layout.toolbar)<=canvas-24);
+        assert(check(layout.row)+20<=layout.notes.x);
+        assert(layout.notes.w>=316&&layout.notes.x+layout.notes.w<=canvas-24);
+        assert(layout.row.front().w>=250&&layout.toolbar.front().w>=460);
+    }
+    using namespace preset_library;
+    for(unsigned k:{1u,5u,9u,32u,49u,65u,97u,112u,135u,186u,256u,271u})assert(usableKey(k));
+    for(unsigned k:{0u,27u,119u,120u,255u,272u,999u})assert(!usableKey(k));
+    ShortcutEdges edges;
+    std::map<unsigned,Group> groups={{65,{"A","B"}},{5,{"Mouse"}},{266,{"Pad"}},{999,{"invalid"}}};
+    std::set<unsigned> held={65};
+    auto press=[&](bool enabled){return edges.sample(groups,enabled,[&](unsigned key){
+        assert(usableKey(key));return held.count(key)!=0;
+    });};
+    assert(!press(true)&&!press(true)); // already held at startup
+    held.clear();assert(!press(true));
+    held={65};assert(press(true)==65&&!press(true));
+    held={5};assert(!press(false)&&!press(true)); // held through menu close
+    held.clear();assert(!press(true));
+    held={5};assert(press(true)==5);
+    held={266};assert(press(true)==266);
+    held={5,65};assert(!press(true)&&!press(true)); // simultaneous presses
+    held.clear();assert(!press(false));
+    held={65};assert(!press(true)&&!press(true)); // focus regain
+
+    assert(automaticName({})=="Preset 1");
+    assert(automaticName({"PRESET 1.HD2RPRESET.JSON","Preset 3.hd2rpreset.json"})=="Preset 2");
+    const Group order={"private/a","private/b","private/c"};
+    assert(parseGroup("private/a")==Group{"private/a"});
+    assert(parseGroup(serialize(order))==order);
+    assert(parseGroup("|private/a|private/b||private/a|private/c|")==order);
+    assert(cycle(order,"missing")==order);
+    assert(cycle(order,"private/a")==Group({"private/b","private/c","private/a"}));
+    assert(cycle(order,"private/b").front()=="private/c");
+    assert(cycle(order,"private/c")==order);
+    assert(cycle({"private/a"},"private/a")==Group{"private/a"});
+    // Replay the reported switch from eight overrides to one unrelated
+    // override, then to an intentionally empty preset and back again.
+    struct Draft { int index; double value; bool reset; };
+    std::map<std::string,double> active;
+    std::map<std::string,Draft> next;
+    for(int i=0;i<8;i++)active["A"+std::to_string(i)]=10+i;
+    active["unknown"]=5;
+    auto resolve=[](const std::string& key){return key=="unknown"?-1:key=="B"?8:key.back()-'0';};
+    next["B"]={8,77,false};
+    assert(stageMissing(active,next,resolve)==8&&next.size()==9);
+    assert(!next.at("B").reset&&next.at("B").value==77);
+    for(int i=0;i<8;i++)assert(next.at("A"+std::to_string(i)).reset);
+    active={{"B",77}};
+    next.clear();
+    assert(canSwitch(0,0,false,true)&&stageMissing(active,next,resolve)==1&&next.at("B").reset);
+    next.clear();active.clear();
+    assert(stageMissing(active,next,resolve)==0);
+    next["B"]={8,0,false};active["B"]=77;
+    assert(stageMissing(active,next,resolve)==0&&!next.at("B").reset);
+    assert(!canSwitch(0,0,true,true)&&!canSwitch(0,1,false,false)&&!canSwitch(0,0,false,false));
+    assert(canSwitch(1,2,true,false));
     const auto root = fs::path(argv[1]) / "preset-library-test";
     const auto home = root / "settings" / "presets";
     const auto old = root / "Downloads" / "HellForge Expansion" / "Presets";

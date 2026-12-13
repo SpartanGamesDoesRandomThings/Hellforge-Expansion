@@ -1,4 +1,34 @@
-# Project status — December 6, 2026
+# Project status — December 13, 2026
+
+## Testing baseline
+
+Merged effect-tuner-controls through 755acaa. The native files match the [owner-tested Windows candidate 6d27964](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523). The owner confirmed improved reload speed and Extended Extra Armor in solo play. Preserve the tested behavior and the separate Helldiver and kit settings. See [playtest evidence and limitations](research/ARMOR-CURVE-AND-RELOAD.md#december-13-playtest).
+
+The Limb Health multiplier has no confirmed gameplay effect. The reported limb maxima stayed constant. Earlier pending verification notes below are historical. This integration targets testing only.
+
+## December 12 linear effect controls
+
+Follow-up to the original effect controls below. Both menus use linear amounts and retain legacy saved selections. Helldiver requests remain separate from kit profiles. Windows and solo verification pending.
+
+## December 12 effect controls
+
+The 35 numeric effect controls translate between real amounts and the existing saved choices. Slide boost is derived from either slide multiplier per armor or locally. Explicit standalone boosts remain supported. Verify the new controls and popup on Windows and in solo gameplay.
+
+## December 12 armor sharing
+
+The native editor stages one compatible effect at a time through the existing per-set keys. Sharing Original, Use equipment or a staged reset clears just the selected setting per recipient. Copying skips the source armor and package-only base passives. Armor headings group effects by passive count. Host checks cover selection across pages, cancellation, grouping and staging. Windows and owner gameplay verification remain pending.
+
+## December 12 armor follow-up
+
+The owner reports continued success on 75ebecf. The independently adjustable slide controls and package-specific timer are experimental. See the research log for outstanding gameplay checks.
+
+## December 12 owner testing
+
+Stacking confirmed by the owner on 63be202. The new slide toggle and bonuses above +30 await gameplay checks.
+
+## December 12 testing candidate
+
+Solo armor, swimming and tuner help changes are experimental. See the December 12 research log for validation steps. Stable remains unchanged.
 
 The unified December 0.9.3 experimental candidate, branch inventory and owner testing guide are documented in [December integration](docs/DECEMBER-INTEGRATION.md).
 Historical development originally took place in the private archive. The owner confirms 0.9.2 as the current stable native build, 0.9.3 remains untested, and 0.8.0 is the last tested standalone executable. The older native 0.7.x build is a visual reference, not a rollback target for current FPV or organization.
@@ -42,3 +72,8 @@ The active development starting point is public Hellforge-Expansion `main`, with
 
 ## Main consolidation (2026-12-10)
 `main` is the only permanent active development branch. The former develop and SHODAN feature history, the staged migration history, and the public research library are retained. The pre-merge develop workflow passed; this merged tree requires fresh CI. No new stable release is authorized.
+
+
+## Arcade branch • 2026-12-13
+
+Arcade changes are experimental on arcade-extraction from testing e74f16d. Pending Windows gameplay and listening checks.

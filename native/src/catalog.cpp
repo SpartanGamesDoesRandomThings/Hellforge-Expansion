@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <algorithm>
 #include "catalog.h"
+#include "diver_workspace.h"
 #include "hellforge_mod.h"
 #include "json.h"
 
@@ -333,6 +334,7 @@ static void ReadRow(const Value& r, Row& row)
 /* A row of the part, unless it is one the editor cannot show (a storage it does not know, a choice with no options). */
 static void LoadRow(const Value& r, Object* object, Part* part, Catalog* out)
 {
+    if (diver_workspace::retiredPassive(r.GetString("key"))) return;
     out->rows.emplace_back();
     Row& row = out->rows.back();
     row.object = object;
@@ -382,6 +384,7 @@ static void LoadObjects(const Value& root, Catalog* out)
     if (objects == nullptr) return;
     for (const Value& o : objects->items)
     {
+        if (o.GetString("id") == "helldiver/armor-perks") continue; // obsolete external catalog page
         auto object = std::make_unique<Object>();
         object->id = o.GetString("id");
         object->name = o.GetString("name");

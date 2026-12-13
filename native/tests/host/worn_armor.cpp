@@ -38,18 +38,20 @@ int main(){
     for(int i=0;i<2;i++){put(kits[i],100u+i);put(kits[i]+16,kitNames[i].id);put(kits[i]+28,2u);}
     hfjson::Value config;
     auto& a=config.At(kitNames[0].name);a.At("extended.armor.stack_count")=hfjson::Value::MakeNumber(5,true);
-    for(int n=0;n<5;n++)a.At("extended.armor.slot_"+std::to_string(n+1))=hfjson::Value::MakeNumber(kitPassiveIds[n],true);
-    auto& b=config.At(kitNames[1].name);b.At("extended.armor.stack_count")=hfjson::Value::MakeNumber(1,true);
-    b.At("extended.armor.slot_1")=hfjson::Value::MakeNumber(11,true);
+    a.At("extended.armor.slot_1")=hfjson::Value::MakeNumber(11,true);
     loadArmor(&config);put(manager+0x978,100u);applyArmor(true);
-    for(int n=0;n<5;n++)assert(wornExtras[n]==kitPassiveIds[n]);
+    assert(verifiedArmorName(true)==kitNames[0].id);
     assert(kitBase.at(kitNames[1].name)==2);
-    put(manager+0x978,101u);now+=1001;applyArmor(true);
-    assert(wornExtras[0]==11 && wornExtras[1]==0);
-    now+=1001;put(manager+0x8e8,2u);applyArmor(true);assert(wornExtras[0]==0);
-    now+=1001;put(manager+0x8e8,1u);applyArmor(true);assert(wornExtras[0]==11);
-    applyArmor(false);assert(wornExtras[0]==0);
-    loadArmor(nullptr);now+=1001;applyArmor(true);assert(wornExtras[0]==0);
+    put(manager+0x978,101u);
+    assert(verifiedArmorName(true)==0); // stale carrier must never leak old profile
+    now+=1001;applyArmor(true);
+    assert(verifiedArmorName(true)==kitNames[1].id);
+    put(manager+0x8e8,2u);assert(verifiedArmorName(true)==0);
+    now+=1001;applyArmor(true);assert(verifiedArmorName(true)==0);
+    put(manager+0x8e8,1u);now+=1001;applyArmor(true);
+    assert(verifiedArmorName(true)==kitNames[1].id);
+    applyArmor(false);assert(verifiedArmorName(false)==0);
+    loadArmor(nullptr);now+=1001;applyArmor(true);assert(verifiedArmorName(true)==kitNames[1].id);
     // No weight-body geometry is needed for the independent passive field.
     hfjson::Value change;change.kind=hfjson::Value::Object;
     change.At(kitNames[1].name).At("extended.armor.passive")=hfjson::Value::MakeNumber(38,true);
@@ -66,7 +68,27 @@ int main(){
     assert(state.want_armor==2);
     state.armor=2;now+=1001;applyArmor(true);
     memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==0xffffffffu);
+    state.kit_armor=2;state.want_second=7;
+    loadArmor(&change);now+=1001;applyArmor(true);
+    assert(state.want_armor==38);
+    loadArmor(nullptr);now+=1001;applyArmor(true);
+    assert(state.want_armor==0xffffffffu&&state.want_second==7);
     // Do not steal an existing explicit slot request.
     loadArmor(&change);state.want_armor=6;state.armor=6;now+=1001;applyArmor(true);
     memcpy(&value,kits[1]+28,4);assert(value==2&&state.want_armor==6&&armorSyncStatus==4);
+    // Restoring an original package must not request a foreign package.
+    state.want_armor=0xffffffffu;state.armor=17;state.kit_armor=17;
+    put(kits[1]+28,17u);now+=1001;applyArmor(true);
+    assert(state.want_armor==38);
+    state.armor=38;now+=1001;applyArmor(true);
+    state.kit_armor=38;loadArmor(nullptr);now+=1001;applyArmor(true);
+    memcpy(&value,kits[1]+28,4);
+    assert(value==17&&state.want_armor==0xffffffffu&&state.want_second==7);
+    // Prefer the corroborated worn variant; ambiguous unworn variants are unknown.
+    loadArmor(nullptr);state.want_armor=0xffffffffu;state.armor=1;state.kit_armor=1;
+    put(kits[0]+16,kitNames[1].id);put(kits[0]+28,1u);put(kits[1]+28,0u);
+    put(manager+0x978,100u);now+=1001;applyArmor(true);
+    assert(kitBase.at(kitNames[1].name)==1);
+    put(manager+0x8e8,2u);now+=1001;applyArmor(true);
+    assert(kitBase.count(kitNames[1].name)==0);
 }

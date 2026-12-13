@@ -1,6 +1,12 @@
-# HellForge Expansion 0.9.4 — December 13, 2026
+# HellForge Expansion 0.9.4 Release — December 13, 2026
 
-A major update to the public 0.9.3 experimental release, with an expanded armor editor, a redesigned preset library, new arcade content, and opt-in research diagnostics. This is a public prerelease, not a guarantee that every tuner works in-game. Stable rollback: 0.9.2.
+A major update to the public 0.9.3 experimental release, with an expanded armor editor, a redesigned preset library, new arcade content, and opt-in research diagnostics. This release replaces the previous 0.9.4 ZIP. If you already installed it, download the updated ZIP and choose **Replace** in HellForge. Keep 0.9.2 for rollback.
+
+## Changes since the first 0.9.4 download
+
+- **Settings → Update** lists 84 changes in eight sections. Scroll with the mouse wheel or drag the scrollbar.
+- Removed the separate History tab and kept Back and Forward navigation in the editor.
+- Added instructions for opening the hidden arcade and cycling selectable ammo, plus notes about partially working first-person view.
 
 ## Install without extracting
 Download **HellForge-Expansion-0.9.4.zip** from the release assets (not Source code or a GitHub Actions artifact). In HellForge, open Mods > Add mods and select that ZIP directly. Accept Replace if prompted, enable HFE, start a local session and press F7. Back up presets and keep your previous working ZIP.
@@ -42,11 +48,20 @@ Windows x64 · HellForge SDK 17 · supported local game build 25480438. Authoriz
 - Improved movement evidence, configuration/readback reporting, model-scale recovery and Developer Studio layout validation. Studio remains a separate developer tool, not required by the player mod.
 
 ### Hidden arcade
+- Click the HellForge logo or either word in the menu title to open the arcade.
 - Helldriver now rewards rescuing SEAF-Chan and avoiding hazards; Runner has improved scenery and progressive difficulty.
 - New Pelican Extraction flying minigame.
 - Nine-track arcade radio with track selection, shuffle, ordered play and repeat; shuffle and 50% volume are the intended defaults.
 
-## Validation and limitations
-The exact main build `8055fa079dd7efcbadacb0e7d1d82a8713ffb364` passed Linux host/asset tests, Windows x64 compilation, both DLL profile checks, Win32 I/O, Windows icon checks, Linux/Windows overlay replay, and player-package verification ([CI run](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49101589480)). Earlier owner playtests confirmed armor effect stacking, extended direct-hit armor scaling and the reload timing fix; the final integrated build has not been independently gameplay-tested by CI. Limb Health remains unresolved (20× did not prevent limb damage); damage over time, drowning and forced kills are not guaranteed to be prevented. Prior 0.9.3 FOV and selectable-ammunition issues are not declared fixed without gameplay confirmation. Mapping coverage, all preset/arcade features and performance gains still need in-game verification. See the [0.9.3 release](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1), [preset guide](PRESET-LIBRARY.md), and [research notes](../research/ARMOR-CURVE-AND-RELOAD.md).
+## Controls and known issues
+
+- First-person view (FPV) is partially working.
+- F10 is the default shortcut for cycling selectable ammo. Change it in Settings → Controls → Ammunition shortcuts.
+- Ammo selection and field of view still need in-game verification.
+- Limb Health at 20× did not prevent limb damage. Extra Armor does not guarantee protection from damage over time, drowning or forced kills.
+
+## Validation
+
+The exact main build `1065010a469cd5fa40c9a7be770b46d746c81016` passed Linux host/asset tests, Windows x64 compilation, both DLL profile checks, Win32 I/O, Windows icon checks, Linux/Windows overlay replay, and player-package verification ([CI run](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49113846056)). Earlier owner playtests confirmed armor effect stacking, extended direct-hit armor scaling and the reload timing fix; the final integrated build has not been independently gameplay-tested by CI. Mapping coverage, all preset/arcade features and performance gains still need in-game verification. See the [0.9.3 release](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1), [preset guide](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/blob/1065010a469cd5fa40c9a7be770b46d746c81016/docs/PRESET-LIBRARY.md), and [research notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/blob/1065010a469cd5fa40c9a7be770b46d746c81016/research/ARMOR-CURVE-AND-RELOAD.md).
 
 Independent community project. Original credits and applicable notices retained. For authorized local/offline use only.

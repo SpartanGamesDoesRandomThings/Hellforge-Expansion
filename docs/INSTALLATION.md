@@ -3,7 +3,7 @@
 ## Requirements
 - Windows x64.
 - HellForge with native mod loader, SDK 17 and local game build 25480438.
-- The matching HFE 0.9.4 prerelease player ZIP, or 0.9.2 stable rollback ZIP. The official live game is not supported.
+- The matching HFE 0.9.4 release player ZIP, or 0.9.2 stable rollback ZIP. The official live game is not supported.
 
 ## Install or update
 1. Keep a backup of the last working ZIP and your presets.

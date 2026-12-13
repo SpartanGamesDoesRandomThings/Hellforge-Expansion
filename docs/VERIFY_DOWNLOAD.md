@@ -2,6 +2,16 @@
 
 [Home](../README.md) · [Installation](INSTALLATION.md) · [Support](../SUPPORT.md)
 
+## Release 0.9.4
+
+Download [HellForge-Expansion-0.9.4.zip](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) and [SHA256SUMS.txt](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/SHA256SUMS.txt) from the same release. The updated ZIP uses the same filename as the earlier build. The [build report](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/build-report.json) should identify commit `1065010a469c`.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\HellForge-Expansion-0.9.4.zip"
+```
+
+Compare the result with SHA256SUMS.txt before installing. If they differ, download both files again.
+
 ## Stable 0.9.2
 
 Download the named player ZIP and checksum file from the [v0.9.2 release](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2).
@@ -25,7 +35,3 @@ Get-FileHash -Algorithm SHA256 -LiteralPath ".\HellForge-Expansion-0.9.2.zip"
 Compare the resulting hash with the value above (case does not matter). If it differs, do not install the file. Download it again directly from the official HFE public release page. If the mismatch persists, notify a maintainer through an authorized channel.
 
 A matching checksum verifies that the file matches the recorded release digest; it does not by itself prove that software is safe or compatible with every environment. Do not disable security protections to install software.
-
-## Experimental 0.9.4
-
-The two verified candidate hashes and file sizes are listed in [0.9.4 experimental notes](EXPERIMENTAL-0.9.4.md). Public uploads are pending. Verify the exact downloaded filename against its corresponding checksum.

@@ -17,19 +17,30 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
-Published player builds are listed in descending version order. 0.9.4 is the newest public prerelease; 0.9.2 remains the stable rollback build.
+Published player builds are listed in descending version order. 0.9.4 is the latest release. Keep 0.9.2 as a rollback option.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **0.9.4** | Public prerelease | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) |
+| **0.9.4** | Release | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) |
 | **0.9.3** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.3-experimental.1/HellForge-Expansion-0.9.3-experimental-bd45ef52d0c8.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1) |
 | **0.9.2** | Stable — rollback | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) |
 
-**Latest stable: 0.9.2.** Windows x64 · HellForge SDK 17 · supported game build 25480438. The original owner-tested package (6.71 MB) is published unchanged; automated host tests passed. Not every in-game configuration has been tested.
+## 0.9.4 release changelog
 
-**Newest public prerelease: 0.9.4.** Built from main commit `8055fa079dd7`; Linux and Windows CI, both DLL profiles and package validation passed. Includes opt-in diagnostics, expanded armor effects, preset library and shortcuts, interface improvements, new arcade content and expanded catalog mappings. [Full changes](docs/RELEASE-0.9.4.md). Download the player ZIP directly into HellForge without extracting it.
+Windows x64 · HellForge SDK 17 · Game build 25480438 · December 13, 2026
 
-Experimental builds can contain bugs or incomplete features. Keep the stable ZIP and back up your presets before switching. Download the attached player ZIP, not GitHub's automatically generated source archives.
+- **Settings → Update** now shows all 84 changes in one scrolling list. Use the mouse wheel or drag the scrollbar. The separate History tab is gone.
+- **Interface** improvements keep section headings visible, make search boxes easier to read and show stock values only when they differ.
+- **Presets** support keyboard, mouse and controller shortcuts, SHODAN imports and share codes. Switching presets clears leftover overrides.
+- **Armor and gear** let you share individual effects between sets, tune sprint and slide separately and adjust Extra Armor beyond +2.
+- **Fixes** improve reload timing, armor readouts, reset behavior and navigation.
+- **Hidden arcade** opens when you click the HellForge logo or title. Rescue SEAF-Chan in Helldriver, try Pelican Extraction or pick from nine music tracks.
+- **Diagnostics** starts off. Use Settings → Export logs to capture a session or export existing logs to Desktop.
+- **Controls and limitations** — F10 cycles selectable ammo by default. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
+
+[Full changelog and known issues](docs/RELEASE-0.9.4.md) · [Source build `1065010a469c`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/1065010a469cd5fa40c9a7be770b46d746c81016) · [Build checks](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49113846056)
+
+If you already installed 0.9.4, download the updated player ZIP above. Back up your presets, select the ZIP directly in HellForge and choose **Replace** when prompted.
 
 [All published releases](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases) · [Verify your download](docs/VERIFY_DOWNLOAD.md) · [Changelog](CHANGELOG.md)
 

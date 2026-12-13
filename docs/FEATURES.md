@@ -1,4 +1,8 @@
-# Features in stable 0.9.2
+# HellForge Expansion features
+
+See [0.9.4 release features and known issues](RELEASE-0.9.4.md) for the current release.
+
+## Features in stable 0.9.2
 
 | Area | Available functionality |
 | --- | --- |

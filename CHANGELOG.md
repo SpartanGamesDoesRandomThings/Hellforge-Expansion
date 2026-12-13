@@ -1,14 +1,26 @@
 # Changelog
 
-## 0.9.4 — public prerelease — December 13, 2026
-- Published the exact successful main build `8055fa079dd7` as a direct-install player ZIP. Diagnostics Off by default, revised armor/equipment effects, persistent preset library with keybinds and SHODAN import, interface/catalog improvements and new arcade content.
+## 0.9.4 — Release — December 13, 2026
+
+This replaces the earlier 0.9.4 download with [main build `1065010a469c`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/1065010a469cd5fa40c9a7be770b46d746c81016). If you installed the earlier ZIP, download it again and choose **Replace** in HellForge.
+
+- **Settings → Update** now shows all 84 changes in one scrolling list. Use the mouse wheel or drag the scrollbar. The separate History tab is gone.
+- **Interface** improvements keep section headings visible, make search boxes easier to read and show stock values only when they differ.
+- **Presets** support keyboard, mouse and controller shortcuts, SHODAN imports and share codes. Switching presets clears leftover overrides.
+- **Armor and gear** let you share individual effects between sets, tune sprint and slide separately and adjust Extra Armor beyond +2.
+- **Fixes** improve reload timing, armor readouts, reset behavior and navigation.
+- **Hidden arcade** opens when you click the HellForge logo or title. Rescue SEAF-Chan in Helldriver, try Pelican Extraction or pick from nine music tracks.
+- **Diagnostics** starts off. Use Settings → Export logs to capture a session or export existing logs to Desktop.
+- **Controls and limitations** — F10 cycles selectable ammo by default. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
 - [Full release notes and limitations](docs/RELEASE-0.9.4.md) · [GitHub release](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) · [Player ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip).
 - Earlier 0.9.4 experimental candidate entries below are historical. Stable rollback remains 0.9.2.
 
-## Diagnostics performance default (2026-12-13)
+## Earlier development notes
+
+### Diagnostics performance default (2026-12-13)
 - Diagnostics now defaults Off in both build profiles. Enable it in Settings > Export logs to collect the full local research reports; disabling pauses automatic scans, checkpoints and optional armor/limb/reload sampling without disabling gameplay. Previous evidence remains exportable to Desktop.
 
-## Testing — December 13, 2026
+### Testing — December 13, 2026
 
 - **Armor Sets and Individual Equipment Effects** now use linear sliders, steps and typed amounts for 35 numeric effects. Existing presets keep their meanings. Flinch when hit and Leg injury immunity use Off and On. Reset clears either selection.
 - **Share effect** stays within Armor Sets. Helldiver requests retain priority without writing to kit profiles. Slide speed and duration now accept up to 20× and retain automatic boost and reset behavior.
@@ -16,32 +28,32 @@
 - **Extra Armor** uses normal scaling through +2. Each additional +1 adds 10 percentage points of protection on the native armor plateau. Existing presets at +8.5 or above now block covered direct hits. The slider ends at +8.5, while typed and saved values up to +1,000 remain supported. Damage over time, drowning and forced kills remain possible.
 - **Research exports** now record reload timing inputs, armor damage intervals, sample evictions and six limb readings. Limb Health remains under investigation. The owner observed limb damage at 20×.
 
-## Testing — Effect controls and selective revert
+### Testing — Effect controls and selective revert
 
 - Slide speed or duration above zero automatically adds Oxygenator slide boost. Reset both to remove the automatic boost. Built-in passives remain intact.
 - Numeric armor and Helldiver effects have sliders, step buttons and direct entry. Typed values snap to the nearest supported amount. The stock comparison appears only for changed amounts.
 - In Share effect, choose Added only to find sets with an extra effect. Revert clears that setting on one armor. Undo cancels the revert. Stage changes and Apply to commit.
 
-## Testing — Restore an effect across armor sets
+### Testing — Restore an effect across armor sets
 
 - Open **Share effect** on Original, Use equipment or a reset tuner. Select recipients, choose **Stage resets**, then **Apply**. Each armor returns to its own default for that setting.
 - Share popup controls stay inside the frame even with custom tuner sizes. Armor tuners use five groups by passive count. Source names remain in help.
 
-## Testing — Share effect
+### Testing — Share effect
 
 - Choose **Share effect** beside Reset to copy one passive or effect value. Filter by name or class, select any matching sets, and use **Cancel** on a row to remove it. **Cancel all** or Escape closes the popup without changing earlier drafts.
 - **Stage selected** replaces just that setting on selected sets. Review and use **Apply** to save. Global Helldiver choices still take priority.
 - Armor sets and the picker now have Light, Medium and Heavy sections based on original weight. Temporary class changes keep their place.
 
-## Testing — Oxygenator and armor menu
+### Testing — Oxygenator and armor menu
 
 - Separated Oxygenator slide speed and duration. Moved the base passive to the top and named shared effects by their source passives. Added a delay picker for existing Integrated Explosives armor.
 
-## Testing — armor stacking follow-up
+### Testing — armor stacking follow-up
 
 - Corrected the sprint label and added the separate Oxygenator slide boost. Extended the additional armor picker to +100 and grouped armor effects by passive count. Existing choices keep their saved meanings.
 
-## Testing — December 12, 2026
+### Testing — December 12, 2026
 
 - Added 13 local and per-armor choices, corrected pending swap cancellation and original package reset, and separated kit rating from regular attribute reads.
 - Added variable component layout checks, pending movement inputs and more specific help for shared tuner families.
@@ -49,7 +61,7 @@
 ## 0.9.4 — experimental candidates — December 9–10, 2026
 - Two verified player packages; newest build `ae13ffa26953`, previous build `25742e8f8993`.
 - Automated build checks passed according to the supplied reports; in-game testing not run in those reports.
-- Public asset uploads pending. See [experimental notes](docs/EXPERIMENTAL-0.9.4.md).
+- These candidates were superseded by the release above. See [experimental notes](docs/EXPERIMENTAL-0.9.4.md).
 
 ## 0.9.2 — first public stable release — December 7, 2026
 - Improved on-foot first-person camera tracking.
@@ -57,7 +69,7 @@
 - Organized equipment and support call-in coverage, with difficulty and faction icons.
 - Owner-tested baseline; automated host tests passed. Actual game modes and combinations still have limitations.
 
-Only approved stable versions are listed here. The original tested ZIP is available unchanged on the [v0.9.2 release page](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2).
+The original tested ZIP is available unchanged on the [v0.9.2 release page](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2).
 
 
 ## Arcade branch • 2026-12-13

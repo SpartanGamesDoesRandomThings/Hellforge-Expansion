@@ -746,6 +746,14 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     else {base.fill=HF_RGBA(32,32,39,1);base.outline=0;}
     if(id=="header/close")base.hover=ACCENT;
     auto style=devStyle(id,kind,base);auto box=devBox({x,y,w,40+devRowHeight},style,16,12);
+    // Keep preset controls inside their own cells even with saved button offsets.
+    if(tab==1&&id.rfind("preset/grid/",0)==0){
+        box={x,y,w,40};
+        style.font=18;style.face=0;style.pad=8;style.label.clear();
+        style.align=kind=="search"?0:1;
+        if(kind!="search"&&style.font>15&&d->text_width(label,style.font,0)>w-16)
+            style.font=std::max(15.f,style.font*(w-16)/d->text_width(label,style.font,0));
+    }
     // Saved tuner offsets and widths do not fit the fixed popup grid.
     if(id.rfind("share/",0)==0)box={x,y,w,40};
     if(capControl){
@@ -837,6 +845,20 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
     return clicked;
 }
 static int button(const HfDraw*d,const HfInput*in,float x,float y,float w,const char*label,int active,const std::string& selectionKey){
+    if(tab==1&&selectionKey.rfind("preset/grid/",0)==0){
+        const bool input=selectionKey=="preset/grid/name"||selectionKey=="preset/grid/description";
+        std::string text=label;
+        if(input&&active){
+            // Follow the caret when a description is longer than its visible box.
+            size_t start=0;
+            while(start<text.size()&&d->text_width(text.c_str()+start,18,0)>w-24){
+                ++start;
+                while(start<text.size()&&((unsigned char)text[start]&0xc0)==0x80)++start;
+            }
+            text.erase(0,start);
+        }else if(input||d->text_width(label,15,0)>w-16)text=fitExternalText(d,text,w-24);
+        return namedButton(d,in,x,y,w,text.c_str(),active,selectionKey,input?"search":"utility");
+    }
     auto id=devId(label);
     auto key=selectionKey.empty()?"screen/"+std::to_string(tab)+"/"+id:selectionKey;
     return namedButton(d,in,x,y,w,label,active,id,devBinaryLabel(label)?"yes/no":"button",nullptr,0,key);
@@ -1062,6 +1084,13 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             static std::vector<std::string> words;
             static std::vector<bool> itemMatches;
             if(tab==7){
+                if(confirmRevert){
+                    d->text(left,167,"Reset all tracked changes, including external editor values?",19,0,0,PAPER);
+                    if(button(d,in,left+730,146,160,"Confirm reset",0)){confirmRevert=false;revertUserChanges();}
+                    if(button(d,in,left+900,146,120,"Cancel",0))confirmRevert=false;
+                    hoverFinish();return 1;
+                }
+                if(button(d,in,left+340,146,220,"Reset all changes",0))confirmRevert=true;
                 if(button(d,in,left,146,160,"Apply pending",pending.empty()?0:2))applyPending();
                 if(button(d,in,left+170,146,160,"Discard pending",0)){pending.clear();stagedPreset.clear();}
             }

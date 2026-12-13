@@ -1,7 +1,7 @@
 // External transfer is separate from active gameplay and from the normal preset staging queue.
 #include "shodan_transfer.h"
 static bool transferOpen=false;
-enum class TransferView { Presets, Slots, Individual };
+enum class TransferView { Presets, Slots, Individual, Enemies };
 static TransferView transferView=TransferView::Presets;
 static int transferTop=0;
 static std::string transferSelected;
@@ -69,17 +69,18 @@ static void scanExternalTransfers(){
             return !err&&size<=4*1024*1024&&hfjson::ReadFile(path.wstring(),&raw)&&raw.size()<=4*1024*1024;
         };
         std::string raw;shodan_transfer::Candidate c;
-        if(transferView!=TransferView::Presets){
+        if(transferView==TransferView::Slots||transferView==TransferView::Individual){
             if(read("weapon_presets.txt",raw)){
                 for(const auto& w:shodan_transfer::weaponSlots(raw,source+" / weapon_presets.txt",transferView==TransferView::Individual))add(w);
             }
             continue;
         }
-        if(read("config.txt",raw)&&shodan_transfer::full(raw,"config",source+" current config",source+" / config.txt",c)){
+        if(transferView==TransferView::Presets&&read("config.txt",raw)&&shodan_transfer::full(raw,"config",source+" current config",source+" / config.txt",c)){
             // Same actual config in both editors: source label is metadata, not its identity.
             c.name="Shodan current config";add(c);
         }
-        for(int n=1;n<=50;n++)for(bool enemy:{false,true}){
+        const bool enemy=transferView==TransferView::Enemies;
+        for(int n=1;n<=50;n++){
             char file[48];snprintf(file,sizeof file,"%s%02d.txt",enemy?"enemy_preset_":"preset_",n);
             if(read(file,raw)&&shodan_transfer::full(raw,enemy?"enemy":"full","Shodan preset "+std::to_string(n),source+" / "+file,c))add(c);
         }
@@ -276,7 +277,8 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
     if(button(d,in,x+870,331,205,"Full presets",transferView==TransferView::Presets)){changeView(TransferView::Presets);return;}
     if(button(d,in,x+870,381,205,"Combined slots",transferView==TransferView::Slots)){changeView(TransferView::Slots);return;}
     if(button(d,in,x+870,431,205,"Single weapons",transferView==TransferView::Individual)){changeView(TransferView::Individual);return;}
-    const char* heading=transferView==TransferView::Presets?"SHODAN presets and configs":transferView==TransferView::Slots?"All weapons grouped by slot number":"Individual weapon slots";
+    if(button(d,in,x+870,481,205,"Enemy presets",transferView==TransferView::Enemies)){changeView(TransferView::Enemies);return;}
+    const char* heading=transferView==TransferView::Enemies?"SHODAN enemy files (usage unknown)":transferView==TransferView::Presets?"SHODAN presets and configs":transferView==TransferView::Slots?"All weapons grouped by slot number":"Individual weapon slots";
     d->text(x,210,(std::string(heading)+" ("+std::to_string(transferIds.size())+")").c_str(),17,0,0,PAPER);
     if(transferIds.empty()){
         d->text(x,260,"No entries in this view. Check the other lists on the right.",19,0,0,PAPER);
@@ -312,7 +314,7 @@ static void externalTransferPanel(const HfDraw* d,const HfInput* in,float x){
         else transferPreviewSummary+="; "+std::to_string(conversion.affected.size())+" mapped target(s).";
         transferPreviewId=transferSelected;
     }
-    d->text(x,654,fitExternalText(d,externalDisplayName(*item)+" | "+item->GetString("source"),1000).c_str(),18,0,0,PAPER);
+    d->text(x,654,fitExternalText(d,item->GetString("source")+" | "+externalDisplayName(*item),1000).c_str(),18,0,0,PAPER);
     auto desc=item->GetString("description");
     if(desc.empty())desc="No description saved in Shodan. See detected changes below.";
     // Limit rendered text without modifying the source description stored in the imported copy.

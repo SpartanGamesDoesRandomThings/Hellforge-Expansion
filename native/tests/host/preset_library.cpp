@@ -1,3 +1,4 @@
+#include "../../src/preset_layout.h"
 #include "../../src/preset_library.h"
 #include <cassert>
 #include <fstream>
@@ -12,6 +13,26 @@ static std::string read(const fs::path& p) {
 }
 int main(int argc, char** argv) {
     assert(argc == 2);
+    // Use the same logical minimum and scaling as the live overlay.
+    for(float width:{1080.f,1280.f,1320.f,1440.f,1920.f,2560.f,3440.f})
+    for(float height:{720.f,900.f,1080.f,1440.f})for(float scale:{.75f,.85f,1.f}){
+        const float zoom=std::min({scale,width/1320.f,height/1080.f});
+        const float canvas=std::max(1320.f,width),offset=(width-canvas*zoom)/2;
+        const auto layout=preset_layout::layout(24,canvas-48);
+        auto check=[&](const auto& cells){
+            float right=0;
+            for(const auto& cell:cells){
+                assert(cell.w>=80&&cell.x>=right+8);
+                right=cell.x+cell.w;
+                assert(offset+cell.x*zoom>=0&&offset+right*zoom<=width);
+            }
+            return right;
+        };
+        assert(check(layout.toolbar)<=canvas-24);
+        assert(check(layout.row)+20<=layout.notes.x);
+        assert(layout.notes.w>=316&&layout.notes.x+layout.notes.w<=canvas-24);
+        assert(layout.row.front().w>=250&&layout.toolbar.front().w>=460);
+    }
     using namespace preset_library;
     assert(automaticName({})=="Preset 1");
     assert(automaticName({"PRESET 1.HD2RPRESET.JSON","Preset 3.hd2rpreset.json"})=="Preset 2");

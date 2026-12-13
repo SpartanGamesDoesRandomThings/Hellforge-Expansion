@@ -834,13 +834,19 @@ static bool forgetBinding(const std::string& token,const std::string& replacemen
     return true;
 }
 #include "external_transfer.inc"
+#include "preset_layout.h"
 static bool confirmRevert=false,confirmDelete=false,assigningKey=false;
 static void presetPanel(const HfDraw*d,const HfInput* in,float x){
     if(transferOpen){externalTransferPanel(d,in,x);return;}
-    if(confirmRevert||confirmDelete){
-        d->text(x,180,confirmRevert?"Reset all tracked gameplay changes, including external editor values?":"Move the selected preset to removed-presets?",21,0,0,PAPER);
-        if(button(d,in,x,220,180,"Confirm",0)){if(confirmRevert)revertUserChanges();else{auto token=presetToken(selectedFile);manageNamed(true);if(selectedFile.empty())forgetBinding(token);}confirmRevert=confirmDelete=false;}
-        if(button(d,in,x+195,220,160,"Cancel",0))confirmRevert=confirmDelete=false;return;
+    if(confirmDelete){
+        d->text(x,180,fitExternalText(d,"Move "+presetName+" to removed-presets?",1100).c_str(),18,0,0,PAPER);
+        if(button(d,in,x,220,180,"Confirm",0)){
+            auto token=presetToken(selectedFile);manageNamed(true);
+            if(selectedFile.empty())forgetBinding(token);
+            confirmDelete=false;
+        }
+        if(button(d,in,x+195,220,160,"Cancel",0))confirmDelete=false;
+        return;
     }
     if(assigningKey){
         std::string freeKeys="No detected assignment: ";for(unsigned k=VK_F1;k<=VK_F24;k++)if(!presetKeyConflict(k)&&!presetBindings.count(k))freeKeys+=keyName(k)+" ";
@@ -858,31 +864,33 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
             break;}
         return;
     }
-    if(button(d,in,x+680,220,225,"Import presets",0,"preset/transfer-configs")){
-        typingName=typingDescription=false;transferOpen=true;showDownloads=false;scanExternalTransfers();return;
-    }
-    d->text(x+680,291,("Saved presets: "+std::to_string(presetFiles.size())).c_str(),18,0,0,PAPER);
-    d->text(x+680,331,"Bind several presets to one key to cycle.",17,0,0,PAPER);
-    d->text(x+680,363,"Add new saves the current settings.",17,0,0,PAPER);
-    if(button(d,in,x+680,392,225,"Refresh list",0)){scanFiles();return;}
-    d->text(x+680,470,"Switching resets HFE changes missing",17,0,0,PAPER);
-    d->text(x+680,495,"from the selected preset.",17,0,0,PAPER);
-    std::string binding="Bind shortcut";
-    if(!selectedFile.empty())for(const auto& entry:presetBindings)if(std::find(entry.second.begin(),entry.second.end(),presetToken(selectedFile))!=entry.second.end())
-        binding="Bound: "+keyName(entry.first)+" ("+std::to_string(entry.second.size())+")";
-    if(button(d,in,x+810,150,180,binding.c_str(),selectedFile.empty()?-1:0)){scanPresetKeys();assigningKey=true;}
-    if(button(d,in,x+1000,150,160,"Remove shortcut",selectedFile.empty()?-1:0))forgetBinding(presetToken(selectedFile));
-    if(button(d,in,x+820,785,220,"Reset all changes",0))confirmRevert=true;
+    const auto grid=preset_layout::layout(x,d->width-2*x);
+    auto control=[&](preset_layout::Cell cell,float y,const std::string& label,int state,const std::string& key){
+        return button(d,in,cell.x,y,cell.w,label.c_str(),state,"preset/grid/"+key);
+    };
     textKeys(in,presetName,64,typingName);textKeys(in,presetDescription,150,typingDescription);
-    if(button(d,in,x,150,420,("Name: "+presetName).c_str(),typingName,"preset/name")){typingName=true;typingDescription=false;}
-    if(button(d,in,x+430,150,170,"Save preset",0))saveNamed();
-    if(button(d,in,x+610,150,170,"Add new",0))saveNamed(true);
-    if(button(d,in,x,712,760,("Description: "+presetDescription).c_str(),typingDescription,"preset/description")){typingDescription=true;typingName=false;}
-    if(button(d,in,x+770,712,170,"Copy preset code",selectedFile.empty()?-1:0,"preset/copy-code"))copyNamedCode();
-    if(button(d,in,x+950,712,210,"Import clipboard code",0,"preset/import-code"))importNamedCode();
-    if(button(d,in,x+448,852,150,"Duplicate",selectedFile.empty()?-1:0))copyPreset(false);
-    if(button(d,in,x+605,852,220,"Import from Downloads",0)){openDownloads();return;}
-    if(button(d,in,x+833,852,220,"Export to Downloads",selectedFile.empty()?-1:0))copyPreset(true);
+    const auto& bar=grid.toolbar;
+    if(control(bar[0],150,"Name: "+presetName,typingName,"name")){typingName=true;typingDescription=false;}
+    if(control(bar[1],150,"Save preset",0,"save"))saveNamed();
+    if(control(bar[2],150,"Add new",0,"new"))saveNamed(true);
+    if(control(bar[3],150,"Import from Downloads",0,"import")){openDownloads();return;}
+    if(control(bar[4],150,"Export to Downloads",selectedFile.empty()?-1:0,"export"))copyPreset(true);
+    const auto side=grid.notes;
+    auto note=[&](float y,const std::string& text){
+        helpText(d,side.x,y,side.w,text.c_str());
+    };
+    note(240,"Saved presets: "+std::to_string(presetFiles.size()));
+    note(285,"Set the same key on several presets to cycle through them.");
+    note(370,"Add new saves the current settings as a separate preset.");
+    note(455,"Switching resets HFE changes missing from the selected preset.");
+    note(540,"For SHODAN files, open Import from Downloads and select SHODAN.");
+    if(control(side,637,"Refresh list",0,"refresh")){scanFiles();return;}
+    const float right=side.x+side.w;
+    if(control({x,right-x-448},724,"Description: "+presetDescription,typingDescription,"description")){
+        typingDescription=true;typingName=false;
+    }
+    if(control({right-440,200},724,"Copy preset code",selectedFile.empty()?-1:0,"copy-code"))copyNamedCode();
+    if(control({right-232,232},724,"Import clipboard code",0,"import-code"))importNamedCode();
     d->text(x,930,presetScanFailed?"Preset library could not be read. Reopen Presets to retry.":presetMigrationFailed?"Some older presets could not be recovered. Reopen Presets to retry.":"Blank names are automatic. Share a file or clipboard code. Stage, then Apply to use a preset.",18,0,0,PAPER);
     auto last=activeName.empty()?std::string("None"):activeName;
     if(!activeName.empty()&&!presetScanFailed){
@@ -899,12 +907,35 @@ static void presetPanel(const HfDraw*d,const HfInput* in,float x){
             forgetBinding(token,presetToken(selectedFile));revealPreset(selectedFile);
         }
     }
-    if(button(d,in,x+540,785,190,"Remove preset",selectedFile.empty()?-1:0))confirmDelete=true;
     if(in->wheel)presetTop=limit(presetTop+(in->wheel>0?-3:3),(int)presetFiles.size()-10);
     for(int j=0;j<10&&j+presetTop<(int)presetFiles.size();j++){
-        auto& p=presetFiles[j+presetTop];auto n=filename(p);if(preset_library::named(p))n.resize(n.size()-std::string(".hd2rpreset.json").size());
-        if(button(d,in,x,220+50*j,510,(p.parent_path()==presetHome()?n:n+"  (shared)").c_str(),p==selectedFile,"preset/select/"+p.u8string())){selectPreset(p);}
-        if(button(d,in,x+520,220+50*j,130,"Stage",0,"preset/stage/"+p.u8string())){selectPreset(p);loadNamed(p);}
+        // Copy the path before any operation that can rescan the library.
+        const auto path=presetFiles[j+presetTop];
+        auto name=filename(path);
+        if(preset_library::named(path))name.resize(name.size()-std::string(".hd2rpreset.json").size());
+        if(path.parent_path()!=presetHome())name+=" (shared)";
+        const auto token=presetToken(path);
+        std::string binding;
+        for(const auto& entry:presetBindings){
+            if(std::find(entry.second.begin(),entry.second.end(),token)==entry.second.end())continue;
+            binding=keyName(entry.first);
+            if(entry.second.size()>1)binding+=" ("+std::to_string(entry.second.size())+")";
+            break;
+        }
+        const auto row=[&](int col,const std::string& label,int state=0){
+            return control(grid.row[col],220+50*j,label,state,std::to_string(j+presetTop)+"/"+std::to_string(col));
+        };
+        if(row(0,name,path==selectedFile))selectPreset(path);
+        if(row(1,"Stage")){selectPreset(path);loadNamed(path);return;}
+        if(row(2,"Duplicate")){selectPreset(path);copyPreset(false);return;}
+        if(row(3,"Remove")){selectPreset(path);confirmDelete=true;return;}
+        if(row(4,binding.empty()?"Set key bind":"Set: "+binding)){
+            selectPreset(path);scanPresetKeys();assigningKey=true;return;
+        }
+        if(row(5,"Remove key bind",binding.empty()?-1:0)){
+            if(forgetBinding(token))strcpy(message,"Shortcut removed from this preset.");
+            return;
+        }
     }
 }
 static Json discovery;static std::string discoverySummary;

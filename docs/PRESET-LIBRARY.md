@@ -4,11 +4,13 @@ Save preset uses the first free Preset number when the name is blank. Select an 
 
 The library uses the Windows Local AppData known folder under `HellForge Expansion Settings/Preset Library`. If known folders are unavailable it falls back to the previous session settings path. Old HFE folders are copied once, keeping originals and existing destinations. A remembered name and applied changes are separate from the saved file. If a file is missing, review the current changes and save a new snapshot. This cannot recover a lost description or settings that are no longer present.
 
-* Export to Downloads creates a .hd2rpreset.json file. Put a received file in Downloads, then choose Import presets → Downloads. Name collisions create separate copies.
+* Export to Downloads creates a .hd2rpreset.json file. Put a received file in Downloads, then choose Import from Downloads. Name collisions create separate copies.
 * Copy preset code places an HFE1 code on the clipboard. Paste it into a message. The recipient chooses Import clipboard code. Large codes may exceed chat limits, so use file export for those. Both sharing paths omit the archived SHODAN source.
-* Import presets → SHODAN (non-HFE) scans the known Live and Offline folders. Select a source to review the counts, then choose Convert to HFE preset. Only verified mappings are included. A zero-match conversion is an archive. HFE retains the source locally and checks it for new mappings during Stage, Save and sharing. Save to persist the refreshed values. Existing edits take priority. Originals remain untouched.
+* Import from Downloads → SHODAN (non-HFE) scans the known Live and Offline folders. Select a source to review the counts, then choose Convert to HFE preset. Only verified mappings are included. A zero-match conversion is an archive. HFE retains the source locally and checks it for new mappings during Stage, Save and sharing. Save to persist the refreshed values. Existing edits take priority. Originals remain untouched.
 * Bind presets to the same available function key in the desired order. With the menu closed, each press advances from the last applied preset and wraps. Missing files are skipped. Finish pending changes first. Switching replaces tracked HFE tuner overrides. Missing settings are reset before incoming settings are applied. An empty HFE snapshot clears those overrides. Unsupported archives cannot trigger a reset. If a reset fails, finish the pending changes before switching again.
-* Full presets shows SHODAN configurations and named presets. Combined slots groups nonempty entries by slot number across weapons. Single weapons lets you import individual slots. These are alternative views of the source files.
+* Full presets shows SHODAN configurations and regular presets. Enemy presets lists separate enemy files. The source filename identifies a file, not who saved or used it. Combined slots groups nonempty entries by slot number across weapons. Single weapons lets you import individual slots. These are alternative views of the source files.
+
+Each row has Stage, Duplicate, Remove, Set key bind and Remove key bind. Removal asks for confirmation. Removing a binding leaves the other presets on that key intact. Reset all changes is on Changed stats and still requires confirmation.
 
 ## Windows playtest
 

@@ -519,6 +519,7 @@ static void saveNavigation(){
         storedNavigationKey=key;
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
+#include "coop_policy.h"
 #include "apply.inc"
 static const armor_menu::Spec* numericEffect(const Field& f){
     return !f.native&&f.target&&f.key?effect_tuner::find(f.key,f.count):nullptr;
@@ -630,6 +631,15 @@ static void forgetSharedSaved(const Field& f,const std::string& id){
 }
 #include "slide_editor.inc"
 static void applyPending(){
+    HfSession context{};api->session(owner,&context);
+    if(followsHost(context)){
+        strcpy(message,"The host controls editor changes. Your pending changes are kept for later.");
+        return;
+    }
+    if(!coop::borrowed.empty()){
+        strcpy(message,"Waiting for HellForge to release lobby edits. Apply again after the session changes.");
+        return;
+    }
     readJournal();
     readExternalValues(true);
     stageSlideCleanup();
@@ -2261,8 +2271,9 @@ static void captureTick(HfMod* mod,float,void*){
     captureReport(changed);
 }
 HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
-    if(hf->version<17 || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;
+    if(hf->version<17 || hf->size<offsetof(HfApi,stats_source)+sizeof(hf->stats_source) || !hf->stats_source || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;
     api=hf;owner=mod;ownFolder=hfjson::Wide(hf->mod_folder(mod));filter();
+    for(const auto& part:fs::path(ownFolder))if(!_wcsicmp(part.c_str(),L".synced"))syncedCopy=true;
     planets::locate(hf->mod_folder(mod));
     if(planets::path.empty())planets::locate(hf->logs_folder(mod));
     

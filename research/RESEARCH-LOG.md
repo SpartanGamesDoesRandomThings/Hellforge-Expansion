@@ -113,3 +113,7 @@ Main 011800088b82 still showed 0.9.3 with a four-line limit. Per owner request, 
 
 ### 2026-12-13 — Continuous Update list
 Owner revision supersedes the six-page design. Render one bullet per change with a fixed title and the existing draggable scrollbar. Check wheel bounds, headings and line lengths in navigation tests. Logo and title clicks enter the arcade. F10 is the cycle fallback when unbound by other actions and no user preference overrides it. FPV is partially working per player feedback. Removing the on-screen prerelease label does not alter release metadata.
+
+## 2026-12-13 — Private HellForge co-op
+
+Inspected HFE 9df531b, the bundled SDK 17 for 25480438, archived search results and [HellForge 4526d16](https://github.com/SkyeShade/HellForge/tree/4526d16) docs/modding/concepts.md, ModSync.cs, StatsShare.cs, channel.c and live.c. No upstream code imported. The stock backend shares editor files, while HFE uses its own journal and live writes. The native SDK host table supports late joins without rewriting Local Stats or adding a Lua bridge. Its 512-row limit and the loader's 16 KiB outgoing queue motivate bounded diffs. The loaded .synced path identifies a downloaded copy, not prior installation history. The old journal gate skipped every joiner even in own-stats mode. Production reconciliation passed mock SDK checks for role changes, reset, invalid data, retry and batching. UI preservation and overlay component checks passed. [Gameplay checks](../docs/COOP.md) remain open.

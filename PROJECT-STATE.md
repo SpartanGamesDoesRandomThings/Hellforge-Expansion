@@ -2,6 +2,8 @@
 
 ## Testing baseline
 
+[Experimental co-op support](docs/COOP.md) adds host table synchronization on testing. Two-machine verification is pending.
+
 Merged effect-tuner-controls through 755acaa. The native files match the [owner-tested Windows candidate 6d27964](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523). The owner confirmed improved reload speed and Extended Extra Armor in solo play. Preserve the tested behavior and the separate Helldiver and kit settings. See [playtest evidence and limitations](research/ARMOR-CURVE-AND-RELOAD.md#december-13-playtest).
 
 The Limb Health multiplier has no confirmed gameplay effect. The reported limb maxima stayed constant. Earlier pending verification notes below are historical. This integration targets testing only.

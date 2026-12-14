@@ -57,6 +57,7 @@ static int stockAccess(const Native&,HfLiveValue& live,const double* value,bool 
     if(modelRecord&&!held){if(reset)current=base;else if(value)current=*value;}
     live.now.number=current;live.base.number=base;live.mod=baseMod;return HF_APPLIES_NOW;
 }
+#include "../../src/coop_policy.h"
 #include "../../src/apply.inc"
 int main(){
  sessionCapture.enable(true);

@@ -59,3 +59,5 @@ Extended Armor and reload speed are owner-tested. Keep the [Limb Health investig
 ## Arcade branch • 2026-12-13
 
 Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.
+
+- Co-op testing candidate — verify both join paths and host sharing in [the two-machine checklist](../docs/COOP.md). Check loader precedence, late joins and settings after disconnect.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Testing — Private co-op
+
+[Host sharing for eligible HFE editor values](docs/COOP.md) and personal restore in own-stats lobbies. Multiplayer gameplay validation is pending.
+
 ## 0.9.4 — Release — December 13, 2026
 
 This replaces the earlier 0.9.4 download with [main build `1065010a469c`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/1065010a469cd5fa40c9a7be770b46d746c81016). If you installed the earlier ZIP, download it again and choose **Replace** in HellForge.

@@ -4,6 +4,9 @@ cd "$(dirname "$0")/.."
 python3 tools/restore-runtime-data.py
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk tests/host/coop.cpp -o "$tmp/coop"
+"$tmp/coop"
+echo "Co-op host table and session transitions passed."
 c++ -std=c++17 -O1 -Itests/host tests/host/apply.cpp src/json.cpp -o "$tmp/apply"
 c++ -std=c++17 -O1 tests/host/stat_ownership.cpp -o "$tmp/stat-ownership"
 "$tmp/stat-ownership"

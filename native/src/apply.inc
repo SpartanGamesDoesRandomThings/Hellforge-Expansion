@@ -17,7 +17,7 @@ struct ScalarBaseline {
 static std::map<std::string,ScalarBaseline> scalarBaselines;
 static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=nullptr){
     HfSession session{};api->session(owner,&session);
-    if(session.role==HF_SESSION_JOINER && (planetary(f)||f.target||api->stats_source(owner)==HF_STATS_HOST)){
+    if(session.role==HF_SESSION_JOINER && (planetary(f)||f.target||followsHost(session))){
         strcpy(message,"The host controls this setting.");return false;
     }
     if(f.key&&std::string(f.key).rfind("shodan.weapon.",0)==0&&!reset&&session.role!=HF_SESSION_SOLO){

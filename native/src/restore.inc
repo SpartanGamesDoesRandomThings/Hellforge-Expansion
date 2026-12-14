@@ -82,11 +82,13 @@ static void prepareBrowser(){
     }
     combinePages();indexRoutes();filter();restoreNavigation();api->log(owner,"%s",stockStatus.c_str());
 }
+#include "coop.inc"
 static void restoreTick(HfMod*,float,void*){
     auto scene=api->game_state(owner);if(scene!=HF_STATE_SHIP&&scene!=HF_STATE_MISSION)return;
     static ULONGLONG next=0;auto now=GetTickCount64();if(now<next)return;next=now+1500;
-    std::lock_guard<std::recursive_mutex> lock(editorMutex);readJournal();if(remaining.empty())return;
-    HfSession session{};api->session(owner,&session);if(session.role==HF_SESSION_JOINER)return;
+    std::lock_guard<std::recursive_mutex> lock(editorMutex);readJournal();
+    HfSession session{};api->session(owner,&session);
+    if(!coop::tick(session)||remaining.empty())return;
     char saved[sizeof message];memcpy(saved,message,sizeof saved);
     static std::map<std::string,ULONGLONG> heldUntil;
     static std::map<std::string,std::string> reported;

@@ -26,7 +26,6 @@
 #include "effect_tuner.h"
 #include "stage_field_validation.h"
 #include "catalog.h"
-#include "faction_pages.h"
 #include "weapon_workspace.h"
 #include "click_selection.h"
 #include "settings_navigation.h"
@@ -145,12 +144,22 @@ static void outcome(const std::string& s){if(outcomes.size()==100)outcomes.pop_f
 static int hoverNow,previousHover;
 static const Field* hoverField;
 #include "stock.inc"
-#include "detail_help.inc"
+static void helpText(const HfDraw* d,float x,float y,float width,const char* text){
+    std::string rest=text;
+    for(int line=0;line<3 && !rest.empty();line++){
+        size_t n=rest.size();
+        while(n>0 && d->text_width(rest.substr(0,n).c_str(),17,0)>width){
+            size_t space=rest.rfind(' ',n-1);if(space==std::string::npos)break;n=space;
+        }
+        if(!n)break;
+        d->text(x,y+line*23,rest.substr(0,n).c_str(),17,0,0,PAPER);
+        rest.erase(0,n);while(!rest.empty() && rest.front()==' ')rest.erase(0,1);
+    }
+}
 static std::atomic<int> playPending{};
 #include "native_audio.inc"
 static std::string identity(const Field& f){
     if(!strcmp(f.component,"PlanetEnemy")||!strcmp(f.component,"WarEffect"))return std::string(f.component)+"|"+std::to_string(f.ref)+"|"+f.key;
-    if(faction_batch::isControl(f))return std::string(f.target)+"|"+f.label;
     if(f.native)return "F8|"+f.native->category+"|"+f.native->target+"|"+f.native->key;
     if(f.target)return std::string(f.target)+"|"+f.key;
     return std::string(f.component)+"|"+std::to_string(f.ref)+"|"+std::to_string(f.offset);
@@ -274,7 +283,6 @@ static std::string rawSectionName(const Field& f){
     return name.empty()?"General":name;
 }
 static std::string sectionName(const Field& f){
-    if(f.native && (f.native->key=="shodan.weapon.slot"||f.native->key=="shodan.weapon.one_handed"))return "Weapon slot & grip";
     if(f.native && f.native->object && f.native->object->category=="defensive")return f.section;
     auto name=rawSectionName(f);
     if(f.native && f.native->object && weapon_workspace::supported(f.native->object->category))
@@ -335,8 +343,6 @@ static void arrange(){
     // Keep the primary picker above all donor headings, even with a saved layout.
     auto primary=std::find(sections.begin(),sections.end(),"Armor passives");
     if(primary!=sections.end())std::rotate(sections.begin(),primary,primary+1);
-    auto equipment=std::find(sections.begin(),sections.end(),"Weapon slot & grip");
-    if(equipment!=sections.end())std::rotate(sections.begin(),equipment,equipment+1);
     auto currentSection=std::find(sections.begin(),sections.end(),current);
     section=currentSection!=sections.end()?int(currentSection-sections.begin()):-1;
     shown.clear();
@@ -355,7 +361,6 @@ static void arrange(){
         const Field& f=fields[pages[page].first+i];
         auto name=sectionName(f);
         int rank=0;
-        if(name=="Weapon slot & grip"&&f.native)rank=f.native->key=="shodan.weapon.slot"?0:1;
         if(!strcmp(pages[page].name,"Helldiver") && f.key)rank=diver_workspace::fieldRank(f.key);
         if(name=="Armor passives" && f.key)rank=!strcmp(f.key,"extended.armor.passive")?0:1;
         if(name=="Programmable ammunition"||name==weapon_workspace::mainSelection||name==weapon_workspace::underbarrelSelection){
@@ -390,14 +395,6 @@ enum class ExpansionPanel{Gameplay,Reload,Camera,ShipMovement,Minimap};
 static ExpansionPanel expansionPanel=ExpansionPanel::Gameplay;
 static bool followHover=true,rememberNavigation=true;
 #include "navigation.inc"
-static std::map<int,std::string> spawnSearch;
-static const char* itemMetadata(int index,const catalog::Object& object){
-    if(spawn_pages::record(object)){
-        auto it=spawnSearch.find(index);
-        if(it!=spawnSearch.end())return it->second.c_str();
-    }
-    return object.search.c_str();
-}
 static std::vector<Route> pageRoutes;
 static page_history::History browseHistory;
 static section_copy::Clipboard vehicleClipboard;
@@ -419,7 +416,7 @@ static void indexRoutes(){
         {2,{"Support Weapons","Backpacks","Offensive","Defensive","Vehicle call-ins","Mission support","Stratagems","Beacons"}},
         {3,{"Armor sets","Extra armor passives","Boosters"}},
         {4,{"Mechs","Tanks","FRVs","Other vehicles"}},
-        {5,{"Terminids","Automatons","Illuminate","Terminid Spawns","Automaton Spawns","Illuminate Spawns","SEAF Spawns","Other Spawns","Other Entities","Enemies","Structures"}},
+        {5,{"Terminids","Automatons","Illuminate","Spawn Compositions","Spawn Rosters","Compositions","Rosters","Other Entities","Enemies","Structures"}},
         {6,{"Mission Difficulty","Difficulty","Mission","Timer","Planets","Demolition Templates"}}
     };
     for(const auto& entry:priority){
@@ -445,13 +442,11 @@ static void filter(void){
             std::vector<std::string> words;
             for(std::string word;input>>word;)words.push_back(word);
             auto obj=pageObjects.find(i);
-            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second));
+            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str());
         }
         if(match)filtered[matches++]=i;
     }
     std::stable_sort(filtered.begin(),filtered.begin()+matches,[](int a,int b){if(pageRoutes[a].group!=pageRoutes[b].group){
-            if(area==5&&(pageRoutes[a].group=="Unit rosters"||pageRoutes[b].group=="Unit rosters"))
-                return pageRoutes[a].group=="Unit rosters";
             if(area==3&&sub=="Armor sets")return armor_share::rank(pageRoutes[a].group)<armor_share::rank(pageRoutes[b].group);
             if(sub=="Planets" && (pageRoutes[a].group=="All planets"||pageRoutes[b].group=="All planets"))return pageRoutes[a].group=="All planets";
             if(sub=="Vehicle call-ins"){auto aRank=vehicle_ui::familyRank(pageRoutes[a].group),bRank=vehicle_ui::familyRank(pageRoutes[b].group);if(aRank!=bRank)return aRank<bRank;}
@@ -477,7 +472,6 @@ static void filter(void){
         placeInOrder("items/"+std::to_string(area)+"/"+sub+"/"+family,items,[](int i){return std::string(pages[i].name);});
         std::copy(items.begin(),items.end(),filtered.begin()+at);at=end;
     }
-    if(area==5)faction_batch::pinFirst(fields,pages,filtered.begin(),filtered.begin()+matches);
     page=matches?filtered[0]:-1;firstPage=firstField=selected=editing=0;
     auto last=lastItem.find({area,sub});
     if(rememberNavigation && last!=lastItem.end()){
@@ -498,8 +492,6 @@ static void browseTo(int target){
 // SHODAN's remembered item preference, using HFE catalog identities and routes.
 static std::string storedNavigationKey;
 static int savedNavigationPage(const std::string& key){
-    auto spawn=spawnPageIndex.find(key);
-    if(spawn!=spawnPageIndex.end())return spawn->second;
     return page_history::uniquePage(pageObjects,key,[](const auto& entry){
         return entry.second?entry.second->id:std::string{};
     });
@@ -638,25 +630,6 @@ static void forgetSharedSaved(const Field& f,const std::string& id){
     }
 }
 #include "slide_editor.inc"
-#include "faction_batch.inc"
-// Only real catalog edits travel to the loader, journal and co-op table.
-// A specific damage setting wins over the combined one, regardless of edit order.
-static std::string expandFactionDrafts(){
-    std::vector<Draft> batch;
-    for(auto it=pending.begin();it!=pending.end();){
-        if(!faction_batch::isControl(fields[it->second.index])){++it;continue;}
-        batch.push_back(it->second);it=pending.erase(it);
-    }
-    if(batch.empty())return {};
-    int shared=0,skipped=0;
-    for(int combined=0;combined<=1;++combined)for(const auto& draft:batch){
-        const auto& f=fields[draft.index];
-        if((f.offset==faction_batch::Damage)!=bool(combined))continue;
-        auto result=stageFaction(f.key,static_cast<faction_batch::Metric>(f.offset),draft.value*10,draft.reset);
-        outcome(message);shared+=result.shared;skipped+=result.skipped;
-    }
-    return "Faction edits: "+std::to_string(shared)+" shared outside faction, "+std::to_string(skipped)+" unavailable or busy.";
-}
 static void applyPending(){
     HfSession context{};api->session(owner,&context);
     if(followsHost(context)){
@@ -669,7 +642,6 @@ static void applyPending(){
     }
     readJournal();
     readExternalValues(true);
-    const auto batchSummary=expandFactionDrafts();
     stageSlideCleanup();
     int accepted=0;std::string last,acceptedStatus;
     // A reset via another name for the same shared record must run before
@@ -710,7 +682,7 @@ static void applyPending(){
             acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);it=pending.erase(it);accepted++;}else{last=message;++it;}
         }
     }
-    snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?(batchSummary.empty()?acceptedStatus.c_str():batchSummary.c_str()):last.c_str());
+    snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?acceptedStatus.c_str():last.c_str());
     if(accepted)refreshAppliedFields();
     if(hoverEnabled)playPending=pending.empty()?4:5;
     if(accepted&&pending.empty()&&!stagedPreset.empty()){rememberPreset(stagedPreset);stagedPreset.clear();}
@@ -794,16 +766,6 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
         style.align=kind=="search"?0:1;
         if(kind!="search"&&style.font>15&&d->text_width(label,style.font,0)>w-16)
             style.font=std::max(15.f,style.font*(w-16)/d->text_width(label,style.font,0));
-    }
-    // Fit the existing footer band between the list clip (818) and detail title (860).
-    // Use the same box for paint, click and keyboard focus even with custom button offsets.
-    if(y==845&&(area==5||(area==2&&pageObjects.count(page)&&pageObjects.at(page)->category=="vehicles"))&&
-       (id.rfind("vehicle/",0)==0||selectionKey.rfind("vehicle/",0)==0||
-        id.rfind("footer/",0)==0||selectionKey=="footer/open-record")){
-        box={x,821,w,36};
-        style.align=1;style.font=17;
-        const float measured=d->text_width(label,style.font,style.face);
-        if(measured>w-10)style.font=std::max(12.f,style.font*(w-10)/measured);
     }
     // Saved tuner offsets and widths do not fit the fixed popup grid.
     if(id.rfind("share/",0)==0)box={x,y,w,40};
@@ -992,7 +954,6 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "studio_host.inc"
 #include "scale.inc"
 #include "share_popup.inc"
-#include "vehicle_links.h"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
     struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
@@ -1179,7 +1140,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                             auto obj=pageObjects.find(i);
                             const auto& r=pageRoutes[i];
                             if(!matchesItemWords(words,pages[i].name,workspaces[r.area],r.sub+" "+r.group,
-                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second)))continue;
+                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))continue;
                             itemMatches[i]=true;hits.emplace_back(i,-1);
                         }
                         std::stable_partition(hits.begin(),hits.end(),[&](const auto& hit){
@@ -1198,7 +1159,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     std::vector<std::string> fieldWords;
                     for(const auto& word:words)
                         if(!matchesItemWords({word},p.name,workspaces[route.area],route.sub+" "+route.group,
-                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second)))fieldWords.push_back(word);
+                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))fieldWords.push_back(word);
                     for(int n=p.first;n<p.first+p.count;n++)
                         if(matchesGlobalField(fields[n],fieldWords))hits.emplace_back(i,n);
                 }
@@ -1559,10 +1520,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     auto categoryGroup="categories/"+std::to_string(area);
     const auto subs=flowList(categoryGroup,subgroups[area]);
     static int subTop=0,lastArea=-1;static std::string lastSub;
-    float tabWidth=143;
-    if(area==5)for(const auto& label:subs)
-        tabWidth=std::max(tabWidth,float(d->text_width(label.c_str(),19,0))+22.f);
-    int capacity=std::max(1,(int)((d->width-136)/tabWidth));
+    int capacity=std::max(1,(int)((d->width-136)/143));
     bool paged=(int)subs.size()>capacity;
     int visibleSubs=paged?capacity:(int)subs.size();
     if(lastArea!=area||lastSub!=sub){
@@ -1788,19 +1746,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             for(auto& entry:sectionNotes)entry.second.purpose=section_notes::purpose(entry.first,entry.second.statusSlots);
         }
         std::string hoveredHeader;
-        bool oneClicked=false,familyClicked=false;
-        const auto clipboardFamily=vehicleClipboardPage>=0?vehicleClass(pages[vehicleClipboardPage].name):std::string();
-        auto vehicleStat=[&](const Field& field){
-                const auto* row=field.native;
-                return row && row->object && row->object->category=="vehicles" && row->Live()
-                    && !row->shared && !field.shared && (!row->Whole()||
-                        (row->component=="HealthComponentData"&&row->type==HF_TYPE_I32&&row->label=="Health"))
-                    && !row->Valued() && !row->toggle
-                    && row->pick.empty() && row->choice.empty() && !row->code && !field.count
-                    && field.low<=field.high
-                    && vehicle_ui::sharedTargets(nativeCatalog,*row).empty();
-            };
-
         auto drawTunerHeader=[&](const PaneEntry& line){
             const auto& note=sectionNotes[line.group];
             tunerSectionBand(d,statScope,line,right,rw,note);
@@ -1836,7 +1781,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }
             int ok=1;bool original=false,queueMovement=false;int mode=0;
             if(planetary(*f)){mode=(!strcmp(f->component,"WarEffect")?war::get:planets::get)((unsigned)f->ref,f->key);ok=mode!=-2;}
-            else if(faction_batch::isControl(*f)){v.now.number=v.base.number=1;v.now.type=v.base.type=HF_TYPE_F32;}
             else if(f->native)ok=stockAccess(*f->native,v,nullptr,false);
             else if(f->target){
                 MovementReadback movement;
@@ -1875,10 +1819,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             const int observedArmorBase=showingArmorBase?basePassiveFor(f->target):-1;
             if(showingArmorBase&&observedArmorBase>=0)v.now.number=observedArmorBase;
             char val[96];
-            if(ok){if(f->type==HF_TYPE_F32)snprintf(val,sizeof val,"%s",hfe::tunerNumber(v.now.number).c_str());else snprintf(val,sizeof val,"%.0f",v.now.number);}else {
-                auto why=equipmentStatus.find(f->native);
-                snprintf(val,sizeof val,"%s",why!=equipmentStatus.end()&&why->second?why->second:"Unavailable");
-            }
+            if(ok){if(f->type==HF_TYPE_F32)snprintf(val,sizeof val,"%s",hfe::tunerNumber(v.now.number).c_str());else snprintf(val,sizeof val,"%.0f",v.now.number);}else strcpy(val,"Unavailable");
             if(ok && planetary(*f)){const char* names[]={"Original","Surge x10","Suppress"};const char* mods[]={"Original",f->high==1?"Added":"+40 seconds",""," +10 seconds","+20 seconds","+60 seconds"};strcpy(val,mode<0?"Mixed":!strcmp(f->component,"WarEffect")?mods[mode]:names[mode]);}
             else if(ok && f->count){for(int j=0;j<f->count;j++){auto& c=options[f->options+j];if(c.value==v.now.number){snprintf(val,sizeof val,"%s",c.label);break;}}}
             else if(original)snprintf(val,sizeof val,"%s",hfe::tunerNumber(f->base).c_str());
@@ -1905,7 +1846,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             }else if(f->key && ammo_ui::bindingKey(f->key) && ok && !v.now.number)strcpy(val,"Not assigned");
             if(f->native&&f->native->choice=="pod"&&!ok&&!f->native->options.empty())
                 snprintf(val,sizeof val,"%s (catalog)",f->native->options.front().label.c_str());
-            if(faction_batch::isControl(*f))snprintf(val,sizeof val,"%sx",hfe::tunerNumber(v.now.number).c_str());
             if(effect)snprintf(val,sizeof val,"%s",effect_tuner::format(*effect,effect_tuner::amount(*effect,v.now.number)).c_str());
             const bool binary=f->target&&f->key&&!f->native&&effect_tuner::binary(f->key);
             const bool check=binary||(!planetary(*f)&&((f->native&&f->native->toggle)||(f->low==0&&f->high==1&&f->type!=HF_TYPE_F32)));
@@ -1940,27 +1880,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             const bool armorAction=armorBase;
             const bool cycleAction=f->target && f->key && !strcmp(f->key,"extended.ammo.slots");
             const bool shareAction=f->target&&f->key&&!f->native&&!armor_share::destination(f->key).empty();
-            const bool copyAction=!devMode&&numeric&&vehicleStat(*f);
-            const bool classAction=copyAction&&!vehicleClipboard.empty()&&vehicleClipboardSection==line.group&&
-                !clipboardFamily.empty()&&clipboardFamily!="Other vehicles";
-            const auto layout=tunerLayout(rx,row.w,numeric,copyAction?(classAction?190.f:84.f):cycleAction?62.f:ammoAction?56.f:armorAction?232.f:shareAction?120.f:0.f,shareAction);
+            const auto layout=tunerLayout(rx,row.w,numeric,cycleAction?62.f:ammoAction?56.f:armorAction?232.f:shareAction?120.f:0.f,shareAction);
             const float shareWidth=armorAction?(layout.actionWidth-2)*.5f:layout.actionWidth;
             const float labelWidth=layout.labelWidth,valueX=rx+labelWidth,resetX=layout.resetX;
             const float stepWidth=layout.stepPitch,valueEnd=layout.valueEnd;
-            if(copyAction){
-                const float start=valueEnd+4*stepWidth;
-                const float copyWidth=classAction?layout.actionWidth*.39f:layout.actionWidth;
-                const bool ready=!modal&&!editing&&!picking&&!typingField;
-                const int before=hoverNow;
-                if(namedButton(d,in,start,yy,copyWidth,"Copy",ready&&ok?0:-1,rowId+"/copy-stat","utility")&&ready&&ok){
-                    oneClicked=true;selected=shown[i];
-                }
-                if(classAction&&namedButton(d,in,start+copyWidth+2,yy,layout.actionWidth-copyWidth-2,
-                    ("To "+clipboardFamily).c_str(),ready?0:-1,rowId+"/paste-class","utility")&&ready){
-                    familyClicked=true;selected=shown[i];
-                }
-                if(before!=hoverNow)hoveredHeader="Copy takes this stat including its staged value. To class stages the clipboard on matching vehicles of the source class. Shared records and pending targets are skipped. Apply or Discard.";
-            }
             if(cycleAction){
                 const bool enabled=ok && !staged && v.now.number>0;
                 if(namedButton(d,in,valueEnd+4*stepWidth,yy,layout.actionWidth,"Cycle",enabled?0:-1,rowId+"/cycle","utility")&&enabled){
@@ -2126,18 +2049,22 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         auto objectIt=pageObjects.find(page);
         if(!devMode && objectIt!=pageObjects.end() && objectIt->second->category=="vehicles"
            && section>=0 && section<(int)sections.size() && x+302<d->width-326){
-            const auto group=oneClicked||familyClicked?sectionName(*f):sections[section];
-            const int beforeVehicle=hoverNow;
-            auto copyable=[&](const Field& field){return vehicleStat(field)&&sectionName(field)==group;};
+            const auto group=sections[section];
+            auto copyable=[&](const Field& field){
+                const auto* row=field.native;
+                return row && row->object && row->object->category=="vehicles" && row->Live()
+                    && !row->shared && !field.shared && !row->Whole() && !row->Valued() && !row->toggle
+                    && row->pick.empty() && row->choice.empty() && !row->code && !field.count
+                    && sectionName(field)==group && field.low<=field.high;
+            };
             auto copyKey=[&](const Field& field){
                 return section_copy::Key{group,field.label,field.component,field.type,field.native->unit};
             };
             const bool ready=!modal&&!picking&&!editing&&!typingField;
-            const bool sectionClicked=button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready;
-            if(sectionClicked||oneClicked){
+            if(button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready){
                 vehicleClipboard.clear();vehicleClipboardSection=group;vehicleClipboardPage=page;
                 for(int j=0;j<p->count;++j){
-                    const auto& source=fields[p->first+j];if(!copyable(source)||(oneClicked&&j!=selected))continue;
+                    const auto& source=fields[p->first+j];if(!copyable(source))continue;
                     HfLiveValue sample{};if(!readScalar(source,sample))continue;
                     auto draft=pending.find(identity(source));double value=sample.now.number;
                     if(draft!=pending.end()){if(draft->second.reset){if(!originalValue(source,value,&sample,true))continue;}else value=draft->second.value;}
@@ -2174,29 +2101,21 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",count);
             }
             if(x+430<d->width-326){
-                const bool allClicked=button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady;
-                familyClicked=familyClicked&&pasteReady;
-                if(allClicked||familyClicked){
+                if(button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady){
                     int total=0,vehicles=0;
                     for(const auto& candidate:pageObjects){
                         if(candidate.first==vehicleClipboardPage || candidate.first<0 || candidate.first>=(int)pages.size())continue;
-                        if(familyClicked&&vehicleClass(pages[candidate.first].name)!=clipboardFamily)continue;
                         const int count=pasteVehicle(candidate.first);
                         if(count){total+=count;++vehicles;}
                     }
                     snprintf(message,sizeof message,"Staged %d fields across %d vehicles. Review and Apply.",total,vehicles);
                 }
             }
-            if(hoverNow!=beforeVehicle)hoveredHeader="Copy section takes compatible values including staged edits. Use Copy beside a single value or paste to the source class in the tuner. Shared records and pending destinations are skipped. Review, then Apply or Discard.";
         }
         auto info=followHover&&hoverField?hoverField:f;
-        auto observed=faction_batch::isControl(*info)?std::string("Multiplier from stock"):scalarSummary(*info);auto heading=sectionName(*info);if(info->native)heading+="    "+info->native->object->id;if(!observed.empty())heading+="    "+observed;
+        auto observed=scalarSummary(*info);auto heading=sectionName(*info);if(info->native)heading+="    "+info->native->object->id;if(!observed.empty())heading+="    "+observed;
         devLabel(d,"heading/detail",heading.c_str(),x,870,20,ACCENT,HF_FACE_TITLE);
         auto description=std::string(info->help);
-        if(info->native){
-            auto status=equipmentStatus.find(info->native);
-            if(status!=equipmentStatus.end()&&status->second)description=std::string(status->second)+". "+description;
-        }
         if(info->native && support_equipment::isCallIn(*info->native->object)){
             const auto& row=*info->native;
             const auto detail=support_equipment::fieldHelp(row);
@@ -2204,17 +2123,6 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             else if(!detail.empty()&&description.find(detail)==std::string::npos&&
                     (support_equipment::statusField(row)||!row.note.empty()))description+="  "+detail;
             description+="  "+support_equipment::evidence(row);
-        }
-        if(info->native){
-            auto mounts=vehicle_ui::sharedTargets(nativeCatalog,*info->native);
-            if(!mounts.empty()){
-                std::string notice="Same stat also changes ";
-                for(auto it=mounts.begin();it!=mounts.end();++it){
-                    if(it!=mounts.begin())notice+=", ";
-                    notice+=*it;
-                }
-                description=notice+". Edit once.  "+description;
-            }
         }
         if(info->native&&info->native->object&&!info->native->object->modDescription.empty())
             description+="  Mod description: "+info->native->object->modDescription;

@@ -237,19 +237,11 @@ int main(int argc,char** argv){
     }
     assert(haltPrimary==1 && haltAlternate==1 && autocannon && recoilless && airburst && bindings && primary>40);
     assert(ammo_ui::bindingKey("extended.ProjectileWeaponComponentData.weapon_function_projectile_type"));
-    std::map<std::string,int> spawnTabs;
-    std::set<std::string> spawnBuckets,spawnLinks;
     int count=0;for(auto& nav:data.navs){
         cats={nav.label.c_str()};
         for(auto* obj:data.Of(nav.id)){
             pages={{obj->name.c_str(),0,1,0}};pageObjects[0]=obj;
             auto route=routeOf(0);assert(route.area>=0 && route.area<9 && !route.sub.empty());
-            if(spawn_pages::record(*obj)){
-                assert(route.area==5&&route.sub==spawn_pages::tab(obj->faction)&&!route.group.empty());
-                ++spawnTabs[route.sub];
-                spawnBuckets.insert(spawn_pages::bucket(*obj));
-                for(auto r:obj->rows)assert(spawnLinks.insert(r->link).second);
-            }
             if(isObject(obj->id)){
                 for(auto* row:obj->rows){
                     auto group=std::string(section(row->key,obj->id));
@@ -368,19 +360,6 @@ int main(int argc,char** argv){
     assert(vehicle_ui::section("Damage Zones / Front left wheel tire","zone.health","HealthComponentData")=="Armor zones / Mobility");
     assert(vehicle_ui::section("Weapon · Cannon / Swap · Programmable ammo","function_ammo.projectile","ProjectileWeaponComponentData")=="Cannon / Factory alternate");
     std::cout<<vehiclePages<<" vehicle pages, "<<vehicleRows<<" vehicle rows and "<<alternateRows<<" factory alternate mappings checked.\n";
-    assert(spawnTabs.size()==5&&spawnTabs["Terminid Spawns"]==178&&spawnTabs["Automaton Spawns"]==206);
-    assert(spawnTabs["Illuminate Spawns"]==220&&spawnTabs["SEAF Spawns"]==20&&spawnTabs["Other Spawns"]==19);
-    assert(spawnBuckets.size()==336&&spawnLinks.size()==8713);
-    spawn_pages::Owners owners;
-    catalog::Object a,b;
-    owners.add("one",a);owners.add("two",a);owners.add("three",b);
-    std::vector<std::string> sample={"one","two","three","missing"};
-    auto resolve=[&](int first){
-        return owners.resolve(Page{"",first,2,0},sample,[](const auto& x){return x;});
-    };
-    assert(resolve(0)==&a&&!resolve(1)&&!resolve(2));
-    owners.add("one",b);
-    assert(!resolve(0));
     assert(count>=3400 && naturalLess("D2","D10") && !naturalLess("D11","D1"));
     std::cout<<count<<" catalog object routes checked.\n";
 }

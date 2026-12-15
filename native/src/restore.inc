@@ -80,9 +80,7 @@ static void prepareBrowser(){
         }
         break;
     }
-    combinePages();
-    faction_batch::append(fields,pages,cats,keep,HF_TYPE_F32,nativeCatalog);
-    indexRoutes();filter();restoreNavigation();api->log(owner,"%s",stockStatus.c_str());
+    combinePages();indexRoutes();filter();restoreNavigation();api->log(owner,"%s",stockStatus.c_str());
 }
 #include "coop.inc"
 static void restoreTick(HfMod*,float,void*){

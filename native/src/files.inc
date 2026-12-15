@@ -540,6 +540,9 @@ static void revealPreset(const fs::path& file){
 }
 static void saveNamed(bool create=false){
     prepareBrowser();
+    for(const auto& entry:pending)if(faction_batch::isControl(fields[entry.second.index])){
+        strcpy(message,"Apply or discard faction multipliers before saving a preset.");return;
+    }
 
 
     if(!pref[0]){strcpy(message,"Expansion settings folder unavailable.");return;}

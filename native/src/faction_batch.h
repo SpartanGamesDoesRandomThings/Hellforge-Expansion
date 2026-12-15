@@ -42,7 +42,7 @@ inline bool isolated(const catalog::Catalog& cat,const catalog::Row& r,const std
     }
     return true;
 }
-inline bool scale(double base,int tenths,bool integral,double low,double high,double& result){
+inline bool scale(double base,double tenths,bool integral,double low,double high,double& result){
     if(!std::isfinite(base)||base<0||tenths<0||tenths>100)return false;
     double value=base*tenths/10.;
     if(integral)value=std::round(value);

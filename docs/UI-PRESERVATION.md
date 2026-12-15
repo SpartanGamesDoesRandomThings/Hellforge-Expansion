@@ -29,3 +29,9 @@ Run python3 tools/check_ui_contract.py after restoring runtime data. CI compares
 This gate is structural, not proof of visual quality, semantic correctness or gameplay. Review actual affected/adjacent pages, labels, hover help, long text, search, keyboard/controller input, scroll, edit/apply/discard/reset, saved profile reload and observed behavior. Run the existing host, Windows and overlay checks; review artifacts. Report gameplay separately. Testing is the development branch; main promotion requires separate explicit approval.
 
 Existing navigation return rules must remain in order; selected dynamic armor/profile integration paths must remain present. Keep important conflict warnings visible before descriptive help, then show the practical explanation ahead of technical record metadata. These targeted checks supplement, not replace, actual UI and gameplay review.
+
+## December 14 layout regression
+
+The first faction implementation passed structural checks while drawing a second set of controls below the lists. The user identified this in a 2048 × 1152 gameplay capture. Treat the visible hierarchy as part of the contract. Left selects scope, middle selects a stat section, right edits the values. Old saved item orders must not bury faction scopes. Hover help and the selected field heading belong below the editor.
+
+Run the host suite, then build tests/host/overlay_replay.cpp from native with the SDK include path. Review the generated *-faction.svg files alongside the existing scroll, collapse and fallback cases. These use production page definitions, pane positioning, control allocation and help wrapping with approximate text metrics. They do not run the entire game screen. On a real session verify the named groups are first, individual pages stay reachable, changing one multiplier leaves other rows alone, and the selected item survives returning from search. Check both a fresh loader and an already running session.

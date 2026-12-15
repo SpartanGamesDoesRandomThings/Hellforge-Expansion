@@ -73,11 +73,8 @@ int main(){
             assert(pending.size()==desired.size()&&pending.at(id).reset);
         }
     }
-    shodan_weapon_options::fill(nativeCatalog,{},[](const char* c,uint64_t id,unsigned off,unsigned,double& base){
-        if(std::string(c)!="LoadoutEntryComponentData"||off!=4)return false;
-        for(auto& r:nativeCatalog.rows)if(r.ref==id&&r.component==c){base=r.object->category=="primary"?1:3;return true;}
-        return false;
-    });
+    // The armory page must exist even before the entity table is loaded.
+    shodan_weapon_options::fill(nativeCatalog,{},[](const char*,uint64_t,unsigned,unsigned,double&){return false;});
     int primary=0,secondary=0,support=0;
     for(const auto& r:nativeCatalog.rows){
         if(r.key=="shodan.weapon.slot"){
@@ -88,5 +85,5 @@ int main(){
         if(r.key=="shodan.weapon.one_handed"&&r.object->category=="support")++support;
     }
     std::cout<<"Armory "<<primary<<" / "<<secondary<<", support handling "<<support<<std::endl;
-    assert(primary&&secondary&&support);
+    assert(primary==56&&secondary==23&&support==33);
 }

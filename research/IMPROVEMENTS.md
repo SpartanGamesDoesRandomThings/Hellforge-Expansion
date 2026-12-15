@@ -65,3 +65,7 @@ Verify arcade radio transitions, mute, custom fallback and close on Windows, the
 ## December 14 follow-up
 
 Test [batch editing](../native/docs/FACTION-AND-EQUIPMENT.md) with actual stock readback. Measure relative weights against patrol pressure. Investigate supported pickup interactions and auto-drop behavior before enabling any support slot moves. Confirm the fourth laser use and armory refresh on the target build.
+
+### December 14 UI follow-up
+
+The faction footer is superseded by three native scope pages. Verify the opening section and equipment readback on a real ship session. Compare the exact loader status on any unavailable grips. The slot picker cannot convert support pickups using the armory mapping.

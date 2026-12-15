@@ -2,20 +2,22 @@
 
 ## Enemies
 
-Open a Terminid, Automaton or Illuminate page. The footer names the whole faction. Click the stat name to cycle through roster weights (D1–D11), group selection weights, both attack damage types, standard damage, durable damage, health and movement speed. The search box does not narrow this operation.
+Open **Enemies** and choose **Terminids**, **Automatons** or **Illuminate**. The first item in each list is **All Terminids**, **All Automatons** or **All Illuminate**. Clear the item search if it is filtering the list. The middle column jumps to **Spawning**, **Attack damage** or **Health & movement**. Edit the multiplier on the right with the normal number input, slider or arrow buttons.
 
-Use + or − in steps of 0.1×. Click the faction or number to return the selector to 1×. Stage computes each value from its own original, so 1.5× followed by 2× uses twice the original after the first edit is applied. Integer stats round to the nearest whole number. Zero weights stay zero. Out-of-range results, unavailable originals, pending edits and known cross-faction records are skipped. Check the counts, review the changes and Apply. Discard clears the entire pending list. Reset stages removal of saved overrides for the selected stat, including individual edits in that scope. Save a preset first to keep exceptions.
+For example, set Health to 1.5 and Movement speed to 0.8, then Apply. This requests 50% more main health and 20% lower movement speeds. Apply computes each value from stock and saves the individual edits. The multiplier tools return to 1×. Discard clears pending changes. Reset on a multiplier followed by Apply clears saved overrides for that stat across the faction, including individual exceptions. Save a preset first to preserve exceptions.
+
+Individual pending edits take priority. Standard and durable damage override the combined damage setting when staged together. Integer results round to the nearest whole number. Unsupported values, missing originals and known cross-faction links are skipped. Item search does not narrow the operation.
 
 Weight changes affect the next mission. Scaling every relative weight equally may leave probabilities unchanged. Group size, spawn caps and patrol intervals are separate. Health and speed may require new spawns. Damage pages sharing a record can change together. The batch stages one edit per link. Values follow ordinary editor persistence and applicable host rules.
 
 ## Vehicles
 
-Select a row and Copy stat, or use Copy section. Paste to class stages matching values on the other mechs, tanks or FRVs of the source class. Paste section and Paste all retain their existing scopes. Floating-point values and integer health are supported. Shared mounts show linked targets in help. Edit the original record once. The clipboard excludes shared targets, selectors, ambiguous destinations and pending destination edits. Pasting is a one-time copy.
+Choose Copy beside a compatible value or use Copy section. In the matching tuner, To Mechs, To Tanks or To FRVs stages matching values on the other mechs, tanks or FRVs of the source class. Paste section and Paste all retain their existing scopes. Floating-point values and integer health are supported. Shared mounts show linked targets in help. Edit the original record once. The clipboard excludes shared targets, selectors, ambiguous destinations and pending destination edits. Pasting is a one-time copy.
 
 ## Weapons and stratagems
 
-- In solo, search for Armory slot under Loadout on eligible primary and secondary weapons. Apply, reopen the armory and re-equip. Reset returns the factory slot. The picker requires a matching live 32-byte record, type, original category and known value. Support pickup conversion is unavailable.
-- Search One-handed in Handling on the weapon or support call-in. Re-equip or respawn. Some hip-fire animations require both hands. Reset restores the original grip.
+- In solo, open **Weapons → Primary or Secondary → weapon name → Weapon slot & grip**. Select **Weapon slot (armory)** in the right column. The page stays under its original category. Apply, reopen the armory and re-equip. Reset returns the factory slot. The picker requires a matching live 32-byte record, type, original category and known value. Support pickup conversion is unavailable.
+- In **Weapon slot & grip**, set **One-handed** to Yes or No. For support gear open **Stratagems → Support Weapons → weapon name**. A missing record or incompatible loader displays a reason in the detail area. Re-equip or respawn. Some hip-fire animations require both hands. Reset restores the original grip.
 - On call-ins offering unlimited mission uses, including Orbital Laser, enter 0 and Apply before launch. A positive count limits uses. Reset releases the override. Cooldown and rearming remain independent.
 
 ## Verification

@@ -1,5 +1,6 @@
 // Resolve physical aliases only on a button press, never per frame.
-static void stageFaction(const std::string& faction,faction_batch::Metric metric,int tenths,bool reset){
+struct FactionResult {int staged,shared,skipped;};
+static FactionResult stageFaction(const std::string& faction,faction_batch::Metric metric,double tenths,bool reset){
     std::set<std::string> names,seen,occupied;
     std::map<std::string,std::string> saved;
     for(const auto& obj:nativeCatalog.objects)
@@ -37,6 +38,7 @@ static void stageFaction(const std::string& faction,faction_batch::Metric metric
         }
         pending[id]={i,value,reset};++staged;
     }
-    snprintf(message,sizeof message,"%s: %d staged, %d shared outside faction, %d unavailable or busy. Review before Apply.",
+    snprintf(message,sizeof message,"%s: %d staged, %d shared outside faction, %d unavailable or busy.",
              faction_batch::name(faction),staged,shared,skipped);
+    return {staged,shared,skipped};
 }

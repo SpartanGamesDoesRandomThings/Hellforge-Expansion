@@ -44,12 +44,9 @@ static void stockOptions(const catalog::Row& r,Field& f){
 #include "shodan_record_controls.h"
 #include "shodan_weapon_options.h"
 #include "mission_uses.h"
+#include "weapon_access.inc"
 // Source options use the existing HFE SDK ownership layer, not external memory writes.
 static bool shodanRead(const char* component,uint64_t ref,unsigned offset,unsigned type,double& base){
-    if(!strcmp(component,"LoadoutEntryComponentData")){
-        uint32_t stride=0;
-        if(!api->component_record(component,ref,&stride)||stride!=32)return false;
-    }
     const auto key=shodan_weapon_options::field(component,offset,type);HfLiveValue v{};
     if(!api->get_live(owner,ref,&key,&v)||v.base.type!=type||v.now.type!=type||
        !std::isfinite(v.base.number)||!std::isfinite(v.now.number))return false;
@@ -262,6 +259,7 @@ static bool diverRecordNumber(const catalog::Row& r,const HfField& field,double&
 }
 static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* change,bool reset){
     const bool write=change||reset;
+    if(r.key=="shodan.weapon.slot"||r.key=="shodan.weapon.one_handed")return weaponAccess(r,live,change,reset);
     if(r.choice=="shodan_holster"||r.choice=="shodan_suppressed")return shodanCompound(r,live,change,reset);
     if(r.key==spray_profiles::referenceKey && write && !reset &&
        (!change||!spray_profiles::validProfile(*change)||!r.OptionOf(*change)))return 0;
@@ -362,12 +360,6 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
             if(r.type==HF_TYPE_U8&&r.toggle&&
                (!shodan_weapon_options::boolValue(live.now.number)||!shodan_weapon_options::boolValue(live.base.number)||
                 (!reset&&change&&!shodan_weapon_options::boolValue(*change))))return 0;
-            if(r.key=="shodan.weapon.slot"){
-                uint32_t stride=0;
-                if(!r.object||!api->component_record(r.component.c_str(),r.ref,&stride)||stride!=32||
-                   live.base.number!=(r.object->category=="primary"?1:3)||!r.OptionOf(live.now.number)||
-                   (!reset&&change&&!r.OptionOf(*change)))return 0;
-            }
             if(r.key=="shodan.weapon.sniper_crosshair"&&
                (live.base.number!=3||(!reset&&change&&*change!=0&&*change!=3)))return 0;
         }

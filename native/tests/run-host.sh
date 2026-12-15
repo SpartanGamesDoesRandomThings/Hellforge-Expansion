@@ -39,6 +39,9 @@ c++ -std=c++17 -O1 -Isrc -Itests/host tests/host/navigation.cpp tests/host/io.cp
 "$tmp/navigation" catalog
 c++ -std=c++17 -O1 -Isrc -Itests/host tests/host/faction_batch.cpp tests/host/io.cpp src/json.cpp src/catalog.cpp -o "$tmp/faction-batch"
 "$tmp/faction-batch"
+c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk -Isrc tests/host/weapon_access.cpp -o "$tmp/weapon-access"
+"$tmp/weapon-access"
+python3 tests/host/editor_layout.py
 c++ -std=c++17 -Wall -Wextra -Werror -O1 -Isrc tests/host/shodan_transfer.cpp -o "$tmp/shodan-transfer"
 "$tmp/shodan-transfer"
 c++ -std=c++17 -O1 tests/host/audio.cpp -o "$tmp/audio"

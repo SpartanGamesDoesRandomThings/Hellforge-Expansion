@@ -9,6 +9,8 @@ Independent in-game customization for local/offline HellForge sessions.
 
 [![Download HFE 0.9.4](https://img.shields.io/badge/DOWNLOAD-HFE_0.9.4-C62828?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip)
 
+[![Co-op test build](https://img.shields.io/badge/EXPERIMENTAL-CO--OP_TEST_BUILD-E58A21?style=for-the-badge&logo=github)](#multiplayer--co-op-test-build)
+
 [All builds](#build-version-list) · [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) · [Installation](docs/INSTALLATION.md) · [Features](docs/FEATURES.md) · [Developers](docs/DEVELOPERS.md) · [Community](docs/COMMUNITY.md) · [Support](SUPPORT.md)
 
 </div>
@@ -17,13 +19,24 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
-Published player builds are listed in descending version order. 0.9.4 is the latest release.
+**0.9.4 remains the latest official release and recommended default.** The separate multiplayer/co-op candidate is opt-in and does not replace it.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **0.9.4** | Release | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) |
+| **0.9.4 Co-op test** | Experimental — testing | Temporary CI artifact | [Download test artifact](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49464421789/artifacts/16844501558) | [Test build details](#multiplayer--co-op-test-build) |
 | **0.9.3** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.3-experimental.1/HellForge-Expansion-0.9.3-experimental-bd45ef52d0c8.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1) |
 | **0.9.2** | Stable — rollback | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) |
+
+## Multiplayer / Co-op test build
+
+**Experimental — Windows x64 — optional.** Intended for testing HFE in authorized HellForge co-op sessions, not official live game services. This candidate shares eligible HFE editor values through HellForge co-op and is intended to restore personal edits on leaving a session. Automated build and packaging checks passed; real-session multiplayer compatibility is still being evaluated. Back up presets before switching builds and use the same test build across participating clients.
+
+[Download the co-op test build (GitHub Actions artifact)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49464421789/artifacts/16844501558) · [Build checks and artifacts](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49464421789) · [Source commit `f12130161813`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/f12130161813539a66295a72d380c47ef0f1337e)
+
+GitHub sign-in is required for the artifact download. Extract the outer Actions artifact ZIP, then select `HellForge-Expansion-0.9.4-experimental-f12130161813.zip` directly in HellForge without extracting the inner player ZIP. This CI artifact expires December 22, 2026 (UTC); it is not a permanent GitHub release. To return to the main release, reinstall the official 0.9.4 ZIP above.
+
+Player ZIP SHA-256: `ce3752d792b2f286ab7713dd2202250568a8a4cecc9c6d2722e00486f178ae8b`.
 
 ## 0.9.4 release changelog
 

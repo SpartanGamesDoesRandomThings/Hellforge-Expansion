@@ -1,5 +1,9 @@
 # Changelog
 
+## Testing — Enemy and spawn tabs
+
+Enemies now separates combat tuning from [spawn weights](native/docs/FACTION-AND-EQUIPMENT.md#spawn-tuning). Each faction has an independent All selector in each applicable tab. SEAF and unassigned rosters have separate tabs. The editor folds legacy duplicates into their matching catalog pages and retains preset aliases. In-game verification is pending.
+
 ## Testing — F7 layout correction
 
 [All-faction pages and weapon controls](native/docs/FACTION-AND-EQUIPMENT.md) use the existing item, section and tuner columns. The slot selector no longer depends on an early live probe. The loader bridge handles eligible armory slots and provides a second grip read path. Support pickups remain in Support. In-game checks are pending.

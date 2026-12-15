@@ -40,6 +40,15 @@ int main(){
     double n;
     assert(scale(5,5,true,0,100,n)&&n==3);
     assert(!scale(20,100,false,0,100,n)&&!scale(10,0,true,1,100,n));
+    for(std::string id:{"super_earth","unassigned"}){
+        pending.clear();desired.clear();
+        stageFaction(id,Spawn,20,false);
+        assert(pending.size()==11u*(id=="super_earth"?20:19));
+        for(const auto& item:pending)
+            assert(fields[item.second.index].native->object->faction==(id=="super_earth"?id:""));
+        pending.clear();stageFaction(id,Groups,20,false);
+        assert(pending.empty());
+    }
     for(auto faction:{"terminids","automatons","illuminate"}){
         for(auto metric:{Spawn,Groups,Health,Speed,Damage,Standard,Durable}){
             pending.clear();desired.clear();

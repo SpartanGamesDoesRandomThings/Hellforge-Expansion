@@ -69,3 +69,7 @@ Test [batch editing](../native/docs/FACTION-AND-EQUIPMENT.md) with actual stock 
 ### December 14 UI follow-up
 
 The faction footer is superseded by three native scope pages. Verify the opening section and equipment readback on a real ship session. Compare the exact loader status on any unavailable grips. The slot picker cannot convert support pickups using the armory mapping.
+
+## December 14 — Spawn follow-up
+
+Confirm ownership of the 19 unassigned rosters before reclassifying any. In game, load a legacy preset, verify a single changed row, then compare combat and spawn resets on the same faction. Confirm SEAF changes leave unassigned records untouched.

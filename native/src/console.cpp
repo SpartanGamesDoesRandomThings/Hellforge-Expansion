@@ -390,6 +390,14 @@ enum class ExpansionPanel{Gameplay,Reload,Camera,ShipMovement,Minimap};
 static ExpansionPanel expansionPanel=ExpansionPanel::Gameplay;
 static bool followHover=true,rememberNavigation=true;
 #include "navigation.inc"
+static std::map<int,std::string> spawnSearch;
+static const char* itemMetadata(int index,const catalog::Object& object){
+    if(spawn_pages::record(object)){
+        auto it=spawnSearch.find(index);
+        if(it!=spawnSearch.end())return it->second.c_str();
+    }
+    return object.search.c_str();
+}
 static std::vector<Route> pageRoutes;
 static page_history::History browseHistory;
 static section_copy::Clipboard vehicleClipboard;
@@ -411,7 +419,7 @@ static void indexRoutes(){
         {2,{"Support Weapons","Backpacks","Offensive","Defensive","Vehicle call-ins","Mission support","Stratagems","Beacons"}},
         {3,{"Armor sets","Extra armor passives","Boosters"}},
         {4,{"Mechs","Tanks","FRVs","Other vehicles"}},
-        {5,{"Terminids","Automatons","Illuminate","Spawn Compositions","Spawn Rosters","Compositions","Rosters","Other Entities","Enemies","Structures"}},
+        {5,{"Terminids","Automatons","Illuminate","Terminid Spawns","Automaton Spawns","Illuminate Spawns","SEAF Spawns","Other Spawns","Other Entities","Enemies","Structures"}},
         {6,{"Mission Difficulty","Difficulty","Mission","Timer","Planets","Demolition Templates"}}
     };
     for(const auto& entry:priority){
@@ -437,11 +445,13 @@ static void filter(void){
             std::vector<std::string> words;
             for(std::string word;input>>word;)words.push_back(word);
             auto obj=pageObjects.find(i);
-            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str());
+            match=matchesItemWords(words,pages[i].name,workspaces[route.area],route.sub+" "+route.group,obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second));
         }
         if(match)filtered[matches++]=i;
     }
     std::stable_sort(filtered.begin(),filtered.begin()+matches,[](int a,int b){if(pageRoutes[a].group!=pageRoutes[b].group){
+            if(area==5&&(pageRoutes[a].group=="Unit rosters"||pageRoutes[b].group=="Unit rosters"))
+                return pageRoutes[a].group=="Unit rosters";
             if(area==3&&sub=="Armor sets")return armor_share::rank(pageRoutes[a].group)<armor_share::rank(pageRoutes[b].group);
             if(sub=="Planets" && (pageRoutes[a].group=="All planets"||pageRoutes[b].group=="All planets"))return pageRoutes[a].group=="All planets";
             if(sub=="Vehicle call-ins"){auto aRank=vehicle_ui::familyRank(pageRoutes[a].group),bRank=vehicle_ui::familyRank(pageRoutes[b].group);if(aRank!=bRank)return aRank<bRank;}
@@ -488,6 +498,8 @@ static void browseTo(int target){
 // SHODAN's remembered item preference, using HFE catalog identities and routes.
 static std::string storedNavigationKey;
 static int savedNavigationPage(const std::string& key){
+    auto spawn=spawnPageIndex.find(key);
+    if(spawn!=spawnPageIndex.end())return spawn->second;
     return page_history::uniquePage(pageObjects,key,[](const auto& entry){
         return entry.second?entry.second->id:std::string{};
     });
@@ -1167,7 +1179,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                             auto obj=pageObjects.find(i);
                             const auto& r=pageRoutes[i];
                             if(!matchesItemWords(words,pages[i].name,workspaces[r.area],r.sub+" "+r.group,
-                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))continue;
+                                obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second)))continue;
                             itemMatches[i]=true;hits.emplace_back(i,-1);
                         }
                         std::stable_partition(hits.begin(),hits.end(),[&](const auto& hit){
@@ -1186,7 +1198,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                     std::vector<std::string> fieldWords;
                     for(const auto& word:words)
                         if(!matchesItemWords({word},p.name,workspaces[route.area],route.sub+" "+route.group,
-                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":obj->second->search.c_str()))fieldWords.push_back(word);
+                            obj==pageObjects.end()?"":obj->second->id,obj==pageObjects.end()?"":itemMetadata(i,*obj->second)))fieldWords.push_back(word);
                     for(int n=p.first;n<p.first+p.count;n++)
                         if(matchesGlobalField(fields[n],fieldWords))hits.emplace_back(i,n);
                 }
@@ -1547,7 +1559,10 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     auto categoryGroup="categories/"+std::to_string(area);
     const auto subs=flowList(categoryGroup,subgroups[area]);
     static int subTop=0,lastArea=-1;static std::string lastSub;
-    int capacity=std::max(1,(int)((d->width-136)/143));
+    float tabWidth=143;
+    if(area==5)for(const auto& label:subs)
+        tabWidth=std::max(tabWidth,float(d->text_width(label.c_str(),19,0))+22.f);
+    int capacity=std::max(1,(int)((d->width-136)/tabWidth));
     bool paged=(int)subs.size()>capacity;
     int visibleSubs=paged?capacity:(int)subs.size();
     if(lastArea!=area||lastSub!=sub){

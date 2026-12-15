@@ -91,6 +91,14 @@ static void combinePages(){
     Json notes;std::string raw,why;
     if(hfjson::ReadFile(ownFolder+L"\\field-help.json",&raw)&&hfjson::Parse(raw,&notes,&why))
         for(auto &e:notes.members)if(e.second.kind==Json::String)privateHelp.emplace(e.first,std::move(e.second.text));
+    auto address=[](const Field& f){return std::string(f.component)+"|"+std::to_string(f.ref)+"|"+std::to_string(f.offset)+"|"+std::to_string(f.type);};
+    spawn_pages::Owners owners;
+    std::map<std::string,int> variants;
+    for(const auto& f:fields){
+        const auto* r=f.native;
+        if(r&&r->object&&spawn_pages::record(*r->object)&&r->Live()&&r->choice.empty())
+            owners.add(address(f),*r->object);
+    }
     std::map<std::string,std::vector<int>> groups;
     std::map<std::string,std::string> namesById;std::set<std::string> ambiguousIds;
     for(const auto& obj:nativeCatalog.objects){
@@ -114,11 +122,18 @@ static void combinePages(){
         }
         if(const auto* row=fields[pages[i].first].native;row && row->object && diver_workspace::isObject(row->object->id))
             name=std::string(diver_workspace::pageName(row->object->id,name));
+        const auto* native=fields[pages[i].first].native;
+        std::string_view categoryName=cats[pages[i].category];
+        if(native&&native->object&&spawn_pages::record(*native->object)){
+            name=spawn_pages::bucket(*native->object);
+            ++variants[name];
+        }else if(!native&&(categoryName=="Rosters"||categoryName=="Compositions")){
+            if(auto owner=owners.resolve(pages[i],fields,address))name=spawn_pages::bucket(*owner);
+        }
         groups[name].push_back(i);
     }
     std::vector<Page> merged;std::vector<Field> rows;std::vector<const char*> labels;
     std::set<std::string> unique;std::map<std::string,std::string> aliases;
-    auto address=[](const Field& f){return std::string(f.component)+"|"+std::to_string(f.ref)+"|"+std::to_string(f.offset)+"|"+std::to_string(f.type);};
     for(auto& group:groups){
         std::map<int,std::vector<int>> buckets;int nativeCategory=-1;bool ambiguous=false;
         for(int i:group.second)if(fields[pages[i].first].native){if(nativeCategory>=0&&nativeCategory!=pages[i].category)ambiguous=true;nativeCategory=pages[i].category;}
@@ -142,6 +157,15 @@ static void combinePages(){
             buckets[cat].push_back(i);
         }
         for(auto& bucket:buckets){
+            // Search across all row IDs and subtitles even though the left list
+            // only displays the unit once per faction and record type.
+            std::string variantSearch;
+            if(variants.count(group.first))for(int i:bucket.second){
+                const auto* r=fields[pages[i].first].native;
+                if(!r)continue;
+                auto& o=*r->object;
+                variantSearch+=" "+o.id+" "+o.subtitle+" "+o.search;
+            }
             int start=(int)rows.size();int pageIndex=(int)merged.size();
             std::set<std::string> seen;std::map<std::string,std::string> nativeAddresses;
             auto appendSlideControls=[&](const Field& boost,bool local){
@@ -175,6 +199,10 @@ static void combinePages(){
                     if(f.native){
                         auto r=f.native;
                         pageObjects[pageIndex]=r->object;
+                        if(spawn_pages::record(*r->object)){
+                            spawnPageIndex[r->object->id]=pageIndex;
+                            if(variants[group.first]>1)f.section=keep(spawn_pages::variant(*r->object)+" / "+f.section);
+                        }
                         auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
                         if(note!=privateHelp.end())f.help=note->second.c_str();
                         if(!*f.help){
@@ -338,6 +366,10 @@ static void combinePages(){
             std::string title=group.first;auto obj=pageObjects.find(pageIndex);
             if(obj!=pageObjects.end()){
                 auto& o=*obj->second;auto mapped=recordNames.GetString(o.id);
+                if(spawn_pages::record(o)){
+                    title=o.name;
+                    spawnSearch.emplace(pageIndex,std::move(variantSearch));
+                }
                 if(mapped.empty()&&!o.rows.empty()){
                     auto r=o.rows.front();if(o.category=="damage"||o.category=="statuses"||o.category=="explosions"||o.category=="projectiles")
                         mapped=recordNames.GetString(r->category+"/"+std::to_string(r->ref));}

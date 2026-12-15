@@ -2,11 +2,21 @@
 
 ## Enemies
 
-Open **Enemies** and choose **Terminids**, **Automatons** or **Illuminate**. The first item in each list is **All Terminids**, **All Automatons** or **All Illuminate**. Clear the item search if it is filtering the list. The middle column jumps to **Spawning**, **Attack damage** or **Health & movement**. Edit the multiplier on the right with the normal number input, slider or arrow buttons.
+Open **Enemies** and choose **Terminids**, **Automatons** or **Illuminate**. The first item in each list is **All Terminids**, **All Automatons** or **All Illuminate**. Clear the item search if it is filtering the list. The middle column jumps to **Attack damage** or **Health & movement**. Edit the multiplier on the right with the normal number input, slider or arrow buttons.
 
 For example, set Health to 1.5 and Movement speed to 0.8, then Apply. This requests 50% more main health and 20% lower movement speeds. Apply computes each value from stock and saves the individual edits. The multiplier tools return to 1×. Discard clears pending changes. Reset on a multiplier followed by Apply clears saved overrides for that stat across the faction, including individual exceptions. Save a preset first to preserve exceptions.
 
 Individual pending edits take priority. Standard and durable damage override the combined damage setting when staged together. Integer results round to the nearest whole number. Unsupported values, missing originals and known cross-faction links are skipped. Item search does not narrow the operation.
+
+## Spawn tuning
+
+Under **Enemies**, choose **Terminid Spawns**, **Automaton Spawns**, **Illuminate Spawns** or **SEAF Spawns**. Choose the first **All** entry to change weights across that tab. Combat multipliers stay on the original faction tabs. Clear the search to see the full list.
+
+- **Unit rosters** contains per-unit difficulty weights from D1 through D11. Select a unit below All to edit individual difficulties.
+- **Group compositions** scales group selection weights. Open a patrol, reinforcement, guard or other group in the left list for its individual settings. SEAF has only rosters in this build.
+- **Other Spawns** keeps the 19 rosters without a confirmed faction separate. **All Unassigned Spawns** affects those rosters alone.
+
+Matching unit names share a page. The middle column distinguishes independent rows and families. Search by the original row ID to find a variant.
 
 Weight changes affect the next mission. Scaling every relative weight equally may leave probabilities unchanged. Group size, spawn caps and patrol intervals are separate. Health and speed may require new spawns. Damage pages sharing a record can change together. The batch stages one edit per link. Values follow ordinary editor persistence and applicable host rules.
 

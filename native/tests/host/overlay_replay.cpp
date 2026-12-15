@@ -184,7 +184,9 @@ int main(int argc,char** argv){
             auto neutral=pointer(host,0,0);
             factionPreview=true;
             frame(host,neutral,out/(prefix+"-faction.svg"));
-            factionPreview=false;
+            spawnPreview=true;++paneRevision;
+            frame(host,neutral,out/(prefix+"-spawn.svg"));
+            spawnPreview=false;factionPreview=false;
             paneStates[0]={};++paneRevision;
             frame(host,neutral,out/(prefix+"-open.svg"));
             check(!visible.empty()&&visible[0].header&&visible[0].group=="Rifles","first heading missing");
@@ -205,8 +207,8 @@ int main(int argc,char** argv){
             neutral.closing=1;frame(host,neutral);
         }
         std::ofstream report(out/"report.json");
-        report<<"{\"status\":\"passed\",\"scope\":\"production component replay\",\"viewport_scale_cases\":9,\"svg_frames\":63,\"full_console\":false,\"real_game\":false,\"font_metrics\":\"approximate\",\"backdrop\":\"synthetic\"}\n";
+        report<<"{\"status\":\"passed\",\"scope\":\"production component replay\",\"viewport_scale_cases\":9,\"svg_frames\":72,\"full_console\":false,\"real_game\":false,\"font_metrics\":\"approximate\",\"backdrop\":\"synthetic\"}\n";
         check(bool(report),"cannot write report");
-        std::cout<<"Overlay replay: 9 viewport/scale cases, 63 SVG previews; component checks passed.\n";
+        std::cout<<"Overlay replay: 9 viewport/scale cases, 72 SVG previews; component checks passed.\n";
     }catch(const std::exception& e){std::cerr<<"Overlay replay FAILED: "<<e.what()<<"\n";return 1;}
 }

@@ -3,6 +3,8 @@ static int area=1;
 static std::string sub="Primary";
 struct Route {int area;std::string sub;std::string group{};};
 static std::map<int,const catalog::Object*> pageObjects;
+#include "spawn_pages.h"
+static std::map<std::string,int> spawnPageIndex;
 #include "vehicle_ui.h"
 static std::string vehicleClass(const std::string& name){return vehicle_ui::family(name);}
 #include "support_equipment.h"
@@ -52,6 +54,9 @@ static Route routeOf(int i){
         if(c=="Secondary" && group=="Melee")return {1,"Melee"};
         return {1,c,group};
     }
+    if(obj && spawn_pages::record(*obj))return {5,spawn_pages::tab(obj->faction),spawn_pages::group(*obj)};
+    if(c=="Rosters"||c=="Compositions"||c=="Spawn Rosters"||c=="Spawn Compositions")return {5,"Other Spawns","Unmapped records"};
+    if(c.size()>=7&&c.compare(c.size()-7,7," Spawns")==0)return {5,c,"Overview"};
     if(obj && (c.find("Roster")!=std::string::npos||c.find("Composition")!=std::string::npos))return {5,c,obj->group};
     if(c=="Helldiver")return {0,c};
     if(c=="Primary" && obj){

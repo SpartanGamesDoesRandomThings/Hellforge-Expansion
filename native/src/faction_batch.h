@@ -12,10 +12,16 @@ inline const char* name(const std::string& faction){
     if(faction=="terminids")return "Terminids";
     if(faction=="automatons")return "Automatons";
     if(faction=="illuminate")return "Illuminate";
+    if(faction=="super_earth")return "SEAF";
+    if(faction=="unassigned")return "Unassigned";
     return "";
 }
 inline bool matches(const catalog::Row& r,const std::string& faction,Metric m){
-    if(!r.object||r.object->faction!=faction||!*name(faction)||!r.Live()||r.link.empty()||
+    if(!r.object)return false;
+    if(faction=="unassigned"){
+        if(!r.object->faction.empty()||m!=Spawn)return false;
+    }else if(r.object->faction!=faction)return false;
+    if(!*name(faction)||!r.Live()||r.link.empty()||
        !r.choice.empty()||!r.pick.empty()||r.toggle||r.code||r.Valued()||r.object->id.rfind("mod/",0)==0)return false;
     const auto& category=r.object->category;
     if(m==Spawn)return category=="rosters" && (r.component=="EnemyRoster"||r.component=="EnemyRosterLevel11") &&

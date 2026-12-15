@@ -1,4 +1,9 @@
-# Project status — December 13, 2026
+# Project status — December 14, 2026
+
+## Testing — December 14
+
+[Faction multipliers, vehicle stat copying and shared mount guidance](native/docs/FACTION-AND-EQUIPMENT.md) now use the F7 staging flow. Eligible call-ins accept zero for unlimited mission uses. Experimental solo armory slot changes require verified readback. Gameplay checks are pending.
+
 
 ## Testing baseline
 

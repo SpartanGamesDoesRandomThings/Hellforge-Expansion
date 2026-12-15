@@ -61,3 +61,7 @@ Extended Armor and reload speed are owner-tested. Keep the [Limb Health investig
 Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.
 
 - Co-op testing candidate — verify both join paths and host sharing in [the two-machine checklist](../docs/COOP.md). Check loader precedence, late joins and settings after disconnect.
+
+## December 14 follow-up
+
+Test [batch editing](../native/docs/FACTION-AND-EQUIPMENT.md) with actual stock readback. Measure relative weights against patrol pressure. Investigate supported pickup interactions and auto-drop behavior before enabling any support slot moves. Confirm the fourth laser use and armory refresh on the target build.

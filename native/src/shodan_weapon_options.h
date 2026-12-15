@@ -76,8 +76,18 @@ inline unsigned fill(catalog::Catalog& cat,const Legacy& legacy={},const Probe& 
         };
         const char* equipment="EquipmentComponentData",*handling="WeaponDataComponentData";
         add(equipment,196,HF_TYPE_U8,"one_handed","One-handed","Handling",0,1,
-            "Treats the weapon as one-handed. On two-handed weapons the hip-fire animations can break. Re-equip or respawn.");
+            "Solo. On frees a hand for carried items. Off requests two hands. Hip-fire animations may break. Reset restores the original grip. Re-equip or respawn.");
+        // SHODAN MOD.slot.row. Resolve through the catalog's own loadout trait
+        // record, never the stratagem id or a guessed support pickup interaction.
         double base=0;
+        const char* entry="LoadoutEntryComponentData";
+        if((obj.category=="primary"||obj.category=="secondary") && probe &&
+           std::any_of(obj.rows.begin(),obj.rows.end(),[&](const auto* r){
+               return r->target==obj.name && r->ref==id && r->component==entry && r->offset==12 && r->type==HF_TYPE_U32;
+           }) && probe(entry,id,4,HF_TYPE_U32,base) && base==(obj.category=="primary"?1:3))
+            add(entry,4,HF_TYPE_U32,"slot","Armory slot (experimental)","Loadout",1,3,
+                "Solo. Choose Primary or Secondary for this weapon, then Apply and reopen the armory. Reset restores its original slot. This does not unlock items.","",
+                {{1,"Primary"},{3,"Secondary"}});
         if(probe&&probe(handling,id,387,HF_TYPE_U8,base)&&base==1)
             add(handling,387,HF_TYPE_U8,"stationary","Stops you while firing","Handling",0,1,
                 "Disable to allow movement while firing on weapons that normally stop you. Re-equip or respawn.");

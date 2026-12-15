@@ -767,6 +767,16 @@ static int namedButton(const HfDraw*d,const HfInput*in,float x,float y,float w,c
         if(kind!="search"&&style.font>15&&d->text_width(label,style.font,0)>w-16)
             style.font=std::max(15.f,style.font*(w-16)/d->text_width(label,style.font,0));
     }
+    // Fit the existing footer band between the list clip (818) and detail title (860).
+    // Use the same box for paint, click and keyboard focus even with custom button offsets.
+    if(y==845&&(area==5||(area==2&&pageObjects.count(page)&&pageObjects.at(page)->category=="vehicles"))&&
+       (id.rfind("batch/",0)==0||id.rfind("vehicle/",0)==0||selectionKey.rfind("vehicle/",0)==0||
+        id.rfind("footer/",0)==0||selectionKey=="footer/open-record")){
+        box={x,821,w,36};
+        style.align=1;style.font=17;
+        const float measured=d->text_width(label,style.font,style.face);
+        if(measured>w-10)style.font=std::max(12.f,style.font*(w-10)/measured);
+    }
     // Saved tuner offsets and widths do not fit the fixed popup grid.
     if(id.rfind("share/",0)==0)box={x,y,w,40};
     if(capControl){
@@ -954,6 +964,9 @@ static int draw(void*,const HfDraw*,const HfInput*,float);
 #include "studio_host.inc"
 #include "scale.inc"
 #include "share_popup.inc"
+#include "faction_batch.h"
+#include "vehicle_links.h"
+#include "faction_batch.inc"
 static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     std::lock_guard<std::recursive_mutex> lock(editorMutex);
     struct DesignScope {bool closing;~DesignScope(){designPage=tab;runnerAudioPage=!closing&&visible.load()&&tab==9;if(!closing)saveNavigation();}} designScope{in->closing!=0};
@@ -2050,21 +2063,29 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         if(!devMode && objectIt!=pageObjects.end() && objectIt->second->category=="vehicles"
            && section>=0 && section<(int)sections.size() && x+302<d->width-326){
             const auto group=sections[section];
+            const int beforeVehicle=hoverNow;
             auto copyable=[&](const Field& field){
                 const auto* row=field.native;
                 return row && row->object && row->object->category=="vehicles" && row->Live()
-                    && !row->shared && !field.shared && !row->Whole() && !row->Valued() && !row->toggle
+                    && !row->shared && !field.shared && (!row->Whole()||
+                        (row->component=="HealthComponentData"&&row->type==HF_TYPE_I32&&row->label=="Health"))
+                    && !row->Valued() && !row->toggle
                     && row->pick.empty() && row->choice.empty() && !row->code && !field.count
-                    && sectionName(field)==group && field.low<=field.high;
+                    && sectionName(field)==group && field.low<=field.high
+                    && vehicle_ui::sharedTargets(nativeCatalog,*row).empty();
             };
             auto copyKey=[&](const Field& field){
                 return section_copy::Key{group,field.label,field.component,field.type,field.native->unit};
             };
             const bool ready=!modal&&!picking&&!editing&&!typingField;
-            if(button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready){
+            const bool sectionClicked=button(d,in,x,845,140,"Copy section",ready?0:-1,"vehicle/copy-section")&&ready;
+            const bool oneReady=ready&&copyable(*f);
+            const bool oneClicked=x+560<d->width-326&&
+                namedButton(d,in,x+432,845,122,"Copy stat",oneReady?0:-1,"vehicle/copy-stat","utility")&&oneReady;
+            if(sectionClicked||oneClicked){
                 vehicleClipboard.clear();vehicleClipboardSection=group;vehicleClipboardPage=page;
                 for(int j=0;j<p->count;++j){
-                    const auto& source=fields[p->first+j];if(!copyable(source))continue;
+                    const auto& source=fields[p->first+j];if(!copyable(source)||(oneClicked&&j!=selected))continue;
                     HfLiveValue sample{};if(!readScalar(source,sample))continue;
                     auto draft=pending.find(identity(source));double value=sample.now.number;
                     if(draft!=pending.end()){if(draft->second.reset){if(!originalValue(source,value,&sample,true))continue;}else value=draft->second.value;}
@@ -2101,21 +2122,57 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 snprintf(message,sizeof message,"Staged %d matching fields. Review and Apply to commit.",count);
             }
             if(x+430<d->width-326){
-                if(button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady){
+                const bool allClicked=button(d,in,x+302,845,124,"Paste all",pasteReady?0:-1,"vehicle/paste-all")&&pasteReady;
+                const auto family=vehicleClipboardPage>=0?vehicleClass(pages[vehicleClipboardPage].name):std::string();
+                const bool familyReady=pasteReady&&!family.empty()&&family!="Other vehicles";
+                const bool familyClicked=x+730<d->width-326&&
+                    namedButton(d,in,x+560,845,164,familyReady?("Paste to "+family).c_str():"Paste to class",
+                                familyReady?0:-1,"vehicle/paste-class","utility")&&familyReady;
+                if(allClicked||familyClicked){
                     int total=0,vehicles=0;
                     for(const auto& candidate:pageObjects){
                         if(candidate.first==vehicleClipboardPage || candidate.first<0 || candidate.first>=(int)pages.size())continue;
+                        if(familyClicked&&vehicleClass(pages[candidate.first].name)!=family)continue;
                         const int count=pasteVehicle(candidate.first);
                         if(count){total+=count;++vehicles;}
                     }
                     snprintf(message,sizeof message,"Staged %d fields across %d vehicles. Review and Apply.",total,vehicles);
                 }
             }
+            if(hoverNow!=beforeVehicle)hoveredHeader="Copy stat takes the selected value. Copy section takes compatible values including staged edits. Paste to class targets the source's other mechs, tanks or FRVs. Shared records and pending destinations are skipped. Review, then Apply or Discard.";
         }
         auto info=followHover&&hoverField?hoverField:f;
         auto observed=scalarSummary(*info);auto heading=sectionName(*info);if(info->native)heading+="    "+info->native->object->id;if(!observed.empty())heading+="    "+observed;
         devLabel(d,"heading/detail",heading.c_str(),x,870,20,ACCENT,HF_FACE_TITLE);
         auto description=std::string(info->help);
+        if(area==5&&!devMode&&objectIt!=pageObjects.end()&&*faction_batch::name(objectIt->second->faction)
+           &&x+838<d->width-326){
+            const auto& faction=objectIt->second->faction;
+            static faction_batch::Metric metric=faction_batch::Spawn;
+            static int tenths=10;
+            const bool ready=!modal&&!picking&&!editing&&!typingField&&!searching;
+            const float start=x+184; // reserve Open record
+            const int beforeBatch=hoverNow;
+            const auto prefix="batch/"+faction+"/";
+            auto action=[&](float dx,float width,const char* label,const char* key){
+                return namedButton(d,in,start+dx,845,width,label,ready?0:-1,prefix+key,"utility")&&ready;
+            };
+            const auto scope=std::string("All ")+faction_batch::name(faction);
+            if(action(0,158,scope.c_str(),"neutral"))tenths=10;
+            if(action(164,190,faction_batch::title(metric),"metric")){
+                metric=static_cast<faction_batch::Metric>((metric+1)%faction_batch::Count);tenths=10;
+            }
+            if(action(360,36,"-","less")&&tenths>0)--tenths;
+            char amount[24];snprintf(amount,sizeof amount,"%.1fx",tenths/10.);
+            if(action(400,72,amount,"factor"))tenths=10;
+            if(action(476,36,"+","more")&&tenths<100)++tenths;
+            if(action(518,62,"Stage","stage"))stageFaction(faction,metric,tenths,false);
+            if(action(584,64,"Reset","reset"))stageFaction(faction,metric,tenths,true);
+            if(hoverNow!=beforeBatch)hoveredHeader=scope+": click stat to cycle. +/- scales stock by 0.1x. Click factor or faction for 1x. Stage or Reset this stat across variants, then Apply. Pending edits stay. "+
+                (metric==faction_batch::Spawn||metric==faction_batch::Groups?
+                 std::string("Next mission. Equal weight scaling can leave relative odds unchanged. "):
+                 std::string("Skips records shared outside this faction. New units may be needed."));
+        }
         if(info->native && support_equipment::isCallIn(*info->native->object)){
             const auto& row=*info->native;
             const auto detail=support_equipment::fieldHelp(row);
@@ -2123,6 +2180,17 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             else if(!detail.empty()&&description.find(detail)==std::string::npos&&
                     (support_equipment::statusField(row)||!row.note.empty()))description+="  "+detail;
             description+="  "+support_equipment::evidence(row);
+        }
+        if(info->native){
+            auto mounts=vehicle_ui::sharedTargets(nativeCatalog,*info->native);
+            if(!mounts.empty()){
+                std::string notice="Same stat also changes ";
+                for(auto it=mounts.begin();it!=mounts.end();++it){
+                    if(it!=mounts.begin())notice+=", ";
+                    notice+=*it;
+                }
+                description=notice+". Edit once.  "+description;
+            }
         }
         if(info->native&&info->native->object&&!info->native->object->modDescription.empty())
             description+="  Mod description: "+info->native->object->modDescription;

@@ -221,7 +221,9 @@ static void combinePages(){
                         if(source){f.options=source->options;f.count=source->count;}
                     }
                     if(!seen.insert(id).second)continue;
-                    if(f.component&&!strcmp(f.component,"EnemyRoster"))
+                    if(f.native&&mission_uses::supported(*f.native))
+                        f.help="0 removes the mission limit. Higher positive numbers grant more calls. Apply before launch. Cooldown and rearming still apply. Reset restores this call-in's original limit.";
+                    else if(f.component&&!strcmp(f.component,"EnemyRoster"))
                         f.help="How often this enemy is picked at this difficulty. Double the weight for twice the relative chance against an unchanged alternative. This does not double the squad size.";
                     else if(f.component&&!strcmp(f.component,"EnemyComposition")&&!strcmp(f.label,"Weight"))
                         f.help="Raise this group's weight to favor it over other eligible groups. The number of units inside the group stays the same.";

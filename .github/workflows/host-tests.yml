@@ -7,7 +7,7 @@ on:
         type: boolean
         default: true
   push:
-    branches: [main, testing, arcade-extraction, feature/preset-library]
+    branches: [main, testing, arcade-extraction, feature/preset-library, fix/tuner-one-handed-shodan-parity]
   # Public standard-runner CI; external pull requests do not trigger this workflow.
 permissions:
   contents: read
@@ -123,7 +123,7 @@ jobs:
         shell: pwsh
         env:
           HFE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
-          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/feature/preset-library' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/arcade-extraction' || github.ref == 'refs/heads/testing' || github.base_ref == 'main' || inputs.full_validation == true }}
+          HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/feature/preset-library' || github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/arcade-extraction' || github.ref == 'refs/heads/testing' || github.base_ref == 'main' || inputs.full_validation == true }}
         run: |
           python tools/ci_scope.py
           if ($LASTEXITCODE -ne 0) { throw 'CI selection failed' }

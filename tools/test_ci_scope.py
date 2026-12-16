@@ -26,7 +26,9 @@ class ArtifactPolicyTests(unittest.TestCase):
     def test_main_candidate_uploads(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/host-tests.yml").read_text(encoding="utf-8")
-        self.assertIn("  push:\n    branches: [main, testing, arcade-extraction, feature/preset-library]", workflow)
+        self.assertIn("  push:\n    branches: [main, testing, arcade-extraction, feature/preset-library, fix/tuner-one-handed-shodan-parity]", workflow)
+        force = next(line for line in workflow.splitlines() if "HFE_FORCE_FULL:" in line)
+        self.assertIn("github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' ||", force)
         expected = "        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
         for name, path in (
             ("Upload public experimental candidate (not a release)", "ci-out/"),

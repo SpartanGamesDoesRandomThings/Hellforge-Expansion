@@ -68,6 +68,9 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
     if(f.native){
         HfLiveValue live{};timing=stockAccess(*f.native,live,reset?nullptr:&v,reset);
         if(!timing){if(unavailable)*unavailable=!stockAccess(*f.native,live,nullptr,false);
+            if(f.key&&!strcmp(f.key,"shodan.weapon.one_handed")){
+                strcpy(message,"Grip unavailable. Equip the weapon in solo play and Apply again.");return false;
+            }
             strcpy(message,"HellForge could not apply this field live. The previous value is preserved.");return false;}
         strcpy(message,timing==HF_APPLIES_RESPAWN?"Accepted for next spawn or equip.":timing==HF_APPLIES_MISSION?"Accepted for next mission.":"Accepted by HellForge.");
     }else if(f.target){
@@ -242,6 +245,10 @@ static bool confirmScalar(const Field& f,double requested,bool reset){
     HfLiveValue v{};
     if(!readScalar(f,v)){
         sessionCapture.record("tuner_readback",identity(f),f.label,"unavailable",requested);
+        if(f.native&&f.key&&!strcmp(f.key,"shodan.weapon.one_handed")){
+            blockedScalarRequests[identity(f)]=requested;
+            strcpy(message,"Grip readback unavailable. Re-equip and Apply again.");return false;
+        }
         if(f.native && f.native->object && f.native->object->id=="helldiver/Helldiver"){
             blockedScalarRequests[identity(f)]=requested;
             api->log(owner,"Helldiver apply unverified: %s requested %.9g; readback unavailable",f.key,requested);

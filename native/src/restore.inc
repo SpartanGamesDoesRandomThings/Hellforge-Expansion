@@ -98,6 +98,7 @@ static void restoreTick(HfMod*,float,void*){
         cursor=it->first;if(pending.count(cursor) || (heldUntil.count(cursor) && now<heldUntil[cursor])){++it;continue;}auto idx=lookup.find(it->first);
         if(idx==lookup.end()){++it;continue;} // preserve absent mod identities; never remap or delete them
         auto& f=fields[idx->second];double v=it->second;
+        if(f.native&&mission_uses::supported(*f.native))v=mission_uses::display(v);
         const bool valid=!planetary(f)&&v>=f.low&&v<=f.high&&(f.type==HF_TYPE_F32||v==trunc(v))&&
             (!f.count||std::any_of(options.begin()+f.options,options.begin()+f.options+f.count,[&](auto& o){return o.value==v;}));
         bool unavailable=false;

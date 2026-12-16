@@ -177,6 +177,8 @@ static void combinePages(){
                         pageObjects[pageIndex]=r->object;
                         auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
                         if(note!=privateHelp.end())f.help=note->second.c_str();
+                        if(mission_uses::supported(*r))
+                            f.help=keep(std::string("Set 0 for unlimited mission uses or a positive count for this call-in. Apply before launch. Reset releases the override. Shared call-ins use the same limit. Cooldowns are unchanged. ")+f.help);
                         if(!*f.help){
                             std::string note=r->label+" for "+r->object->name+". ";
                             if(r->shared)note+="Editing this record affects every item that uses it. ";
@@ -475,6 +477,8 @@ static bool loadNamed(const fs::path& path){
     // Decode into a separate draft so unreadable files cannot clear live settings.
     decltype(pending) next;
     auto stageField=[&](int i,double v){
+        if(i>=0&&i<(int)fields.size()&&fields[i].native&&mission_uses::supported(*fields[i].native))
+            v=mission_uses::display(v);
         if(!validStageField(i,v))return false;
         next[identity(fields[i])]={i,v,false};return true;
     };

@@ -1989,12 +1989,14 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!merged&&!numeric){
                 if(automatic){
                     namedButton(d,in,valueX,yy,valueEnd-valueX-2,"Auto On",1,rowId+"/auto","utility");
-                }else if(check&&ok){
+                }else if(check&&(ok||(f->native&&shodan_weapon_options::grip(*f->native)))){
+                    // Allow an explicit selection before the equipment loads. Unknown is neither No nor Yes.
+                    const bool known=ok||(staged&&!draft->second.reset);
                     float half=(valueEnd-valueX-4)/2;
                     for(int state=0;state<2;state++){
                         // These two Set effects reserve 0 for inheritance, 1 for Off and 2 for On.
                         const double slot=binary?state+1:state;
-                        const bool pressed=binary?v.now.number==slot:(v.now.number!=0)==(state!=0);
+                        const bool pressed=known&&(binary?v.now.number==slot:(v.now.number!=0)==(state!=0));
                         const char* caption=(boostRow||binary)?(state?"On":"Off"):(state?"Yes":"No");
                         if(namedButton(d,in,valueX+state*(half+2),yy,half,caption,pressed,rowId+(state?"/yes":"/no"),"yes/no")){
                             selected=shown[i];searching=editing=0;

@@ -111,6 +111,13 @@ struct Rule { const char* stat;const char* key;const char* component;unsigned of
 // Do not infer transformed, attachment, alternate projectile, synthetic or enemy identifiers.
 inline const Rule* rule(const std::string& stat) {
     static const Rule rules[]={
+        {"one_handed","shodan.weapon.one_handed","EquipmentComponentData",196,true},
+        {"sway","weapon.sway","WeaponDataComponentData",104,true},
+        {"ergonomics","weapon.ergonomics","WeaponDataComponentData",356,true},
+        {"lock_range","targeting.range","SensorEyeComponentData",0,true},
+        {"stationary","shodan.weapon.stationary","WeaponDataComponentData",387,true},
+        {"spin_up","shodan.weapon.spin_up","WeaponWindUpComponentData",0,true},
+        {"spin_down","shodan.weapon.spin_down","WeaponWindUpComponentData",4,true},
         {"damage","damage.standard_damage","DamageInfo",4,false},
         {"durable","damage.durable_damage","DamageInfo",8,false},
         {"ap_direct","damage.ap_direct","DamageInfo",12,false},

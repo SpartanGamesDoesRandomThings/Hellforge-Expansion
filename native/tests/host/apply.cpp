@@ -21,6 +21,7 @@ struct TestObject {std::string id;};
 struct Native {TestObject* object=nullptr;bool hasModDefault=false;double modDefault=0;std::string choice,statKind,statComponent;uint64_t statResource,statRecord;unsigned offset,type;bool hasBase=false;double base=0;bool Stat()const{return true;}};
 struct Field {const char* component;uint64_t ref;unsigned offset,type;const char* target;const char* key;const char* timing;bool shared;Native* native;double base=0;const char* label="Test scalar";};
 static int owner,role=HF_SESSION_SOLO,writeCount;
+static bool loseReadback=false;
 static bool readable=true,held=false,timerWanted;
 static double current=100,base=100;
 static const char* baseMod=nullptr;
@@ -55,6 +56,7 @@ static Stub* api=&stub;
 static int stockAccess(const Native&,HfLiveValue& live,const double* value,bool reset){
     if(!readable)return 0;
     if(modelRecord&&!held){if(reset)current=base;else if(value)current=*value;}
+    if(value&&loseReadback)readable=false;
     live.now.number=current;live.base.number=base;live.mod=baseMod;return HF_APPLIES_NOW;
 }
 #include "../../src/coop_policy.h"
@@ -219,4 +221,19 @@ int main(){
  held=false;assert(applyValue(model,0,true)&&scaleRequests==2&&queuedScale==1&&queuedReset);
  model.key="unit.radius";model.offset=16;
  assert(applyValue(model,2,false)&&scaleRequests==2);
+ Native equipment{};equipment.type=HF_TYPE_U8;equipment.offset=196;
+ Field grip{"EquipmentComponentData",7,196,HF_TYPE_U8,nullptr,"shodan.weapon.one_handed","respawn",false,&equipment};
+ base=current=0;
+ assert(descriptor(&grip).size==1);
+ assert(applyValue(grip,1,false)&&current==1);
+ assert(applyValue(grip,0,false)&&current==0);
+ assert(applyValue(grip,0,true)&&current==base);
+ role=HF_SESSION_JOINER;
+ assert(!applyValue(grip,1,false)&&current==0);
+ role=HF_SESSION_SOLO;
+ bool unavailable=false;readable=false;
+ assert(!applyValue(grip,1,false,&unavailable)&&unavailable);
+ readable=true;loseReadback=true;
+ assert(!applyValue(grip,1,false)&&!edits.count(identity(grip)));
+ assert(blockedScalarRequests.count(identity(grip)));
 }

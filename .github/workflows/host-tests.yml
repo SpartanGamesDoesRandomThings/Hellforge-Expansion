@@ -293,6 +293,15 @@ jobs:
           retention-days: 7
           compression-level: 0
 
+      - name: Upload isolated tuner candidate (not a release)
+        if: github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: HFE-tuner-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-out/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
       - name: Upload isolated preset-library candidate (not a release)
         if: github.ref == 'refs/heads/feature/preset-library' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

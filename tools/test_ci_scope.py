@@ -43,6 +43,11 @@ class ArtifactPolicyTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/arcade-extraction' || github.ref == 'refs/heads/testing'", workflow)
         self.assertIn("name: HFE-arcade-extraction-windows-", workflow)
         self.assertIn("HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/feature/preset-library' ||", workflow)
+        tuner = workflow.split("      - name: Upload isolated tuner candidate (not a release)\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("        if: github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", tuner.splitlines())
+        self.assertIn("          path: ci-out/", tuner.splitlines())
+        self.assertIn("          if-no-files-found: error", tuner.splitlines())
+        self.assertIn("name: HFE-tuner-windows-", tuner)
         preset = workflow.split("      - name: Upload isolated preset-library candidate (not a release)\n", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("        if: github.ref == 'refs/heads/feature/preset-library' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", preset.splitlines())
         self.assertIn("          path: ci-out/", preset.splitlines())

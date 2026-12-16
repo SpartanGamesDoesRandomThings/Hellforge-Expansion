@@ -61,3 +61,7 @@ Extended Armor and reload speed are owner-tested. Keep the [Limb Health investig
 Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.
 
 - Co-op testing candidate — verify both join paths and host sharing in [the two-machine checklist](../docs/COOP.md). Check loader precedence, late joins and settings after disconnect.
+
+## December 16, 2026 — Grip and call-in playtest
+
+Verify both grip choices before and after re-equipping a primary, secondary and support weapon. Test reset after switching loadouts, hip fire, and restore after restart. Check CQC-72 only if its equipment record loads. Compare zero and a positive mission limit on Orbital Laser before launch and confirm Eagle rearm counts stay independent. Armory slot movement and pickup conversion still need separate loader evidence.

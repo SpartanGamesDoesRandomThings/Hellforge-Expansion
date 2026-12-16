@@ -19,3 +19,11 @@ Scope: Primaries, secondaries, throwables. Uses the existing build-25480438 cata
 ## Validation
 
 Host test covers profile encoding, unknown metadata, isolation, invalid version and catalog coverage, plus class and payload grouping. Run native/tests/run-host.sh. Windows/game validation still required: verify both removed footer controls are absent, stat help uses the full width, attachment section shared changes/reset, status type/strength pairing, global/local search, Dev Studio layout and preset independence. No claim of live game testing or release stability.
+
+## One-handed mode and SHODAN imports
+
+In F7, select a primary or secondary under Weapons, or a support weapon under Stratagems → Support Weapons. Find **One-handed** in Handling or use search. Select Yes for one hand or No for two. Neither button lights up when the current value is unknown and no choice is staged. You can stage either choice before loading the record. Equip the weapon in solo play, select Apply, then re-equip or respawn. A failed readback leaves the edit pending. Reset releases HFE's override. Hip-fire animations can break on weapons designed for two hands.
+
+SHODAN import also recognizes one-handed mode, sway, ergonomics, lock-on range, stationary firing, wind-up and wind-down. Preview the import before applying. The exact weapon and target field must exist. Unmatched values remain unmapped.
+
+For a call-in with a mission limit of 1–100, set 0 for unlimited uses. Apply before launch. This leaves cooldowns and Eagle charges per rearm alone. Reset restores the underlying limit.

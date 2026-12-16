@@ -1,5 +1,9 @@
 # Changelog
 
+## December 16, 2026 — Tuner branch
+
+[One-handed mode and SHODAN imports](native/docs/WEAPON-WORKSPACE.md) covers staged grip choices, reset while unloaded, seven additional import mappings and unlimited mission uses for eligible call-ins. Windows and gameplay validation are pending.
+
 ## Testing — Private co-op
 
 [Host sharing for eligible HFE editor values](docs/COOP.md) and personal restore in own-stats lobbies. Multiplayer gameplay validation is pending.

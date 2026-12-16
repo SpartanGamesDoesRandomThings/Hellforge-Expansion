@@ -1,5 +1,9 @@
 # Project status — December 13, 2026
 
+## December 16, 2026 — Tuner branch
+
+[One-handed mode and SHODAN imports](native/docs/WEAPON-WORKSPACE.md) covers staged grip choices, reset while unloaded, seven additional import mappings and unlimited mission uses for eligible call-ins. Windows and gameplay validation are pending.
+
 ## Testing baseline
 
 [Experimental co-op support](docs/COOP.md) adds host table synchronization on testing. Two-machine verification is pending.

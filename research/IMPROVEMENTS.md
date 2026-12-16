@@ -65,3 +65,7 @@ Verify arcade radio transitions, mute, custom fallback and close on Windows, the
 ## December 16, 2026 — Grip and call-in playtest
 
 Verify both grip choices before and after re-equipping a primary, secondary and support weapon. Test reset after switching loadouts, hip fire, and restore after restart. Check CQC-72 only if its equipment record loads. Compare zero and a positive mission limit on Orbital Laser before launch and confirm Eagle rearm counts stay independent. Armory slot movement and pickup conversion still need separate loader evidence.
+
+### December 16 — Session follow-up
+
+Check a queued grip on the ship, then after calling in support gear. Try a positive replacement and a zero together for the same spawn family and difficulty. Confirm protected rows stay unchanged. Compare detailed grip_result and spawn_guard events if a request stays pending.

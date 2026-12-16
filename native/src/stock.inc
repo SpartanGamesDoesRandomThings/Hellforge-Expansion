@@ -44,6 +44,9 @@ static void stockOptions(const catalog::Row& r,Field& f){
 #include "shodan_record_controls.h"
 #include "shodan_weapon_options.h"
 #include "mission_uses.h"
+#include "grip_access.h"
+static grip_access::Records gripRecords;
+static std::set<uint64_t> nativeGrips;
 // Source options use the existing HFE SDK ownership layer, not external memory writes.
 static bool shodanRead(const char* component,uint64_t ref,unsigned offset,unsigned type,double& base){
     const auto key=shodan_weapon_options::field(component,offset,type);HfLiveValue v{};
@@ -311,9 +314,20 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
     if(r.Live()){
         if(r.offset>65535)return 0;
         HfField key{r.component.c_str(),25480438,(uint16_t)r.offset,(uint16_t)(r.type==HF_TYPE_U64?8:r.type==HF_TYPE_U8?1:r.type==HF_TYPE_U16?2:4),r.type,0};
-        // Removing our own grip override must work even when the item has unloaded.
-        if(reset&&shodan_weapon_options::grip(r))return api->set_live(owner,r.ref,&key,nullptr,flags);
+        const bool grip=shodan_weapon_options::grip(r);
+        if(grip){
+            gripRecords.status="grip_sdk_unavailable";
+            if(gripRecords.held.count(r.ref))return gripRecords.access(api,owner,r.ref,live,change,reset);
+            if(reset){
+                const int released=api->set_live(owner,r.ref,&key,nullptr,flags);
+                if(released)nativeGrips.erase(r.ref);
+                return released;
+            }
+        }
         const int loaded=api->get_live(owner,r.ref,&key,&live);
+        if(grip&&!loaded&&!nativeGrips.count(r.ref)&&!r.shared)
+            return gripRecords.access(api,owner,r.ref,live,change,false);
+        if(grip&&loaded)gripRecords.status="grip_sdk_invalid";
         if(mission_uses::supported(r)){
             if(reset)return api->set_live(owner,r.ref,&key,nullptr,flags);
             if(!loaded||live.now.type!=r.type||live.base.type!=r.type)return 0;
@@ -400,7 +414,10 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
             bool found=false;for(auto& o:r.options)if(o.resource==live.now.u64){found=true;live.now.number=o.value;break;}
             if(!found)live.now.number=-1;
         }
-        return write?api->set_live(owner,r.ref,&key,reset?nullptr:&value,flags):1;
+        if(!write)return 1;
+        const int result=api->set_live(owner,r.ref,&key,reset?nullptr:&value,flags);
+        if(grip&&result)nativeGrips.insert(r.ref);
+        return result;
     }
     if(r.Stat()){
         HfStat key{r.statKind.c_str(),r.statComponent.c_str(),r.statResource,r.statRecord,r.offset,r.type};

@@ -27,3 +27,9 @@ In F7, select a primary or secondary under Weapons, or a support weapon under St
 SHODAN import also recognizes one-handed mode, sway, ergonomics, lock-on range, stationary firing, wind-up and wind-down. Preview the import before applying. The exact weapon and target field must exist. Unmatched values remain unmapped.
 
 For a call-in with a mission limit of 1–100, set 0 for unlimited uses. Apply before launch. This leaves cooldowns and Eagle charges per rearm alone. Reset restores the underlying limit.
+
+### If Apply leaves a pending choice
+
+When the grip field is unavailable, HFE checks the weapon's own equipment record in solo play. If that record is missing, the choice waits in Pending. Equip or call in the weapon and allow it to load. Discard cancels the queued choice. A queued edit is not saved until confirmed. If the loader never provides the record, export a fresh detailed session report after equipping it.
+
+For spawn weights, stage an eligible alternative at a positive weight and the unwanted row at zero together. Apply processes positive weights first. HellForge can reject the last eligible spawn in a family for a planet to prevent a crash. A protected row stays pending at the requested value and the game keeps its previous weight. Change the selection or discard the pending edits. A low positive weight is still eligible.

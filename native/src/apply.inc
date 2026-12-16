@@ -1,4 +1,5 @@
 #include "spray_profiles.h"
+#include "spawn_weight.h"
 static HfField descriptor(const Field *f){
     return (HfField){f->component,25480438,(uint16_t)f->offset,(uint8_t)(f->type==HF_TYPE_U64?8:f->type==HF_TYPE_U16?2:f->type==HF_TYPE_U8?1:4),(uint8_t)f->type,0};
 }
@@ -15,7 +16,7 @@ struct ScalarBaseline {
     std::optional<double> beforeEdit;
 };
 static std::map<std::string,ScalarBaseline> scalarBaselines;
-static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=nullptr){
+static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=nullptr,bool* protectedSpawn=nullptr){
     HfSession session{};api->session(owner,&session);
     if(session.role==HF_SESSION_JOINER && (planetary(f)||f.target||followsHost(session))){
         strcpy(message,"The host controls this setting.");return false;
@@ -67,9 +68,19 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
     }
     if(f.native){
         HfLiveValue live{};timing=stockAccess(*f.native,live,reset?nullptr:&v,reset);
-        if(!timing){if(unavailable)*unavailable=!stockAccess(*f.native,live,nullptr,false);
+        if(!timing){
+            // Capture the loader's reason before another SDK call replaces it.
+            if(spawn_weight::defer(f.component,reset,v)&&api->last_log&&
+               spawn_weight::protectedZero(api->last_log(owner),f.component,f.ref)){
+                if(protectedSpawn)*protectedSpawn=true;
+                strcpy(message,"Last eligible spawn protected. Enable an alternative in this family first.");
+                sessionCapture.record("spawn_guard",identity(f),f.label,"last_eligible",v,false);
+                return false;
+            }
+            if(unavailable)*unavailable=!stockAccess(*f.native,live,nullptr,false);
             if(f.key&&!strcmp(f.key,"shodan.weapon.one_handed")){
-                strcpy(message,"Grip unavailable. Equip the weapon in solo play and Apply again.");return false;
+                strcpy(message,unavailable&&*unavailable?"No readable grip record. Equip in solo play and retry.":"Grip edit refused. Check the loader log.");
+                return false;
             }
             strcpy(message,"HellForge could not apply this field live. The previous value is preserved.");return false;}
         strcpy(message,timing==HF_APPLIES_RESPAWN?"Accepted for next spawn or equip.":timing==HF_APPLIES_MISSION?"Accepted for next mission.":"Accepted by HellForge.");
@@ -108,7 +119,9 @@ static bool applyValue(const Field& f,double v,bool reset,bool* unavailable=null
         // Release a shadowed SDK edit so it cannot unexpectedly take effect later.
         auto old=edits.find(identity(f));const double* prior=old==edits.end()?nullptr:&old->second;
         if(!reset||prior){
-            if(f.native&&prior){HfLiveValue live{};stockAccess(*f.native,live,prior,false);}
+            if(f.native&&(prior||(f.key&&!strcmp(f.key,"shodan.weapon.one_handed")))){
+                HfLiveValue live{};stockAccess(*f.native,live,prior,!prior);
+            }
             else if(f.native&&f.native->Stat()){auto& r=*f.native;HfStat k{r.statKind.c_str(),r.statComponent.c_str(),r.statResource,r.statRecord,r.offset,r.type};api->set_stat(owner,&k,nullptr,0);}
             else{auto k=descriptor(&f);HfValue value{};value.type=f.type;if(prior)value.number=*prior;
                 api->set_live(owner,f.ref,&k,prior?&value:nullptr,f.shared?HF_LIVE_SHARED:0);}

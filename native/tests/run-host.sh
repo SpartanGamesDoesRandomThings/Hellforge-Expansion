@@ -7,6 +7,8 @@ trap 'rm -rf "$tmp"' EXIT
 c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk tests/host/coop.cpp -o "$tmp/coop"
 "$tmp/coop"
 echo "Co-op host table and session transitions passed."
+c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk -Isrc tests/host/tuner_access.cpp -o "$tmp/tuner-access"
+"$tmp/tuner-access"
 c++ -std=c++17 -O1 -Itests/host tests/host/apply.cpp src/json.cpp -o "$tmp/apply"
 c++ -std=c++17 -O1 tests/host/stat_ownership.cpp -o "$tmp/stat-ownership"
 "$tmp/stat-ownership"

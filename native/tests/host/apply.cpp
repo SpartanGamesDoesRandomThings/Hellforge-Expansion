@@ -43,6 +43,7 @@ static bool read_movement_value(const char* target,const char*,MovementReadback&
 static bool read_tuning(const char*,const char*,double*){return false;}
 static void refreshAppliedFields(){}
 struct Stub {
+ const char* (*last_log)(int)=nullptr;
  void log(int,const char*,...){}
  void session(int,HfSession* s){s->role=role;}
  int stats_source(int){return HF_STATS_HOST;}
@@ -236,4 +237,10 @@ int main(){
  readable=true;loseReadback=true;
  assert(!applyValue(grip,1,false)&&!edits.count(identity(grip)));
  assert(blockedScalarRequests.count(identity(grip)));
+ Field spawn{"EnemyRosterLevel11",11,0,HF_TYPE_F32,nullptr,"spawn.weight_11","mission",true,&equipment};
+ stub.last_log=[](int){return "live edit of 000000000000000b EnemyRosterLevel11.weight (line 0) not applied: the last spawn weight of its enemy";};
+ bool protectedSpawn=false;
+ assert(!applyValue(spawn,0,false,&unavailable,&protectedSpawn)&&protectedSpawn);
+ readable=true;loseReadback=false;current=1;protectedSpawn=false;
+ assert(applyValue(spawn,0,false,&unavailable,&protectedSpawn)&&!protectedSpawn&&current==0);
 }

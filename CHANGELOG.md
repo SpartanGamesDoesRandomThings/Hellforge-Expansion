@@ -1,5 +1,9 @@
 # Changelog
 
+## December 16, 2026 — Pending edits
+
+The tuner branch retries missing grip records in solo play, checks equipment ownership and applies replacement spawn weights before zeroing other entries. Protected spawn requests remain pending. [Testing notes](native/docs/WEAPON-WORKSPACE.md).
+
 ## December 16, 2026 — Tuner branch
 
 [One-handed mode and SHODAN imports](native/docs/WEAPON-WORKSPACE.md) covers staged grip choices, reset while unloaded, seven additional import mappings and unlimited mission uses for eligible call-ins. Windows and gameplay validation are pending.

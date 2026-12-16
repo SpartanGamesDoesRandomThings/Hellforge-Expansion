@@ -92,7 +92,7 @@ inline unsigned fill(catalog::Catalog& cat,const Legacy& legacy={},const Probe& 
         };
         const char* equipment="EquipmentComponentData",*handling="WeaponDataComponentData";
         add(equipment,196,HF_TYPE_U8,"one_handed","One-handed","Handling",0,1,
-            "Yes requests one-handed use for this weapon. No requests two hands. Reset releases your override. Apply in solo play after the weapon loads, then re-equip or respawn. Hip-fire animations can break on two-handed weapons.");
+            "Yes requests one-handed use for this weapon. No requests two hands. Reset releases your override. Apply in solo play. If the record is missing, the pending choice waits for it to load. Discard cancels. Re-equip or respawn after it applies. Hip-fire animations can break on two-handed weapons.");
         if(pickup)continue;
         double base=0;
         if(probe&&probe(handling,id,387,HF_TYPE_U8,base)&&base==1)

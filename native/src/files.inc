@@ -223,8 +223,8 @@ static void combinePages(){
                         if(source){f.options=source->options;f.count=source->count;}
                     }
                     if(!seen.insert(id).second)continue;
-                    if(f.component&&!strcmp(f.component,"EnemyRoster"))
-                        f.help="How often this enemy is picked at this difficulty. Double the weight for twice the relative chance against an unchanged alternative. This does not double the squad size.";
+                    if(spawn_weight::roster(f.component))
+                        f.help=keep(std::string("Double the weight for twice the relative chance against an unchanged alternative. This does not double squad size. Zero removes this row only if another eligible row covers its family on every affected planet. Apply before launch. Reset restores the prior weight. ")+(f.help?f.help:""));
                     else if(f.component&&!strcmp(f.component,"EnemyComposition")&&!strcmp(f.label,"Weight"))
                         f.help="Raise this group's weight to favor it over other eligible groups. The number of units inside the group stays the same.";
                     else if(f.key&&!planetary(f)){

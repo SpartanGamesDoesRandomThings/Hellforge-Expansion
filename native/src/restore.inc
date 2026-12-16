@@ -88,7 +88,26 @@ static void restoreTick(HfMod*,float,void*){
     static ULONGLONG next=0;auto now=GetTickCount64();if(now<next)return;next=now+1500;
     std::lock_guard<std::recursive_mutex> lock(editorMutex);readJournal();
     HfSession session{};api->session(owner,&session);
-    if(!coop::tick(session)||remaining.empty())return;
+    if(session.role!=HF_SESSION_SOLO&&!gripRecords.held.empty())gripRecords.release(api,owner);
+    if(!coop::tick(session))return;
+    // Retry only explicitly applied, still-identical grip drafts. Restaging or
+    // discarding replaces the draft and removes permission to retry it.
+    if(session.role==HF_SESSION_SOLO&&!pending.empty()){
+        static std::string lastGrip;
+        auto it=pending.upper_bound(lastGrip);
+        for(size_t n=0;n<pending.size();++n){
+            if(it==pending.end())it=pending.begin();
+            const auto& draft=it->second;
+            if(draft.waitForGrip){
+                lastGrip=it->first;
+                HfLiveValue sample{};
+                if(readScalar(fields[draft.index],sample))applyPending(lastGrip);
+                break;
+            }
+            ++it;
+        }
+    }
+    if(remaining.empty())return;
     char saved[sizeof message];memcpy(saved,message,sizeof saved);
     static std::map<std::string,ULONGLONG> heldUntil;
     static std::map<std::string,std::string> reported;

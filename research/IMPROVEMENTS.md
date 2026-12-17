@@ -1,5 +1,15 @@
 # Research-driven improvement backlog
 
+## December 17, 2026 — Sandbox storage and ship grip controls
+
+Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
+
+Build 25480438 with SDK 20 reported five unavailable Stalwart requests. The loader plan and HellForge.Core/entity-profile.json omit component 233 even though sdk_fields.h describes it. Use the SDK EquipmentTypeRecord lookup with the same type ID as SHODAN Offline, verify the boolean and refuse known cross-weapon aliases. Verify a ship edit in both directions, reset, a later equip, and sandbox preset persistence after restart.
+
+## December 17, 2026 — Apply freeze and folder diagnostics
+
+Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.
+
 These are starting points from historical evidence, not newly confirmed defects in the current build. Review current code and test status before implementation. Status definitions: research needed, evidence available, implementation candidate, verified by CI, owner-tested, blocked, superseded.
 
 | Area | Current evidence / next investigation | Acceptance criteria |
@@ -59,3 +69,13 @@ Extended Armor and reload speed are owner-tested. Keep the [Limb Health investig
 ## Arcade branch • 2026-12-13
 
 Verify arcade radio transitions, mute, custom fallback and close on Windows, then playtest high-threat rescues and beacon clearance at multiple frame rates.
+
+- Co-op testing candidate — verify both join paths and host sharing in [the two-machine checklist](../docs/COOP.md). Check loader precedence, late joins and settings after disconnect.
+
+## December 16, 2026 — Grip and call-in playtest
+
+Verify both grip choices before and after re-equipping a primary, secondary and support weapon. Test reset after switching loadouts, hip fire, and restore after restart. Check CQC-72 only if its equipment record loads. Compare zero and a positive mission limit on Orbital Laser before launch and confirm Eagle rearm counts stay independent. Armory slot movement and pickup conversion still need separate loader evidence.
+
+### December 16 — Session follow-up
+
+Check a queued grip on the ship, then after calling in support gear. Try a positive replacement and a zero together for the same spawn family and difficulty. Confirm protected rows stay unchanged. Compare detailed grip_result and spawn_guard events if a request stays pending.

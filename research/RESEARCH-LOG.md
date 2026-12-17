@@ -1,5 +1,15 @@
 # Continuing research log
 
+## December 17, 2026 — Sandbox storage and ship grip controls
+
+Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
+
+Build 25480438 with SDK 20 reported five unavailable Stalwart requests. The loader plan and HellForge.Core/entity-profile.json omit component 233 even though sdk_fields.h describes it. Use the SDK EquipmentTypeRecord lookup with the same type ID as SHODAN Offline, verify the boolean and refuse known cross-weapon aliases. Verify a ship edit in both directions, reset, a later equip, and sandbox preset persistence after restart.
+
+## December 17, 2026 — Apply freeze and folder diagnostics
+
+Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.
+
 Append entries as research is performed. Keep dated findings even when an approach fails; mark superseded conclusions rather than erasing them. Do not treat the old source coverage as current verification without rechecking.
 
 ## 2026-12-10 — Knowledge base migration
@@ -113,3 +123,21 @@ Main 011800088b82 still showed 0.9.3 with a four-line limit. Per owner request, 
 
 ### 2026-12-13 — Continuous Update list
 Owner revision supersedes the six-page design. Render one bullet per change with a fixed title and the existing draggable scrollbar. Check wheel bounds, headings and line lengths in navigation tests. Logo and title clicks enter the arcade. F10 is the cycle fallback when unbound by other actions and no user preference overrides it. FPV is partially working per player feedback. Removing the on-screen prerelease label does not alter release metadata.
+
+## 2026-12-13 — Private HellForge co-op
+
+Inspected HFE 9df531b, the bundled SDK 17 for 25480438, archived search results and [HellForge 4526d16](https://github.com/SkyeShade/HellForge/tree/4526d16) docs/modding/concepts.md, ModSync.cs, StatsShare.cs, channel.c and live.c. No upstream code imported. The stock backend shares editor files, while HFE uses its own journal and live writes. The native SDK host table supports late joins without rewriting Local Stats or adding a Lua bridge. Its 512-row limit and the loader's 16 KiB outgoing queue motivate bounded diffs. The loaded .synced path identifies a downloaded copy, not prior installation history. The old journal gate skipped every joiner even in own-stats mode. Production reconciliation passed mock SDK checks for role changes, reset, invalid data, retry and batching. UI preservation and overlay component checks passed. [Gameplay checks](../docs/COOP.md) remain open.
+
+## 2026-12-16 — One-handed choices and SHODAN settings
+
+Compared testing f121301, the earlier rollback diff, archived tuner isolation notes, [SHODAN Offline 4.6.0](https://github.com/SHODAN-HORAI/SHODAN-Stat-Editor/blob/1072b9b8e8263508f700349fd1e209f51bc4275a/src/stat_editor_offline.lua) (GPL-3.0) and [HellForge 4526d16](https://github.com/SkyeShade/HellForge/tree/4526d162fef4bb54069143d30fb25aabfcf749be/native/mod-loader) SDK field definitions and live API behavior. No external code imported. Retained native F7 ownership and the solo restriction. The loader already reviews the one-byte equipment field at 196. No bridge dependency is needed. F7 replaced both buttons with an unavailable value when the read failed. Reset also required a valid read before releasing the override. An unavailable post-write read could appear accepted. Those are reproducible code paths. The underlying reason for an individual missing game record remains unknown.
+
+The catalog test checks 56 primary, 25 secondary and 33 support placements. CQC-72 has an empty page and requires a matching SDK probe of the separate support entity. Seven more exact SHODAN import mappings use existing staging validation. The maximum mission uses field on 86 call-ins maps zero to the SDK unsigned unlimited value and back. Eight Eagle rearm fields remain outside this conversion.
+
+Linux host suite, runtime manifest, preset round trips, simulated apply and lost readback, armor, shipped assets, and nine overlay replay combinations passed. Missing asset copies were retrieved before rerunning the unchanged suite. The local checkout lacked Git history. UI contract comparisons used GitHub baseline file reads and comparison metadata for b1314b6, with unchanged manifest and catalog data. No losses among 3,468 objects, 87,882 placements, 481 built-in identities and 56,381 help entries. Windows and real game checks remain open. Slot and pickup changes from the rolled-back work were left out because the native loader does not verify the required mappings.
+
+## December 16, 2026 — Live rejection follow-up
+
+A solo SDK 20 report on build 25480438 showed unavailable equipment reads and rejected difficulty-11 zeros after successful roster reads. The export did not include the loader reason. The earlier host tests validated readable fields and could not confirm live availability. Reviewed SkyeShade/HellForge native/mod-loader director.c, fields.c, fields_live.c and hellforge_modloader.c (interface research only). A final family weight or missing planet coverage can trigger the director's refusal. Do not assume every rejection is that guard. Match the loader reason to the same row. Order replacements first and keep rejected edits pending. No substitute weights.
+
+The Lua field bridge shares the live accessor. Use the native SDK's exclusive component lookup when the field is unavailable, with the pinned HfEquipment layout, boolean validation, solo checks, readback and ownership-aware reset. Missing records wait for a later solo read. No shared record writes or changes to the loader. Host fixtures pass for unavailable, wrong layout, invalid data, mixed spawn orders, both grip values and reset. Real loader availability, animations and spawn choices remain playtest checks.

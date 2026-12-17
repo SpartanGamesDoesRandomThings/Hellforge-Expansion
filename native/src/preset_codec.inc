@@ -98,9 +98,10 @@ static bool PresetValue(const Row* row, const std::string& key, const hfjson::Va
     if (kind == "uses" && v.kind == hfjson::Value::String && v.Str() == "unlimited")
     {
         if (!row->unlimited) { *why = "unlimited uses are not offered here"; return false; }
-        *out = 4294967295.0; return true;
+        *out = mission_uses::supported(*row)?0:mission_uses::unlimited; return true;
     }
     if (v.kind != hfjson::Value::Number) { *why = "not a number"; return false; }
+    if(mission_uses::supported(*row)&&mission_uses::display(v.AsNumber())==0){*out=0;return true;}
     return Valid(row, v.AsNumber(), out, why);
 }
 
@@ -191,7 +192,7 @@ static hfjson::Value PresetEncode(const Row* row, double v)
     if (kind == "status") return EncodeStatus(v);
     if (kind == "explosion") return EncodeExplosion(v);
     if (kind == "projectile") return EncodeProjectile(v);
-    if (row->unlimited && v == 4294967295.0) return hfjson::Value::MakeString("unlimited");
+    if (row->unlimited && (v==mission_uses::unlimited || (v==0&&mission_uses::supported(*row)))) return hfjson::Value::MakeString("unlimited");
     return hfjson::Value::MakeNumber(v, row->Whole());
 }
 

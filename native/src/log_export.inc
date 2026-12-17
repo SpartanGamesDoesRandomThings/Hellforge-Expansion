@@ -355,7 +355,7 @@ static void captureReport(bool force=false){
     next=now+(captureWrite(L"expansion-report.json",report)?10000:5000);
 }
 
-static std::string desktopExportStatus="Copy collected research to your Desktop.";
+static std::string desktopExportStatus=sandboxSession()?"Sandbox exports stay in the current session folder.":"Copy collected research to your Desktop.";
 static bool ordinaryExportPath(const fs::path& p,bool directory){
     DWORD attrs=GetFileAttributesW(p.c_str());
     return attrs!=INVALID_FILE_ATTRIBUTES&&!(attrs&FILE_ATTRIBUTE_REPARSE_POINT)&&
@@ -365,12 +365,13 @@ static bool ordinaryExportPath(const fs::path& p,bool directory){
 // structured report allowlist; never traverse the parent SDK session folder.
 static void exportResearchDesktop(){
     if(sessionCapture.active()){captureCheckpoint(true);captureReport(true);}
-    const auto src=captureFolder(),desktop=desktopFolder();
+    const bool sandbox=sandboxSession();
+    const auto src=captureFolder(),destination=sandbox?sessionLogsRoot():desktopFolder();
     if(!sessionCapture.active()&&(src.empty()||!ordinaryExportPath(src,true))){
         desktopExportStatus="No research captured this session. Turn Diagnostics on to collect it.";return;
     }
-    if(src.empty()||desktop.empty()||!ordinaryExportPath(src,true)){
-        desktopExportStatus="Export unavailable: session or Desktop folder not found.";return;
+    if(src.empty()||!destination.is_absolute()||!ordinaryExportPath(src,true)){
+        desktopExportStatus="Export unavailable. Check the session and destination folders.";return;
     }
     SYSTEMTIME now{};GetLocalTime(&now);
     wchar_t name[96]{};
@@ -378,10 +379,12 @@ static void exportResearchDesktop(){
         unsigned(now.wYear),unsigned(now.wMonth),unsigned(now.wDay),
         unsigned(now.wHour),unsigned(now.wMinute),unsigned(now.wSecond),
         static_cast<unsigned long long>(GetTickCount64()));
-    auto dest=desktop/name;
+    auto dest=destination/name;
     std::error_code ec;
     if(!fs::create_directory(dest,ec)||ec){
-        desktopExportStatus="Export failed: could not create Desktop folder.";return;
+        desktopExportStatus=ec?"Export folder error ("+folderError(ec)+").":
+            "Export folder already exists. Retry export.";
+        return;
     }
     size_t count=0;bool ok=true;
     const auto copyOne=[&](const fs::path& from,const fs::path& to){
@@ -416,5 +419,5 @@ static void exportResearchDesktop(){
         }
     }else if(ec)ok=false;
     desktopExportStatus=(ok?"Exported ":"Partial export: ")+std::to_string(count)+
-        " files to Desktop.";
+        (sandbox?" files to this session under game/HFE-Research-*.":" files to Desktop.");
 }

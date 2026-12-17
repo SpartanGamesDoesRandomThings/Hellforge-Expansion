@@ -16,6 +16,10 @@ constexpr unsigned build=25480438;
 constexpr uint32_t back=0xEC864C61u,hip=0xCCF501C7u;
 using Legacy=std::function<bool(const char*,uint64_t,unsigned)>;
 using Probe=std::function<bool(const char*,uint64_t,unsigned,unsigned,double&)>;
+inline bool grip(const catalog::Row& r){
+    return r.key=="shodan.weapon.one_handed" && r.component=="EquipmentComponentData" &&
+           r.ref && r.offset==196 && r.type==HF_TYPE_U8 && r.toggle;
+}
 inline bool boolValue(double v){return v==0||v==1;}
 inline bool validNoise(double v){return v==0||v==6||v==7||v==8||v==9||v==10||v==14||v==15;}
 inline double noiseFor(double flag,double noise,double requested){
@@ -42,17 +46,29 @@ inline unsigned fill(catalog::Catalog& cat,const Legacy& legacy={},const Probe& 
             const auto* source=shodan_metadata::find(shodan_metadata::weapons,row->ref);
             if(source&&std::string(source->group)!="Stratagems")sourceCandidates.insert(row->ref);
         }
+        // The support shovel has an empty page in this catalog. Only attach its grip
+        // when the SDK confirms the exact SHODAN equipment entity and a boolean base.
+        bool pickup=false;
+        if(obj.id=="weapons/CQC-72 Entrenchment Tool"&&obj.category=="support"&&obj.rows.empty()&&probe){
+            constexpr uint64_t shovel=0xE85E623F93F96FB3ULL;
+            const auto* source=shodan_metadata::find(shodan_metadata::weapons,shovel);
+            double original=0;
+            if(source&&source->name==obj.name&&probe("EquipmentComponentData",shovel,196,HF_TYPE_U8,original)&&boolValue(original)){
+                pickup=true;
+                candidates.insert(shovel);
+            }
+        }
         const auto& ids=sourceCandidates.empty()?candidates:sourceCandidates;
         if(ids.size()!=1)continue;
         const auto id=*ids.begin();
         for(const auto* row:obj.rows)if(row->ref==id&&row->target==obj.name){root=row;break;}
-        if(!root)continue;
+        if(!root&&!pickup)continue;
         auto add=[&](const char* c,unsigned off,unsigned type,const char* key,const char* label,
                      const char* section,double lo,double hi,const char* note,const char* choice="",
                      std::vector<catalog::Row::Option> options={}){
             if(exists(obj,legacy,c,id,off))return;
             catalog::Row row;
-            row.object=&obj;row.category=root->category;row.target=root->target;
+            row.object=&obj;row.category=pickup?"weapons":root->category;row.target=obj.name;
             row.key=std::string("shodan.weapon.")+key;row.label=label;row.component=c;row.ref=id;
             row.offset=off;row.type=type;row.hasMin=row.hasMax=true;row.min=lo;row.max=hi;
             row.toggle=type==HF_TYPE_U8&&lo==0&&hi==1;row.applies="respawn";row.unverified=true;
@@ -76,7 +92,8 @@ inline unsigned fill(catalog::Catalog& cat,const Legacy& legacy={},const Probe& 
         };
         const char* equipment="EquipmentComponentData",*handling="WeaponDataComponentData";
         add(equipment,196,HF_TYPE_U8,"one_handed","One-handed","Handling",0,1,
-            "Treats the weapon as one-handed. On two-handed weapons the hip-fire animations can break. Re-equip or respawn.");
+            "Yes requests one-handed use for this weapon. No requests two hands. Reset releases your override. Apply in solo play on the ship or in a mission. No held weapon is required. If the record is missing, the pending choice waits for it to load. Discard cancels. Re-equip or respawn after it applies. Hip-fire animations can break on two-handed weapons.");
+        if(pickup)continue;
         double base=0;
         if(probe&&probe(handling,id,387,HF_TYPE_U8,base)&&base==1)
             add(handling,387,HF_TYPE_U8,"stationary","Stops you while firing","Handling",0,1,

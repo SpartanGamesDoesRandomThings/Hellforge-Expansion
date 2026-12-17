@@ -121,7 +121,7 @@ static auto libraryPanel=settings_navigation::LibraryPanel::Inventory;
 static std::map<std::string,double> edits;
 static std::set<std::string> released;
 static std::map<std::string,int> lookup;
-struct Draft { int index; double value; bool reset; };
+struct Draft { int index; double value; bool reset; bool waitForGrip=false; };
 static std::map<std::string,Draft> pending;
 static std::map<std::string,std::string> privateHelp;
 static std::wstring ownFolder;
@@ -519,6 +519,7 @@ static void saveNavigation(){
         storedNavigationKey=key;
 }
 static int limit(int x,int max){return x<0?0:x>max?(max<0?0:max):x;}
+#include "coop_policy.h"
 #include "apply.inc"
 static const armor_menu::Spec* numericEffect(const Field& f){
     return !f.native&&f.target&&f.key?effect_tuner::find(f.key,f.count):nullptr;
@@ -539,7 +540,7 @@ static void commit(const Field* f,int reset){
     pending[identity(*f)]={(int)(f-fields.data()),v,reset!=0};editing=0;
     sessionCapture.record(reset?"tuner_stage_reset":"tuner_stage",identity(*f),f->label,"staged",reset?std::nullopt:std::optional<double>(v));
 }
-static void applyPending();
+static void applyPending(std::string readyGrip={});
 static void revertUserChanges();
 static int presetKeyConflict(unsigned);
 static void scanPresetKeys();
@@ -629,22 +630,49 @@ static void forgetSharedSaved(const Field& f,const std::string& id){
     }
 }
 #include "slide_editor.inc"
-static void applyPending(){
+static void applyPending(std::string readyGrip){
+    HfSession context{};api->session(owner,&context);
+    if(followsHost(context)){
+        strcpy(message,"The host controls editor changes. Your pending changes are kept for later.");
+        return;
+    }
+    if(!coop::borrowed.empty()){
+        strcpy(message,"Waiting for HellForge to release lobby edits. Apply again after the session changes.");
+        return;
+    }
     readJournal();
-    readExternalValues(true);
-    stageSlideCleanup();
-    int accepted=0;std::string last,acceptedStatus;
+    if(readyGrip.empty()){
+        readExternalValues(true);
+        stageSlideCleanup();
+    }
+    int accepted=0,protectedSpawns=0;std::string last,acceptedStatus;
     // A reset via another name for the same shared record must run before
     // its new value. Keep normal manual edits in their original order.
     const bool switching=!stagedPreset.empty();
-    for(int pass=switching?0:1;pass<2;++pass){
+    // Enable replacement rows first, even when their IDs sort after a zero.
+    for(int pass=switching?0:1;pass<3;++pass){
         if(switching&&pass==1&&std::any_of(pending.begin(),pending.end(),[](const auto& item){return item.second.reset;}))break;
-        for(auto it=pending.begin();it!=pending.end();){
+        // Advance before filtering. Deferred and rejected edits stay in the map.
+        for(auto nextDraft=pending.begin();nextDraft!=pending.end();){
+        auto it=nextDraft++;
         auto e=it->second;
-        if(switching&&e.reset!=(pass==0)){++it;continue;}
+        if(!readyGrip.empty()&&(!e.waitForGrip||it->first!=readyGrip))continue;
+        if(switching&&e.reset!=(pass==0))continue;
         const Field& field=fields[e.index];
-        bool unavailable=false;
-        bool ok=applyValue(field,e.value,e.reset,&unavailable);
+        if(pass!=0&&spawn_weight::defer(field.component,e.reset,e.value)!=(pass==2))continue;
+        bool unavailable=false,protectedSpawn=false;
+        bool ok=applyValue(field,e.value,e.reset,&unavailable,&protectedSpawn);
+        if(protectedSpawn)++protectedSpawns;
+        if(!ok&&field.native&&shodan_weapon_options::grip(*field.native)){
+            it->second.waitForGrip=!e.reset&&unavailable&&context.role==HF_SESSION_SOLO&&
+                !strcmp(gripRecords.status,"grip_missing");
+            if(it->second.waitForGrip)strcpy(message,"Grip queued until the weapon loads in solo play. Discard cancels.");
+            const bool sharedGrip=gripRecords.sharedRefused;
+            if(sharedGrip)strcpy(message,"Grip record shared by multiple weapon types. No change made.");
+            if(unavailable&&!strcmp(gripRecords.status,"grip_lookup_unavailable"))
+                strcpy(message,"This loader lacks the equipment type lookup. Grip unchanged.");
+            sessionCapture.record("grip_result",it->first,field.label,sharedGrip?"grip_shared":unavailable?gripRecords.status:"grip_rejected",e.value,false);
+        }
         if(!ok && e.reset && unavailable && !edits.count(it->first) && desired.count(it->first)){
             ok=true;strcpy(message,"Removed saved override for an unloaded record.");
         }
@@ -669,10 +697,12 @@ static void applyPending(){
         if(ok){if(!planetary(fields[e.index])){remaining.erase(it->first);unsaved.insert(it->first);
             auto legacy=oldKeys.find(it->first);if(legacy!=oldKeys.end())unsaved.insert(legacy->second.begin(),legacy->second.end());
             if(e.reset){forgetSharedSaved(field,it->first);desired.erase(it->first);}else desired[it->first]=e.value;}
-            acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);it=pending.erase(it);accepted++;}else{last=message;++it;}
+            acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);pending.erase(it);accepted++;}else{last=message;}
         }
     }
     snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?acceptedStatus.c_str():last.c_str());
+    if(protectedSpawns)
+        snprintf(message,sizeof message,"Applied %d. Pending %zu. %d protected spawn(s). Keep an alternative per family and planet.",accepted,pending.size(),protectedSpawns);
     if(accepted)refreshAppliedFields();
     if(hoverEnabled)playPending=pending.empty()?4:5;
     if(accepted&&pending.empty()&&!stagedPreset.empty()){rememberPreset(stagedPreset);stagedPreset.clear();}
@@ -1979,12 +2009,14 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(!merged&&!numeric){
                 if(automatic){
                     namedButton(d,in,valueX,yy,valueEnd-valueX-2,"Auto On",1,rowId+"/auto","utility");
-                }else if(check&&ok){
+                }else if(check&&(ok||(f->native&&shodan_weapon_options::grip(*f->native)))){
+                    // Allow an explicit selection before the equipment loads. Unknown is neither No nor Yes.
+                    const bool known=ok||(staged&&!draft->second.reset);
                     float half=(valueEnd-valueX-4)/2;
                     for(int state=0;state<2;state++){
                         // These two Set effects reserve 0 for inheritance, 1 for Off and 2 for On.
                         const double slot=binary?state+1:state;
-                        const bool pressed=binary?v.now.number==slot:(v.now.number!=0)==(state!=0);
+                        const bool pressed=known&&(binary?v.now.number==slot:(v.now.number!=0)==(state!=0));
                         const char* caption=(boostRow||binary)?(state?"On":"Off"):(state?"Yes":"No");
                         if(namedButton(d,in,valueX+state*(half+2),yy,half,caption,pressed,rowId+(state?"/yes":"/no"),"yes/no")){
                             selected=shown[i];searching=editing=0;
@@ -2261,8 +2293,9 @@ static void captureTick(HfMod* mod,float,void*){
     captureReport(changed);
 }
 HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
-    if(hf->version<17 || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;
+    if(hf->version<17 || hf->size<offsetof(HfApi,stats_source)+sizeof(hf->stats_source) || !hf->stats_source || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;
     api=hf;owner=mod;ownFolder=hfjson::Wide(hf->mod_folder(mod));filter();
+    for(const auto& part:fs::path(ownFolder))if(!_wcsicmp(part.c_str(),L".synced"))syncedCopy=true;
     planets::locate(hf->mod_folder(mod));
     if(planets::path.empty())planets::locate(hf->logs_folder(mod));
     
@@ -2384,6 +2417,7 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
 extern "C" HF_MOD_EXPORT int hellforge_mod_unload(const HfApi*,HfMod*,uint32_t){
     openedScreen(nullptr,0);
     {std::lock_guard<std::recursive_mutex> lock(editorMutex);
+     gripRecords.release(api,owner);
      if(sessionCapture.active()){sessionCapture.record("session_end","","","unload");captureCheckpoint(true);captureReport(true);}
       hfecapture::researchEnabled=false;sessionCapture.enable(false);}
     playPending=0;runnerAudioTick(true);cleanSamples(true);

@@ -43,9 +43,17 @@ static void stockOptions(const catalog::Row& r,Field& f){
 #include "shodan_metadata.h"
 #include "shodan_record_controls.h"
 #include "shodan_weapon_options.h"
+#include "mission_uses.h"
+#include "grip_access.h"
+static grip_access::Records gripRecords;
+static std::set<uint64_t> nativeGrips;
 // Source options use the existing HFE SDK ownership layer, not external memory writes.
 static bool shodanRead(const char* component,uint64_t ref,unsigned offset,unsigned type,double& base){
     const auto key=shodan_weapon_options::field(component,offset,type);HfLiveValue v{};
+    if(offset==196&&type==HF_TYPE_U8&&!strcmp(component,"EquipmentComponentData")&&
+       gripRecords.access(api,owner,ref,v,nullptr,false)){
+        base=v.base.number;return true;
+    }
     if(!api->get_live(owner,ref,&key,&v)||v.base.type!=type||v.now.type!=type||
        !std::isfinite(v.base.number)||!std::isfinite(v.now.number))return false;
     base=v.base.number;return true;
@@ -169,6 +177,10 @@ static void importStock(const std::wstring& folder){
                 f.section=keep(group.title+(part.title.empty()||part.title==group.title?"":" / "+part.title));
                 f.low=r->hasMin?r->min:r->type==HF_TYPE_F32?-3.402823466e38:r->type==HF_TYPE_I32?-2147483648.:0;
                 f.high=r->hasMax?r->max:r->type==HF_TYPE_F32?3.402823466e38:r->type==HF_TYPE_U8?255:r->type==HF_TYPE_U16?65535:r->type==HF_TYPE_I32?2147483647.:4294967295.;
+                if(mission_uses::supported(*r)){
+                    f.low=0;
+                    f.base=mission_uses::display(f.base);
+                }
                 stockOptions(*r,f);
                 if((object->id=="helldiver/Helldiver" || object->category=="vehicles") && group.title=="Damage Zones")
                     f.label=keep(part.title+" · "+std::string(f.label));
@@ -306,7 +318,31 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
     if(r.Live()){
         if(r.offset>65535)return 0;
         HfField key{r.component.c_str(),25480438,(uint16_t)r.offset,(uint16_t)(r.type==HF_TYPE_U64?8:r.type==HF_TYPE_U8?1:r.type==HF_TYPE_U16?2:4),r.type,0};
+        const bool grip=shodan_weapon_options::grip(r);
+        if(grip){
+            if(write)gripRecords.sharedRefused=false;
+            gripRecords.status="grip_sdk_unavailable";
+            if(gripRecords.held.count(r.ref))return gripRecords.access(api,owner,r.ref,live,change,reset);
+            if(reset){
+                const int released=api->set_live(owner,r.ref,&key,nullptr,flags);
+                if(released)nativeGrips.erase(r.ref);
+                return released;
+            }
+        }
         const int loaded=api->get_live(owner,r.ref,&key,&live);
+        if(grip&&!loaded&&!nativeGrips.count(r.ref)&&!r.shared)
+            return gripRecords.access(api,owner,r.ref,live,change,false);
+        if(grip&&loaded)gripRecords.status="grip_sdk_invalid";
+        if(mission_uses::supported(r)){
+            if(reset)return api->set_live(owner,r.ref,&key,nullptr,flags);
+            if(!loaded||live.now.type!=r.type||live.base.type!=r.type)return 0;
+            live.now.number=mission_uses::display(live.now.number);
+            live.base.number=mission_uses::display(live.base.number);
+            if(change){
+                if(!std::isfinite(*change)||*change<0||*change>r.max||std::trunc(*change)!=*change)return 0;
+                value.number=mission_uses::encode(*change);
+            }
+        }
         // A successful SDK status alone does not establish a valid passive value.
         // Missing/untagged numeric payloads are not zero-valued bonuses.
         if(r.component=="PassiveModifier" || r.component=="PassiveStat"){
@@ -383,7 +419,10 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
             bool found=false;for(auto& o:r.options)if(o.resource==live.now.u64){found=true;live.now.number=o.value;break;}
             if(!found)live.now.number=-1;
         }
-        return write?api->set_live(owner,r.ref,&key,reset?nullptr:&value,flags):1;
+        if(!write)return 1;
+        const int result=api->set_live(owner,r.ref,&key,reset?nullptr:&value,flags);
+        if(grip&&result)nativeGrips.insert(r.ref);
+        return result;
     }
     if(r.Stat()){
         HfStat key{r.statKind.c_str(),r.statComponent.c_str(),r.statResource,r.statRecord,r.offset,r.type};

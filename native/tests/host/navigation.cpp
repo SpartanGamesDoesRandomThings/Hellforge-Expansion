@@ -16,6 +16,7 @@ struct HfField {
     uint32_t line;
 };
 #include "../../src/shodan_weapon_options.h"
+#include "../../src/mission_uses.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
 #include "../../src/current_update.h"
@@ -36,6 +37,10 @@ struct Field {
     const catalog::Row* native=nullptr;
 };
 #include "../../src/search.inc"
+#include <cmath>
+using std::isfinite;
+static catalog::Catalog nativeCatalog;
+#include "../../src/preset_codec.inc"
 static std::vector<Page> pages;
 static std::vector<const char*> cats;
 static std::vector<Field> fields={{0}};
@@ -184,6 +189,46 @@ int main(int argc,char** argv){
 
     assert(argc==2);catalog::Catalog data;std::string why;
     assert(catalog::Load(hfjson::Wide(argv[1]),&data,&why));
+    {
+        assert(shodan_weapon_options::fill(data)==114);
+        assert(shodan_weapon_options::fill(data)==0);
+        std::map<string,unsigned> grips;
+        unsigned limits=0,eagles=0;
+        for(const auto& r:data.rows){
+            if(shodan_weapon_options::grip(r)){
+                assert(r.object && r.target==r.object->name && r.min==0 && r.max==1);
+                assert(data.Entry(r.category,r.target,r.key)==&r);
+                unsigned placements=0;
+                for(const auto& group:r.object->page)for(const auto& part:group.parts)
+                    placements+=std::count(part.rows.begin(),part.rows.end(),&r);
+                assert(placements==1);
+                ++grips[r.object->category];
+            }
+            if(mission_uses::supported(r)){
+                ++limits;
+                double n=-1;
+                for(double value:{0.,1.,100.}){
+                    auto saved=PresetEncode(&r,value);
+                    assert(PresetValue(&r,r.key,saved,&n,&why)&&n==value);
+                }
+                assert(PresetValue(&r,r.key,hfjson::Value::MakeNumber(4294967295.,true),&n,&why)&&n==0);
+                assert(!PresetValue(&r,r.key,hfjson::Value::MakeNumber(101,true),&n,&why));
+            }
+            if(r.key=="eagle.uses_per_rearm"){assert(!mission_uses::supported(r));++eagles;}
+        }
+        assert(grips.size()==3&&grips["primary"]==56&&grips["secondary"]==25&&grips["support"]==33);
+        assert(limits==86&&eagles==8);
+        auto shovelProbe=[](const char* c,uint64_t id,unsigned off,unsigned type,double& value){
+            value=0;
+            return string(c)=="EquipmentComponentData"&&id==0xE85E623F93F96FB3ULL&&off==196&&type==HF_TYPE_U8;
+        };
+        assert(shodan_weapon_options::fill(data,{},shovelProbe)==1);
+        auto* shovel=data.Entry("weapons","CQC-72 Entrenchment Tool","shodan.weapon.one_handed");
+        assert(shovel&&shodan_weapon_options::grip(*shovel)&&shovel->ref==0xE85E623F93F96FB3ULL);
+        assert(shodan_weapon_options::fill(data,{},shovelProbe)==0);
+        assert(mission_uses::encode(0)==4294967295.0 && mission_uses::display(4294967295.0)==0);
+        for(int n=1;n<=100;++n)assert(mission_uses::encode(n)==n&&mission_uses::display(n)==n);
+    }
     using namespace diver_workspace;
     assert(!isObject("helldiver/armor-perks"));
     assert(pageName("helldiver/armor-perks","Armor perks")=="Armor perks");

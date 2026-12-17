@@ -5,6 +5,10 @@
 #include <iostream>
 int main(){
     using namespace shodan_transfer;
+    for(const char* name:{"one_handed","sway","ergonomics","lock_range","stationary","spin_up","spin_down"})
+        assert(rule(name)&&rule(name)->entity);
+    assert(std::string(rule("one_handed")->key)=="shodan.weapon.one_handed"&&rule("one_handed")->offset==196);
+    assert(!rule("one_handed_extra"));
     // Exercise the same non-mutating validator used by native preset staging and transfer preview.
     struct Field { unsigned type; double low,high; int options,count; };
     struct Choice { double value; };

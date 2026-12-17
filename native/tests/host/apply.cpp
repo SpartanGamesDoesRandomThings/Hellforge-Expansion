@@ -21,6 +21,7 @@ struct TestObject {std::string id;};
 struct Native {TestObject* object=nullptr;bool hasModDefault=false;double modDefault=0;std::string choice,statKind,statComponent;uint64_t statResource,statRecord;unsigned offset,type;bool hasBase=false;double base=0;bool Stat()const{return true;}};
 struct Field {const char* component;uint64_t ref;unsigned offset,type;const char* target;const char* key;const char* timing;bool shared;Native* native;double base=0;const char* label="Test scalar";};
 static int owner,role=HF_SESSION_SOLO,writeCount;
+static bool loseReadback=false;
 static bool readable=true,held=false,timerWanted;
 static double current=100,base=100;
 static const char* baseMod=nullptr;
@@ -42,6 +43,7 @@ static bool read_movement_value(const char* target,const char*,MovementReadback&
 static bool read_tuning(const char*,const char*,double*){return false;}
 static void refreshAppliedFields(){}
 struct Stub {
+ const char* (*last_log)(int)=nullptr;
  void log(int,const char*,...){}
  void session(int,HfSession* s){s->role=role;}
  int stats_source(int){return HF_STATS_HOST;}
@@ -55,8 +57,10 @@ static Stub* api=&stub;
 static int stockAccess(const Native&,HfLiveValue& live,const double* value,bool reset){
     if(!readable)return 0;
     if(modelRecord&&!held){if(reset)current=base;else if(value)current=*value;}
+    if(value&&loseReadback)readable=false;
     live.now.number=current;live.base.number=base;live.mod=baseMod;return HF_APPLIES_NOW;
 }
+#include "../../src/coop_policy.h"
 #include "../../src/apply.inc"
 int main(){
  sessionCapture.enable(true);
@@ -218,4 +222,25 @@ int main(){
  held=false;assert(applyValue(model,0,true)&&scaleRequests==2&&queuedScale==1&&queuedReset);
  model.key="unit.radius";model.offset=16;
  assert(applyValue(model,2,false)&&scaleRequests==2);
+ Native equipment{};equipment.type=HF_TYPE_U8;equipment.offset=196;
+ Field grip{"EquipmentComponentData",7,196,HF_TYPE_U8,nullptr,"shodan.weapon.one_handed","respawn",false,&equipment};
+ base=current=0;
+ assert(descriptor(&grip).size==1);
+ assert(applyValue(grip,1,false)&&current==1);
+ assert(applyValue(grip,0,false)&&current==0);
+ assert(applyValue(grip,0,true)&&current==base);
+ role=HF_SESSION_JOINER;
+ assert(!applyValue(grip,1,false)&&current==0);
+ role=HF_SESSION_SOLO;
+ bool unavailable=false;readable=false;
+ assert(!applyValue(grip,1,false,&unavailable)&&unavailable);
+ readable=true;loseReadback=true;
+ assert(!applyValue(grip,1,false)&&!edits.count(identity(grip)));
+ assert(blockedScalarRequests.count(identity(grip)));
+ Field spawn{"EnemyRosterLevel11",11,0,HF_TYPE_F32,nullptr,"spawn.weight_11","mission",true,&equipment};
+ stub.last_log=[](int){return "live edit of 000000000000000b EnemyRosterLevel11.weight (line 0) not applied: the last spawn weight of its enemy";};
+ bool protectedSpawn=false;
+ assert(!applyValue(spawn,0,false,&unavailable,&protectedSpawn)&&protectedSpawn);
+ readable=true;loseReadback=false;current=1;protectedSpawn=false;
+ assert(applyValue(spawn,0,false,&unavailable,&protectedSpawn)&&!protectedSpawn&&current==0);
 }

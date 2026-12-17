@@ -112,7 +112,7 @@ static bool weaponTarget(const Row& r){
 }
 static bool weaponAnchor(const Row& r){
     const auto& c=r.component;
-    return c=="ProjectileWeaponComponentData"||c=="WeaponRoundsComponentData"||c=="WeaponMagazineComponentData"||
+    return shodan_weapon_options::grip(r)||c=="ProjectileWeaponComponentData"||c=="WeaponRoundsComponentData"||c=="WeaponMagazineComponentData"||
         c=="WeaponReloadComponentData"||c=="WeaponHeatComponentData";
 }
 static std::string externalDisplayName(const Json& item){
@@ -156,6 +156,9 @@ static TransferConversion convertExternal(const Json& item){
             r->component=="ProjectileSettings"?"Projectile":
             r->component=="ProjectileWeaponComponentData"?"Fire rate":
             r->component=="WeaponHeatComponentData"?"Heat / heatsinks":
+            r->component=="WeaponDataComponentData"||r->component=="EquipmentComponentData"?"Handling":
+            r->component=="SensorEyeComponentData"?"Target lock":
+            r->component=="WeaponWindUpComponentData"?"Wind-up":
             r->component=="WeaponReloadComponentData"?"Reload":"Ammunition";
         if(it==matched.end())matched.emplace(address,Match{id,v.number,1,false,group,r->target});
         else{++it->second.count;if(it->second.value!=v.number)it->second.conflict=true;}
@@ -208,7 +211,7 @@ static bool finishExternal(const std::string& id){
         root.At("description")=Json::MakeString("Imported from "+item->GetString("source")+"; "+std::to_string(mapped)+" mapped, "+
             std::to_string(unmapped)+" unsupported. "+item->GetString("description"));
         std::error_code ec;fs::create_directories(presetHome(),ec);
-        if(ec){strcpy(message,"Could not create HFE Presets folder. Source untouched.");return false;}
+        if(presetFolderError(ec))return false;
         std::string name;
         for(int n=1;n<=10000;n++){
             name=n==1?base:base+" "+std::to_string(n);

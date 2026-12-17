@@ -177,6 +177,8 @@ static void combinePages(){
                         pageObjects[pageIndex]=r->object;
                         auto note=privateHelp.find(r->category+"\t"+r->target+"\t"+r->key);
                         if(note!=privateHelp.end())f.help=note->second.c_str();
+                        if(mission_uses::supported(*r))
+                            f.help=keep(std::string("Set 0 for unlimited mission uses or a positive count for this call-in. Apply before launch. Reset releases the override. Shared call-ins use the same limit. Cooldowns are unchanged. ")+f.help);
                         if(!*f.help){
                             std::string note=r->label+" for "+r->object->name+". ";
                             if(r->shared)note+="Editing this record affects every item that uses it. ";
@@ -221,8 +223,8 @@ static void combinePages(){
                         if(source){f.options=source->options;f.count=source->count;}
                     }
                     if(!seen.insert(id).second)continue;
-                    if(f.component&&!strcmp(f.component,"EnemyRoster"))
-                        f.help="How often this enemy is picked at this difficulty. Double the weight for twice the relative chance against an unchanged alternative. This does not double the squad size.";
+                    if(spawn_weight::roster(f.component))
+                        f.help=keep(std::string("Double the weight for twice the relative chance against an unchanged alternative. This does not double squad size. Zero removes this row only if another eligible row covers its family on every affected planet. Apply before launch. Reset restores the prior weight. ")+(f.help?f.help:""));
                     else if(f.component&&!strcmp(f.component,"EnemyComposition")&&!strcmp(f.label,"Weight"))
                         f.help="Raise this group's weight to favor it over other eligible groups. The number of units inside the group stays the same.";
                     else if(f.key&&!planetary(f)){
@@ -378,12 +380,24 @@ static fs::path sandboxPresets(){
 static fs::path downloadsFolder();
 #include "preset_library.h"
 static fs::path transferLocalAppData();
+static bool sandboxSession(){
+    static const bool redirected=GetEnvironmentVariableW(L"HELLFORGE_SANDBOX_STATS",nullptr,0)>0;
+    return redirected;
+}
 static fs::path presetHome(){
     if(!pref[0])return {};
-    // The launcher may redirect the environment to a short-lived session.
-    // Use the Windows profile known folder, independent of session copy-back.
-    static const auto profile=transferLocalAppData();
-    return profile.is_absolute()?profile/L"HellForge Expansion Settings"/L"Preset Library":dataHome()/L"presets";
+    static const auto home=preset_library::storageRoot(sandboxSession(),legacyHome(),transferLocalAppData(),dataHome());
+    return home;
+}
+// Allow a screenshot to identify storage failures even when log export fails.
+// Keep paths and profile names off screen.
+static std::string folderError(const std::error_code& ec){
+    return std::string(ec.category().name())+" "+std::to_string(ec.value());
+}
+static bool presetFolderError(const std::error_code& ec){
+    if(!ec)return false;
+    snprintf(message,sizeof message,"Preset folder error (%s). No files copied.",folderError(ec).c_str());
+    return true;
 }
 static bool presetScanFailed=false,presetMigrationFailed=false;
 static bool publishMigratedPreset(const fs::path& source,const fs::path& dest){
@@ -475,6 +489,8 @@ static bool loadNamed(const fs::path& path){
     // Decode into a separate draft so unreadable files cannot clear live settings.
     decltype(pending) next;
     auto stageField=[&](int i,double v){
+        if(i>=0&&i<(int)fields.size()&&fields[i].native&&mission_uses::supported(*fields[i].native))
+            v=mission_uses::display(v);
         if(!validStageField(i,v))return false;
         next[identity(fields[i])]={i,v,false};return true;
     };
@@ -611,7 +627,7 @@ static void saveNamed(bool create=false){
     }
     root.At("hellforgeExpansion")=extra;
     fs::create_directories(folder,ec);
-    if(ec){strcpy(message,"Could not open preset folder.");return;}
+    if(presetFolderError(ec))return;
     auto output=dest;
     if(!exists)output+=L".new."+std::to_wstring(GetCurrentProcessId())+L".tmp";
     if(!hfjson::WriteAtomically(output.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
@@ -786,7 +802,7 @@ static void importNamedCode(){
     scanFiles();
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Import cancelled.");return;}
     auto folder=presetHome();std::error_code ec;fs::create_directories(folder,ec);
-    if(ec){strcpy(message,"Could not open preset library.");return;}
+    if(presetFolderError(ec))return;
     if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
     auto name=root.GetString("name");
     if(!validPresetName(name))name="Imported preset";
@@ -998,6 +1014,6 @@ static void reportPanel(const HfDraw*d,const HfInput* in,float x){
         d->text(x,675,researchPass>=2?"Both mapping sweeps complete.":"Automatically testing mappings while in solo play.",17,0,0,PAPER);
         if(!discoverySummary.empty())d->text(x,635,discoverySummary.c_str(),17,0,0,PAPER);
     }
-    if(button(d,in,x,714,270,"Export logs to Desktop",false))exportResearchDesktop();
+    if(button(d,in,x,714,270,sandboxSession()?"Export to session logs":"Export logs to Desktop",false))exportResearchDesktop();
     d->text(x,770,desktopExportStatus.c_str(),17,0,0,PAPER);
 }

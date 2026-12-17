@@ -1,6 +1,26 @@
 # Project status — December 13, 2026
 
+## December 17, 2026 — Sandbox storage and ship grip controls
+
+Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
+
+One-handed controls can resolve the weapon type on the ship without a held weapon. A missing record stays pending. Verify gameplay after equipping.
+
+## December 17, 2026 — Apply freeze and folder diagnostics
+
+Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.
+
+## December 16, 2026 — Pending edits
+
+The tuner branch retries missing grip records in solo play, checks equipment ownership and applies replacement spawn weights before zeroing other entries. Protected spawn requests remain pending. [Testing notes](native/docs/WEAPON-WORKSPACE.md).
+
+## December 16, 2026 — Tuner branch
+
+[One-handed mode and SHODAN imports](native/docs/WEAPON-WORKSPACE.md) covers staged grip choices, reset while unloaded, seven additional import mappings and unlimited mission uses for eligible call-ins. Windows and gameplay validation are pending.
+
 ## Testing baseline
+
+[Experimental co-op support](docs/COOP.md) adds host table synchronization on testing. Two-machine verification is pending.
 
 Merged effect-tuner-controls through 755acaa. The native files match the [owner-tested Windows candidate 6d27964](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49067396523). The owner confirmed improved reload speed and Extended Extra Armor in solo play. Preserve the tested behavior and the separate Helldiver and kit settings. See [playtest evidence and limitations](research/ARMOR-CURVE-AND-RELOAD.md#december-13-playtest).
 

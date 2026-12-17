@@ -9,6 +9,8 @@
 #include <cassert>
 #include <limits>
 int main(){
+    assert(hfecapture::diagnosticToken("grip_missing"));
+    assert(!hfecapture::diagnosticToken("grip_private_filename"));
     using namespace hfecapture;
     static_assert(!diagnosticsDefault);
     assert(!researchEnabled.load()&&!editorOpen.load());

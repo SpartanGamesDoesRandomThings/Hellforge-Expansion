@@ -8,6 +8,12 @@
 
 namespace preset_library {
 namespace fs = std::filesystem;
+inline fs::path storageRoot(bool sandbox,const fs::path& local,const fs::path& profile,const fs::path& data){
+    // Only the launcher's redirected LocalAppData is copied back in a sandbox.
+    const auto& root=sandbox?local:profile;
+    if(root.is_absolute())return root/L"HellForge Expansion Settings"/L"Preset Library";
+    return data.is_absolute()?data/L"presets":fs::path{};
+}
 
 // Windows virtual keys 1..254 and the editor's 16 controller inputs.
 // Escape cancels capture. F8 and F9 belong to the editor and Studio.

@@ -380,12 +380,14 @@ static fs::path sandboxPresets(){
 static fs::path downloadsFolder();
 #include "preset_library.h"
 static fs::path transferLocalAppData();
+static bool sandboxSession(){
+    static const bool redirected=GetEnvironmentVariableW(L"HELLFORGE_SANDBOX_STATS",nullptr,0)>0;
+    return redirected;
+}
 static fs::path presetHome(){
     if(!pref[0])return {};
-    // The launcher may redirect the environment to a short-lived session.
-    // Use the Windows profile known folder, independent of session copy-back.
-    static const auto profile=transferLocalAppData();
-    return profile.is_absolute()?profile/L"HellForge Expansion Settings"/L"Preset Library":dataHome()/L"presets";
+    static const auto home=preset_library::storageRoot(sandboxSession(),legacyHome(),transferLocalAppData(),dataHome());
+    return home;
 }
 // Allow a screenshot to identify storage failures even when log export fails.
 // Keep paths and profile names off screen.
@@ -1012,6 +1014,6 @@ static void reportPanel(const HfDraw*d,const HfInput* in,float x){
         d->text(x,675,researchPass>=2?"Both mapping sweeps complete.":"Automatically testing mappings while in solo play.",17,0,0,PAPER);
         if(!discoverySummary.empty())d->text(x,635,discoverySummary.c_str(),17,0,0,PAPER);
     }
-    if(button(d,in,x,714,270,"Export logs to Desktop",false))exportResearchDesktop();
+    if(button(d,in,x,714,270,sandboxSession()?"Export to session logs":"Export logs to Desktop",false))exportResearchDesktop();
     d->text(x,770,desktopExportStatus.c_str(),17,0,0,PAPER);
 }

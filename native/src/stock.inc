@@ -50,6 +50,10 @@ static std::set<uint64_t> nativeGrips;
 // Source options use the existing HFE SDK ownership layer, not external memory writes.
 static bool shodanRead(const char* component,uint64_t ref,unsigned offset,unsigned type,double& base){
     const auto key=shodan_weapon_options::field(component,offset,type);HfLiveValue v{};
+    if(offset==196&&type==HF_TYPE_U8&&!strcmp(component,"EquipmentComponentData")&&
+       gripRecords.access(api,owner,ref,v,nullptr,false)){
+        base=v.base.number;return true;
+    }
     if(!api->get_live(owner,ref,&key,&v)||v.base.type!=type||v.now.type!=type||
        !std::isfinite(v.base.number)||!std::isfinite(v.now.number))return false;
     base=v.base.number;return true;
@@ -316,6 +320,7 @@ static int stockAccess(const catalog::Row& r,HfLiveValue& live,const double* cha
         HfField key{r.component.c_str(),25480438,(uint16_t)r.offset,(uint16_t)(r.type==HF_TYPE_U64?8:r.type==HF_TYPE_U8?1:r.type==HF_TYPE_U16?2:4),r.type,0};
         const bool grip=shodan_weapon_options::grip(r);
         if(grip){
+            if(write)gripRecords.sharedRefused=false;
             gripRecords.status="grip_sdk_unavailable";
             if(gripRecords.held.count(r.ref))return gripRecords.access(api,owner,r.ref,live,change,reset);
             if(reset){

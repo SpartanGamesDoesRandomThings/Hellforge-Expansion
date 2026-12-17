@@ -8,6 +8,10 @@ static HfEquipment equipment{};
 static uint32_t bytes=sizeof equipment,role=HF_SESSION_SOLO;
 static bool available=true,failWrite=false;
 static int writes=0;
+static bool aliasRecord=false;
+static void* typeRecord(uint64_t id){
+    return id==7||aliasRecord?&equipment:nullptr;
+}
 int main(){
     HfApi api{};
     api.session=[](HfMod*,HfSession* state){state->role=role;};
@@ -43,6 +47,22 @@ int main(){
     assert(access(&off));equipment.one_handed=1;
     int before=writes;records.release(&api,nullptr);
     assert(writes==before&&records.held.empty());
+    // Ship with an omitted component in the plan. No held weapon or avatar.
+    available=false;api.size=sizeof api;
+    const HfApi* table=&api;
+    auto mod=reinterpret_cast<HfMod*>(&table);
+    api.game_state=[](HfMod*)->uint32_t{return HF_STATE_SHIP;};
+    api.function=[](HfMod*,const char* name)->uintptr_t{
+        assert(!strcmp(name,"EquipmentTypeRecord"));
+        return reinterpret_cast<uintptr_t>(&typeRecord);
+    };
+    auto ship=[&](const double* value,bool reset=false){return records.access(&api,mod,7,sample,value,reset);};
+    equipment.one_handed=0;
+    assert(ship(&on)&&equipment.one_handed==1&&sample.base.number==0);
+    assert(ship(&off)&&equipment.one_handed==0);
+    assert(ship(&on)&&ship(nullptr,true)&&equipment.one_handed==0);
+    aliasRecord=true;assert(!ship(&on)&&equipment.one_handed==0);
+    aliasRecord=false;role=HF_SESSION_JOINER;assert(!ship(&on)&&equipment.one_handed==0);
     for(const char* c:{"EnemyRoster","EnemyRosterLevel11"}){
         assert(spawn_weight::defer(c,false,0)&&!spawn_weight::defer(c,true,0)&&!spawn_weight::defer(c,false,1));
     }

@@ -1,5 +1,11 @@
 # Continuing research log
 
+## December 17, 2026 — Sandbox storage and ship grip controls
+
+Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
+
+Build 25480438 with SDK 20 reported five unavailable Stalwart requests. The loader plan and HellForge.Core/entity-profile.json omit component 233 even though sdk_fields.h describes it. Use the SDK EquipmentTypeRecord lookup with the same type ID as SHODAN Offline, verify the boolean and refuse known cross-weapon aliases. Verify a ship edit in both directions, reset, a later equip, and sandbox preset persistence after restart.
+
 ## December 17, 2026 — Apply freeze and folder diagnostics
 
 Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.

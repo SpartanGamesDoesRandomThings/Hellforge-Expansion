@@ -667,7 +667,11 @@ static void applyPending(std::string readyGrip){
             it->second.waitForGrip=!e.reset&&unavailable&&context.role==HF_SESSION_SOLO&&
                 !strcmp(gripRecords.status,"grip_missing");
             if(it->second.waitForGrip)strcpy(message,"Grip queued until the weapon loads in solo play. Discard cancels.");
-            sessionCapture.record("grip_result",it->first,field.label,unavailable?gripRecords.status:"grip_rejected",e.value,false);
+            const bool sharedGrip=gripRecords.sharedRefused;
+            if(sharedGrip)strcpy(message,"Grip record shared by multiple weapon types. No change made.");
+            if(unavailable&&!strcmp(gripRecords.status,"grip_lookup_unavailable"))
+                strcpy(message,"This loader lacks the equipment type lookup. Grip unchanged.");
+            sessionCapture.record("grip_result",it->first,field.label,sharedGrip?"grip_shared":unavailable?gripRecords.status:"grip_rejected",e.value,false);
         }
         if(!ok && e.reset && unavailable && !edits.count(it->first) && desired.count(it->first)){
             ok=true;strcpy(message,"Removed saved override for an unloaded record.");

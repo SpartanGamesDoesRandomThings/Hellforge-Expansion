@@ -34,6 +34,12 @@ int main(int argc, char** argv) {
         assert(layout.row.front().w>=250&&layout.toolbar.front().w>=460);
     }
     using namespace preset_library;
+    const auto localRoot=fs::absolute("session/Local"),realRoot=fs::absolute("profile/Local");
+    const auto library=fs::path("HellForge Expansion Settings")/"Preset Library";
+    assert(storageRoot(true,localRoot,realRoot,localRoot)==localRoot/library);
+    assert(storageRoot(false,localRoot,realRoot,localRoot)==realRoot/library);
+    assert(storageRoot(true,{},realRoot,localRoot)==localRoot/"presets");
+    assert(storageRoot(true,{},realRoot,{}).empty());
     for(unsigned k:{1u,5u,9u,32u,49u,65u,97u,112u,135u,186u,256u,271u})assert(usableKey(k));
     for(unsigned k:{0u,27u,119u,120u,255u,272u,999u})assert(!usableKey(k));
     ShortcutEdges edges;

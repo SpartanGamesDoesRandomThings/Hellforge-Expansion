@@ -381,7 +381,9 @@ static void exportResearchDesktop(){
     auto dest=desktop/name;
     std::error_code ec;
     if(!fs::create_directory(dest,ec)||ec){
-        desktopExportStatus="Export failed: could not create Desktop folder.";return;
+        desktopExportStatus=ec?"Desktop export folder error ("+folderError(ec)+").":
+            "Export folder already exists. Retry export.";
+        return;
     }
     size_t count=0;bool ok=true;
     const auto copyOne=[&](const fs::path& from,const fs::path& to){

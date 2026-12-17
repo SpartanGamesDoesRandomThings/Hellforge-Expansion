@@ -9,6 +9,41 @@ c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk tests/host/coop.cpp -o "$tmp/coop"
 echo "Co-op host table and session transitions passed."
 c++ -std=c++17 -O1 '-D__declspec(x)=' -Isdk -Isrc tests/host/tuner_access.cpp -o "$tmp/tuner-access"
 "$tmp/tuner-access"
+# Exercise the production Apply pass filters with an unavailable grip, a
+# replacement weight and a protected zero. Bound the loop even on regression.
+python3 - "$tmp" <<'PY'
+from pathlib import Path
+import sys, subprocess
+src = Path("src/console.cpp").read_text()
+start = src.index("for(int pass=switching?0:1;")
+end = src.index("bool unavailable=false,protectedSpawn=false;", start)
+test = r'''
+#include "spawn_weight.h"
+#include <map>
+#include <algorithm>
+#include <cassert>
+#include <string>
+#include <vector>
+struct Draft {int index;double value;bool reset,waitForGrip;};
+struct Field {const char* component;};
+void run(bool switching,std::string readyGrip){
+    Field fields[]={{"EnemyRoster"},{"EquipmentComponentData"},{"EnemyRoster"}};
+    std::map<std::string,Draft> pending={{"a",{0,0,false,false}},{"b",{1,1,false,true}},{"c",{2,5,false,false}}};
+    if(switching)pending["d"]={1,0,true,false};
+    std::string visited;
+''' + src[start:end] + r'''
+        visited+=it->first;
+        if(it->first=="c"||e.reset)pending.erase(it);
+    }}
+    assert(visited==(switching?"dbca":readyGrip.empty()?"bca":"b"));
+    assert(pending.count("a")&&pending.count("b"));
+}
+int main(){run(false,"");run(true,"");run(false,"b");}
+'''
+exe = Path(sys.argv[1])/"apply-pass"
+subprocess.run(["c++","-std=c++17","-Isrc","-x","c++","-","-o",exe],input=test,text=True,check=True)
+subprocess.run([exe],timeout=3,check=True)
+PY
 c++ -std=c++17 -O1 -Itests/host tests/host/apply.cpp src/json.cpp -o "$tmp/apply"
 c++ -std=c++17 -O1 tests/host/stat_ownership.cpp -o "$tmp/stat-ownership"
 "$tmp/stat-ownership"

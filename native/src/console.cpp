@@ -652,10 +652,12 @@ static void applyPending(std::string readyGrip){
     // Enable replacement rows first, even when their IDs sort after a zero.
     for(int pass=switching?0:1;pass<3;++pass){
         if(switching&&pass==1&&std::any_of(pending.begin(),pending.end(),[](const auto& item){return item.second.reset;}))break;
-        for(auto it=pending.begin();it!=pending.end();){
+        // Advance before filtering. Deferred and rejected edits stay in the map.
+        for(auto nextDraft=pending.begin();nextDraft!=pending.end();){
+        auto it=nextDraft++;
         auto e=it->second;
-        if(!readyGrip.empty()&&(!e.waitForGrip||it->first!=readyGrip)){++it;continue;}
-        if(switching&&e.reset!=(pass==0)){++it;continue;}
+        if(!readyGrip.empty()&&(!e.waitForGrip||it->first!=readyGrip))continue;
+        if(switching&&e.reset!=(pass==0))continue;
         const Field& field=fields[e.index];
         if(pass!=0&&spawn_weight::defer(field.component,e.reset,e.value)!=(pass==2))continue;
         bool unavailable=false,protectedSpawn=false;
@@ -691,7 +693,7 @@ static void applyPending(std::string readyGrip){
         if(ok){if(!planetary(fields[e.index])){remaining.erase(it->first);unsaved.insert(it->first);
             auto legacy=oldKeys.find(it->first);if(legacy!=oldKeys.end())unsaved.insert(legacy->second.begin(),legacy->second.end());
             if(e.reset){forgetSharedSaved(field,it->first);desired.erase(it->first);}else desired[it->first]=e.value;}
-            acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);it=pending.erase(it);accepted++;}else{last=message;++it;}
+            acceptedStatus=message;if(e.reset)released.insert(it->first);else released.erase(it->first);pending.erase(it);accepted++;}else{last=message;}
         }
     }
     snprintf(message,sizeof message,"Accepted %d. Pending %zu. %s",accepted,pending.size(),last.empty()?acceptedStatus.c_str():last.c_str());

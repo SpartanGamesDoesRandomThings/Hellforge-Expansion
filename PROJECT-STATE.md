@@ -1,5 +1,9 @@
 # Project status — December 13, 2026
 
+## December 17, 2026 — Apply freeze and folder diagnostics
+
+Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.
+
 ## December 16, 2026 — Pending edits
 
 The tuner branch retries missing grip records in solo play, checks equipment ownership and applies replacement spawn weights before zeroing other entries. Protected spawn requests remain pending. [Testing notes](native/docs/WEAPON-WORKSPACE.md).

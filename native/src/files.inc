@@ -387,6 +387,16 @@ static fs::path presetHome(){
     static const auto profile=transferLocalAppData();
     return profile.is_absolute()?profile/L"HellForge Expansion Settings"/L"Preset Library":dataHome()/L"presets";
 }
+// Allow a screenshot to identify storage failures even when log export fails.
+// Keep paths and profile names off screen.
+static std::string folderError(const std::error_code& ec){
+    return std::string(ec.category().name())+" "+std::to_string(ec.value());
+}
+static bool presetFolderError(const std::error_code& ec){
+    if(!ec)return false;
+    snprintf(message,sizeof message,"Preset folder error (%s). No files copied.",folderError(ec).c_str());
+    return true;
+}
 static bool presetScanFailed=false,presetMigrationFailed=false;
 static bool publishMigratedPreset(const fs::path& source,const fs::path& dest){
     std::string bytes;
@@ -615,7 +625,7 @@ static void saveNamed(bool create=false){
     }
     root.At("hellforgeExpansion")=extra;
     fs::create_directories(folder,ec);
-    if(ec){strcpy(message,"Could not open preset folder.");return;}
+    if(presetFolderError(ec))return;
     auto output=dest;
     if(!exists)output+=L".new."+std::to_wstring(GetCurrentProcessId())+L".tmp";
     if(!hfjson::WriteAtomically(output.wstring(),hfjson::Write(root))){strcpy(message,"Expansion preset could not be saved.");return;}
@@ -790,7 +800,7 @@ static void importNamedCode(){
     scanFiles();
     if(presetScanFailed||presetMigrationFailed){strcpy(message,"Preset library unavailable. Import cancelled.");return;}
     auto folder=presetHome();std::error_code ec;fs::create_directories(folder,ec);
-    if(ec){strcpy(message,"Could not open preset library.");return;}
+    if(presetFolderError(ec))return;
     if(!root.Find("hellforgeExpansion"))root.At("hellforgeExpansion").kind=Json::Object;
     auto name=root.GetString("name");
     if(!validPresetName(name))name="Imported preset";

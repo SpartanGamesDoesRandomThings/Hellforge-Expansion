@@ -211,7 +211,7 @@ static bool finishExternal(const std::string& id){
         root.At("description")=Json::MakeString("Imported from "+item->GetString("source")+"; "+std::to_string(mapped)+" mapped, "+
             std::to_string(unmapped)+" unsupported. "+item->GetString("description"));
         std::error_code ec;fs::create_directories(presetHome(),ec);
-        if(ec){strcpy(message,"Could not create HFE Presets folder. Source untouched.");return false;}
+        if(presetFolderError(ec))return false;
         std::string name;
         for(int n=1;n<=10000;n++){
             name=n==1?base:base+" "+std::to_string(n);

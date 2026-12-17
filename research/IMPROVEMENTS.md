@@ -1,5 +1,9 @@
 # Research-driven improvement backlog
 
+## December 17, 2026 — Apply freeze and folder diagnostics
+
+Apply now advances past deferred zero weights and retained edits on every pass. A ship session froze with one edit pending. The checkpoint did not identify the draft. The regression test covers mixed, preset and queued grip passes. Preset creation and Desktop export now display filesystem codes without private paths. Confirm grip behavior with an equipped weapon and compare both error codes on the affected PC before attributing the failures to permissions.
+
 These are starting points from historical evidence, not newly confirmed defects in the current build. Review current code and test status before implementation. Status definitions: research needed, evidence available, implementation candidate, verified by CI, owner-tested, blocked, superseded.
 
 | Area | Current evidence / next investigation | Acceptance criteria |

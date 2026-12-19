@@ -9,7 +9,7 @@ Independent in-game customization for local/offline HellForge sessions.
 
 [![Download HFE 0.9.4](https://img.shields.io/badge/DOWNLOAD-HFE_0.9.4-C62828?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip)
 
-[![Download HFE 0.9.4 Experimental 1](https://img.shields.io/badge/EXPERIMENTAL-0.9.4_TEST_1-E58A21?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4-experimental.1/HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip)
+[![Download HFE 0.9.5 Experimental](https://img.shields.io/badge/EXPERIMENTAL-0.9.5-E58A21?style=for-the-badge&logo=github)](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.5-experimental/HellForge-Expansion-0.9.5-experimental-b7810f6ac2a7.zip)
 
 [All builds](#build-version-list) · [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) · [Installation](docs/INSTALLATION.md) · [Features](docs/FEATURES.md) · [Developers](docs/DEVELOPERS.md) · [Community](docs/COMMUNITY.md) · [Support](SUPPORT.md)
 
@@ -19,24 +19,24 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
-**0.9.4 remains the latest official release and recommended default.** [Experimental 1](#multiplayer--co-op-test-build) is an optional build for testing.
+**0.9.4 remains the latest official release and recommended default.** [0.9.5 Experimental](#multiplayer--co-op-test-build) is an optional build for testing.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **0.9.4** | Release | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4/HellForge-Expansion-0.9.4.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4) |
-| **0.9.4 Experimental 1** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4-experimental.1/HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.4-experimental.1) |
+| **0.9.5 Experimental** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.5-experimental/HellForge-Expansion-0.9.5-experimental-b7810f6ac2a7.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/tag/v0.9.5-experimental) |
 | **0.9.3** | Experimental | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.3-experimental.1/HellForge-Expansion-0.9.3-experimental-bd45ef52d0c8.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.3-experimental.1) |
 | **0.9.2** | Stable — rollback | Published | [Download ZIP](https://github.com/SpartanGamesDoesRandomThings/0/releases/download/v0.9.2/HellForge-Expansion-0.9.2.zip) | [Release notes](https://github.com/SpartanGamesDoesRandomThings/0/releases/tag/v0.9.2) |
 
 ## Multiplayer / Co-op test build
 
-**0.9.4 Experimental 1 — Windows x64.** This build includes tuner updates, SHODAN import fixes and sandbox fixes.
+**0.9.5 Experimental — Windows x64.** This build includes tuner updates, SHODAN import fixes and sandbox fixes.
 
 Intended for testing HFE in authorized HellForge co-op sessions, not official live game services. This candidate shares eligible HFE editor values through HellForge co-op and is intended to restore personal edits on leaving a session. Automated build and packaging checks passed; real-session multiplayer compatibility is still being evaluated. Back up presets before switching builds and use the same test build across participating clients.
 
-[Download Experimental 1](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4-experimental.1/HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip) · [SHA-256](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.4-experimental.1/HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip.sha256) · [Build checks](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49989829468) · [Source commit `b7810f6ac2a7`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/b7810f6ac2a74e0b13f0ebd0e4c1f2a1f58e1e03)
+[Download 0.9.5 Experimental](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.5-experimental/HellForge-Expansion-0.9.5-experimental-b7810f6ac2a7.zip) · [SHA-256](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/releases/download/v0.9.5-experimental/HellForge-Expansion-0.9.5-experimental-b7810f6ac2a7.zip.sha256) · [Build checks](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49989829468) · [Source commit `b7810f6ac2a7`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/b7810f6ac2a74e0b13f0ebd0e4c1f2a1f58e1e03)
 
-Select `HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip` directly in HellForge without extracting it. To return to the stable build, reinstall the official 0.9.4 ZIP above.
+Select `HellForge-Expansion-0.9.5-experimental-b7810f6ac2a7.zip` directly in HellForge without extracting it. To return to the stable build, reinstall the official 0.9.4 ZIP above.
 
 Player ZIP SHA-256: `ce3752d792b2f286ab7713dd2202250568a8a4cecc9c6d2722e00486f178ae8b`.
 

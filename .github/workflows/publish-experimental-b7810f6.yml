@@ -1,0 +1,39 @@
+name: Publish HFE experimental b7810f6
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-experimental-b7810f6.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE: b7810f6ac2a74e0b13f0ebd0e4c1f2a1f58e1e03
+      TAG: v0.9.4-experimental.1
+      ZIP: HellForge-Expansion-0.9.4-experimental-b7810f6ac2a7.zip
+    steps:
+      - name: Verify run 83 and publish only the tested Windows player package
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/49989829468" | jq -e --arg sha "$SOURCE" '.head_sha == $sha and .head_branch == "main" and .conclusion == "success"'
+          gh api "repos/$GH_REPO/actions/artifacts/17086747974/zip" > artifact.zip
+          echo "9ed207ba6e7a4087c297bec0f15ab6d304def35c28a2c5c3fa9ff2d1ea6a304f  artifact.zip" | sha256sum -c -
+          unzip -p artifact.zip "$ZIP" > "$ZIP"
+          unzip -tq "$ZIP"
+          sha256sum "$ZIP" > "$ZIP.sha256"
+          gh release create "$TAG" "$ZIP" "$ZIP.sha256" --target "$SOURCE" --prerelease --latest=false \
+            --title "HellForge Expansion 0.9.4 Experimental 1" \
+            --notes "Windows x64 build from main at $SOURCE. Includes tuner updates, SHODAN import fixes and sandbox fixes alongside experimental HellForge co-op support.
+
+          Back up presets and select the player ZIP directly in HellForge. Use the same build across participating clients in authorized HellForge sessions. Co-op compatibility is still under evaluation. Reinstall stable 0.9.4 to roll back.
+
+          [Build and packaging checks](https://github.com/$GH_REPO/actions/runs/49989829468)"
+          gh release view "$TAG" --json isPrerelease,targetCommitish,assets,url
+          gh release download "$TAG" -p "$ZIP" -D verify
+          cmp "$ZIP" "verify/$ZIP"

@@ -1,5 +1,13 @@
 # Continuing research log
 
+## December 20, 2026 — Offline weapon preset transfer
+
+Compared SHODAN-HORAI/SHODAN-Stat-Editor 1072b9b (GPL-3.0, src/stat_editor_offline.lua, weapon_changes, charge multipliers and weapon row definitions) with HFE be56ea6 and SDK/catalog 25480438. The archive search for shodan_transfer returned no matches. No upstream code or private files imported. Native transfer already owns text conversion, so the new rules need no Lua dependency.
+
+The 28 additions in native/docs/SHODAN_TRANSFER.md match saved part IDs to catalog keys, components, offsets and storage types. Beam counters use the positive overlap of unsigned source and signed target values. Arc Thrower charge times share offsets with speed multipliers on other weapons. The key check prevents that false match. Evidence is structural only.
+
+Linux host suite passed. Recompiled and ran the final parser and catalog checks separately. UI preservation passed after fetching the missing baseline tree for the shallow checkout. An initial manual catalog test used a directory for the output ZIP and passed when rerun with a file path. Windows and offline game validation pending.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.

@@ -106,11 +106,41 @@ inline std::string fingerprint(const Candidate& c) {
     for(unsigned char ch:data){h^=ch;h*=1099511628211ULL;}
     std::ostringstream ss;ss<<std::hex<<std::setw(16)<<std::setfill('0')<<h;return ss.str();
 }
-struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity; };
+enum class Storage { legacy, f32, u32, i32, u8 };
+struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity;Storage storage=Storage::legacy;const char* alias=nullptr; };
 // Exact direct weapon fields only: compare both semantic key and component/offset.
 // Do not infer transformed, attachment, alternate projectile, synthetic or enemy identifiers.
 inline const Rule* rule(const std::string& stat) {
     static const Rule rules[]={
+        // Offline saves the individual part IDs, including drift and climb separately.
+        {"recoil_dh","weapon.recoil_drift_horizontal","WeaponDataComponentData",0,true,Storage::f32},
+        {"recoil_dv","weapon.recoil_drift_vertical","WeaponDataComponentData",4,true,Storage::f32},
+        {"recoil_ch","weapon.recoil_climb_horizontal","WeaponDataComponentData",28,true,Storage::f32},
+        {"recoil_cv","weapon.recoil_climb_vertical","WeaponDataComponentData",32,true,Storage::f32},
+        {"spread_h","weapon.horizontal_spread","WeaponDataComponentData",84,true,Storage::f32},
+        {"spread_v","weapon.vertical_spread","WeaponDataComponentData",88,true,Storage::f32},
+        {"rounds_capacity2","rounds.feed_capacity_2","WeaponRoundsComponentData",76,true,Storage::f32,"weapon.feed_capacity_2"},
+        {"beam_range","beam.length","BeamSettings",8,false,Storage::f32,"beam.primary.length"},
+        {"beam_ticks","beam.fire_rate","BeamWeaponComponentData",104,true,Storage::i32},
+        {"beam_count","beam.pulse_beams","BeamWeaponComponentData",108,true,Storage::i32},
+        {"beam_stay","beam.pulse_seconds","BeamWeaponComponentData",112,true,Storage::f32},
+        {"arc_range","arc.range","ArcSettings",8,false,Storage::f32,"arc.primary.range"},
+        {"arc_chain","arc.chain_count","ArcSettings",28,false,Storage::u32,"arc.primary.chain_count"},
+        {"arc_split","arc.max_split","ArcSettings",32,false,Storage::u32,"arc.primary.max_split"},
+        {"arc_rpm","weapon.fire_rate","ArcWeaponComponentData",4,true,Storage::f32},
+        {"charge_1","charge.level_1","WeaponChargeComponentData",0,true,Storage::f32},
+        {"charge_2","charge.level_2","WeaponChargeComponentData",24,true,Storage::f32},
+        {"charge_3","charge.level_3","WeaponChargeComponentData",48,true,Storage::f32},
+        {"charge_limit","charge.overcharge_limit_seconds","WeaponChargeComponentData",208,true,Storage::f32},
+        {"charge_explodes","charge.explode_at_overcharge","WeaponChargeComponentData",185,true,Storage::u8},
+        {"mul_speed_min","charge.speed_multiplier_min","WeaponChargeComponentData",72,true,Storage::f32},
+        {"mul_speed_max","charge.speed_multiplier_overcharge","WeaponChargeComponentData",76,true,Storage::f32},
+        {"mul_damage_min","charge.damage_multiplier_min","WeaponChargeComponentData",80,true,Storage::f32},
+        {"mul_damage_max","charge.damage_multiplier_overcharge","WeaponChargeComponentData",84,true,Storage::f32},
+        {"mul_pen_min","charge.penetration_multiplier_min","WeaponChargeComponentData",88,true,Storage::f32},
+        {"mul_pen_max","charge.penetration_multiplier_overcharge","WeaponChargeComponentData",92,true,Storage::f32},
+        {"mul_range_min","charge.arc_distance_multiplier_min","WeaponChargeComponentData",96,true,Storage::f32},
+        {"mul_range_max","charge.arc_distance_multiplier_overcharge","WeaponChargeComponentData",100,true,Storage::f32},
         {"one_handed","shodan.weapon.one_handed","EquipmentComponentData",196,true},
         {"sway","weapon.sway","WeaponDataComponentData",104,true},
         {"ergonomics","weapon.ergonomics","WeaponDataComponentData",356,true},
@@ -140,7 +170,7 @@ inline const Rule* rule(const std::string& stat) {
         {"mags_supply","magazine.magazines_from_supply","WeaponMagazineComponentData",144,true},
         {"mags_max","magazine.spare_magazines","WeaponMagazineComponentData",148,true},
         {"reload_time","reload.duration","WeaponReloadComponentData",56,true},
-        {"rounds_capacity","rounds.feed_capacity_1","WeaponRoundsComponentData",72,true},
+        {"rounds_capacity","rounds.feed_capacity_1","WeaponRoundsComponentData",72,true,Storage::f32,"weapon.feed_capacity_1"},
         {"rounds_start","rounds.starting_rounds","WeaponRoundsComponentData",88,true},
         {"rounds_supply","rounds.rounds_from_supply","WeaponRoundsComponentData",84,true},
         {"rounds_max","rounds.spare_rounds","WeaponRoundsComponentData",80,true},

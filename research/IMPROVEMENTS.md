@@ -1,5 +1,9 @@
 # Research-driven improvement backlog
 
+## December 20, 2026 — 0.9.5 preset transfer checks
+
+Test an offline slot with distinct recoil values, Trident pulses, Arc Thrower range, Purifier charge and Halt feeds. Check preview, shared-record conflicts, Stage, Apply, readback, reset and reloading an edited HFE copy. Verify saved cooling rates and heat wind-up units separately before extending time-based fields.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.

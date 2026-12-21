@@ -65,7 +65,7 @@ struct WheelAction {
         uint8_t active=0,device=0,u=0,d=0;
         if(!mapped()||!state(open,active)||!read(owner+0xE1AD5,&device,1)||device>1)return false;
         held=active!=0;pad=device!=0;directions=0;
-        if(held&&state(up,u)&&state(down,d))directions=u|(d<<1);
+        if(state(up,u)&&state(down,d))directions=u|(d<<1);
         return true;
     }
 };

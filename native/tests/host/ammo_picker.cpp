@@ -1,3 +1,4 @@
+#include "../../src/wheel_lifetime.h"
 #include "../../src/weapon_wheel_action.h"
 #include "../../src/ammo_picker.h"
 #include <cassert>
@@ -52,6 +53,22 @@ static void checkNativeWheel(){
 }
 int main(){
     checkNativeWheel();
+    WheelLifetime gesture;
+    using End=WheelLifetime::End;
+    gesture.begin(100,4096);
+    assert(gesture.tick(116,false,true,4096)==End::none);
+    assert(gesture.tick(900,false,true,4096|2)==End::none);
+    assert(gesture.tick(2100,false,true,2)==End::released);
+    assert(gesture.extended&&gesture.nativeFrames==1);
+    gesture.begin(0,1);
+    assert(gesture.tick(10,false,false,0)==End::lost);
+    gesture.begin(0,1);
+    assert(gesture.tick(30000,false,true,1)==End::timeout);
+    gesture.begin(0,0);
+    assert(gesture.tick(100,true,true,2)==End::none);
+    assert(gesture.tick(120,false,true,2)==End::released);
+    assert(!gesture.extended&&gesture.nativeFrames==2);
+
     EquippedPreview v;
     v.session=1;v.resource=2;v.revision=3;v.entity=4;v.weapon="Sample";
     v.slots=decodeSlots(3,{7,0,15},[](uint32_t){return true;});

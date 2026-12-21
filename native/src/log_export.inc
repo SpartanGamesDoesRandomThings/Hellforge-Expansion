@@ -295,6 +295,17 @@ static void captureReport(bool force=false){
     report.At("build")=Json::MakeString(api->build_id());
     report.At("sdk")=Json::MakeNumber(api->version,true);
     report.At("profile")=Json::MakeString(hfecapture::profile);
+    auto& wheel=report.At("ammo_wheel");wheel.kind=Json::Object;
+    wheel.At("opens")=Json::MakeNumber(wheelStats.opens,true);
+    wheel.At("controller_opens")=Json::MakeNumber(wheelStats.padOpens,true);
+    wheel.At("button_tracked")=Json::MakeNumber(wheelStats.tracked,true);
+    wheel.At("extended_holds")=Json::MakeNumber(wheelStats.extended,true);
+    wheel.At("releases")=Json::MakeNumber(wheelStats.release,true);
+    wheel.At("cancellations")=Json::MakeNumber(wheelStats.cancel,true);
+    wheel.At("queued")=Json::MakeNumber(wheelStats.queued,true);
+    wheel.At("last_action_frames")=Json::MakeNumber(wheelStats.lastNativeFrames,true);
+    wheel.At("last_duration_ms")=Json::MakeNumber(wheelStats.lastDuration,true);
+    wheel.At("last_end")=Json::MakeString(wheelStats.lastEnd);
     report.At("research_enabled")=Json::MakeBool(research);
     report.At("knockback_requested")=Json::MakeBool(knockbackOn());
     report.At("knockback_runtime_status")=Json::MakeString(knockbackStatus());

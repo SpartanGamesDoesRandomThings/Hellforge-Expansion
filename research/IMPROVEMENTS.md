@@ -95,3 +95,7 @@ Check native reload release and controller input sharing on a configured solo we
 ## December 21 — Native weapon wheel
 
 Confirm action detection and release with remapped keyboard, Xbox and PlayStation controls. Verify stable text IDs before extending beyond English. Check wheel direction conflicts, especially scope and light changes.
+
+### Wheel release validation
+
+Check ammo_wheel in the next solo export for button tracking, extended holds, duration and close reason. Compare with the vanilla wheel on a controller that Windows does not expose through XInput.

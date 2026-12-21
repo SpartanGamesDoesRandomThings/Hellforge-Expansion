@@ -6,6 +6,9 @@
 #include "hellforge_mod.h"
 #include <windows.h>
 #include <xinput.h>
+#include <mmsystem.h>
+#include "wheel_lifetime.h"
+static ammo_wheel::WheelStats wheelStats;
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

@@ -179,3 +179,7 @@ User requested that every HFE projectile on a dual-feed gun use its native prima
 
 ### UI correction: no separate Stage action
 Owner confirmed that stream profiles must use the existing Apply transaction like other HFE slots. Removed the temporary Stage button and its factory-write shortcut. Apply saves additional spray slots only; explicit edits to the factory profile still use ordinary Apply. The typed target resolver remains available for validation, but does not activate a stream or mutate the factory when a slot is saved. Live stream selection remains outstanding and must be independently mapped. No hosted Actions dispatch.
+
+### December 21 — Release tracking
+
+The native action alone opens the column. If the action ends while the opening button is still held, keep the picker open through button release. On controller, the fallback uses Windows joystick buttons when XInput gives no held button. Simultaneous holds can make release ambiguous. Loss of the tracked device, focus, weapon context or a 30-second stuck extension cancels the selection. Without an observable button, the native action still controls closing. The research ZIP includes aggregate ammo_wheel counts in expansion-report.json and the last duration and close reason.

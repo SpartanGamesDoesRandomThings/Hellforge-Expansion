@@ -1,4 +1,4 @@
-#include "ammo_wheel_shortcuts.h"
+#include "../../src/ammo_wheel_shortcuts.h"
 #include <cassert>
 #include <iostream>
 using namespace ammo_wheel;

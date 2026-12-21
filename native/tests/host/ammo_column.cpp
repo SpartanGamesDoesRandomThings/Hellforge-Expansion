@@ -32,5 +32,27 @@ int main(){
  auto right=columnLayout(5,{20,400,240,600},safe,1);
  assert(right.rows.size()==5&&right.rows.front().left>240);
  assert(columnLayout(5,{30,400,200,600},{16,16,250,1064},1).rows.empty());
- std::cout<<"Passive ammunition column: row counts, exclusive highlights and safe placement passed.\n";
+ EquippedPreview v;
+ v.session=1;v.resource=2;v.revision=3;v.entity=4;v.weapon="Sample";
+ v.slots=decodeSlots(3,{7,0,15},[](uint32_t){return true;});
+ v.extras=v.slots.extras([](uint32_t n){return std::to_string(n);});
+ Picker picker;
+ HfInput input{};
+ input.pressed=HF_MOUSE_LEFT;
+ auto boxes=columnLayout(3,native,safe,1).rows;
+ input.x=boxes[2].left+5;input.y=boxes[2].top+5;
+ assert(picker.open(v,0));
+ assert(renderPicker(&d,&input,picker,v,0,native,safe,1,theme));
+ auto selected=picker.finish(v,true);
+ assert(selected&&v.resolve(*selected)==15);
+ assert(picker.open(v,0));
+ input.y=boxes[1].bottom+2;
+ assert(renderPicker(&d,&input,picker,v,0,native,safe,1,theme));
+ assert(!picker.finish(v,true));
+ assert(picker.open(v,0));
+ input.pressed=0;input.wheel=-1;
+ assert(renderPicker(&d,&input,picker,v,0,native,safe,1,theme));
+ assert(!renderPicker(&d,&input,picker,v,0,native,{0,0,32,32},1,theme));
+ assert(!picker.finish(v,true));
+ std::cout<<"Ammo column and picker: row counts, exclusive highlights and safe placement passed.\n";
 }

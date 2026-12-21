@@ -1,5 +1,5 @@
 #pragma once
-#include "ammo_wheel_display.h"
+#include "ammo_picker.h"
 #include "ammo_wheel_render.h"
 namespace ammo_wheel {
 struct ColumnLayout { std::vector<Rect> rows; };
@@ -46,6 +46,31 @@ inline bool renderColumn(const HfDraw* d,const DisplayChoices& choices,Rect nati
         const auto label=fitLabel(d,entry.name,box.right-tx-8*scale,size,scale);
         if(!label.empty())d->text(tx,middle-(loading?7:0)*scale,label.c_str(),size,HF_FACE_BODY,HF_ALIGN_LEFT,wheelInk);
         if(loading)d->text(tx,middle+10*scale,"Loading",11*scale,HF_FACE_BODY,HF_ALIGN_LEFT,wheelInk);
+    }
+    return true;
+}
+
+inline bool renderPicker(const HfDraw* d,const HfInput* in,Picker& picker,const EquippedPreview& view,
+                         unsigned pad,Rect anchor,Rect safe,float scale,HfColour accent,IconPainter icon=nullptr){
+    if(!picker.valid(view)||!d||!in){picker.cancel();return false;}
+    const auto layout=columnLayout(view.choices().size(),anchor,safe,scale);
+    if(layout.rows.empty()){picker.cancel();return false;}
+    std::optional<size_t> clicked;
+    if(in->pressed&HF_MOUSE_LEFT){
+        for(size_t i=0;i<layout.rows.size();++i){
+            const auto& r=layout.rows[i];
+            if(in->x>=r.left&&in->x<=r.right&&in->y>=r.top&&in->y<=r.bottom)clicked=i;
+        }
+    }
+    picker.navigate(view.context(),in->wheel,pad,clicked);
+    if(!renderColumn(d,picker.rows(view),anchor,safe,scale,accent,icon)){
+        picker.cancel();return false;
+    }
+    picker.rendered();
+    const auto& last=layout.rows.back();
+    if(last.bottom+32*scale<=safe.bottom){
+        d->rect(last.left,last.bottom+3*scale,last.right,last.bottom+32*scale,wheelFill,0,0);
+        d->text(last.left+9*scale,last.bottom+18*scale,"Release to select  /  Esc cancel",13*scale,HF_FACE_BODY,HF_ALIGN_LEFT,wheelInk);
     }
     return true;
 }

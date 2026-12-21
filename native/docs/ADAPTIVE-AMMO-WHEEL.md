@@ -1,5 +1,11 @@
 <!-- Historical evidence only; current AGENTS.md and docs/CI.md govern. Private run IDs withheld. -->
 
+## 0.9.5 experimental ammo picker, December 20
+
+This branch supersedes the F10 and individual round shortcuts described below. Old shortcut preferences are ignored and left on disk. In a solo mission, equip a mapped projectile weapon with at least one valid extra. Hold the weapon menu (default R or controller X, 350 ms). Scroll, click a row, or tap D-pad up/down. Release to request the highlighted choice. Esc cancels. Native ammunition clears the HFE override. The factory modes still belong to the game. A pending donor must load before it fires.
+
+Settings > Controls lets you mirror a remapped hold or turn off Interactive ammo menu for the passive column. The picker uses a timed hold, not verified native menu visibility. Its modal screen takes mouse and keyboard focus. Controller input can also reach the game. Check tap reload, native menu release, aim, fire mode, controller conflicts and focus loss in a local session before promotion. No Windows or gameplay result yet.
+
 # Adaptive ammunition wheel — PR #64 continuation of #61
 
 **Active implementation belongs only in PR #64**, on `remove-weapon-function-alignment-tuners`. PR #61 was merged before the feature was complete. Do not reopen it, create competing phase PRs or merge #64 until the runtime and validation gates below are satisfied. The historical phases below describe earlier decisions; the revised architecture and current checkpoint supersede them.

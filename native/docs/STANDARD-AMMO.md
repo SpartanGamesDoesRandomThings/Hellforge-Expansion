@@ -1,5 +1,11 @@
 # Standard weapon ammunition: community request and future module contract
 
+## 0.9.5 experimental ammo picker, December 20
+
+This branch supersedes the F10 and individual round shortcuts described below. Old shortcut preferences are ignored and left on disk. In a solo mission, equip a mapped projectile weapon with at least one valid extra. Hold the weapon menu (default R or controller X, 350 ms). Scroll, click a row, or tap D-pad up/down. Release to request the highlighted choice. Esc cancels. Native ammunition clears the HFE override. The factory modes still belong to the game. A pending donor must load before it fires.
+
+Settings > Controls lets you mirror a remapped hold or turn off Interactive ammo menu for the passive column. The picker uses a timed hold, not verified native menu visibility. Its modal screen takes mouse and keyboard focus. Controller input can also reach the game. Check tap reload, native menu release, aim, fire mode, controller conflicts and focus loss in a local session before promotion. No Windows or gameplay result yet.
+
 ## Stoker underbarrel fuel
 
 Shodan's stat_editor.lua identifies the Stoker SMG and its underbarrel as distinct entities and provides magazine size at component offset 136. Reference: https://github.com/SHODAN-HORAI/SHODAN-Stat-Editor/blob/main/src/stat_editor.lua (weapon list and magazine row constructor). The supplied screenshot shows base 50 and edited 100. The HFE mapping uses the separate underbarrel record, reads the live base instead of hardcoding it, and adopts the existing HFE Torcher's field type and conservative 2047 cap. Requires game validation.

@@ -16,11 +16,27 @@ static int drawAmmoDisplay(void*,const HfDraw* d,const HfInput* in,float){
     ammo_wheel::renderColumn(d,extra,anchor,safe,scale,ACCENT,ammoGameIcon);
     return 1;
 }
+// Only the SDK modal screen receives clicks and wheel deltas. Never read
+// game pointers or change weapon state from the render callback.
+static int drawAmmoPicker(void*,const HfDraw* d,const HfInput* in,float){
+    std::lock_guard<std::recursive_mutex> lock(editorMutex);
+    if(in->closing){ammoPicker.cancel();return 0;}
+    const auto view=ammo_equipped_preview();
+    if(!ammoDisplayVisible.load()||visible.load()||capturing.load()||!ammoPicker.valid(view)){
+        ammoPicker.cancel();return 1;
+    }
+    const float scale=ammoDisplayScale/100.f;
+    const float x=d->width*ammoDisplayX/100.f,y=d->height*ammoDisplayY/100.f;
+    const ammo_wheel::Rect anchor{x-110*scale,y-90*scale,x+110*scale,y+90*scale};
+    const ammo_wheel::Rect safe{16,16,d->width-16,d->height-16};
+    ammo_wheel::renderPicker(d,in,ammoPicker,view,padButtons(),anchor,safe,scale,ACCENT,ammoGameIcon);
+    return 1;
+}
 static void drawAmmoWheelPreview(const HfDraw* d,const HfInput* in,float left){
     if(d->width-left<890.f)return;
     const float panelLeft=left+510.f,panelRight=d->width-40.f;
     d->text(panelLeft,215,"Ammunition display preview",23,HF_FACE_TITLE,HF_ALIGN_LEFT,PAPER);
-    d->text(panelLeft,245,"Passive column follows the ammunition selector.",15,HF_FACE_BODY,HF_ALIGN_LEFT,PAPER);
+    d->text(panelLeft,245,"Display-only preview. Choose input in Controls.",15,HF_FACE_BODY,HF_ALIGN_LEFT,PAPER);
     static unsigned count=3,sampleActive=0;
     static bool equippedMode=false;
     if(button(d,in,panelLeft,274,150,equippedMode?"Equipped weapon":"Sample weapon",0,"ammo-wheel-preview/source"))

@@ -291,13 +291,13 @@ static void combinePages(){
                         bool standard=obj!=pageObjects.end()&&(obj->second->category=="primary"||obj->second->category=="secondary");
                         rows.back().label="Second added projectile";
                         if(!standard)rows.back().help="Second HFE-added round. Factory projectile choices are separate.";
-                        if(standard)rows.back().help="Optional HFE round 2. F10 cycles added rounds independently of native ammunition.";
+                        if(standard)rows.back().help="Optional HFE round 2. Hold the weapon menu and select this round.";
                         auto first=f;first.key="extended.ammo.firstExtra";first.label="First added projectile";
                         first.help="First added round. The weapon keeps its native projectile choices.";
                         rows.push_back(first);lookup.emplace(identity(first),(int)rows.size()-1);
-                        if(standard)rows.back().help="Optional HFE round 1. F10 cycles added rounds independently of native ammunition.";
+                        if(standard)rows.back().help="Optional HFE round 1. Hold the weapon menu and select this round.";
                         auto count=f;count.label=standard?"Additional HFE ammo slots":"Added ammunition slots";count.key="extended.ammo.slots";count.base=standard?3:2;count.low=0;count.high=3;count.count=0;
-                        count.help=standard?"Zero disables HFE extras; one to three enables optional slots. Native ammunition modes are separate. F10 cycles extras and returns to native.":"Zero leaves ammunition selection to the weapon. One to three enables Expansion cycling. Independently edited weapon bindings and projectile definitions retain their applied settings.";rows.push_back(count);lookup.emplace(identity(count),(int)rows.size()-1);
+                        count.help=standard?"Zero disables HFE extras; one to three enables optional slots. Native ammunition modes are separate. Hold the weapon menu to select a round or return to native.":"Zero leaves ammunition selection to the weapon. One to three enables Expansion cycling. Independently edited weapon bindings and projectile definitions retain their applied settings.";rows.push_back(count);lookup.emplace(identity(count),(int)rows.size()-1);
                         auto extra=f;extra.label="Third added projectile";extra.key="extended.ammo.fourth";extra.help="Third added round. Choose three slots to include it in the rotation.";if(standard)extra.help="Optional HFE round 3. Native ammunition is not counted against the three slots.";rows.push_back(extra);lookup.emplace(identity(extra),(int)rows.size()-1);
                     }
                 }

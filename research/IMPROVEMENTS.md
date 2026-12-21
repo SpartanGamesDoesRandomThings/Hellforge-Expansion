@@ -87,3 +87,7 @@ Verify both grip choices before and after re-equipping a primary, secondary and 
 ### December 16 — Session follow-up
 
 Check a queued grip on the ship, then after calling in support gear. Try a positive replacement and a zero together for the same spawn family and difficulty. Confirm protected rows stay unchanged. Compare detailed grip_result and spawn_guard events if a request stays pending.
+
+## December 20, 2026 — Ammo picker validation
+
+Check native reload release and controller input sharing on a configured solo weapon. Verify the passive fallback and remapped holds. Replace hold timing with a documented menu event if one becomes available.

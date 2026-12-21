@@ -1,5 +1,5 @@
 #pragma once
-#include "ammo_wheel_snapshot.h"
+#include "../../src/ammo_wheel_snapshot.h"
 #include <array>
 namespace ammo_wheel {
 // Stable physical slots, independent of the compact wheel's wedge order.

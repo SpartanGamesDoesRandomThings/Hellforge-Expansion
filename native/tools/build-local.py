@@ -74,7 +74,7 @@ def ammo_preflight(zig, work):
     # These are mocked/host checks, not proof of gameplay or full CI.
     tests = ("ammo_wheel", "ammo_wheel_render", "ammo_wheel_art",
              "ammo_wheel_native_input", "ammo_wheel_slots", "ammo_wheel_live",
-             "ammo_wheel_shortcuts", "ammo_wheel_display", "ammo_column")
+             "ammo_wheel_shortcuts", "ammo_picker", "ammo_wheel_display", "ammo_column")
     # Zig 0.15.2 translates -O1 to ReleaseFast and implicitly defines
     # NDEBUG. These fixtures contain assert expressions with setup side
     # effects, so assertions MUST stay enabled in every test translation unit.

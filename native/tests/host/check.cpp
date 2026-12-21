@@ -95,7 +95,7 @@ int main(int argc,char** argv){
         using namespace shodan_transfer;
         auto match=[&](const char* target,const char* stat,uint64_t hash,double number=1){
             Value v;v.hash=hash;v.stat=stat;v.number=number;
-            auto spec=rule(stat);assert(spec);
+            auto spec=savedRule(stat);assert(spec);
             return resolve(catalog,"weapons",target,*spec,v);
         };
         constexpr uint64_t rifle=0xA8A91EB54892B6B2ULL;
@@ -125,6 +125,33 @@ int main(int argc,char** argv){
         assert(match("AC-8 Autocannon","rounds_capacity2",0xA8CFFB316F0B5C5FULL));
         for(auto id:{"rounds_capacity","rounds_capacity2"})
             assert(match("SG-20 Halt",id,0x4E310B1FE4C52B52ULL));
+
+        constexpr uint64_t crossbow=0xF49227A0630A3F7FULL,gl=0xFE3B29B2CFA63F9BULL;
+        constexpr uint64_t spear=0x3828E2051AA9E897ULL,quasar=0x35A61296619CC47EULL;
+        for(auto suffix:{"damage","durable","ap_direct","ap_slight","ap_large","ap_extreme",
+                         "demolition","stagger","push","inner","outer","shockwave"}){
+            auto blast=std::string("blast_")+suffix,expiry=std::string("expiry_")+suffix;
+            assert(match("CB-9 Exploding Crossbow",blast.c_str(),crossbow));
+            assert(match("GL-52 De-Escalator",blast.c_str(),gl));
+            assert(match("S-11 Speargun",expiry.c_str(),spear));
+            assert(!match("CB-9 Exploding Crossbow",expiry.c_str(),crossbow));
+            assert(!match("S-11 Speargun",blast.c_str(),spear));
+        }
+        for(auto suffix:{"range","chain","split","damage","durable","ap_direct","ap_slight",
+                         "ap_large","ap_extreme","demolition","stagger","push"}){
+            auto id=std::string("blast_arc_")+suffix;
+            assert(match("GL-52 De-Escalator",id.c_str(),gl));
+            assert(!match("ARC-3 Arc Thrower",id.c_str(),arc));
+        }
+        assert(match("GL-52 De-Escalator","blast_damage",gl,0)->ref!=
+               match("GL-52 De-Escalator","blast_arc_damage",gl)->ref);
+        assert(!match("GL-52 De-Escalator","blast_damage",gl,-1));
+        assert(!match("GL-52 De-Escalator","blast_damage",gl,1.5));
+        for(auto id:{"heat_cool","heat_cool_overheated","windup","winddown"}){
+            assert(match("LAS-99 Quasar Cannon",id,quasar,2.5));
+            assert(!match("LAS-99 Quasar Cannon",id,quasar,0));
+            assert(!match("LAS-99 Quasar Cannon",id,quasar+1));
+        }
     }
     size_t passiveStock=0;
     for(const auto& obj:catalog.objects)if(obj->category=="perks")

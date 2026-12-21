@@ -4,7 +4,7 @@ Scope: authorized local/offline HFE sessions. No loader, online service, game da
 
 ## 0.9.5 branch coverage
 
-Transfer recognizes 68 weapon stat IDs, up from 40 on the testing base. The earlier first-pass counts below are historical. The 28 additions use existing HFE fields and the same preview, Stage, Apply and reset flow. A mapping is available only for a matching weapon and catalog field.
+Transfer recognizes 108 weapon stat IDs, up from 40 on the testing base. The earlier first-pass counts below are historical. The 68 additions use existing HFE fields and the same preview, Stage, Apply and reset flow. A mapping is available only for a matching weapon and catalog field.
 
 | Group | Additional saved IDs |
 | --- | --- |
@@ -14,6 +14,17 @@ Transfer recognizes 68 weapon stat IDs, up from 40 on the testing base. The earl
 | Arc | arc_range, arc_chain, arc_split, arc_rpm |
 | Charge | charge_1, charge_2, charge_3, charge_limit, charge_explodes |
 | Minimum charge and overcharge | mul_speed_min/max, mul_damage_min/max, mul_pen_min/max, mul_range_min/max |
+
+The second batch adds 40 saved overrides across configs, full presets and weapon slots.
+
+| Source prefix or ID | Fields | Count |
+| --- | --- | --- |
+| blast_ | Impact damage, durable damage, four penetration angles, demolition, stagger, push and three radii | 12 |
+| expiry_ | Same fields for the expiry explosion only | 12 |
+| blast_arc_ | Arc range, chain length, split and nine damage fields for the impact arc | 12 |
+| heat_cool, heat_cool_overheated, windup, winddown | Normal and overheated cooling rates, charge gain and loss per second | 4 |
+
+SHODAN stores positive rates for those four time controls. Conversion preserves the saved number. Entering displayed seconds in a raw config would give the wrong result. A missing expiry record never falls back to impact. Alternate charge-stage projectiles remain unsupported.
 
 Each min/max pair represents two IDs. Transfer reads drift and climb independently because the saved values can differ. The combined recoil slider names are unsupported. Primary beam and arc records and both round feeds accept alternate catalog key names. Impact arcs and secondary projectiles remain separate. The existing shared-record conflict check still applies. Preview and review affected weapons before applying a converted preset.
 

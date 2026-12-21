@@ -140,7 +140,7 @@ static TransferConversion convertExternal(const Json& item){
         if(item.GetString("kind")=="config"&&shodan_transfer::configPreference(line)){++result.preferences;continue;}
         shodan_transfer::Value v;
         if(!shodan_transfer::parseValue(line,v)){++result.unmapped;continue;}
-        auto rule=shodan_transfer::rule(v.stat);auto t=targets.find(v.hash);
+        auto rule=shodan_transfer::savedRule(v.stat);auto t=targets.find(v.hash);
         if(!rule||t==targets.end()||t->second.size()!=1){++result.unmapped;continue;}
         const auto& target=*t->second.begin();
         auto r=shodan_transfer::resolve(nativeCatalog,target.first,target.second,*rule,v);
@@ -151,7 +151,10 @@ static TransferConversion convertExternal(const Json& item){
         // Multiple preset entries can name a shared record. Conflicting values are never silently chosen.
         auto address=r->component+"|"+std::to_string(r->ref)+"|"+std::to_string(r->offset);
         auto it=matched.find(address);
-        std::string group=r->component=="DamageInfo"?"Damage / armor penetration":
+        std::string group=v.stat.rfind("blast_arc_",0)==0?"Impact arc":
+            v.stat.rfind("blast_",0)==0?"Impact explosion":
+            v.stat.rfind("expiry_",0)==0?"Expiry explosion":
+            r->component=="DamageInfo"?"Damage / armor penetration":
             r->component=="WeaponChargeComponentData"?"Charge":
             r->component=="BeamWeaponComponentData"||r->component=="BeamSettings"?"Beam":
             r->component=="ArcWeaponComponentData"||r->component=="ArcSettings"?"Arc":

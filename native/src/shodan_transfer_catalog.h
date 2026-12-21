@@ -18,6 +18,14 @@ inline const catalog::Row* resolve(const catalog::Catalog& data,const std::strin
         case Storage::u8:
             if(row->type!=HF_TYPE_U8 || (value.number!=0 && value.number!=1))return nullptr;
             break;
+        case Storage::rate:
+            if(row->type!=HF_TYPE_F32 || !std::isfinite(value.number) || value.number<=0)return nullptr;
+            break;
+        case Storage::damage:
+            // Zero damage is valid, unlike a zero beam count.
+            if(row->type!=HF_TYPE_I32 || value.number<0 || value.number>100000 ||
+               std::trunc(value.number)!=value.number)return nullptr;
+            break;
         case Storage::i32:
             // SHODAN stores unsigned beam counts and ticks. HFE exposes signed fields.
             if(row->type!=HF_TYPE_I32 || value.number<1)return nullptr;

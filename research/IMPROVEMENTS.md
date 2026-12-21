@@ -1,5 +1,9 @@
 # Research-driven improvement backlog
 
+## December 20, 2026 — Explosion and heat configuration transfer
+
+Rate serialization is confirmed by source. Check cooldown and wind-up readback with an edited Quasar capacity. Verify S-11 expiry, Crossbow impact and GL-52 arc changes separately in offline play. Status type imports still need ordered slot and valid choice checks.
+
 ## December 20, 2026 — 0.9.5 preset transfer checks
 
 Test an offline slot with distinct recoil values, Trident pulses, Arc Thrower range, Purifier charge and Halt feeds. Check preview, shared-record conflicts, Stage, Apply, readback, reset and reloading an edited HFE copy. Verify saved cooling rates and heat wind-up units separately before extending time-based fields.

@@ -1,5 +1,11 @@
 # Continuing research log
 
+## December 20, 2026 — Explosion and heat configuration transfer
+
+Compared SHODAN Offline 4.6.0 (GPL-3.0, 1072b9b) stat_editor_offline.lua lines 21304–21313, 21653–21721, 21976–22000, 25922–25926, 26392–26401 and 27633–27652 with HFE 25480438. Supersedes the pending rate investigation. The UI converts seconds to a rate before set_override, and config writes the override unchanged. Impact, expiry and impact arc have independent prefixes and catalog identities. Added 40 explicit mappings with no secondary shot inference.
+
+Parser and real catalog host checks passed. A local preview harness needed the SDK header for HfField instead of the minimal test stub. With the SDK, catalog lookup and simulated staging bounds it retained zero damage, distinct blast/arc targets and raw rates, rejected a missing expiry and skipped conflicting values. Windows and actual gameplay remain unverified.
+
 ## December 20, 2026 — Offline weapon preset transfer
 
 Compared SHODAN-HORAI/SHODAN-Stat-Editor 1072b9b (GPL-3.0, src/stat_editor_offline.lua, weapon_changes, charge multipliers and weapon row definitions) with HFE be56ea6 and SDK/catalog 25480438. The archive search for shodan_transfer returned no matches. No upstream code or private files imported. Native transfer already owns text conversion, so the new rules need no Lua dependency.

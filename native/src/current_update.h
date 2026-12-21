@@ -23,7 +23,7 @@ inline constexpr Row rows[] = {
 
     {true, "Controls and known issues"},
     {false, "First-person view (FPV) is partially working. Some camera issues remain."},
-    {false, "Selectable ammo currently defaults to F10 to cycle through available rounds."},
+    {false, "Hold the weapon menu and release to choose ammo in solo missions."},
     {false, "Change the cycling shortcut in Settings > Controls > Ammunition shortcuts."},
     {false, "Ammo selection and field of view still need in-game verification."},
     {false, "Limb Health did not prevent limb damage at 20x."},

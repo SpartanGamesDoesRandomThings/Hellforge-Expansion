@@ -167,3 +167,11 @@ User requested that every HFE projectile on a dual-feed gun use its native prima
 
 ### UI correction: no separate Stage action
 Owner confirmed that stream profiles must use the existing Apply transaction like other HFE slots. Removed the temporary Stage button and its factory-write shortcut. Apply saves additional spray slots only; explicit edits to the factory profile still use ordinary Apply. The typed target resolver remains available for validation, but does not activate a stream or mutate the factory when a slot is saved. Live stream selection remains outstanding and must be independently mapped. No hosted Actions dispatch.
+
+## Interactive projectile picker
+
+The 0.9.5 selector branch supersedes the passive column and direct ammo shortcuts. Apply at least one compatible extra projectile for the equipped weapon. In a solo mission, hold the weapon menu (R or Xbox X by default) for 350 ms or longer and release. A quick tap stays with the game. Every qualifying release can open the picker, including after adjusting a scope. Match remapped holds under Settings > Controls. Settings > Interface adjusts hold delay and placement.
+
+Click a row or use the wheel or arrows and Enter. Controller users can use D-pad up/down and A. Right-click, Esc or B cancels. White outlines the candidate, the theme color marks the effective round, and Loading identifies an outstanding donor. Factory ammo clears the override. Use the original game menu to choose between factory feeds. Native cycling remains optional on supported weapons. Spray profiles remain separate.
+
+The SDK modal receives mouse and keyboard input after release. This is a separate screen triggered by the mirrored hold, without native menu visibility data. XInput polling cannot guarantee exclusive controller input. Clearing both mirrored holds disables the picker. The old ammo key preferences are ignored and preserved for rollback to the parent build.

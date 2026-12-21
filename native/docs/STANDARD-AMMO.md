@@ -1,3 +1,5 @@
+> **0.9.5 picker update** — The F10 and passive display descriptions below are historical. See [the interactive picker](ADAPTIVE-AMMO-WHEEL.md#interactive-projectile-picker) for current controls.
+
 # Standard weapon ammunition: community request and future module contract
 
 ## Stoker underbarrel fuel

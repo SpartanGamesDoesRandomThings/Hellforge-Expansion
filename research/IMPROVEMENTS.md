@@ -87,3 +87,6 @@ Verify both grip choices before and after re-equipping a primary, secondary and 
 ### December 16 — Session follow-up
 
 Check a queued grip on the ship, then after calling in support gear. Try a positive replacement and a zero together for the same spawn family and difficulty. Confirm protected rows stay unchanged. Compare detailed grip_result and spawn_guard events if a request stays pending.
+
+### December 20 — Projectile picker playtest
+Verify tap reload, native menu release, modal focus recovery, controller input pass-through, stock return and actual shots with one to three applied extras on the installed Windows loader. Check both standard and dual-feed weapons. Detect native menu closure directly if a supported SDK event becomes available.

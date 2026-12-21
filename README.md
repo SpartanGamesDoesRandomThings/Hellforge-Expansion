@@ -36,7 +36,7 @@ Windows x64 · HellForge SDK 17 · Game build 25480438 · December 13, 2026
 - **Fixes** improve reload timing, armor readouts, reset behavior and navigation.
 - **Hidden arcade** opens when you click the HellForge logo or title. Rescue SEAF-Chan in Helldriver, try Pelican Extraction or pick from nine music tracks.
 - **Diagnostics** starts off. Use Settings → Export logs to capture a session or export existing logs to Desktop.
-- **Controls and limitations** — Hold the weapon menu (R or controller X by default), scroll, click a row or tap D-pad up/down, then release to select ammo in solo play. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
+- **Controls and limitations** — Use the game's Open Weapon Wheel control in solo play. Scroll, click a row or use controller wheel up/down, then release. Automatic detection currently needs English action labels. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
 
 [Full changelog and known issues](docs/RELEASE-0.9.4.md) · [Source build `1065010a469c`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/1065010a469cd5fa40c9a7be770b46d746c81016) · [Build checks](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49113846056)
 

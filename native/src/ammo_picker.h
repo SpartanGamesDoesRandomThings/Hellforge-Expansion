@@ -2,10 +2,6 @@
 #include "ammo_wheel_display.h"
 
 namespace ammo_wheel {
-inline bool validMenuHold(unsigned key){
-    return (key>0&&key<255&&key!=27&&key!=119&&key!=120)||(key>=256&&key<272);
-}
-
 // Shared by the binding watcher and screen callback under editorMutex.
 // A highlighted row is tentative until the same hold ends normally.
 class Picker {
@@ -13,6 +9,7 @@ class Picker {
     float remainder_=0;
     unsigned lastPad_=0;
     bool drawn_=false;
+    size_t displayed_=0;
 public:
     bool open(const EquippedPreview& v,unsigned pad){
         remainder_=0;lastPad_=pad&3u;drawn_=false;
@@ -43,9 +40,9 @@ public:
             if(v.pendingExtra&&v.pendingExtra==out.entries[i].projectile)out.loading=i;
         return out;
     }
-    void rendered(){drawn_=true;}
+    void rendered(){drawn_=true;displayed_=selection_.selected();}
     std::optional<Request> finish(const EquippedPreview& v,bool released){
-        if(!released||!drawn_||!valid(v)){cancel();return {};}
+        if(!released||!drawn_||displayed_!=selection_.selected()||!valid(v)){cancel();return {};}
         auto request=selection_.release(v.context());
         if(request&&v.resolve(*request))return request;
         return {};

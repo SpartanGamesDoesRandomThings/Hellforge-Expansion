@@ -989,7 +989,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
     in=&navigated;
     struct BlankClickScope {bool pressed;~BlankClickScope(){if(pressed&&!devClickClaimed){typingName=typingDescription=typingComment=false;}}} blankClick{(in->pressed&HF_MOUSE_LEFT)!=0};
     previousHover=hoverNow;hoverNow=0;hoverField=nullptr;
-    if(in->closing){assigningKey=false;sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;capturingAmmo=-1;previousHover=0;editing=searching=0;return 0;}
+    if(in->closing){assigningKey=false;sharePopup.close();pauseArcade();typingField=false;picking=0;capturing=false;previousHover=0;editing=searching=0;return 0;}
     float left=24,x=left,y=142,side=d->width*.27f,right=x+side+16,rw=d->width-right-24;
     devCornerTrim(d,"window/background","Window background",{12,30,d->width-24,tab?1010.f:930.f},HF_RGBA(14,13,13,234),ACCENT,devOuterFrameBorder,devOuterFrameLeg);
     devTrim(d,"header/trim","Header trim",{12,30,8,48},ACCENT);
@@ -1001,7 +1001,7 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
         capturePreset(in);return 1;
     }
     if(capturing){
-        d->text(left,180,capturingAmmo>=0?"Press the existing weapon-menu hold binding. Esc cancels.":capturingFpv?"Press a keyboard key for first person. Esc cancels.":"Press the new keyboard, mouse or controller button. Esc cancels.",23,0,0,ACCENT);
+        d->text(left,180,capturingFpv?"Press a keyboard key for first person. Esc cancels.":"Press the new keyboard, mouse or controller button. Esc cancels.",23,0,0,ACCENT);
         captureBinding(in);return 1;
     }
     if(!(in->down&HF_MOUSE_LEFT))heldStep.clear();
@@ -1358,16 +1358,8 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 d->text(left,619,cameraStatus(),17,0,0,PAPER);
             }
             if(controls){
-                for(unsigned device=0;device<2;++device){
-                    const float ay=370+44*device;
-                    const auto name=std::string(device?"Weapon menu (controller)":"Weapon menu (keyboard)")+"   "+(ammoDisplayKeys[device]?keyName(ammoDisplayKeys[device]):"Unassigned");
-                    d->text(left,ay+22,name.c_str(),17,0,0,PAPER);
-                    const auto id="settings/ammo-display-key/"+std::to_string(device);
-                    if(namedButton(d,in,left+320,ay,168,"Mirror binding",0,id+"/assign","utility")){
-                        waitingForRelease=true;capturingFpv=false;capturingAmmo=(int)device;capturing=true;
-                    }
-                    if(namedButton(d,in,left+500,ay,170,"Clear binding",ammoDisplayKeys[device]?0:-1,id+"/clear","utility")&&ammoDisplayKeys[device])saveDisplayKey(device,0);
-                }
+                d->text(left,389,"Weapon wheel  /  Game controls",20,HF_FACE_TITLE,0,ACCENT);
+                d->text(left,425,wheelStatus,16,0,0,PAPER);
                 const char* modes[]={"Separate from native modes","Native ammo control"};
                 d->text(left,478,"Ammunition selection mode",18,0,0,PAPER);
                 if(button(d,in,left+320,458,350,modes[ammoCycleMode],0,"settings/ammo-cycle-mode")){
@@ -1375,15 +1367,15 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
                 }
                 d->text(left,522,"Fire rate, fire mode, scope and other handling controls never select ammo.",15,0,0,PAPER);
                 settingSwitch(554,"Arrow key navigation",[&]{return arrowNavigation;},[&](bool on){arrowNavigation=on;preference(L"arrowNav",on);});
-                d->text(left,622,"Mirror your game's hold binding; tap reload remains native.",16,0,0,PAPER);
+                d->text(left,622,"Change Open Weapon Wheel in the game's controls. HFE follows it automatically.",16,0,0,PAPER);
                 settingSwitch(690,"Interactive ammo menu",[&]{return interactiveAmmo;},[&](bool on){
                     interactiveAmmo=on;preference(L"ammoPicker",on);
                 });
                 d->text(left,760,"On (default): hold the weapon menu in a solo mission with extra rounds equipped.",16,0,0,PAPER);
-                d->text(left,790,"Scroll, click a row or tap D-pad up/down. Release to apply. Esc cancels.",16,0,0,PAPER);
+                d->text(left,790,"Scroll or click a row. On controller use wheel up/down. Release to apply.",16,0,0,PAPER);
                 d->text(left,820,"Native ammunition clears the override. Loading rounds take effect when ready.",16,0,0,PAPER);
                 d->text(left,850,"Off: display only. Use this if the picker blocks the game's weapon controls.",16,0,0,PAPER);
-                if(!ammoPickerScreen)d->text(left,885,"Interactive screen unavailable. Use display only or the editor.",16,0,0,ACCENT);
+                if(!ammoPickerScreen||!padPickerScreen)d->text(left,885,"Interactive screen unavailable. Use display only or the editor.",16,0,0,ACCENT);
                 d->text(left,650,"Ctrl+F searches; arrows and Enter navigate the editor.",15,0,0,PAPER);
             }
             if(controls){
@@ -2376,15 +2368,9 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     interactiveAmmo=GetPrivateProfileIntW(L"screen",L"ammoPicker",1,pref)!=0;
     ammoCycleMode=GetPrivateProfileIntW(L"screen",L"ammoCycleMode",1,pref)?1u:0u;
     ammo_native_cycle_mode(ammoCycleMode);
-    for(unsigned device=0;device<2;++device){
-        // Default mirror of ordinary reload/weapon-menu hold; saved zero still disables it.
-        const unsigned key=GetPrivateProfileIntW(L"screen",device?L"ammoDisplayPad":L"ammoDisplayKey",device?268u:unsigned('R'),pref);
-        if(ammo_wheel::validMenuHold(key)&&((key>=256)==(device==1))&&key!=openKey&&key!=fpKey&&!presetBindings.count(key))ammoDisplayKeys[device]=key;
-    }
     ammoDisplayX=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayX",50,pref),20u,90u);
     ammoDisplayY=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayY",50,pref),20u,80u);
     ammoDisplayScale=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayScale",100,pref),50u,150u);
-    ammoDisplayDelay=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayDelay",350,pref),100u,1000u);
     research=GetPrivateProfileIntW(L"screen",researchPreference(),hfecapture::diagnosticsDefault?1:0,pref)!=0;
     // Ignore legacy opt-in to raw logs; structured technical diagnostics only.
     sessionCapture.detail(true);sessionCapture.enable(research);
@@ -2401,8 +2387,11 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     if(ammoDisplayScreen<=0)ammoDisplayScreen=0;
     HfScreen picker={sizeof picker,"HFE ammo picker",0,HF_SCREEN_MODAL,nullptr,drawAmmoPicker,nullptr,nullptr};
     ammoPickerScreen=hf->add_screen(mod,&picker);
-    if(ammoPickerScreen<=0){ammoPickerScreen=0;interactiveAmmo=false;}
-    hf->log(mod,"HFE ammo screens: display=%d picker=%d keyboard=%u controller=%u",ammoDisplayScreen,ammoPickerScreen,ammoDisplayKeys[0],ammoDisplayKeys[1]);
+    HfScreen padPicker={sizeof padPicker,"HFE native controller ammo",0,0,nullptr,drawAmmoPicker,nullptr,nullptr};
+    padPickerScreen=hf->add_screen(mod,&padPicker);
+    if(ammoPickerScreen<=0)ammoPickerScreen=0;
+    if(padPickerScreen<=0)padPickerScreen=0;
+    hf->log(mod,"HFE ammo screens: display=%d mouse=%d controller=%d",ammoDisplayScreen,ammoPickerScreen,padPickerScreen);
     HfScreen presetHud={sizeof presetHud,"HFE preset notification",0,0,nullptr,drawPresetNotice,nullptr,nullptr};
     presetNoticeScreen=hf->add_screen(mod,&presetHud);
     if(presetNoticeScreen<=0){presetNoticeScreen=0;hf->log(mod,"HFE preset notifications unavailable.");}

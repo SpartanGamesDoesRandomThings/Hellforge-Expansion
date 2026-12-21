@@ -91,3 +91,7 @@ Check a queued grip on the ship, then after calling in support gear. Try a posit
 ## December 20, 2026 — Ammo picker validation
 
 Check native reload release and controller input sharing on a configured solo weapon. Verify the passive fallback and remapped holds. Replace hold timing with a documented menu event if one becomes available.
+
+## December 21 — Native weapon wheel
+
+Confirm action detection and release with remapped keyboard, Xbox and PlayStation controls. Verify stable text IDs before extending beyond English. Check wheel direction conflicts, especially scope and light changes.

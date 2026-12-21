@@ -1,5 +1,11 @@
 <!-- Historical evidence only; current AGENTS.md and docs/CI.md govern. Private run IDs withheld. -->
 
+## December 21, 2026 — Native weapon wheel action
+
+Supersedes the December 20 mirror keys and timer. HFE now follows the game's evaluated Open Weapon Wheel action in solo missions with configured extras. Use the game's own controls to remap it. Settings > Controls shows detection status after equipping a compatible weapon. English control names are required for discovery in this experimental version. An unavailable action disables the column. The editor remains available.
+
+Controller input uses a nonmodal screen. Wheel up/down can also change native weapon settings. Keyboard and mouse retain the click and scroll screen. Test both devices for native release and conflicting actions. The input action is distinct from confirmed HUD visibility and a toggle or pulse may end earlier than the menu.
+
 ## 0.9.5 experimental ammo picker, December 20
 
 This branch supersedes the F10 and individual round shortcuts described below. Old shortcut preferences are ignored and left on disk. In a solo mission, equip a mapped projectile weapon with at least one valid extra. Hold the weapon menu (default R or controller X, 350 ms). Scroll, click a row, or tap D-pad up/down. Release to request the highlighted choice. Esc cancels. Native ammunition clears the HFE override. The factory modes still belong to the game. A pending donor must load before it fires.

@@ -29,7 +29,7 @@ static int drawAmmoPicker(void*,const HfDraw* d,const HfInput* in,float){
     const float x=d->width*ammoDisplayX/100.f,y=d->height*ammoDisplayY/100.f;
     const ammo_wheel::Rect anchor{x-110*scale,y-90*scale,x+110*scale,y+90*scale};
     const ammo_wheel::Rect safe{16,16,d->width-16,d->height-16};
-    ammo_wheel::renderPicker(d,in,ammoPicker,view,padButtons(),anchor,safe,scale,ACCENT,ammoGameIcon);
+    ammo_wheel::renderPicker(d,in,ammoPicker,view,wheelDirections,anchor,safe,scale,ACCENT,ammoGameIcon);
     return 1;
 }
 static void drawAmmoWheelPreview(const HfDraw* d,const HfInput* in,float left){
@@ -80,5 +80,5 @@ static void drawAmmoWheelPreview(const HfDraw* d,const HfInput* in,float left){
     adjust(798,"Center X %",ammoDisplayX,20,90,5,L"ammoDisplayX");
     adjust(838,"Center Y %",ammoDisplayY,20,80,5,L"ammoDisplayY");
     adjust(878,"Scale %",ammoDisplayScale,50,150,10,L"ammoDisplayScale");
-    adjust(918,"Hold ms",ammoDisplayDelay,100,1000,50,L"ammoDisplayDelay");
+    d->text(panelLeft,938,"Timing follows the game's weapon wheel.",15,0,0,PAPER);
 }

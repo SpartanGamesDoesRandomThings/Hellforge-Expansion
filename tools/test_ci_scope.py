@@ -26,7 +26,7 @@ class ArtifactPolicyTests(unittest.TestCase):
     def test_main_candidate_uploads(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/host-tests.yml").read_text(encoding="utf-8")
-        self.assertIn("  push:\n    branches: [main, testing, arcade-extraction, feature/preset-library, fix/tuner-one-handed-shodan-parity]", workflow)
+        self.assertIn("  push:\n    branches: [main, testing, arcade-extraction, feature/preset-library, fix/tuner-one-handed-shodan-parity, 0.9.5-ammo-ui]", workflow)
         force = next(line for line in workflow.splitlines() if "HFE_FORCE_FULL:" in line)
         self.assertIn("github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' ||", force)
         expected = "        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
@@ -43,6 +43,12 @@ class ArtifactPolicyTests(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/arcade-extraction' || github.ref == 'refs/heads/testing'", workflow)
         self.assertIn("name: HFE-arcade-extraction-windows-", workflow)
         self.assertIn("HFE_FORCE_FULL: ${{ github.ref == 'refs/heads/feature/preset-library' ||", workflow)
+        self.assertIn("github.ref == 'refs/heads/0.9.5-ammo-ui' ||", force)
+        ammo = workflow.split("      - name: Upload isolated 0.9.5-ammo-ui candidate (not a release)\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("        if: github.ref == 'refs/heads/0.9.5-ammo-ui' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", ammo.splitlines())
+        self.assertIn("          path: ci-out/", ammo.splitlines())
+        self.assertIn("          if-no-files-found: error", ammo.splitlines())
+        self.assertIn("name: HFE-0.9.5-ammo-ui-windows-", ammo)
         tuner = workflow.split("      - name: Upload isolated tuner candidate (not a release)\n", 1)[1].split("\n      - name:", 1)[0]
         self.assertIn("        if: github.ref == 'refs/heads/fix/tuner-one-handed-shodan-parity' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')", tuner.splitlines())
         self.assertIn("          path: ci-out/", tuner.splitlines())

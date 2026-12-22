@@ -18,7 +18,7 @@ static void watchAmmoHud(HfMod* mod,bool foreground,ULONGLONG now){
         std::lock_guard<std::recursive_mutex> lock(editorMutex);
         const auto view=ammo_equipped_preview();
         const bool eligible=ammoDisplayScreen&&foreground&&!visible.load()&&!capturing.load()&&
-            api->game_state(mod)==HF_STATE_MISSION&&view.available()&&view.session&&view.choices().size()>1;
+            api->game_state(mod)==HF_STATE_MISSION&&view.available()&&view.session&&view.hasExtras();
         auto read=[](uintptr_t address,void* out,size_t bytes){return api->read(address,out,bytes)==0;};
         size_t bytes=0;
         const auto build=api->build_id();

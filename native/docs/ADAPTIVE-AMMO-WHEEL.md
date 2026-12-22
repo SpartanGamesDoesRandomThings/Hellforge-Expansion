@@ -1,5 +1,9 @@
 <!-- Historical evidence only; current AGENTS.md and docs/CI.md govern. Private run IDs withheld. -->
 
+## December 22 — Automatic column clearance and selection trim
+
+The owner confirmed the passive wheel on controller. Keep the December 21 input path. The column now reserves space independently for the equipped weapon's left and right functions. An empty left side retains the original gap. A magazine or programmable selector gets room for its two choices. Other occupied sides reserve extra room for wider controls. The column can flip sides or shrink to fit. These are estimates from the AC-8 reference, not live measurements of the game's panel. Interface center and scale settings still apply. The active round uses the same recessed face and theme strip as HFE's editor.
+
 ## December 21 — Native HUD visibility
 
 This replaces earlier action-pulse, timer, button tracking and modal picker experiments. The passive column follows the game's wheel-closed flag on build 25480438. Equip a weapon with added rounds in solo play. Hold reload, then use the game's ammo control to cycle. With no stock selector, use Weapon Wheel Left or Right as indicated below the column. The Stalwart normally has Left free and Right reserved for fire rate. Selection takes effect while cycling, subject to package availability. Releasing reload only closes the vanilla menu.

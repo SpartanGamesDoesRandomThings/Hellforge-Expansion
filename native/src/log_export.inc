@@ -137,10 +137,23 @@ static bool captureWrite(const wchar_t* name,const Json& data){
     captureStatus=ok?"Session logging: checkpoint saved.":"Session logging: checkpoint failed; will retry.";
     return ok;
 }
+static hfecapture::AuditBuffer auditBuffer;
+static double maxCaptureMs=0;
+static unsigned slowCaptureTicks=0;
+static bool flushAudit(){
+    return auditBuffer.flush([](const std::string& data){
+        auto root=captureFolder();if(root.empty())return false;
+        std::error_code ec;fs::create_directories(root,ec);if(ec)return false;
+        std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
+        stream.write(data.data(),static_cast<std::streamsize>(data.size()));
+        stream.close();return bool(stream);
+    });
+}
 static void captureCheckpoint(bool force=false){
     if(!sessionCapture.active())return;
     static uint64_t saved=0;static ULONGLONG next=0;
     auto now=GetTickCount64();if(!force&&now<next)return;next=now+10000;
+    flushAudit();
     auto version=sessionCapture.version();
     if((force||version!=saved)&&captureWrite(L"session-events.json",privateEvents()))saved=version;
     if(research&&discoveryDirty&&captureWrite(L"discovery.json",discovery))discoveryDirty=false;
@@ -201,6 +214,7 @@ static Json auditCounts(const ResearchSweep& sweep){
 }
 static void captureResearchValues(unsigned scene){
     if(!research||!stockAttempted||fields.empty()||(scene!=HF_STATE_SHIP&&scene!=HF_STATE_MISSION))return;
+    if(auditBuffer.full()&&!flushAudit())return;
     prepareResearchSweep();
     auto& sweep=researchSweeps[scene==HF_STATE_MISSION?1:0];
     if(sweep.cursor>=researchOrder.size())return;
@@ -212,7 +226,7 @@ static void captureResearchValues(unsigned scene){
     auto started=std::chrono::steady_clock::now();
     // Bounded read-only scan. No edits, resets, inputs or actions.
     for(unsigned visited=0;cursor<researchOrder.size()&&visited<48;++visited){
-        if(visited&&std::chrono::steady_clock::now()-started>std::chrono::milliseconds(5))break;
+        if(visited&&std::chrono::steady_clock::now()-started>std::chrono::milliseconds(1))break;
         const auto& f=fields[researchOrder[cursor++]];const auto id=identity(f);
         const bool mappedScalar=basicScalar(f)&&((f.component&&*f.component)||(f.native&&f.native->Stat()));
         HfLiveValue live{};MovementReadback movement{};
@@ -277,10 +291,8 @@ static void captureResearchValues(unsigned scene){
         rows.items.push_back(std::move(row));
     }
     if(!rows.items.empty()){
-        auto root=captureFolder();if(root.empty())return;
-        std::error_code ec;fs::create_directories(root,ec);if(ec)return;
-        std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
-        stream<<hfecapture::compactJson(hfjson::Write(batch))<<"\n";stream.flush();if(!stream)return;
+        auditBuffer.append(hfecapture::compactJson(hfjson::Write(batch)));
+        if(auditBuffer.full()||cursor==researchOrder.size())flushAudit();
     }
     sweep.cursor=cursor;sweep.counts=counts;
     researchObserved=researchSweeps[0].counts.observed+researchSweeps[1].counts.observed;
@@ -307,6 +319,11 @@ static void captureReport(bool force=false){
     wheel.At("route")=Json::MakeString(wheelStats.route);
     wheel.At("last_duration_ms")=Json::MakeNumber(wheelStats.lastDuration,true);
     wheel.At("last_end")=Json::MakeString(wheelStats.lastEnd);
+    report.At("audit_writes")=Json::MakeNumber(auditBuffer.writes,true);
+    report.At("audit_write_failures")=Json::MakeNumber(auditBuffer.failures,true);
+    report.At("audit_buffered_batches")=Json::MakeNumber(auditBuffer.batches,true);
+    report.At("capture_tick_max_ms")=Json::MakeNumber(maxCaptureMs,false);
+    report.At("capture_ticks_over_5ms")=Json::MakeNumber(slowCaptureTicks,true);
     report.At("research_enabled")=Json::MakeBool(research);
     report.At("knockback_requested")=Json::MakeBool(knockbackOn());
     report.At("knockback_runtime_status")=Json::MakeString(knockbackStatus());
@@ -339,8 +356,9 @@ static void captureReport(bool force=false){
             reactions.items.push_back(std::move(row));
         }
         auto& samples=report.At("oxygenator");samples.kind=Json::Array;
-        for(const auto& f:fields){
-            if(!f.native||f.native->target!="Oxygenator"||!basicScalar(f))continue;
+        for(auto index:oxygenatorRows){
+            const auto& f=fields[index];
+            if(!basicScalar(f))continue;
             HfLiveValue value{};
             if(!readScalar(f,value)||value.now.type!=f.type||!std::isfinite(value.now.number))continue;
             Json row;row.kind=Json::Object;
@@ -376,6 +394,7 @@ static bool ordinaryExportPath(const fs::path& p,bool directory){
 // The editor lock also serializes capture writes. Export only the explicit
 // structured report allowlist; never traverse the parent SDK session folder.
 static void exportResearchDesktop(){
+    if(!flushAudit()){desktopExportStatus="Research data could not be saved. Retry export.";return;}
     if(sessionCapture.active()){captureCheckpoint(true);captureReport(true);}
     const bool sandbox=sandboxSession();
     const auto src=captureFolder(),destination=sandbox?sessionLogsRoot():desktopFolder();

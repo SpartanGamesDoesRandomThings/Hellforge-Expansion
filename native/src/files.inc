@@ -49,6 +49,9 @@ static std::vector<Field> extraEquipmentFields(){
     }
     return result;
 }
+// Derived from the same catalog as fields. Rebuild at every page replacement.
+static std::vector<size_t> oxygenatorRows;
+static size_t missingHelp=0,experimentalHelp=0;
 static void combinePages(){
     const auto extraEffects=extraEquipmentFields();
     // Extend both rating pickers without renumbering any saved selection.
@@ -358,6 +361,13 @@ static void combinePages(){
         field.options=0;
     }
     uniqueFields=unique.size();fields.swap(rows);pages.swap(merged);cats.swap(labels);arranged=-2;
+    oxygenatorRows.clear();missingHelp=experimentalHelp=0;
+    for(size_t i=0;i<fields.size();++i){
+        const auto& f=fields[i];
+        if(f.native&&f.native->target=="Oxygenator")oxygenatorRows.push_back(i);
+        if(!f.help||!*f.help)++missingHelp;
+        else if(strstr(f.help,"Experimental mapping"))++experimentalHelp;
+    }
     for(int i=0;i<(int)cats.size();i++)if(!_stricmp(cats[i],"Helldiver"))category=i;
 }
 static fs::path dataHome(){return fs::path(pref).parent_path()/L"HellForge Expansion";}
@@ -960,10 +970,7 @@ static void discover(){
         }else if(observedContent.size()<20000){observedContent.emplace(id,std::move(row));discoveryDirty=true;++added;}
         else ++discoveryOverflow;
     }
-    size_t missing=0,experimental=0;for(auto& f:fields){
-        if(!f.help||!*f.help)missing++;else if(strstr(f.help,"Experimental mapping"))experimental++;
-    }
-    auto summary=std::to_string(observedContent.size())+" content records; "+std::to_string(missing)+" fields without help; "+std::to_string(experimental)+" experimental rows.";
+    auto summary=std::to_string(observedContent.size())+" content records; "+std::to_string(missingHelp)+" fields without help; "+std::to_string(experimentalHelp)+" experimental rows.";
     if(added||renamed||previousOverflow!=discoveryOverflow||discoverySummary!=summary||discovery.IsNull()){
         discoveryDirty=true;discovery=Json{};discovery.kind=Json::Object;
         auto& records=discovery.At("registered_content");records.kind=Json::Array;

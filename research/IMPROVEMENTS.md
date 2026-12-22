@@ -103,3 +103,7 @@ Check ammo_wheel in the next solo export for button tracking, extended holds, du
 ### Native HUD playtest
 
 Compare HUD open frames, actual column draws and direction reads for Stalwart and Halt on both devices. Check normal reload release, scope, fire rate and the native ammo cycle. Obtain confirmed localized direction IDs before removing English name matching.
+
+### December 22 — Validate spacing and frame pacing
+
+Check AC-8 and Stalwart side by side at different game HUD scales. Compare capture_tick_max_ms and capture_ticks_over_5ms with stutter reports. These measure diagnostic work only. The HUD exposes visibility but exact panel width remains unverified.

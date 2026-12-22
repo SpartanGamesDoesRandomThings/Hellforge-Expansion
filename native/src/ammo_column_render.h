@@ -1,7 +1,26 @@
 #pragma once
 #include "ammo_picker.h"
 #include "ammo_wheel_render.h"
+#include "column_selection.h"
 namespace ammo_wheel {
+// The game exposes function bindings but no measured widget bounds.
+// Keep the existing gap on unused sides. Reserve two native choices on
+// ammo sides (AC-8 reference) and a wider strip for handling options.
+struct ColumnAnchor { Rect bounds; float scale; };
+inline ColumnAnchor liveColumn(float x,float y,Rect safe,float scale,const std::array<uint32_t,2>& functions){
+    auto extent=[&](uint32_t type){
+        if(!type)return 110.f*scale;
+        return (type==4||type==8?224.f:296.f)*std::max(1.f,scale);
+    };
+    const float left=std::max(safe.left,x-extent(functions[0]));
+    const float right=std::min(safe.right,x+extent(functions[1]));
+    const float room=std::max(left-safe.left,safe.right-right);
+    // On narrow screens first try the other side at full size. Only
+    // reduce the column if neither side can fit the configured scale.
+    float fit=std::min(scale,room/216.f);
+    if(fit<.5f)fit=0;
+    return {{left,std::max(safe.top,y-90*scale),right,std::min(safe.bottom,y+90*scale)},fit};
+}
 struct ColumnLayout { std::vector<Rect> rows; };
 inline ColumnLayout columnLayout(size_t count,Rect native,Rect safe,float scale){
     ColumnLayout out;
@@ -23,7 +42,7 @@ inline ColumnLayout columnLayout(size_t count,Rect native,Rect safe,float scale)
     return out;
 }
 inline bool renderColumn(const HfDraw* d,const DisplayChoices& choices,Rect native,Rect safe,float scale,
-                         HfColour accent,IconPainter icon=nullptr,void* user=nullptr){
+                         HfColour accent,IconPainter icon=nullptr,void* user=nullptr,Rect* lastRow=nullptr){
     if(!d||d->size<offsetof(HfDraw,text_width)+sizeof(d->text_width)||
        !d->rect||!d->text||!d->text_width||!std::isfinite(d->width)||!std::isfinite(d->height)||
        safe.left<0||safe.top<0||safe.right>d->width||safe.bottom>d->height||
@@ -31,14 +50,17 @@ inline bool renderColumn(const HfDraw* d,const DisplayChoices& choices,Rect nati
        (choices.loading&&*choices.loading>=choices.entries.size()))return false;
     const auto layout=columnLayout(choices.entries.size(),native,safe,scale);
     if(layout.rows.empty())return false;
+    if(lastRow)*lastRow=layout.rows.back();
     for(size_t i=0;i<layout.rows.size();++i){
-        const auto& box=layout.rows[i];const auto& entry=choices.entries[i];
+        auto box=layout.rows[i];const auto& entry=choices.entries[i];
         const bool active=choices.highlighted&&*choices.highlighted==i;
         const bool loading=choices.loading&&*choices.loading==i;
-        d->rect(box.left,box.top,box.right,box.bottom,active?selectedFill(accent):wheelFill,
-                active?(accent|0xff000000u):wheelBorder,(active?2.f:1.f)*scale);
+        if(active){
+            const auto face=devDrawColumnSelection(d,{box.left,box.top,box.right-box.left,box.bottom-box.top},
+                                                   wheelFill,accent,0,true,scale);
+            box={face.x,face.y,face.x+face.w,face.y+face.h};
+        }else d->rect(box.left,box.top,box.right,box.bottom,wheelFill,wheelBorder,scale);
         const float middle=(box.top+box.bottom)*.5f;
-        if(active)d->rect(box.left+2*scale,box.top+2*scale,box.left+5*scale,box.bottom-2*scale,accent,0,0);
         HfRect art{box.left+10*scale,middle-13*scale,box.left+54*scale,middle+13*scale};
         const bool painted=icon&&!entry.icon.empty()&&icon(user,d,entry,art,wheelInk);
         const float tx=box.left+(painted?62:12)*scale;

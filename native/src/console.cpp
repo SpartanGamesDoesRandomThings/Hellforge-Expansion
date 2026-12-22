@@ -2257,6 +2257,9 @@ static void captureTick(HfMod* mod,float,void*){
     if(!lock.owns_lock()||!sessionCapture.active())return;
     unsigned scene=api->game_state(mod);HfSession context{};api->session(mod,&context);
     bool changed=scene!=previousState||context.role!=previousRole;
+    // Postpone background work during weapon selection, never scene transitions.
+    if(!changed&&ammoDisplayVisible.load())return;
+    const auto captureStart=std::chrono::steady_clock::now();
     if(changed){
         sessionCapture.record("game_state",std::to_string(scene),"",context.role==HF_SESSION_SOLO?"solo":"non-solo");
         previousState=scene;previousRole=context.role;
@@ -2274,6 +2277,9 @@ static void captureTick(HfMod* mod,float,void*){
     }
     captureCheckpoint(changed);
     captureReport(changed);
+    const auto ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-captureStart).count();
+    maxCaptureMs=std::max(maxCaptureMs,ms);
+    if(ms>5.)++slowCaptureTicks;
 }
 HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     if(hf->version<17 || hf->size<offsetof(HfApi,stats_source)+sizeof(hf->stats_source) || !hf->stats_source || !hf->add_screen || strcmp(hf->build_id(),"25480438"))return 1;

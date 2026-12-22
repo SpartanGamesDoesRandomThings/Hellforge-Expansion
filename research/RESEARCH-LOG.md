@@ -1,5 +1,13 @@
 # Continuing research log
 
+## December 22, 2026 — Ammo display and diagnostics review
+
+Owner screenshot and offline development report, build 25480438, SDK 20. The wheel opened 37 times with no unavailable HUD reads. Both initial AC-8 projectile mismatches were held, then matched on retry and released on reset. The incomplete ship and mission audits checked 59,014 rows with 54 unavailable and no reported stock or requested-value mismatches. No field addresses changed.
+
+Sixteen capture ticks exceeded 5 ms, peaking at 954 ms. No stage timings existed. The static export previously constructed and wrote about 80 MB in one callback. Incremental collection now checks a 1 ms row budget, limits each tick to 256 iterations and one shard, then publishes the index after successful writes. Serialization and disk access can exceed that budget. Explicit export finishes outstanding work synchronously. Compare stage maxima in a fresh session.
+
+Both UI baselines and the local host suite passed. Of 108 SHODAN Offline 4.6.0 transfer IDs, 104 resolved with stock rows. A first catalog-only check missed four runtime options. The minimal host header lacked HfField, so the final test uses the navigation fixture and simulated SDK availability for stationary and both spin times, plus generated grip. The expanded fixture passed. This checks compatibility, not in-game effects.
+
 ## December 20, 2026 — Explosion and heat configuration transfer
 
 Compared SHODAN Offline 4.6.0 (GPL-3.0, 1072b9b) stat_editor_offline.lua lines 21304–21313, 21653–21721, 21976–22000, 25922–25926, 26392–26401 and 27633–27652 with HFE 25480438. Supersedes the pending rate investigation. The UI converts seconds to a rate before set_override, and config writes the override unchanged. Impact, expiry and impact arc have independent prefixes and catalog identities. Added 40 explicit mappings with no secondary shot inference.

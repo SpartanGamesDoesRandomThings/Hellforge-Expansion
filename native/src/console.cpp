@@ -2270,13 +2270,16 @@ static void captureTick(HfMod* mod,float,void*){
         if(changed||scale!=previousScale){sessionCapture.record("model_scale_state","","",scale);previousScale=std::move(scale);}
         if(changed||camera!=previousCamera){sessionCapture.record("camera_state","","",camera);previousCamera=std::move(camera);}
         if(research&&(changed||now>=nextScan)){nextScan=now+30000;
-            if(!stockAttempted&&scene==HF_STATE_SHIP)prepareBrowser();
-            discover();
+            if(!stockAttempted&&scene==HF_STATE_SHIP)timedCapture("browser",[]{prepareBrowser();});
+            timedCapture("discovery",[]{discover();});
         }
-        if(research&&stockAttempted){captureCatalogCheckpoint();captureResearchValues(scene);}
+        if(research&&stockAttempted){
+            timedCapture("catalog",[]{captureCatalogCheckpoint();});
+            timedCapture("readback",[&]{captureResearchValues(scene);});
+        }
     }
-    captureCheckpoint(changed);
-    captureReport(changed);
+    timedCapture("checkpoint",[&]{captureCheckpoint(changed);});
+    timedCapture("report",[&]{captureReport(changed);});
     const auto ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-captureStart).count();
     maxCaptureMs=std::max(maxCaptureMs,ms);
     if(ms>5.)++slowCaptureTicks;

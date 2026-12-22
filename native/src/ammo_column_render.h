@@ -22,14 +22,17 @@ inline ColumnAnchor liveColumn(float x,float y,Rect safe,float scale,const std::
     return {{left,std::max(safe.top,y-90*scale),right,std::min(safe.bottom,y+90*scale)},fit};
 }
 struct ColumnLayout { std::vector<Rect> rows; };
-inline ColumnLayout columnLayout(size_t count,Rect native,Rect safe,float scale){
+inline ColumnLayout columnLayout(size_t count,Rect native,Rect safe,float scale,bool header=false){
     ColumnLayout out;
     if(!count||count>maxExtras+2||!validRect(native)||!validRect(safe)||
        !std::isfinite(scale)||scale<=0||native.left<safe.left||native.right>safe.right||
        native.top<safe.top||native.bottom>safe.bottom)return out;
     const float width=204*scale,height=44*scale,gap=5*scale,margin=12*scale;
     const float total=count*height+(count-1)*gap;
+    // Keep the rows centered unless the heading would hit the top edge.
+    // In very short viewports give the selectable rows priority.
     if(total>safe.bottom-safe.top)return out;
+    if(header&&safe.top+32*scale<=safe.bottom-total)safe.top+=32*scale;
     // Prefer left; flip as a unit if the native menu sits too close to the edge.
     float x=native.left-margin-width;
     if(x<safe.left)x=native.right+margin;
@@ -42,15 +45,19 @@ inline ColumnLayout columnLayout(size_t count,Rect native,Rect safe,float scale)
     return out;
 }
 inline bool renderColumn(const HfDraw* d,const DisplayChoices& choices,Rect native,Rect safe,float scale,
-                         HfColour accent,IconPainter icon=nullptr,void* user=nullptr,Rect* lastRow=nullptr){
+                         HfColour accent,IconPainter icon=nullptr,void* user=nullptr,const char* header=nullptr){
     if(!d||d->size<offsetof(HfDraw,text_width)+sizeof(d->text_width)||
        !d->rect||!d->text||!d->text_width||!std::isfinite(d->width)||!std::isfinite(d->height)||
        safe.left<0||safe.top<0||safe.right>d->width||safe.bottom>d->height||
        (choices.highlighted&&*choices.highlighted>=choices.entries.size())||
        (choices.loading&&*choices.loading>=choices.entries.size()))return false;
-    const auto layout=columnLayout(choices.entries.size(),native,safe,scale);
+    const auto layout=columnLayout(choices.entries.size(),native,safe,scale,header!=nullptr);
     if(layout.rows.empty())return false;
-    if(lastRow)*lastRow=layout.rows.back();
+    const auto& first=layout.rows.front();
+    if(header&&first.top>=safe.top+32*scale){
+        d->rect(first.left,first.top-32*scale,first.right,first.top-3*scale,wheelFill,0,0);
+        d->text(first.left+9*scale,first.top-17.5f*scale,header,14*scale,HF_FACE_BODY,HF_ALIGN_LEFT,accent);
+    }
     for(size_t i=0;i<layout.rows.size();++i){
         auto box=layout.rows[i];const auto& entry=choices.entries[i];
         const bool active=choices.highlighted&&*choices.highlighted==i;

@@ -111,6 +111,8 @@ int main(){
         hfjson::Value row;row.kind=hfjson::Value::Object;row.At("id")=hfjson::Value::MakeNumber(i,true);
         full.add(category,i==0,row);summary.add(category,i==0);
     }
+    assert(shards.size()==2&&full.flushOne()&&shards.size()==3);
+    assert(!full.flushOne()&&!summary.flushOne());
     auto index=full.finish(),counts=summary.finish();
     assert(index.GetNumber("total_rows")==5&&index.GetNumber("exported_rows")==5&&index.GetNumber("omitted_rows")==0);
     assert(index.GetNumber("configured_base_known_rows")==1&&index.GetNumber("configured_base_unknown_rows")==4);

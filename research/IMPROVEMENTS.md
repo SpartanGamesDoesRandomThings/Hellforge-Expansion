@@ -1,5 +1,9 @@
 # Research-driven improvement backlog
 
+## December 22, 2026 — Follow-up diagnostics
+
+Compare capture_stage_max_ms with diagnostics enabled on ship and in mission. Check early export and post-scan export for complete category counts. Verify first-time browser setup and the readback sweep separately before attributing remaining stutter. Check the themed header at both vertical limits with a controller.
+
 ## December 20, 2026 — Explosion and heat configuration transfer
 
 Rate serialization is confirmed by source. Check cooldown and wind-up readback with an edited Quasar capacity. Verify S-11 expiry, Crossbow impact and GL-52 arc changes separately in offline play. Status type imports still need ordered slot and valid choice checks.

@@ -1,5 +1,9 @@
 <!-- Historical evidence only; current AGENTS.md and docs/CI.md govern. Private run IDs withheld. -->
 
+## December 22 — Ammo heading
+
+The live column and Settings preview use the same theme-colored heading above the first row. The list stays centered when possible. At the top edge it moves down to fit the heading. On a display too short for both, keep the choices visible. Native hold, release and direction handling are unchanged.
+
 ## December 22 — Automatic column clearance and selection trim
 
 The owner confirmed the passive wheel on controller. Keep the December 21 input path. The column now reserves space independently for the equipped weapon's left and right functions. An empty left side retains the original gap. A magazine or programmable selector gets room for its two choices. Other occupied sides reserve extra room for wider controls. The column can flip sides or shrink to fit. These are estimates from the AC-8 reference, not live measurements of the game's panel. Interface center and scale settings still apply. The active round uses the same recessed face and theme strip as HFE's editor.

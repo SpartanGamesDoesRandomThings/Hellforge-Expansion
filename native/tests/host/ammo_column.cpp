@@ -22,7 +22,7 @@ int main(){
     }
  };
  d.text_width=[](const char* s,float size,uint32_t){return std::string(s).size()*size*.5f;};
- d.text=[](float,float,const char* s,float,uint32_t,uint32_t,HfColour){assert(*s);++labels;return 0.f;};
+ d.text=[](float,float,const char* s,float,uint32_t,uint32_t,HfColour color){assert(*s);if(std::string(s)=="Ammo control")assert(!labels&&color==theme);++labels;return 0.f;};
  safe={16,16,1904,1064};native={850,420,1070,660};
  theme=HF_RGBA(42,181,255,255);
  for(size_t n=2;n<=5;++n){
@@ -37,6 +37,16 @@ int main(){
     }
     v.highlighted.reset();rows=highlights=labels=0;
     assert(renderColumn(&d,v,native,safe,1,theme)&&highlights==0);
+ }
+ {
+    DisplayChoices v;
+    v.entries.push_back({{Origin::factory,0},0,"Stun",""});
+    native={850,16,1070,56};
+    labels=rows=highlights=0;
+    assert(renderColumn(&d,v,native,safe,1,theme,nullptr,nullptr,"Ammo control"));
+    assert(labels==2&&rows==2&&face.top==safe.top);
+    assert(face.bottom+3==columnLayout(1,native,safe,1,true).rows.front().top);
+    native={850,420,1070,660};
  }
  assert(columnLayout(0,native,safe,1).rows.empty());
  assert(columnLayout(6,native,safe,1).rows.empty());

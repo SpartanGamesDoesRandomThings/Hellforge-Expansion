@@ -110,8 +110,7 @@ enum class Storage { legacy, f32, u32, i32, u8, damage, rate };
 struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity;Storage storage=Storage::legacy;const char* alias=nullptr; };
 // Exact direct weapon fields only: compare both semantic key and component/offset.
 // Do not infer transformed, attachment, alternate projectile, synthetic or enemy identifiers.
-inline const Rule* rule(const std::string& stat) {
-    static const Rule rules[]={
+inline constexpr Rule transferRules[]={
         // blast_ fields use a distinct record from the direct hit.
         {"blast_inner","explosion.primary.impact.inner_radius","ExplosionSettings",16,false,Storage::f32,"explosion.primary_impact.inner_radius"},
         {"blast_outer","explosion.primary.impact.outer_radius","ExplosionSettings",20,false,Storage::f32,"explosion.primary_impact.outer_radius"},
@@ -221,19 +220,20 @@ inline const Rule* rule(const std::string& stat) {
         {"heat_shot","heat.heat_per_shot","WeaponHeatComponentData",116,true},
         {"heat_second","heat.heat_per_second","WeaponHeatComponentData",120,true}
     };
-    for(const auto& r:rules)if(stat==r.stat)return &r;
+inline const Rule* rule(const std::string& stat) {
+    for(const auto& r:transferRules)if(stat==r.stat)return &r;
     return nullptr;
 }
 // Offline serializes the raw override after converting displayed seconds to a rate.
 // Keep time-based UI inputs out of the direct field lookup.
-inline const Rule* savedRule(const std::string& stat){
-    static const Rule rates[]={
+inline constexpr Rule transferRates[]={
         {"heat_cool","heat.cool_per_second","WeaponHeatComponentData",128,true,Storage::rate},
         {"heat_cool_overheated","heat.cool_per_second_overheated","WeaponHeatComponentData",140,true,Storage::rate},
         {"windup","heat.charge_gain_per_second","WeaponHeatComponentData",152,true,Storage::rate},
         {"winddown","heat.charge_loss_per_second","WeaponHeatComponentData",156,true,Storage::rate}
     };
-    for(const auto& r:rates)if(stat==r.stat)return &r;
+inline const Rule* savedRule(const std::string& stat){
+    for(const auto& r:transferRates)if(stat==r.stat)return &r;
     return rule(stat);
 }
 }

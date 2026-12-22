@@ -1,5 +1,9 @@
 # External SHODAN preset transfer (experimental source only)
 
+## Mapping regression check
+
+The host navigation test checks unique saved IDs and resolves each of the 108 rules against at least one compatible weapon row. The bundled catalog covers 104. One-handed is generated during import. Stationary, spin-up and spin-down use simulated SDK probes in the fixture. Live availability still depends on the weapon, build and SDK. Per-weapon checks in the catalog suite also exercise negative cases and separate damage records.
+
 Scope: authorized local/offline HFE sessions. No loader, online service, game data, or anti-cheat changes.
 
 ## 0.9.5 branch coverage

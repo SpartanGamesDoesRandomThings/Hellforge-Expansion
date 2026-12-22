@@ -23,7 +23,7 @@ inline constexpr Row rows[] = {
 
     {true, "Controls and known issues"},
     {false, "First-person view (FPV) is partially working. Some camera issues remain."},
-    {false, "Use Open Weapon Wheel in game, choose ammo and release. No separate HFE binding."},
+    {false, "Hold reload and cycle rounds with the weapon wheel. Changes apply as you cycle."},
     {false, "Change the cycling shortcut in Settings > Controls > Ammunition shortcuts."},
     {false, "Ammo selection and field of view still need in-game verification."},
     {false, "Limb Health did not prevent limb damage at 20x."},

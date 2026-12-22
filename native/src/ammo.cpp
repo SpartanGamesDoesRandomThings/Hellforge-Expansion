@@ -411,5 +411,6 @@ extern "C" void ammo_tick(HfMod* mod,uint32_t avatar)
         }
     }
     auto view=observe(native);
+    view.extraSide=ammo_wheel::freeAmmoSide(bindingKnown,{binding[0],binding[1]});
     {std::lock_guard<std::mutex> lock(previewMutex);equippedPreview=std::move(view);}
 }

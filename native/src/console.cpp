@@ -6,7 +6,6 @@
 #include "hellforge_mod.h"
 #include <windows.h>
 #include <xinput.h>
-#include <mmsystem.h>
 #include "wheel_lifetime.h"
 static ammo_wheel::WheelStats wheelStats;
 #include <stdio.h>
@@ -1363,22 +1362,15 @@ static int draw(void*u,const HfDraw*d,const HfInput*in,float dt){
             if(controls){
                 d->text(left,389,"Weapon wheel  /  Game controls",20,HF_FACE_TITLE,0,ACCENT);
                 d->text(left,425,wheelStatus,16,0,0,PAPER);
-                const char* modes[]={"Separate from native modes","Native ammo control"};
-                d->text(left,478,"Ammunition selection mode",18,0,0,PAPER);
-                if(button(d,in,left+320,458,350,modes[ammoCycleMode],0,"settings/ammo-cycle-mode")){
-                    ammoCycleMode=(ammoCycleMode+1)%2;ammo_native_cycle_mode(ammoCycleMode);preference(L"ammoCycleMode",ammoCycleMode);
-                }
+                d->text(left,478,"Use the weapon's ammo direction to cycle factory and added rounds.",16,0,0,PAPER);
                 d->text(left,522,"Fire rate, fire mode, scope and other handling controls never select ammo.",15,0,0,PAPER);
                 settingSwitch(554,"Arrow key navigation",[&]{return arrowNavigation;},[&](bool on){arrowNavigation=on;preference(L"arrowNav",on);});
                 d->text(left,622,"Change Open Weapon Wheel in the game's controls. HFE follows it automatically.",16,0,0,PAPER);
-                settingSwitch(690,"Interactive ammo menu",[&]{return interactiveAmmo;},[&](bool on){
-                    interactiveAmmo=on;preference(L"ammoPicker",on);
-                });
-                d->text(left,760,"On (default): hold the weapon menu in a solo mission with extra rounds equipped.",16,0,0,PAPER);
-                d->text(left,790,"Scroll or click a row. On controller use wheel up/down. Release to apply.",16,0,0,PAPER);
-                d->text(left,820,"Native ammunition clears the override. Loading rounds take effect when ready.",16,0,0,PAPER);
-                d->text(left,850,"Off: display only. Use this if the picker blocks the game's weapon controls.",16,0,0,PAPER);
-                if(!ammoPickerScreen||!padPickerScreen)d->text(left,885,"Interactive screen unavailable. Use display only or the editor.",16,0,0,ACCENT);
+                d->text(left,710,"Additional ammunition",20,HF_FACE_TITLE,0,ACCENT);
+                d->text(left,755,"Hold reload in solo play. The column appears beside the vanilla wheel.",16,0,0,PAPER);
+                d->text(left,790,"Without a factory ammo switch, use the free side shown beneath the column.",16,0,0,PAPER);
+                d->text(left,825,"Changes apply as you cycle. Keep cycling to return to factory ammunition.",16,0,0,PAPER);
+                if(!ammoDisplayScreen)d->text(left,875,"Ammo column unavailable.",16,0,0,ACCENT);
                 d->text(left,650,"Ctrl+F searches; arrows and Enter navigate the editor.",15,0,0,PAPER);
             }
             if(controls){
@@ -2368,9 +2360,6 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     }
     if(!presetBindings.empty())scanPresetKeys();
     // Preferences are local controls, not part of weapon-stat presets.
-    interactiveAmmo=GetPrivateProfileIntW(L"screen",L"ammoPicker",1,pref)!=0;
-    ammoCycleMode=GetPrivateProfileIntW(L"screen",L"ammoCycleMode",1,pref)?1u:0u;
-    ammo_native_cycle_mode(ammoCycleMode);
     ammoDisplayX=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayX",50,pref),20u,90u);
     ammoDisplayY=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayY",50,pref),20u,80u);
     ammoDisplayScale=std::clamp((unsigned)GetPrivateProfileIntW(L"screen",L"ammoDisplayScale",100,pref),50u,150u);
@@ -2388,13 +2377,6 @@ HF_MOD_EXPORT int hellforge_mod_init(const HfApi *hf,HfMod *mod){
     HfScreen ammoDisplay={sizeof ammoDisplay,"HFE passive ammo column",0,0,nullptr,drawAmmoDisplay,nullptr,nullptr};
     ammoDisplayScreen=hf->add_screen(mod,&ammoDisplay);
     if(ammoDisplayScreen<=0)ammoDisplayScreen=0;
-    HfScreen picker={sizeof picker,"HFE ammo picker",0,HF_SCREEN_MODAL,nullptr,drawAmmoPicker,nullptr,nullptr};
-    ammoPickerScreen=hf->add_screen(mod,&picker);
-    HfScreen padPicker={sizeof padPicker,"HFE native controller ammo",0,0,nullptr,drawAmmoPicker,nullptr,nullptr};
-    padPickerScreen=hf->add_screen(mod,&padPicker);
-    if(ammoPickerScreen<=0)ammoPickerScreen=0;
-    if(padPickerScreen<=0)padPickerScreen=0;
-    hf->log(mod,"HFE ammo screens: display=%d mouse=%d controller=%d",ammoDisplayScreen,ammoPickerScreen,padPickerScreen);
     HfScreen presetHud={sizeof presetHud,"HFE preset notification",0,0,nullptr,drawPresetNotice,nullptr,nullptr};
     presetNoticeScreen=hf->add_screen(mod,&presetHud);
     if(presetNoticeScreen<=0){presetNoticeScreen=0;hf->log(mod,"HFE preset notifications unavailable.");}

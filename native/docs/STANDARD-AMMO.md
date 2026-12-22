@@ -1,5 +1,11 @@
 # Standard weapon ammunition: community request and future module contract
 
+## December 21 — Native HUD visibility
+
+This replaces earlier action-pulse, timer, button tracking and modal picker experiments. The passive column follows the game's wheel-closed flag on build 25480438. Equip a weapon with added rounds in solo play. Hold reload, then use the game's ammo control to cycle. With no stock selector, use Weapon Wheel Left or Right as indicated below the column. The Stalwart normally has Left free and Right reserved for fire rate. Selection takes effect while cycling, subject to package availability. Releasing reload only closes the vanilla menu.
+
+The HUD read is independent of language. Resolving an unused side currently needs English control names. If both sides serve other functions, HFE leaves them alone. A failed HUD read hides the column. Settings > Interface still adjusts column position and scale. Verify both devices in gameplay.
+
 ## December 21, 2026 — Native weapon wheel action
 
 Supersedes the December 20 mirror keys and timer. HFE now follows the game's evaluated Open Weapon Wheel action in solo missions with configured extras. Use the game's own controls to remap it. Settings > Controls shows detection status after equipping a compatible weapon. English control names are required for discovery in this experimental version. An unavailable action disables the column. The editor remains available.

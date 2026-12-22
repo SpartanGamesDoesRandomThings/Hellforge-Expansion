@@ -21,6 +21,10 @@ inline NativeCycleBinding cycleBinding(std::array<uint32_t,2> binding,bool =fals
     }
     return result;
 }
+inline unsigned freeAmmoSide(bool known,std::array<uint32_t,2> binding){
+    if(!known||binding[0]==4||binding[0]==8||binding[1]==4||binding[1]==8)return 2;
+    return binding[0]==0?0:binding[1]==0?1:2;
+}
 // The HFE output uses the recipient's primary feed. The native alternate
 // remains untouched when no HFE donor is effective. Only verified binary
 // ammunition selectors may be normalized, with a single readback-checked press.

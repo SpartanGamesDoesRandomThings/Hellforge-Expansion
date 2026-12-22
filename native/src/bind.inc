@@ -4,23 +4,16 @@ static volatile LONG* bindingWire;
 static std::atomic<unsigned> openKey{VK_F7};
 static std::atomic<bool> visible{}, capturing{};
 static bool waitingForRelease;
-#include "ammo_picker.h"
-void ammo_native_cycle_mode(unsigned);
-static unsigned ammoCycleMode=1;
-#include "weapon_wheel_action.inc"
+#include "ammo_wheel_snapshot.h"
 static unsigned ammoDisplayX=50,ammoDisplayY=50,ammoDisplayScale=100;
 static std::atomic<bool> ammoDisplayVisible{};
 static int ammoDisplayScreen=0;
-static int padPickerScreen=0;
-static unsigned wheelDirections=0;
-static bool interactiveAmmo=true;
-static int ammoPickerScreen=0;
-static ammo_wheel::Picker ammoPicker;
+#include "weapon_wheel_action.inc"
 static int screenId;
 static LONG observedEdge, sentRequest;
 static unsigned requestedKey;
 static constexpr const char* padNames[]={"D-pad up","D-pad down","D-pad left","D-pad right","Start","Back","Left stick","Right stick","Left shoulder","Right shoulder","A","B","X","Y","Left trigger","Right trigger"};
-static unsigned padButtons(unsigned* active=nullptr,unsigned only=XUSER_MAX_COUNT,bool* connected=nullptr){
+static unsigned padButtons(){
     using Reader=DWORD (WINAPI*)(DWORD,XINPUT_STATE*);
     static Reader read=[]()->Reader{
         for(auto name:{L"xinput1_4.dll",L"xinput9_1_0.dll"}){
@@ -32,65 +25,14 @@ static unsigned padButtons(unsigned* active=nullptr,unsigned only=XUSER_MAX_COUN
     if(!read)return 0;
     unsigned result=0;
     for(DWORD i=0;i<XUSER_MAX_COUNT;i++){
-        if(only<XUSER_MAX_COUNT&&only!=i)continue;
         XINPUT_STATE state{};if(read(i,&state)!=ERROR_SUCCESS)continue;
-        if(connected)*connected=true;
         auto &p=state.Gamepad;
-        if(active&&(p.wButtons||p.bLeftTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD||p.bRightTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD))*active=i;
         result|=(p.wButtons&0x3ff)|((p.wButtons&0xf000)>>2);
         if(p.bLeftTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD)result|=1u<<14;
         if(p.bRightTrigger>XINPUT_GAMEPAD_TRIGGER_THRESHOLD)result|=1u<<15;
     }
     return result;
 }
-// Poll only during a native wheel gesture. XInput may not expose a
-// PlayStation controller, so also support Windows joystick button state.
-struct WheelButtons {
-    enum class Source { none, xinput, joystick, keyboard } source=Source::none;
-    unsigned device=0;
-    static bool pollJoy(unsigned index,unsigned& buttons){
-        using ReadJoy=MMRESULT (WINAPI*)(UINT,LPJOYINFOEX);
-        static auto read=[]()->ReadJoy{
-            auto lib=LoadLibraryExW(L"winmm.dll",nullptr,LOAD_LIBRARY_SEARCH_SYSTEM32);
-            return lib?reinterpret_cast<ReadJoy>(GetProcAddress(lib,"joyGetPosEx")):nullptr;
-        }();
-        JOYINFOEX state{};state.dwSize=sizeof state;state.dwFlags=JOY_RETURNBUTTONS;
-        if(!read||read(index,&state)!=JOYERR_NOERROR)return false;
-        buttons=state.dwButtons;return true;
-    }
-    unsigned begin(bool gamepad){
-        source=Source::none;
-        if(gamepad){
-            padButtons(&device);
-            if(unsigned mask=padButtons(nullptr,device)){source=Source::xinput;return mask;}
-            unsigned buttons=0;
-            for(unsigned i=0;i<16;++i)if(pollJoy(i,buttons)&&buttons){
-                source=Source::joystick;device=i;return buttons;
-            }
-        }else{
-            // Only track a single unambiguous held key. Never persist its identity.
-            unsigned candidate=0;
-            for(unsigned key=1;key<255;++key){
-                if(key==VK_ESCAPE||key==VK_CONTROL||key==VK_SHIFT||key==VK_MENU)continue;
-                if(!(GetAsyncKeyState(key)&0x8000))continue;
-                if(candidate)return 0;
-                candidate=key;
-            }
-            if(candidate){source=Source::keyboard;device=candidate;return 1;}
-        }
-        return 0;
-    }
-    bool sample(unsigned& buttons)const{
-        if(source==Source::joystick)return pollJoy(device,buttons);
-        if(source==Source::keyboard)buttons=(GetAsyncKeyState(device)&0x8000)?1u:0u;
-        if(source==Source::xinput){
-            bool connected=false;
-            buttons=padButtons(nullptr,device,&connected);
-            return connected;
-        }
-        return true;
-    }
-};
 static std::string keyName(unsigned k){
     if(k>=256&&k<272)return std::string("Controller ")+padNames[k-256];
     if(k>=VK_F1&&k<=VK_F24)return "F"+std::to_string(k-VK_F1+1);
@@ -216,7 +158,7 @@ static void pollPresets(HfMod* mod,bool foreground,unsigned pad){
     bool show=false;
     {
         std::lock_guard<std::recursive_mutex> lock(editorMutex);
-        const bool enabled=foreground&&!visible.load()&&!capturing.load()&&!(interactiveAmmo&&ammoDisplayVisible.load());
+        const bool enabled=foreground&&!visible.load()&&!capturing.load()&&!ammoDisplayVisible.load();
         if(!enabled)presetNoticeUntil=0;
         const unsigned key=edges.sample(presetBindings,enabled,[&](unsigned k){
             return k>=256?(pad&(1u<<(k-256)))!=0:(GetAsyncKeyState(k)&0x8000)!=0;
@@ -271,88 +213,8 @@ static void watchBinding(HfMod* mod,float,void*){
         setFpv(!fpRequested.load());
     }
     fpHeld=fpDown;lastFpvKey=shortcut;
-    int changeScreen=0;
-    bool showAmmoDisplay=false;
     const unsigned pad=padButtons();
-    {
-        std::lock_guard<std::recursive_mutex> lock(editorMutex);
-        static ammo_wheel::DisplayHold holdDisplay;
-
-        const bool foreground=pid==GetCurrentProcessId()&&!visible.load()&&!capturing.load();
-        const auto view=ammo_equipped_preview();
-        const bool mission=api->game_state(mod)==HF_STATE_MISSION;
-        const auto choices=view.choices();
-        static uint64_t observedResource=0;
-        static uint32_t observedEntity=0;
-        static size_t observedChoices=0;
-        if(mission&&(observedResource!=view.resource||observedEntity!=view.entity||observedChoices!=choices.size())){
-            observedResource=view.resource;observedEntity=view.entity;observedChoices=choices.size();
-            api->log(mod,"HFE ammo input context: weapon=%s entity=%u choices=%u available=%d",view.weapon.c_str(),view.entity,(unsigned)choices.size(),int(view.available()));
-        }
-        static int activeScreen=0;
-        static bool padGesture=false;
-        bool holdDown=false,gamepad=false;
-        unsigned directions=0;
-        const bool contextReady=foreground&&mission&&view.available()&&view.session&&choices.size()>1;
-        const bool known=contextReady&&sampleWeaponWheel(mod,now,holdDown,gamepad,directions);
-        if(!activeScreen)padGesture=gamepad;
-        wheelDirections=padGesture?(directions?directions:(pad&3u)):0;
-        const int target=interactiveAmmo?(padGesture?padPickerScreen:ammoPickerScreen):ammoDisplayScreen;
-        static ammo_wheel::WheelLifetime lifetime;
-        static WheelButtons buttons;
-        using End=ammo_wheel::WheelLifetime::End;
-        End end=End::none;
-        bool eligible=known&&target;
-        if(activeScreen&&eligible){
-            unsigned current=0;
-            const bool readable=buttons.sample(current);
-            end=lifetime.tick(now,holdDown,readable,current);
-            holdDown=end==End::none;
-            if(end==End::lost||end==End::timeout)eligible=false;
-        }
-        // The game has already evaluated trigger timing and the current device.
-        bool show=holdDisplay.update(holdDown,eligible,now,view.context(),0);
-        if(activeScreen&&activeScreen!=ammoDisplayScreen){
-            if(!ammoPicker.valid(view)||target!=activeScreen||(GetAsyncKeyState(VK_ESCAPE)&0x8000)){
-                holdDisplay.update(holdDown,false,now,{},0);
-                ammoPicker.cancel();show=false;eligible=false;
-            }
-            if(!show){
-                auto req=ammoPicker.finish(view,eligible&&!holdDown);
-                if(req){
-                    const bool queued=ammo_request_extra(*req);
-                    if(queued)++wheelStats.queued;
-                    api->log(mod,"HFE ammo picker: weapon=%s projectile=%u queued=%d",view.weapon.c_str(),req->entry.projectile,int(queued));
-                }
-            }
-        }
-        if(show&&!activeScreen&&interactiveAmmo)show=ammoPicker.open(view,wheelDirections);
-        if(show&&activeScreen&&padGesture&&interactiveAmmo)
-            ammoPicker.navigate(view.context(),0,wheelDirections,{});
-        if(show&&!activeScreen){
-            lifetime.begin(now,buttons.begin(padGesture));
-            ++wheelStats.opens;
-            wheelStats.padOpens+=padGesture;
-            wheelStats.tracked+=lifetime.initial!=0;
-            activeScreen=target;changeScreen=target;showAmmoDisplay=true;
-        }
-        if(!show&&activeScreen){
-            wheelStats.lastNativeFrames=lifetime.nativeFrames;
-            wheelStats.lastDuration=unsigned(now-lifetime.started);
-            wheelStats.extended+=lifetime.extended;
-            if(eligible&&end==End::released){
-                ++wheelStats.release;
-                wheelStats.lastEnd=lifetime.extended?"button_release":"action_release";
-            }else{
-                ++wheelStats.cancel;
-                wheelStats.lastEnd=end==End::timeout?"timeout":end==End::lost?"device_lost":
-                    !contextReady?"context_lost":!known?"input_unavailable":"cancelled";
-            }
-            buttons={};lifetime={};changeScreen=activeScreen;activeScreen=0;
-        }
-        ammoDisplayVisible.store(activeScreen!=0);
-    }
-    if(changeScreen)api->screen_show(mod,changeScreen,showAmmoDisplay?1:0);
+    watchAmmoHud(mod,pid==GetCurrentProcessId(),now);
     pollPresets(mod,pid==GetCurrentProcessId(),pad);
     held=down;previousKey=k;observedEdge=edge;
 }

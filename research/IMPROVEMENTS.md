@@ -99,3 +99,7 @@ Confirm action detection and release with remapped keyboard, Xbox and PlayStatio
 ### Wheel release validation
 
 Check ammo_wheel in the next solo export for button tracking, extended holds, duration and close reason. Compare with the vanilla wheel on a controller that Windows does not expose through XInput.
+
+### Native HUD playtest
+
+Compare HUD open frames, actual column draws and direction reads for Stalwart and Halt on both devices. Check normal reload release, scope, fire rate and the native ammo cycle. Obtain confirmed localized direction IDs before removing English name matching.

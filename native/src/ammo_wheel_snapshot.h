@@ -13,6 +13,7 @@ struct EquippedPreview {
     // proof of how many factory modes exist.
     std::optional<uint32_t> nativeFunctionValue;
     unsigned nativeFunctionType=0;
+    unsigned extraSide=2; // unused native wheel direction, 2 if none
     Context context()const{return {session,resource,revision,entity};}
     bool available() const{return resource && entity && !weapon.empty();}
     std::vector<Entry> choices() const{

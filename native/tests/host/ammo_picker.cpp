@@ -4,18 +4,47 @@
 #include <cassert>
 #include <iostream>
 using namespace ammo_wheel;
-static void checkNativeWheel(){
-    using A=WheelAction;
-    A action;
-    // Synthetic controller-only mapping. No key, button or timing hints.
-    constexpr uintptr_t base=100,owner=200;
-    constexpr unsigned index=2*97+19;
-    uint8_t held=0;
-    auto read=[&](uintptr_t addr,void* dst,size_t n){
-        auto put=[&](auto x){assert(n==sizeof x);std::memcpy(dst,&x,n);return true;};
+#include "../../src/ammo_native_cycle.h"
+#include <atomic>
+#include <mutex>
+using ULONGLONG=uint64_t;
+struct HfMod {};
+constexpr int HF_STATE_MISSION=4;
+static WheelStats wheelStats;
+static std::recursive_mutex editorMutex;
+static std::atomic<bool> visible{},capturing{},ammoDisplayVisible{};
+static int ammoDisplayScreen=9;
+static EquippedPreview liveView;
+EquippedPreview ammo_equipped_preview(){return liveView;}
+static unsigned selections=0;
+bool ammo_request_extra(const Request& req){
+    assert(liveView.resolve(req));
+    liveView.activeExtra=req.entry.projectile;++liveView.revision;
+    ++selections;return true;
+}
+static auto hf_fn_EngineText(HfMod*){
+    return +[](uint32_t id){assert(id==42);return reinterpret_cast<const uint8_t*>("WEAPON WHEEL LEFT");};
+}
+struct TestApi {
+    static constexpr uintptr_t base=100,owner=200,hud=300;
+    static constexpr unsigned index=2*97+19;
+    uint8_t button=0,closed=1,built=1;
+    bool input=true,shown=false;
+    unsigned changes=0;
+    const char* build_id(){return "25480438";}
+    int game_state(HfMod*){return HF_STATE_MISSION;}
+    uintptr_t module_base(const char*,size_t* size){*size=60000000;return base;}
+    void screen_show(HfMod*,int id,int on){assert(id==ammoDisplayScreen);shown=on;++changes;}
+    int read(uintptr_t addr,void* dst,size_t n){
+        auto put=[&](auto x){assert(n==sizeof x);std::memcpy(dst,&x,n);return 0;};
+        if(addr==base+hudCell)return put(hud);
+        if(addr==hud+hudBuilt)return put(built);
+        if(addr==hud+wheelClosed)return put(closed);
+        if(!input)return 1;
+        if(addr==base+WheelAction::ownerCell)return put(owner);
         if(addr==owner+686800){
             uint32_t h[]={owner+695128,0,256,UINT32_MAX,8};
-            assert(n==sizeof h);std::memcpy(dst,h,n);return true;
+            assert(n==sizeof h);std::memcpy(dst,h,n);return 0;
         }
         if(addr>=owner+695128&&addr<owner+695128+256*328){
             std::memset(dst,255,n);
@@ -23,52 +52,48 @@ static void checkNativeWheel(){
                 uint32_t record[]={2*65536+19,1};
                 std::memcpy(dst,record,sizeof record);
             }
-            return true;
+            return 0;
         }
-        if(addr==base+A::labels+4*index)return put(42u);
-        if(addr==owner+808+32*index)return put(held);
-        if(addr==owner+0xE1AD5)return put(uint8_t(1));
-        if(addr==owner+808+32*4)return put(uint8_t(1));
-        if(addr==owner+808+32*5)return put(uint8_t(0));
-        return false;
-    };
-    assert(!action.discover(base,owner,read,[](unsigned){return "Quick Weapon Wheel Left";}));
-    assert(action.discover(base,owner,read,[](unsigned id){assert(id==42);return "OPEN WEAPON WHEEL";}));
-    action.add(4,"Weapon Wheel Up");action.add(5,"Weapon Wheel Down");
-    bool down=false,pad=false;unsigned directions=0;
-    DisplayHold gate;Context context{1,2,3,4};
-    auto tick=[&](){
-        bool known=action.sample(owner,read,down,pad,directions);
-        return gate.update(down,known,0,context,0);
-    };
-    assert(!tick()&&pad);
-    held=1;assert(tick()&&directions==1);
-    held=2;assert(!tick()); // invalid read cancels and requires a fresh edge
-    held=1;assert(!tick());
-    held=0;assert(!tick());
-    held=1;assert(tick());
-    held=0;assert(!tick());
-    action.add(index+1,"Open Weapon Wheel");
-    assert(!action.mapped()&&!action.sample(owner,read,down,pad,directions));
+        if(addr==base+WheelAction::labels+4*index)return put(42u);
+        if(addr==owner+808+32*index)return put(button);
+        return 1;
+    }
+} host,*api=&host;
+#include "../../src/weapon_wheel_action.inc"
+static void checkNativeWheel(){
+    auto& v=liveView;
+    v.session=1;v.resource=2;v.entity=3;v.weapon="Stalwart";
+    v.slots=decodeSlots(3,{16,34,36},[](uint32_t){return true;});
+    v.extras=v.slots.extras([](uint32_t n){return std::to_string(n);});
+    v.extraSide=freeAmmoSide(true,{0,2});
+    assert(v.extraSide==0&&freeAmmoSide(true,{3,0})==1);
+    assert(freeAmmoSide(true,{4,0})==2&&freeAmmoSide(true,{0,8})==2);
+    assert(freeAmmoSide(true,{1,2})==2&&freeAmmoSide(false,{0,0})==2);
+    uint64_t time=0;
+    auto frame=[&](){watchAmmoHud(nullptr,true,time+=16);};
+    host.button=1;frame();assert(!host.shown);
+    host.closed=0;host.input=false;frame();assert(host.shown);
+    for(int i=0;i<2000;++i)frame();
+    assert(host.changes==1&&host.shown&&!selections);
+    host.input=true;frame();assert(!selections);
+    for(unsigned expected:{16u,34u,36u,0u}){
+        host.button=0;frame();host.button=1;frame();frame();
+        assert(v.activeExtra==expected&&host.shown);
+    }
+    assert(selections==4);
+    v.nativeFunctionType=4;host.button=0;frame();host.button=1;frame();
+    assert(selections==4); // no double advance over the game's ammo control
+    host.closed=1;frame();assert(!host.shown&&host.changes==2);
+    host.closed=2;frame();assert(!host.shown);
+    host.closed=0;host.built=0;frame();assert(!host.shown);
+    host.built=1;frame();assert(host.shown);
+    watchAmmoHud(nullptr,false,time+1);assert(!host.shown);
+    WheelAction duplicate;
+    duplicate.add(1,"Weapon Wheel Left");duplicate.add(2,"Weapon Wheel Left");
+    assert(!duplicate.mapped());
 }
 int main(){
     checkNativeWheel();
-    WheelLifetime gesture;
-    using End=WheelLifetime::End;
-    gesture.begin(100,4096);
-    assert(gesture.tick(116,false,true,4096)==End::none);
-    assert(gesture.tick(900,false,true,4096|2)==End::none);
-    assert(gesture.tick(2100,false,true,2)==End::released);
-    assert(gesture.extended&&gesture.nativeFrames==1);
-    gesture.begin(0,1);
-    assert(gesture.tick(10,false,false,0)==End::lost);
-    gesture.begin(0,1);
-    assert(gesture.tick(30000,false,true,1)==End::timeout);
-    gesture.begin(0,0);
-    assert(gesture.tick(100,true,true,2)==End::none);
-    assert(gesture.tick(120,false,true,2)==End::released);
-    assert(!gesture.extended&&gesture.nativeFrames==2);
-
     EquippedPreview v;
     v.session=1;v.resource=2;v.revision=3;v.entity=4;v.weapon="Sample";
     v.slots=decodeSlots(3,{7,0,15},[](uint32_t){return true;});

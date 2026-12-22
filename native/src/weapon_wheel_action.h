@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <optional>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -10,9 +11,8 @@ namespace ammo_wheel {
 struct WheelAction {
     static constexpr uintptr_t ownerCell=0x347CF18, labels=0x26438A0;
     static constexpr unsigned stride=97, missing=13*stride;
-    unsigned open=missing,up=missing,down=missing;
-    bool ambiguous=false;
-    bool mapped()const{return open!=missing&&!ambiguous;}
+    unsigned left=missing,right=missing;
+    bool mapped()const{return left<missing||right<missing;}
     void add(unsigned index,const char* text){
         if(index>=missing||!text)return;
         std::string name;
@@ -23,14 +23,10 @@ struct WheelAction {
             name+=char(c);
         }
         unsigned* slot=nullptr;
-        if(name=="openweaponwheel")slot=&open;
-        if(name=="weaponwheelup")slot=&up;
-        if(name=="weaponwheeldown")slot=&down;
+        if(name=="weaponwheelleft")slot=&left;
+        if(name=="weaponwheelright")slot=&right;
         if(!slot)return;
-        if(*slot!=missing&&*slot!=index){
-            if(slot==&open)ambiguous=true;
-            *slot=missing+1;return;
-        }
+        if(*slot!=missing&&*slot!=index){*slot=missing+1;return;}
         *slot=index;
     }
     template<typename Read,typename Text>
@@ -58,15 +54,11 @@ struct WheelAction {
         return mapped();
     }
     template<typename Read>
-    bool sample(uintptr_t owner,Read read,bool& held,bool& pad,unsigned& directions)const{
-        auto state=[&](unsigned index,uint8_t& bit){
-            return index<missing&&read(owner+808+32*index,&bit,1)&&bit<=1;
-        };
-        uint8_t active=0,device=0,u=0,d=0;
-        if(!mapped()||!state(open,active)||!read(owner+0xE1AD5,&device,1)||device>1)return false;
-        held=active!=0;pad=device!=0;directions=0;
-        if(state(up,u)&&state(down,d))directions=u|(d<<1);
-        return true;
+    std::optional<bool> sample(uintptr_t owner,Read read,unsigned side)const{
+        const unsigned index=side==0?left:side==1?right:missing;
+        uint8_t bit=0;
+        if(index>=missing||!read(owner+808+32*index,&bit,1)||bit>1)return {};
+        return bit!=0;
     }
 };
 }

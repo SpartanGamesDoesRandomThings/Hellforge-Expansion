@@ -568,7 +568,7 @@ bool read_movement_value(const char* target,const char* key,MovementReadback& ou
        !std::strcmp(api->build_id(),"25480438"))
         out.referenceKnown=hfe::hitReactionReference(key,out.reference);
     // SDK 17 identifies a genuine game base by a null base-mod pointer.
-    if(api && owner && api->version>=17){
+    if(api && owner && api->version>=17 && hfe::movementLiveMapped(api->version,component)){
         auto type=field->kind==Byte?HF_TYPE_U8:field->kind==Integer?HF_TYPE_U32:HF_TYPE_F32;
         HfField k{component,25480438,(uint16_t)field->offset,(uint16_t)(field->kind==Byte?1:4),(uint8_t)type,0};HfLiveValue live{};
         if(api->get_live(owner,diver,&k,&live) && live.now.type==type && std::isfinite(live.now.number)){
@@ -619,7 +619,7 @@ bool readPassiveNumber(const char* component,uint64_t ref,unsigned offset,double
 int basePassiveFor(const char* name){std::lock_guard<std::mutex> lock(kitBaseMutex);auto i=kitBase.find(name);return i==kitBase.end()?-1:(int)i->second;}
 extern "C" void extended_config_init(HfMod* mod)
 {
-    owner=mod; api=HF_API(mod);damageListener=hf_on_damage_pre(mod,protectDiver,nullptr,0)==0; api->log(mod,"Expansion runtime 0.9.4 SDK %u",api->version); ammo_init(mod);
+    owner=mod; api=HF_API(mod);damageListener=hf_on_damage_pre(mod,protectDiver,nullptr,0)==0; api->log(mod,"Expansion runtime 0.9.5 SDK %u",api->version); ammo_init(mod);
     waterWanted.fill(-1); dangerWanted.fill(-1); wanted.fill(-1); hitWanted.fill(-1);
     initializeAttributes();
 

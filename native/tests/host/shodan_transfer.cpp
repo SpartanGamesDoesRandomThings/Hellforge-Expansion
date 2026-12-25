@@ -49,5 +49,10 @@ int main(){
     assert(!parseValue("A8A91EB54892B6B damage 1",v));
     assert(rule("damage")&&rule("damage")->offset==4&&!rule("heat_cool")&&!rule("item01234567_capacity"));
     assert(rule("mags_start")->entity&&rule("velocity")->offset==32);
+    // Offline config stores a rate even though the UI shows elapsed seconds.
+    assert(full("changes on\n35A61296619CC47E heat_cool 2.5 # Quasar\n","config","Rates","Offline",b));
+    assert(parseValue(b.body.substr(b.body.find('\n')+1),v)&&v.number==2.5);
+    assert(savedRule(v.stat)&&savedRule(v.stat)->storage==Storage::rate&&savedRule(v.stat)->offset==128);
+    assert(!savedRule("heat_cool_seconds")&&!savedRule("c2_blast_damage")&&!savedRule("expiry_arc_chain"));
     std::cout<<"SHODAN text migration parser checks passed.\n";
 }

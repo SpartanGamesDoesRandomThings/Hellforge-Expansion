@@ -49,6 +49,9 @@ static std::vector<Field> extraEquipmentFields(){
     }
     return result;
 }
+// Derived from the same catalog as fields. Rebuild at every page replacement.
+static std::vector<size_t> oxygenatorRows;
+static size_t missingHelp=0,experimentalHelp=0;
 static void combinePages(){
     const auto extraEffects=extraEquipmentFields();
     // Extend both rating pickers without renumbering any saved selection.
@@ -291,13 +294,13 @@ static void combinePages(){
                         bool standard=obj!=pageObjects.end()&&(obj->second->category=="primary"||obj->second->category=="secondary");
                         rows.back().label="Second added projectile";
                         if(!standard)rows.back().help="Second HFE-added round. Factory projectile choices are separate.";
-                        if(standard)rows.back().help="Optional HFE round 2. F10 cycles added rounds independently of native ammunition.";
+                        if(standard)rows.back().help="Optional HFE round 2. Hold the weapon menu and select this round.";
                         auto first=f;first.key="extended.ammo.firstExtra";first.label="First added projectile";
                         first.help="First added round. The weapon keeps its native projectile choices.";
                         rows.push_back(first);lookup.emplace(identity(first),(int)rows.size()-1);
-                        if(standard)rows.back().help="Optional HFE round 1. F10 cycles added rounds independently of native ammunition.";
+                        if(standard)rows.back().help="Optional HFE round 1. Hold the weapon menu and select this round.";
                         auto count=f;count.label=standard?"Additional HFE ammo slots":"Added ammunition slots";count.key="extended.ammo.slots";count.base=standard?3:2;count.low=0;count.high=3;count.count=0;
-                        count.help=standard?"Zero disables HFE extras; one to three enables optional slots. Native ammunition modes are separate. F10 cycles extras and returns to native.":"Zero leaves ammunition selection to the weapon. One to three enables Expansion cycling. Independently edited weapon bindings and projectile definitions retain their applied settings.";rows.push_back(count);lookup.emplace(identity(count),(int)rows.size()-1);
+                        count.help=standard?"Zero disables HFE extras; one to three enables optional slots. Native ammunition modes are separate. Hold the weapon menu to select a round or return to native.":"Zero leaves ammunition selection to the weapon. One to three enables Expansion cycling. Independently edited weapon bindings and projectile definitions retain their applied settings.";rows.push_back(count);lookup.emplace(identity(count),(int)rows.size()-1);
                         auto extra=f;extra.label="Third added projectile";extra.key="extended.ammo.fourth";extra.help="Third added round. Choose three slots to include it in the rotation.";if(standard)extra.help="Optional HFE round 3. Native ammunition is not counted against the three slots.";rows.push_back(extra);lookup.emplace(identity(extra),(int)rows.size()-1);
                     }
                 }
@@ -358,6 +361,13 @@ static void combinePages(){
         field.options=0;
     }
     uniqueFields=unique.size();fields.swap(rows);pages.swap(merged);cats.swap(labels);arranged=-2;
+    oxygenatorRows.clear();missingHelp=experimentalHelp=0;
+    for(size_t i=0;i<fields.size();++i){
+        const auto& f=fields[i];
+        if(f.native&&f.native->target=="Oxygenator")oxygenatorRows.push_back(i);
+        if(!f.help||!*f.help)++missingHelp;
+        else if(strstr(f.help,"Experimental mapping"))++experimentalHelp;
+    }
     for(int i=0;i<(int)cats.size();i++)if(!_stricmp(cats[i],"Helldiver"))category=i;
 }
 static fs::path dataHome(){return fs::path(pref).parent_path()/L"HellForge Expansion";}
@@ -960,10 +970,7 @@ static void discover(){
         }else if(observedContent.size()<20000){observedContent.emplace(id,std::move(row));discoveryDirty=true;++added;}
         else ++discoveryOverflow;
     }
-    size_t missing=0,experimental=0;for(auto& f:fields){
-        if(!f.help||!*f.help)missing++;else if(strstr(f.help,"Experimental mapping"))experimental++;
-    }
-    auto summary=std::to_string(observedContent.size())+" content records; "+std::to_string(missing)+" fields without help; "+std::to_string(experimental)+" experimental rows.";
+    auto summary=std::to_string(observedContent.size())+" content records; "+std::to_string(missingHelp)+" fields without help; "+std::to_string(experimentalHelp)+" experimental rows.";
     if(added||renamed||previousOverflow!=discoveryOverflow||discoverySummary!=summary||discovery.IsNull()){
         discoveryDirty=true;discovery=Json{};discovery.kind=Json::Object;
         auto& records=discovery.At("registered_content");records.kind=Json::Array;
@@ -984,9 +991,12 @@ static void setResearch(bool on){
         resetArmorResearchInterval();
         sessionCapture.record("capture","","","capture paused");
         // Save the last full research report once, not a reduced report over it.
-        captureCheckpoint(true);captureReport(true);
+        const bool checkpointSaved=captureCheckpoint(true);
+        const bool reportSaved=captureReport(true);
+        pausedSnapshotFailed=!checkpointSaved||!reportSaved;
         sessionCapture.enable(false);research=false;
-        captureStatus="Diagnostics paused. Existing research retained.";
+        captureStatus=pausedSnapshotFailed?"Diagnostics paused. Save failed. Resume to retry.":
+            "Diagnostics paused. Existing research retained.";
     }else{
         research=true;sessionCapture.enable(true);hfecapture::researchEnabled=true;
         sessionCapture.record("capture","","","detailed research enabled");

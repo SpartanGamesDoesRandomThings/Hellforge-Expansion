@@ -46,9 +46,8 @@ inline DisplayChoices displayChoices(const EquippedPreview& v){
     }
     return out;
 }
-// Fallback when the loader cannot report actual native menu visibility.
-// The user assigns their existing menu hold binding; a tap does not show
-// wedges. A lost focus/owner/weapon requires release before reopening.
+// With delay zero, the native action already includes the game's trigger
+// timing. Ignore held inputs on focus, owner or weapon changes.
 class DisplayHold {
     bool armed_=false, timing_=false;
     uint64_t started_=0;

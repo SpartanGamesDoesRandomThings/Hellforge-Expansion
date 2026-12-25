@@ -1,6 +1,36 @@
 # External SHODAN preset transfer (experimental source only)
 
+## Mapping regression check
+
+The host navigation test checks unique saved IDs and resolves each of the 108 rules against at least one compatible weapon row. The bundled catalog covers 104. One-handed is generated during import. Stationary, spin-up and spin-down use simulated SDK probes in the fixture. Live availability still depends on the weapon, build and SDK. Per-weapon checks in the catalog suite also exercise negative cases and separate damage records.
+
 Scope: authorized local/offline HFE sessions. No loader, online service, game data, or anti-cheat changes.
+
+## 0.9.5 branch coverage
+
+Transfer recognizes 108 weapon stat IDs, up from 40 on the testing base. The earlier first-pass counts below are historical. The 68 additions use existing HFE fields and the same preview, Stage, Apply and reset flow. A mapping is available only for a matching weapon and catalog field.
+
+| Group | Additional saved IDs |
+| --- | --- |
+| Recoil and spread | recoil_dh, recoil_dv, recoil_ch, recoil_cv, spread_h, spread_v |
+| Round feeds | rounds_capacity2 |
+| Beam | beam_range, beam_ticks, beam_count, beam_stay |
+| Arc | arc_range, arc_chain, arc_split, arc_rpm |
+| Charge | charge_1, charge_2, charge_3, charge_limit, charge_explodes |
+| Minimum charge and overcharge | mul_speed_min/max, mul_damage_min/max, mul_pen_min/max, mul_range_min/max |
+
+The second batch adds 40 saved overrides across configs, full presets and weapon slots.
+
+| Source prefix or ID | Fields | Count |
+| --- | --- | --- |
+| blast_ | Impact damage, durable damage, four penetration angles, demolition, stagger, push and three radii | 12 |
+| expiry_ | Same fields for the expiry explosion only | 12 |
+| blast_arc_ | Arc range, chain length, split and nine damage fields for the impact arc | 12 |
+| heat_cool, heat_cool_overheated, windup, winddown | Normal and overheated cooling rates, charge gain and loss per second | 4 |
+
+SHODAN stores positive rates for those four time controls. Conversion preserves the saved number. Entering displayed seconds in a raw config would give the wrong result. A missing expiry record never falls back to impact. Alternate charge-stage projectiles remain unsupported.
+
+Each min/max pair represents two IDs. Transfer reads drift and climb independently because the saved values can differ. The combined recoil slider names are unsupported. Primary beam and arc records and both round feeds accept alternate catalog key names. Impact arcs and secondary projectiles remain separate. The existing shared-record conflict check still applies. Preview and review affected weapons before applying a converted preset.
 
 ## Upstream evidence
 - [SHODAN live editor v2.5.0](https://github.com/SHODAN-HORAI/SHODAN-Stat-Editor/blob/1072b9b8e8263508f700349fd1e209f51bc4275a/src/stat_editor.lua): data_dir, config read/write, weapon and full presets.

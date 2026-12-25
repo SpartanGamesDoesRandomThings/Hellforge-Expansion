@@ -3,8 +3,22 @@
 #include <algorithm>
 #include <optional>
 #include <string_view>
+#include <string>
 #include <cstddef>
 namespace hfecapture {
+// Batch the existing JSONL records without changing the file format.
+// A failed write retains its records. Stop scanning until the retry succeeds.
+struct AuditBuffer {
+    std::string data;
+    unsigned batches=0,writes=0,failures=0;
+    bool full()const{return batches>=16||data.size()>=256*1024;}
+    void append(const std::string& line){data+=line;data+='\n';++batches;}
+    template<class Sink> bool flush(Sink sink){
+        if(!batches)return true;
+        if(!sink(data)){++failures;return false;}
+        data.clear();batches=0;++writes;return true;
+    }
+};
 inline bool auditEqual(double a,double b){
     return std::isfinite(a)&&std::isfinite(b)&&std::abs(a-b)<=1e-6*std::max({1.,std::abs(a),std::abs(b)});
 }

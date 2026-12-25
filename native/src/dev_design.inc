@@ -5,7 +5,7 @@ struct DevStyle {
     unsigned fill=DARK,accent=HF_RGBA(136,0,0,255),text=PAPER,outline=HF_RGBA(53,51,61,255),hover=ACCENT,pendingFill=HF_RGBA(176,137,16,220),appliedFill=HF_RGBA(104,16,24,225),disabledFill=HF_RGBA(25,25,29,255);
     int hidden=0,align=0,face=0,mode=0; std::string label;
 };
-struct DevBox {float x,y,w,h;};
+#include "column_selection.h"
 struct DevNode {std::string id,kind,name;DevBox b;DevStyle base;};
 using DevMap=std::map<std::string,DevStyle>;
 static DevMap devOverrides,devTypes;
@@ -128,43 +128,6 @@ static FlowSlot draggingSlot;
 }
 static void devBegin(){splitters.clear();flowSlots.clear();frameOrders.clear();devNodes.clear();devOccurrences.clear();devClickClaimed=false;}
 static void devRegister(const std::string& id,const std::string& kind,const std::string& name,DevBox b,DevStyle base){if(devMode)devNodes.push_back({id,kind,name,b,base});}
-static void devDrawShape(const HfDraw* d,DevBox b,unsigned fill,unsigned stroke,float border,float radius){
-    // SDK rect is square. Rounded shapes use a convex polygon + outline in canvas coordinates.
-    float r=std::min({radius,b.w/2,b.h/2});if(r<1||!d->polygon||!d->lines){d->rect(b.x,b.y,b.x+b.w,b.y+b.h,fill,stroke,border);return;}
-    HfPoint pts[28];for(int q=0;q<4;q++){float cx=(q==0||q==3)?b.x+r:b.x+b.w-r,cy=q<2?b.y+r:b.y+b.h-r;for(int j=0;j<7;j++){float a=(180+q*90+j*15)*3.14159265f/180;pts[q*7+j]={cx+r*std::cos(a),cy+r*std::sin(a)};}}
-    if(fill>>24)d->polygon(pts,28,fill);if(border>0&&(stroke>>24))d->lines(pts,28,stroke,border,1);
-}
-// Lightweight UI-only bloom approximation: low-alpha halos behind a crisp theme-colored core.
-static void devGlowStrip(const HfDraw* d,DevBox b,unsigned color,DevBox bounds,bool lit=true){
-    if(b.w<=0||b.h<=0||!(color>>24))return;
-    if(lit){
-        for(int layer=0;layer<3;++layer){
-            const float spread=6.f-2.f*layer;
-            const unsigned alpha=((color>>24)*(layer==0?10u:layer==1?20u:34u))/255u;
-            const float x=std::max(bounds.x,b.x-spread),y=std::max(bounds.y,b.y-spread);
-            const float r=std::min(bounds.x+bounds.w,b.x+b.w+spread),bottom=std::min(bounds.y+bounds.h,b.y+b.h+spread);
-            if(alpha&&r>x&&bottom>y)d->rect(x,y,r,bottom,(color&0x00ffffffu)|(alpha<<24),0,0);
-        }
-    }
-    d->rect(b.x,b.y,b.x+b.w,b.y+b.h,color,0,0);
-}
-static void devDrawEdge(const HfDraw* d,DevBox b,unsigned accent){
-    const float inset=std::min(2.f,b.h*.25f);
-    devGlowStrip(d,{b.x,b.y+inset,std::min(3.f,b.w),b.h-2*inset},accent,b);
-}
-// Draw the selected face slightly inset and lower, without changing its hit area.
-static DevBox devRecessedFace(DevBox b){
-    const float inset=std::min({2.f,b.w*.12f,b.h*.12f});
-    return {b.x+inset,b.y+inset,b.w-2*inset,b.h-inset};
-}
-// Selection has no surrounding outline: preserve the face/status fill and light only the edge.
-// Return the drawn geometry so text, icons and the selection trim move with the face.
-static DevBox devDrawColumnSelection(const HfDraw* d,DevBox b,unsigned fill,unsigned accent,float radius,bool recess=true){
-    const DevBox face=recess?devRecessedFace(b):b;
-    devDrawShape(d,face,fill,0,0,radius);
-    devDrawEdge(d,face,accent);
-    return face;
-}
 // Presentation only: use the game's directional convention for fine and coarse tuning.
 [[maybe_unused]] static constexpr const char* devTunerLabel(int steps){
     return steps<0?(steps==-1?"<":"<<"):(steps==1?">":">>");

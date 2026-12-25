@@ -13,8 +13,16 @@ struct EquippedPreview {
     // proof of how many factory modes exist.
     std::optional<uint32_t> nativeFunctionValue;
     unsigned nativeFunctionType=0;
+    std::array<uint32_t,2> functions{}; // live left/right controls for HUD clearance
+    unsigned extraSide=2; // unused native wheel direction, 2 if none
     Context context()const{return {session,resource,revision,entity};}
     bool available() const{return resource && entity && !weapon.empty();}
+    bool hasExtras()const{
+        for(const auto& e:extras)
+            if(e.key.origin==Origin::extra&&e.key.value<slots.enabled&&e.projectile&&
+               e.projectile!=invalidProjectile&&!e.name.empty())return true;
+        return false;
+    }
     std::vector<Entry> choices() const{
         if(!available())return {};
         return entries({{{Origin::factory,0},0,"Native ammunition",weapon}},extras,slots.enabled);

@@ -1,5 +1,5 @@
 // External transfer is separate from active gameplay and from the normal preset staging queue.
-#include "shodan_transfer.h"
+#include "shodan_transfer_catalog.h"
 static bool transferOpen=false;
 enum class TransferView { Presets, Slots, Individual, Enemies };
 static TransferView transferView=TransferView::Presets;
@@ -112,7 +112,8 @@ static bool weaponTarget(const Row& r){
 }
 static bool weaponAnchor(const Row& r){
     const auto& c=r.component;
-    return shodan_weapon_options::grip(r)||c=="ProjectileWeaponComponentData"||c=="WeaponRoundsComponentData"||c=="WeaponMagazineComponentData"||
+    return c=="BeamWeaponComponentData"||c=="ArcWeaponComponentData"||c=="WeaponChargeComponentData"||
+        shodan_weapon_options::grip(r)||c=="ProjectileWeaponComponentData"||c=="WeaponRoundsComponentData"||c=="WeaponMagazineComponentData"||
         c=="WeaponReloadComponentData"||c=="WeaponHeatComponentData";
 }
 static std::string externalDisplayName(const Json& item){
@@ -139,20 +140,24 @@ static TransferConversion convertExternal(const Json& item){
         if(item.GetString("kind")=="config"&&shodan_transfer::configPreference(line)){++result.preferences;continue;}
         shodan_transfer::Value v;
         if(!shodan_transfer::parseValue(line,v)){++result.unmapped;continue;}
-        auto rule=shodan_transfer::rule(v.stat);auto t=targets.find(v.hash);
+        auto rule=shodan_transfer::savedRule(v.stat);auto t=targets.find(v.hash);
         if(!rule||t==targets.end()||t->second.size()!=1){++result.unmapped;continue;}
         const auto& target=*t->second.begin();
-        auto r=nativeCatalog.Entry(target.first,target.second,rule->key);
-        if(!r||r->component!=rule->component||r->offset!=rule->offset||(rule->entity&&r->ref!=v.hash)){
-            ++result.unmapped;continue;
-        }
+        auto r=shodan_transfer::resolve(nativeCatalog,target.first,target.second,*rule,v);
+        if(!r){++result.unmapped;continue;}
         auto id="F8|"+r->category+"|"+r->target+"|"+r->key;
         auto f=lookup.find(id);
         if(f==lookup.end()||!validStageField(f->second,v.number)){++result.unmapped;continue;}
         // Multiple preset entries can name a shared record. Conflicting values are never silently chosen.
         auto address=r->component+"|"+std::to_string(r->ref)+"|"+std::to_string(r->offset);
         auto it=matched.find(address);
-        std::string group=r->component=="DamageInfo"?"Damage / armor penetration":
+        std::string group=v.stat.rfind("blast_arc_",0)==0?"Impact arc":
+            v.stat.rfind("blast_",0)==0?"Impact explosion":
+            v.stat.rfind("expiry_",0)==0?"Expiry explosion":
+            r->component=="DamageInfo"?"Damage / armor penetration":
+            r->component=="WeaponChargeComponentData"?"Charge":
+            r->component=="BeamWeaponComponentData"||r->component=="BeamSettings"?"Beam":
+            r->component=="ArcWeaponComponentData"||r->component=="ArcSettings"?"Arc":
             r->component=="ProjectileSettings"?"Projectile":
             r->component=="ProjectileWeaponComponentData"?"Fire rate":
             r->component=="WeaponHeatComponentData"?"Heat / heatsinks":

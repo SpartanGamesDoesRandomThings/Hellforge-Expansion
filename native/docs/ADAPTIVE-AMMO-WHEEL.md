@@ -1,5 +1,31 @@
 <!-- Historical evidence only; current AGENTS.md and docs/CI.md govern. Private run IDs withheld. -->
 
+## December 22 — Ammo heading
+
+The live column and Settings preview use the same theme-colored heading above the first row. The list stays centered when possible. At the top edge it moves down to fit the heading. On a display too short for both, keep the choices visible. Native hold, release and direction handling are unchanged.
+
+## December 22 — Automatic column clearance and selection trim
+
+The owner confirmed the passive wheel on controller. Keep the December 21 input path. The column now reserves space independently for the equipped weapon's left and right functions. An empty left side retains the original gap. A magazine or programmable selector gets room for its two choices. Other occupied sides reserve extra room for wider controls. The column can flip sides or shrink to fit. These are estimates from the AC-8 reference, not live measurements of the game's panel. Interface center and scale settings still apply. The active round uses the same recessed face and theme strip as HFE's editor.
+
+## December 21 — Native HUD visibility
+
+This replaces earlier action-pulse, timer, button tracking and modal picker experiments. The passive column follows the game's wheel-closed flag on build 25480438. Equip a weapon with added rounds in solo play. Hold reload, then use the game's ammo control to cycle. With no stock selector, use Weapon Wheel Left or Right as indicated below the column. The Stalwart normally has Left free and Right reserved for fire rate. Selection takes effect while cycling, subject to package availability. Releasing reload only closes the vanilla menu.
+
+The HUD read is independent of language. Resolving an unused side currently needs English control names. If both sides serve other functions, HFE leaves them alone. A failed HUD read hides the column. Settings > Interface still adjusts column position and scale. Verify both devices in gameplay.
+
+## December 21, 2026 — Native weapon wheel action
+
+Supersedes the December 20 mirror keys and timer. HFE now follows the game's evaluated Open Weapon Wheel action in solo missions with configured extras. Use the game's own controls to remap it. Settings > Controls shows detection status after equipping a compatible weapon. English control names are required for discovery in this experimental version. An unavailable action disables the column. The editor remains available.
+
+Controller input uses a nonmodal screen. Wheel up/down can also change native weapon settings. Keyboard and mouse retain the click and scroll screen. Test both devices for native release and conflicting actions. The input action is distinct from confirmed HUD visibility and a toggle or pulse may end earlier than the menu.
+
+## 0.9.5 experimental ammo picker, December 20
+
+This branch supersedes the F10 and individual round shortcuts described below. Old shortcut preferences are ignored and left on disk. In a solo mission, equip a mapped projectile weapon with at least one valid extra. Hold the weapon menu (default R or controller X, 350 ms). Scroll, click a row, or tap D-pad up/down. Release to request the highlighted choice. Esc cancels. Native ammunition clears the HFE override. The factory modes still belong to the game. A pending donor must load before it fires.
+
+Settings > Controls lets you mirror a remapped hold or turn off Interactive ammo menu for the passive column. The picker uses a timed hold, not verified native menu visibility. Its modal screen takes mouse and keyboard focus. Controller input can also reach the game. Check tap reload, native menu release, aim, fire mode, controller conflicts and focus loss in a local session before promotion. No Windows or gameplay result yet.
+
 # Adaptive ammunition wheel — PR #64 continuation of #61
 
 **Active implementation belongs only in PR #64**, on `remove-weapon-function-alignment-tuners`. PR #61 was merged before the feature was complete. Do not reopen it, create competing phase PRs or merge #64 until the runtime and validation gates below are satisfied. The historical phases below describe earlier decisions; the revised architecture and current checkpoint supersede them.
@@ -167,3 +193,7 @@ User requested that every HFE projectile on a dual-feed gun use its native prima
 
 ### UI correction: no separate Stage action
 Owner confirmed that stream profiles must use the existing Apply transaction like other HFE slots. Removed the temporary Stage button and its factory-write shortcut. Apply saves additional spray slots only; explicit edits to the factory profile still use ordinary Apply. The typed target resolver remains available for validation, but does not activate a stream or mutate the factory when a slot is saved. Live stream selection remains outstanding and must be independently mapped. No hosted Actions dispatch.
+
+### December 21 — Release tracking
+
+The native action alone opens the column. If the action ends while the opening button is still held, keep the picker open through button release. On controller, the fallback uses Windows joystick buttons when XInput gives no held button. Simultaneous holds can make release ambiguous. Loss of the tracked device, focus, weapon context or a 30-second stuck extension cancels the selection. Without an observable button, the native action still controls closing. The research ZIP includes aggregate ammo_wheel counts in expansion-report.json and the last duration and close reason.

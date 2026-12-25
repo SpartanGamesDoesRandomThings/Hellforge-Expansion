@@ -19,6 +19,8 @@ Independent in-game customization for local/offline HellForge sessions.
 
 ## Build version list
 
+The current source builds **0.9.5** with the native ammo wheel and expanded SHODAN imports. The published 0.9.5 Experimental ZIP below is the earlier `b7810f6` build.
+
 **0.9.4 remains the latest official release and recommended default.** [0.9.5 Experimental](#multiplayer--co-op-test-build) is an optional build for testing.
 
 | Version | Channel | Availability | Player ZIP | Release notes |
@@ -51,7 +53,7 @@ Windows x64 · HellForge SDK 17 · Game build 25480438 · December 13, 2026
 - **Fixes** improve reload timing, armor readouts, reset behavior and navigation.
 - **Hidden arcade** opens when you click the HellForge logo or title. Rescue SEAF-Chan in Helldriver, try Pelican Extraction or pick from nine music tracks.
 - **Diagnostics** starts off. Use Settings → Export logs to capture a session or export existing logs to Desktop.
-- **Controls and limitations** — F10 cycles selectable ammo by default. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
+- **Controls and limitations** — Hold reload in solo play. The column follows the vanilla weapon wheel. Cycle with the native ammo control or the free wheel direction shown beneath the column. Free-direction detection currently needs English action labels. First-person view is partially working. Ammo selection, field of view and Limb Health still have known limitations.
 
 [Full changelog and known issues](docs/RELEASE-0.9.4.md) · [Source build `1065010a469c`](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/commit/1065010a469cd5fa40c9a7be770b46d746c81016) · [Build checks](https://github.com/SpartanGamesDoesRandomThings/Hellforge-Expansion/actions/runs/49113846056)
 

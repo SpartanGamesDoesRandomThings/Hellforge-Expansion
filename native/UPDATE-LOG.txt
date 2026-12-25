@@ -1,3 +1,8 @@
+0.9.5 — December 25, 2026 (experimental)
+Select extra rounds directly from the native weapon wheel in solo play.
+Import additional SHODAN weapon, impact, expiry and heat settings.
+Diagnostics skip unsupported SDK 20 reads and warn if a snapshot cannot be refreshed.
+
 0.9.4 December integration (experimental)
 Interface: selected buttons and tuner controls recess slightly, moving the label and illuminated trim with the face while preserving the original hit area. Search fields remain stationary and opaque.
 Interface: selected tabs, items and tuner labels use edge-only selection; accent trims and selected binary rails have a subtle UI-only glow, without scene post-processing.

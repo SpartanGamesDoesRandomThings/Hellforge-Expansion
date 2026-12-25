@@ -1,5 +1,35 @@
 # Continuing research log
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Offline build 25480438, SDK 20. Four wheel opens, 649 HUD frames drawn and three Stalwart selection messages. The export contained 78,222 rows including 152 unavailable. All 143 comparable requests and 153 comparable stock checks matched. Both sweeps were partial. The session journal continued by 768 rows after export. Enabled knockback means normal reactions.
+
+The SDK logged 308 unsupported hit reaction reads and six each for drowning and danger. The bundled generated SDK maps Avatar. Skip only these three SDK 20 live queries and preserve independent values and references. No new offsets or dependencies. The historical archive search returned no matching hit reaction code. Upstream reference: [HellForge live reads](https://github.com/SkyeShade/HellForge/blob/main/docs/internals-live.md).
+
+Peak capture tick was 273.8 ms with 70 ticks above 5 ms. The shared Win32 writer forced disk barriers under the editor lock. Diagnostics now use cached atomic replacement, which can lose the latest snapshot on power loss. No claim of measured speedup. Explicit export checks the checkpoint and report results, including paused failures. Host coverage exercises SDK selection and export decisions. Windows I/O tests exercise locked files and replacement. Gameplay and timing require another session.
+
+## December 22, 2026 — Ammo display and diagnostics review
+
+Owner screenshot and offline development report, build 25480438, SDK 20. The wheel opened 37 times with no unavailable HUD reads. Both initial AC-8 projectile mismatches were held, then matched on retry and released on reset. The incomplete ship and mission audits checked 59,014 rows with 54 unavailable and no reported stock or requested-value mismatches. No field addresses changed.
+
+Sixteen capture ticks exceeded 5 ms, peaking at 954 ms. No stage timings existed. The static export previously constructed and wrote about 80 MB in one callback. Incremental collection now checks a 1 ms row budget, limits each tick to 256 iterations and one shard, then publishes the index after successful writes. Serialization and disk access can exceed that budget. Explicit export finishes outstanding work synchronously. Compare stage maxima in a fresh session.
+
+Both UI baselines and the local host suite passed. Of 108 SHODAN Offline 4.6.0 transfer IDs, 104 resolved with stock rows. A first catalog-only check missed four runtime options. The minimal host header lacked HfField, so the final test uses the navigation fixture and simulated SDK availability for stationary and both spin times, plus generated grip. The expanded fixture passed. This checks compatibility, not in-game effects.
+
+## December 20, 2026 — Explosion and heat configuration transfer
+
+Compared SHODAN Offline 4.6.0 (GPL-3.0, 1072b9b) stat_editor_offline.lua lines 21304–21313, 21653–21721, 21976–22000, 25922–25926, 26392–26401 and 27633–27652 with HFE 25480438. Supersedes the pending rate investigation. The UI converts seconds to a rate before set_override, and config writes the override unchanged. Impact, expiry and impact arc have independent prefixes and catalog identities. Added 40 explicit mappings with no secondary shot inference.
+
+Parser and real catalog host checks passed. A local preview harness needed the SDK header for HfField instead of the minimal test stub. With the SDK, catalog lookup and simulated staging bounds it retained zero damage, distinct blast/arc targets and raw rates, rejected a missing expiry and skipped conflicting values. Windows and actual gameplay remain unverified.
+
+## December 20, 2026 — Offline weapon preset transfer
+
+Compared SHODAN-HORAI/SHODAN-Stat-Editor 1072b9b (GPL-3.0, src/stat_editor_offline.lua, weapon_changes, charge multipliers and weapon row definitions) with HFE be56ea6 and SDK/catalog 25480438. The archive search for shodan_transfer returned no matches. No upstream code or private files imported. Native transfer already owns text conversion, so the new rules need no Lua dependency.
+
+The 28 additions in native/docs/SHODAN_TRANSFER.md match saved part IDs to catalog keys, components, offsets and storage types. Beam counters use the positive overlap of unsigned source and signed target values. Arc Thrower charge times share offsets with speed multipliers on other weapons. The key check prevents that false match. Evidence is structural only.
+
+Linux host suite passed. Recompiled and ran the final parser and catalog checks separately. UI preservation passed after fetching the missing baseline tree for the shallow checkout. An initial manual catalog test used a directory for the output ZIP and passed when rerun with a file path. Windows and offline game validation pending.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
@@ -141,3 +171,31 @@ Linux host suite, runtime manifest, preset round trips, simulated apply and lost
 A solo SDK 20 report on build 25480438 showed unavailable equipment reads and rejected difficulty-11 zeros after successful roster reads. The export did not include the loader reason. The earlier host tests validated readable fields and could not confirm live availability. Reviewed SkyeShade/HellForge native/mod-loader director.c, fields.c, fields_live.c and hellforge_modloader.c (interface research only). A final family weight or missing planet coverage can trigger the director's refusal. Do not assume every rejection is that guard. Match the loader reason to the same row. Order replacements first and keep rejected edits pending. No substitute weights.
 
 The Lua field bridge shares the live accessor. Use the native SDK's exclusive component lookup when the field is unavailable, with the pinned HfEquipment layout, boolean validation, solo checks, readback and ownership-aware reset. Missing records wait for a later solo read. No shared record writes or changes to the loader. Host fixtures pass for unavailable, wrong layout, invalid data, mixed spawn orders, both grip values and reset. Real loader availability, animations and spawn choices remain playtest checks.
+
+## December 20, 2026 — Interactive ammunition menu
+
+On 0.9.5 base c42e938, the equipped preview and game-thread queue already handle physical slots, identity checks and donor loading. The old passive screen could receive pointer position only. See [HellForge overlay documentation](https://github.com/SkyeShade/HellForge/blob/main/docs/modding/overlay.md) and bundled SDK 17 HfScreen/HfInput declarations. Used the existing C++ SDK adapter with a separate modal screen, no external code, new mapping or Lua dependency. Archive search returned no ammoDisplay match. The hold remains a heuristic. See the adaptive ammo notes for input conflicts and playtest scope.
+
+Linux host suite passed. Additional renderer, navigation and simulated binding-watcher checks covered mouse hit boxes, wheel accumulation, controller edges, delayed opening, release, Esc, stale owners, loss of focus and passive mode. The UI contract initially flagged the retired shortcut test invocation. Moving the header also failed the tracked source check. Preserved its model in place for tests only and ran the old and new checks independently. UI preservation passed. Windows and local gameplay remain unverified.
+
+## December 21, 2026 — Native action discovery
+
+Controller opening and mirror capture failed in the owner's run of the December 20 build. Removed the second binding and hold timer. Read-only build 25480438 evidence comes from HellForge dev 18de8c3, [Mod Bindings Menu](https://github.com/SkyeShade/HellForge/tree/18de8c3bf55fd2532237904aa46ec4266ed3a417/examples/mods/vanilla-plus-megapack/src/components/mod_bindings_menu) mbm.h, mbm_tab.c, mbm_maps.c, the InputState device field, and [HD2Runtime binding layout](https://github.com/SkyeShade/HD2Runtime/blob/a8c53396eb345c9fd79dae36a6f8564e85b4173a/domains/input_bindings.lua). No upstream implementation or assets copied. The bundled SDK exposes module_base, checked reads, and EngineText. Use only live records on the matching build with a validated header. Resolve exact action labels instead of assuming action numbers. The controller screen leaves the native controls active. Synthetic action lookup, ambiguity, rejected reads, neutral rearming, picker and column tests passed. Actual label availability, hold semantics and simultaneous vanilla changes need solo playtesting.
+
+## December 21 — Wheel closes before vanilla
+
+The owner observed a brief appearance while the game wheel stayed open. The solo export retained all three Stalwart choices but had no action trace. A one-frame open signal reproduces the symptom in the old lifetime logic. The new code samples the held control only after the game opens the wheel, using Windows XInput or WinMM joystick buttons for controllers. It keeps reading native directions after the opening pulse. No control identities are exported. Synthetic pulse, direction overlap, disconnect, timeout and native hold tests passed. Actual game signal duration and device availability remain unverified.
+
+## December 21 — Follow the mission HUD instead of interpreting release
+
+The owner saw a flash and a stuck vanilla wheel. The session recorded 20 opens, nine controller opens, 11 extended holds, no queued requests, and one native action frame on the final gesture. The counts do not identify individual devices for the extended holds. HellForge [overlay input](https://github.com/SkyeShade/HellForge/blob/4526d16/native/overlay/input.cpp) withholds keyboard and mouse messages during modal display. This could explain the missing release. Removed all modal and physical-button handling for ammunition.
+
+Build 25480438 evidence from [Better HUD 0.1.9 game facts](https://github.com/BeelzebubSDS/better-hud-hellforge/blob/178729047abd8bf10b682b308b85a51f7242e5d5/source/game_facts_data.c) and [game reader](https://github.com/BeelzebubSDS/better-hud-hellforge/blob/178729047abd8bf10b682b308b85a51f7242e5d5/source/game.c) identifies the HUD manager global, built byte and inverted weapon-wheel visibility byte. No license for code reuse assumed. Independent implementation using numeric layout facts only, guarded by build, module size and successful reads. No third-party code or assets imported. [HD2Runtime weapon functions](https://github.com/SkyeShade/HD2Runtime/blob/a8c53396eb345c9fd79dae36a6f8564e85b4173a/scripts/research_weapon_functions.py) identifies 0 as unused and inputs 184/188 as left/right. Native magazine and programmable switches retain the existing cycle path. Unused sides follow evaluated directional action edges only. No quick-wheel action is used to open the column.
+
+Production watcher with a mock HUD stayed visible for 2,000 frames with no input service and closed on the HUD transition. Verified Stalwart-style four-step cycle, held-direction deduplication, invalid HUD data, focus loss, native selector isolation and UI contract locally. Report fields in ammo_wheel distinguish unavailable/closed/open HUD samples, actual draws, selected route and free-side input reads. Windows gameplay still needs confirmation.
+
+## December 22 — Controller playtest, column sizing and capture overhead
+
+Owner confirmed controller operation on 5b5411c. The solo report showed no unavailable HUD samples, 75 opens and 57 queued requests for 57 detected free-side presses. The native ammo cycle is counted separately from free-side requests by design. The AC-8 reference shows the original column crossing the left factory choices. Reuse the already-read WeaponData function pair to reserve side clearance. The host fixture reproduces the old column edge and tests the wider anchor, both native ammo function types, normal placement, narrow displays, side changes, and recessed theme trim. No new input or memory mappings.
+
+The session contained 2,469 audit batches with no frame timing evidence. Stutter attribution remains open. Removed redundant per-tick slot construction and repeated full field walks for help and Oxygenator checks. Batch the unchanged JSONL lines, flush at checkpoints and export, retain failed writes for retry and defer background capture while selecting ammo. A crash can lose unflushed batches. The report now counts writes, failures and slow capture ticks. Host checks passed for buffer ordering and retries, selector, column, HUD watcher, editor design and UI preservation. Measure gameplay before drawing conclusions.

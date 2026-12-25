@@ -52,65 +52,63 @@ static Json privateEvents(){
     doc.Erase("started_unix_seconds");
     return doc;
 }
-static Json catalogInventory(std::vector<logbundle::File>* files=nullptr,const Json* events=nullptr){
-    hfecapture::CatalogInventory inventory(files);
-    std::map<std::string,const Json*> samples;
-    if(events)if(auto list=events->Find("events",Json::Array))
-        for(const auto& e:list->items){
-            auto kind=e.GetString("kind");
-            if(kind=="pre_edit_readback"||kind=="tuner_readback"||kind=="reset_readback")
-                samples[e.GetString("id")]=&e;
+// Keep numeric cursors only. Page and field references cannot survive a tick.
+struct CatalogProgress {
+    size_t fieldCount=fields.size(),pageCount=pages.size(),page=0,saved=0;
+    int row=0;
+    std::vector<logbundle::File> shards;
+    hfecapture::CatalogInventory inventory{&shards,256};
+    bool step(){
+        const auto start=std::chrono::steady_clock::now();
+        for(unsigned n=0;page<pageCount&&n<256;++n){
+            if(n&&std::chrono::steady_clock::now()-start>=std::chrono::milliseconds(1))return false;
+            const auto& p=pages[page];
+            if(row>=p.count){++page;row=0;continue;}
+            const auto& field=fields[p.first+row++];
+            if(!researchField(field))continue;
+            std::string category=p.category>=0&&p.category<(int)cats.size()&&cats[p.category]?cats[p.category]:"Uncategorized";
+            // Imported fields use zero as storage when hasBase is false. Built-in
+            // HFE preferences have explicit defaults; other built-in mappings do not.
+            const bool known=std::isfinite(field.base)&&(field.native?field.native->hasBase:field.target&&!planetary(field));
+            Json item;item.kind=Json::Object;
+            const auto id=identity(field);
+            item.At("id")=Json::MakeString(id);
+            item.At("name")=Json::MakeString(field.label?field.label:"");
+            item.At("item")=Json::MakeString(p.name?p.name:"");
+            item.At("category")=Json::MakeString(category);
+            item.At("section")=Json::MakeString(sectionName(field));
+            if(field.key)item.At("key")=Json::MakeString(field.key);
+            if(field.component)item.At("component")=Json::MakeString(field.component);
+            if(field.ref){char record[24];snprintf(record,sizeof record,"0x%016llX",(unsigned long long)field.ref);item.At("record_id_hex")=Json::MakeString(record);}
+            if(field.target)item.At("target")=Json::MakeString(field.target);
+            item.At("offset")=Json::MakeNumber(field.offset,true);
+            item.At("storage_type")=Json::MakeNumber(field.type,true);
+            if(field.native&&field.native->Stat()){
+                item.At("stat_kind")=Json::MakeString(field.native->statKind);
+                item.At("stat_component")=Json::MakeString(field.native->statComponent);
+                item.At("stat_record")=Json::MakeNumber(field.native->statRecord,true);
+                char hash[24];snprintf(hash,sizeof hash,"0x%016llX",(unsigned long long)field.native->statResource);
+                item.At("stat_resource_hex")=Json::MakeString(hash);
+            }
+            if(field.timing)item.At("timing")=Json::MakeString(field.timing);
+            if(std::isfinite(field.low))item.At("min")=Json::MakeNumber(field.low,false);
+            if(std::isfinite(field.high))item.At("max")=Json::MakeNumber(field.high,false);
+            item.At("configured_base_status")=Json::MakeString(known?"declared":"unavailable");
+            item.At("configured_base_source")=Json::MakeString(known?(field.native?"catalog":"hfe_setting_default"):"not_declared");
+            item.At("configured_base")=known?Json::MakeNumber(field.base,false):Json{};
+            if(field.native&&field.native->hasModDefault&&std::isfinite(field.native->modDefault))
+                item.At("mod_default")=Json::MakeNumber(field.native->modDefault,false);
+            item.At("sdk_baseline_status")=Json::MakeString("not_observed_in_retained_events");
+            item.At("choice_count")=Json::MakeNumber(field.count,true);
+            item.At("has_help")=Json::MakeBool(field.help&&*field.help);
+            if(field.native){item.At("unit")=Json::MakeString(field.native->unit);item.At("verified")=Json::MakeBool(field.native->verified);}
+            inventory.add(category,known,std::move(item));
+            if(shards.size()!=saved)return false;
         }
-    for(const auto& p:pages)for(int i=0;i<p.count;++i){
-        const auto& field=fields[p.first+i];
-        if(!researchField(field))continue;
-        std::string category=p.category>=0&&p.category<(int)cats.size()&&cats[p.category]?cats[p.category]:"Uncategorized";
-        // Imported fields use zero as storage when hasBase is false. Built-in
-        // HFE preferences have explicit defaults; other built-in mappings do not.
-        const bool known=std::isfinite(field.base)&&(field.native?field.native->hasBase:field.target&&!planetary(field));
-        if(!files){inventory.add(category,known);continue;}
-        Json item;item.kind=Json::Object;
-        const auto id=identity(field);
-        item.At("id")=Json::MakeString(id);
-        item.At("name")=Json::MakeString(field.label?field.label:"");
-        item.At("item")=Json::MakeString(p.name?p.name:"");
-        item.At("category")=Json::MakeString(category);
-        item.At("section")=Json::MakeString(sectionName(field));
-        if(field.key)item.At("key")=Json::MakeString(field.key);
-        if(field.component)item.At("component")=Json::MakeString(field.component);
-        if(field.ref){char record[24];snprintf(record,sizeof record,"0x%016llX",(unsigned long long)field.ref);item.At("record_id_hex")=Json::MakeString(record);}
-        if(field.target)item.At("target")=Json::MakeString(field.target);
-        item.At("offset")=Json::MakeNumber(field.offset,true);
-        item.At("storage_type")=Json::MakeNumber(field.type,true);
-        if(field.native&&field.native->Stat()){
-            item.At("stat_kind")=Json::MakeString(field.native->statKind);
-            item.At("stat_component")=Json::MakeString(field.native->statComponent);
-            item.At("stat_record")=Json::MakeNumber(field.native->statRecord,true);
-            char hash[24];snprintf(hash,sizeof hash,"0x%016llX",(unsigned long long)field.native->statResource);
-            item.At("stat_resource_hex")=Json::MakeString(hash);
-        }
-        if(field.timing)item.At("timing")=Json::MakeString(field.timing);
-        if(std::isfinite(field.low))item.At("min")=Json::MakeNumber(field.low,false);
-        if(std::isfinite(field.high))item.At("max")=Json::MakeNumber(field.high,false);
-        item.At("configured_base_status")=Json::MakeString(known?"declared":"unavailable");
-        item.At("configured_base_source")=Json::MakeString(known?(field.native?"catalog":"hfe_setting_default"):"not_declared");
-        item.At("configured_base")=known?Json::MakeNumber(field.base,false):Json{};
-        if(field.native&&field.native->hasModDefault&&std::isfinite(field.native->modDefault))
-            item.At("mod_default")=Json::MakeNumber(field.native->modDefault,false);
-        item.At("sdk_baseline_status")=Json::MakeString("not_observed_in_retained_events");
-        auto sample=samples.find(id);
-        if(sample!=samples.end()){
-            const auto& e=*sample->second;
-            item.At("sdk_baseline_status")=Json::MakeString(e.Find("sdk_effective_baseline")?"observed":"unavailable");
-            for(auto key:{"seq","kind","observed_value","sdk_effective_baseline","sdk_baseline_source",
-                          "first_pre_edit_status","first_pre_edit_effective","first_pre_edit_sdk_baseline","first_pre_edit_sdk_source"})
-                if(auto value=e.Find(key))item.At(key)=*value;
-        }
-        item.At("choice_count")=Json::MakeNumber(field.count,true);
-        item.At("has_help")=Json::MakeBool(field.help&&*field.help);
-        if(field.native){item.At("unit")=Json::MakeString(field.native->unit);item.At("verified")=Json::MakeBool(field.native->verified);}
-        inventory.add(category,known,std::move(item));
+        return page==pageCount&&!inventory.flushOne();
     }
+};
+static Json catalogIndex(hfecapture::CatalogInventory& inventory){
     auto result=inventory.finish();
     result.At("catalog_import_attempted")=Json::MakeBool(stockAttempted);
     result.At("catalog_objects")=Json::MakeNumber(nativeCatalog.objects.size(),true);
@@ -133,34 +131,80 @@ static const char* captureStatus="Diagnostics off. No automatic research collect
 static bool captureWrite(const wchar_t* name,const Json& data){
     auto folder=captureFolder();if(folder.empty()){captureStatus="Session logging: logs folder unavailable.";return false;}
     std::error_code ec;fs::create_directories(folder,ec);
-    bool ok=!ec&&hfjson::WriteAtomically((folder/name).wstring(),hfjson::Write(data));
+    bool ok=!ec&&hfjson::WriteSnapshot((folder/name).wstring(),hfjson::Write(data));
     captureStatus=ok?"Session logging: checkpoint saved.":"Session logging: checkpoint failed; will retry.";
     return ok;
 }
-static void captureCheckpoint(bool force=false){
-    if(!sessionCapture.active())return;
+static hfecapture::AuditBuffer auditBuffer;
+static double maxCaptureMs=0;
+static std::map<std::string,double> captureStageMax;
+template<class Fn> static void timedCapture(const char* stage,Fn fn){
+    const auto start=std::chrono::steady_clock::now();
+    fn();
+    auto& peak=captureStageMax[stage];
+    peak=std::max(peak,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
+}
+static unsigned slowCaptureTicks=0;
+static bool flushAudit(){
+    return auditBuffer.flush([](const std::string& data){
+        auto root=captureFolder();if(root.empty())return false;
+        std::error_code ec;fs::create_directories(root,ec);if(ec)return false;
+        std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
+        stream.write(data.data(),static_cast<std::streamsize>(data.size()));
+        stream.close();return bool(stream);
+    });
+}
+static bool pausedSnapshotFailed=false;
+static bool captureCheckpoint(bool force=false){
+    if(!sessionCapture.active())return false;
     static uint64_t saved=0;static ULONGLONG next=0;
-    auto now=GetTickCount64();if(!force&&now<next)return;next=now+10000;
+    auto now=GetTickCount64();if(!force&&now<next)return true;next=now+10000;
+    bool ok=flushAudit();
     auto version=sessionCapture.version();
-    if((force||version!=saved)&&captureWrite(L"session-events.json",privateEvents()))saved=version;
-    if(research&&discoveryDirty&&captureWrite(L"discovery.json",discovery))discoveryDirty=false;
+    if(force||version!=saved){
+        if(captureWrite(L"session-events.json",privateEvents()))saved=version;
+        else ok=false;
+    }
+    if(research&&discoveryDirty){
+        if(captureWrite(L"discovery.json",discovery))discoveryDirty=false;
+        else ok=false;
+    }
+    if(!ok)next=now+5000;
+    return ok;
 }
 // Complete static mapping inventory once per loaded catalog. Individual files
 // are bounded category shards; no ZIP, raw logs or live memory dumps.
-static void captureCatalogCheckpoint(){
-    static size_t written=0;static ULONGLONG retry=0;
-    auto now=GetTickCount64();if(!research||!stockAttempted||fields.empty()||written==fields.size()||now<retry)return;
-    retry=now+30000;
-    std::vector<logbundle::File> shards;
-    auto index=catalogInventory(&shards);
-    auto root=captureFolder();if(root.empty())return;
-    bool ok=true;std::error_code ec;
-    for(const auto& shard:shards){
-        auto dest=root/hfjson::Wide(shard.name);
-        fs::create_directories(dest.parent_path(),ec);
-        if(ec||!hfjson::WriteAtomically(dest.wstring(),shard.body)){ok=false;break;}
-    }
-    if(ok&&captureWrite(L"catalog-inventory.json",index))written=fields.size();
+static bool captureCatalogCheckpoint(bool exporting=false){
+    static std::optional<CatalogProgress> job;
+    static size_t written=0,writtenPages=0;
+    static ULONGLONG retry=0;
+    if(!stockAttempted||fields.empty()||(!research&&!job)||
+       (written==fields.size()&&writtenPages==pages.size()))return true;
+    if(!exporting&&GetTickCount64()<retry)return false;
+    if(!job||job->fieldCount!=fields.size()||job->pageCount!=pages.size())job.emplace();
+    auto root=captureFolder();if(root.empty())return false;
+    do{
+        // A failed write must be retried before consuming another row.
+        const bool done=job->saved==job->shards.size()&&job->step();
+        if(job->saved<job->shards.size()){
+            auto& shard=job->shards[job->saved];
+            auto dest=root/hfjson::Wide(shard.name);
+            std::error_code ec;
+            fs::create_directories(dest.parent_path(),ec);
+            if(ec||!hfjson::WriteSnapshot(dest.wstring(),shard.body)){
+                retry=GetTickCount64()+30000;return false;
+            }
+            std::string{}.swap(shard.body);
+            ++job->saved;
+        }
+        if(done){
+            if(!captureWrite(L"catalog-inventory.json",catalogIndex(job->inventory))){
+                retry=GetTickCount64()+30000;return false;
+            }
+            written=fields.size();writtenPages=pages.size();job.reset();return true;
+        }
+    }while(exporting);
+    return false;
 }
 // Independent phase sweeps, with armor and diver fields first.
 struct ResearchSweep {size_t cursor=0;hfecapture::AuditCounts counts;};
@@ -201,6 +245,7 @@ static Json auditCounts(const ResearchSweep& sweep){
 }
 static void captureResearchValues(unsigned scene){
     if(!research||!stockAttempted||fields.empty()||(scene!=HF_STATE_SHIP&&scene!=HF_STATE_MISSION))return;
+    if(auditBuffer.full()&&!flushAudit())return;
     prepareResearchSweep();
     auto& sweep=researchSweeps[scene==HF_STATE_MISSION?1:0];
     if(sweep.cursor>=researchOrder.size())return;
@@ -212,7 +257,7 @@ static void captureResearchValues(unsigned scene){
     auto started=std::chrono::steady_clock::now();
     // Bounded read-only scan. No edits, resets, inputs or actions.
     for(unsigned visited=0;cursor<researchOrder.size()&&visited<48;++visited){
-        if(visited&&std::chrono::steady_clock::now()-started>std::chrono::milliseconds(5))break;
+        if(visited&&std::chrono::steady_clock::now()-started>std::chrono::milliseconds(1))break;
         const auto& f=fields[researchOrder[cursor++]];const auto id=identity(f);
         const bool mappedScalar=basicScalar(f)&&((f.component&&*f.component)||(f.native&&f.native->Stat()));
         HfLiveValue live{};MovementReadback movement{};
@@ -277,24 +322,41 @@ static void captureResearchValues(unsigned scene){
         rows.items.push_back(std::move(row));
     }
     if(!rows.items.empty()){
-        auto root=captureFolder();if(root.empty())return;
-        std::error_code ec;fs::create_directories(root,ec);if(ec)return;
-        std::ofstream stream(root/L"research-values.jsonl",std::ios::binary|std::ios::app);
-        stream<<hfecapture::compactJson(hfjson::Write(batch))<<"\n";stream.flush();if(!stream)return;
+        auditBuffer.append(hfecapture::compactJson(hfjson::Write(batch)));
+        if(auditBuffer.full()||cursor==researchOrder.size())flushAudit();
     }
     sweep.cursor=cursor;sweep.counts=counts;
     researchObserved=researchSweeps[0].counts.observed+researchSweeps[1].counts.observed;
     researchUnavailable=researchSweeps[0].counts.unavailable+researchSweeps[1].counts.unavailable;
     researchPass=unsigned(researchSweeps[0].cursor==researchOrder.size())+unsigned(researchSweeps[1].cursor==researchOrder.size());
 }
-static void captureReport(bool force=false){
-    if(!sessionCapture.active())return;
-    static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return;
+static bool captureReport(bool force=false){
+    if(!sessionCapture.active())return false;
+    static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return true;
     Json report;report.kind=Json::Object;
     report.At("schema")=Json::MakeString("hfe.session.report.v3");
     report.At("build")=Json::MakeString(api->build_id());
     report.At("sdk")=Json::MakeNumber(api->version,true);
     report.At("profile")=Json::MakeString(hfecapture::profile);
+    auto& wheel=report.At("ammo_wheel");wheel.kind=Json::Object;
+    wheel.At("opens")=Json::MakeNumber(wheelStats.opens,true);
+    wheel.At("hud_closed")=Json::MakeNumber(wheelStats.closed,true);
+    wheel.At("hud_unavailable")=Json::MakeNumber(wheelStats.unavailable,true);
+    wheel.At("hud_open_frames")=Json::MakeNumber(wheelStats.frames,true);
+    wheel.At("drawn_frames")=Json::MakeNumber(wheelStats.draws,true);
+    wheel.At("direction_reads")=Json::MakeNumber(wheelStats.actionReads,true);
+    wheel.At("direction_presses")=Json::MakeNumber(wheelStats.presses,true);
+    wheel.At("queued")=Json::MakeNumber(wheelStats.queued,true);
+    wheel.At("route")=Json::MakeString(wheelStats.route);
+    wheel.At("last_duration_ms")=Json::MakeNumber(wheelStats.lastDuration,true);
+    wheel.At("last_end")=Json::MakeString(wheelStats.lastEnd);
+    report.At("audit_writes")=Json::MakeNumber(auditBuffer.writes,true);
+    report.At("audit_write_failures")=Json::MakeNumber(auditBuffer.failures,true);
+    report.At("audit_buffered_batches")=Json::MakeNumber(auditBuffer.batches,true);
+    report.At("capture_tick_max_ms")=Json::MakeNumber(maxCaptureMs,false);
+    auto& peaks=report.At("capture_stage_max_ms");peaks.kind=Json::Object;
+    for(const auto& peak:captureStageMax)peaks.At(peak.first)=Json::MakeNumber(peak.second,false);
+    report.At("capture_ticks_over_5ms")=Json::MakeNumber(slowCaptureTicks,true);
     report.At("research_enabled")=Json::MakeBool(research);
     report.At("knockback_requested")=Json::MakeBool(knockbackOn());
     report.At("knockback_runtime_status")=Json::MakeString(knockbackStatus());
@@ -327,8 +389,9 @@ static void captureReport(bool force=false){
             reactions.items.push_back(std::move(row));
         }
         auto& samples=report.At("oxygenator");samples.kind=Json::Array;
-        for(const auto& f:fields){
-            if(!f.native||f.native->target!="Oxygenator"||!basicScalar(f))continue;
+        for(auto index:oxygenatorRows){
+            const auto& f=fields[index];
+            if(!basicScalar(f))continue;
             HfLiveValue value{};
             if(!readScalar(f,value)||value.now.type!=f.type||!std::isfinite(value.now.number))continue;
             Json row;row.kind=Json::Object;
@@ -352,7 +415,9 @@ static void captureReport(bool force=false){
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");
     auto& applied=report.At("applied_values");applied.kind=Json::Object;
     for(const auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end()&&researchField(fields[it->second])&&std::isfinite(e.second))applied.At(e.first)=Json::MakeNumber(e.second,false);}
-    next=now+(captureWrite(L"expansion-report.json",report)?10000:5000);
+    const bool saved=captureWrite(L"expansion-report.json",report);
+    next=now+(saved?10000:5000);
+    return saved;
 }
 
 static std::string desktopExportStatus=sandboxSession()?"Sandbox exports stay in the current session folder.":"Copy collected research to your Desktop.";
@@ -364,7 +429,14 @@ static bool ordinaryExportPath(const fs::path& p,bool directory){
 // The editor lock also serializes capture writes. Export only the explicit
 // structured report allowlist; never traverse the parent SDK session folder.
 static void exportResearchDesktop(){
-    if(sessionCapture.active()){captureCheckpoint(true);captureReport(true);}
+    if(!flushAudit()){desktopExportStatus="Research data could not be saved. Retry export.";return;}
+    const bool active=sessionCapture.active();
+    if(!hfecapture::readyForExport(active,pausedSnapshotFailed,
+            []{return captureCheckpoint(true);},[]{return captureReport(true);})){
+        desktopExportStatus=active?"Snapshot refresh failed. Retry export.":
+            "Incomplete checkpoint. Resume Diagnostics and retry export.";
+        return;
+    }
     const bool sandbox=sandboxSession();
     const auto src=captureFolder(),destination=sandbox?sessionLogsRoot():desktopFolder();
     if(!sessionCapture.active()&&(src.empty()||!ordinaryExportPath(src,true))){
@@ -372,6 +444,9 @@ static void exportResearchDesktop(){
     }
     if(src.empty()||!destination.is_absolute()||!ordinaryExportPath(src,true)){
         desktopExportStatus="Export unavailable. Check the session and destination folders.";return;
+    }
+    if(!captureCatalogCheckpoint(true)){
+        desktopExportStatus="Catalog could not be saved. Retry export.";return;
     }
     SYSTEMTIME now{};GetLocalTime(&now);
     wchar_t name[96]{};

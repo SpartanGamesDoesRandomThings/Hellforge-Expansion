@@ -106,11 +106,79 @@ inline std::string fingerprint(const Candidate& c) {
     for(unsigned char ch:data){h^=ch;h*=1099511628211ULL;}
     std::ostringstream ss;ss<<std::hex<<std::setw(16)<<std::setfill('0')<<h;return ss.str();
 }
-struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity; };
+enum class Storage { legacy, f32, u32, i32, u8, damage, rate };
+struct Rule { const char* stat;const char* key;const char* component;unsigned offset;bool entity;Storage storage=Storage::legacy;const char* alias=nullptr; };
 // Exact direct weapon fields only: compare both semantic key and component/offset.
 // Do not infer transformed, attachment, alternate projectile, synthetic or enemy identifiers.
-inline const Rule* rule(const std::string& stat) {
-    static const Rule rules[]={
+inline constexpr Rule transferRules[]={
+        // blast_ fields use a distinct record from the direct hit.
+        {"blast_inner","explosion.primary.impact.inner_radius","ExplosionSettings",16,false,Storage::f32,"explosion.primary_impact.inner_radius"},
+        {"blast_outer","explosion.primary.impact.outer_radius","ExplosionSettings",20,false,Storage::f32,"explosion.primary_impact.outer_radius"},
+        {"blast_shockwave","explosion.primary.impact.shockwave_radius","ExplosionSettings",24,false,Storage::f32,"explosion.primary_impact.shockwave_radius"},
+        {"blast_damage","explosion.primary.impact.damage.standard_damage","DamageInfo",4,false,Storage::damage,"explosion.primary_impact.damage.standard_damage"},
+        {"blast_durable","explosion.primary.impact.damage.durable_damage","DamageInfo",8,false,Storage::damage,"explosion.primary_impact.damage.durable_damage"},
+        {"blast_ap_direct","explosion.primary.impact.damage.ap_direct","DamageInfo",12,false,Storage::u32,"explosion.primary_impact.damage.ap_direct"},
+        {"blast_ap_slight","explosion.primary.impact.damage.ap_slight","DamageInfo",16,false,Storage::u32,"explosion.primary_impact.damage.ap_slight"},
+        {"blast_ap_large","explosion.primary.impact.damage.ap_large","DamageInfo",20,false,Storage::u32,"explosion.primary_impact.damage.ap_large"},
+        {"blast_ap_extreme","explosion.primary.impact.damage.ap_extreme","DamageInfo",24,false,Storage::u32,"explosion.primary_impact.damage.ap_extreme"},
+        {"blast_demolition","explosion.primary.impact.damage.demolition","DamageInfo",28,false,Storage::u32,"explosion.primary_impact.damage.demolition"},
+        {"blast_stagger","explosion.primary.impact.damage.stagger","DamageInfo",32,false,Storage::u32,"explosion.primary_impact.damage.stagger"},
+        {"blast_push","explosion.primary.impact.damage.push_force","DamageInfo",36,false,Storage::u32,"explosion.primary_impact.damage.push_force"},
+        // expiry_ fields use a distinct record from the direct hit.
+        {"expiry_inner","explosion.primary_expiry.inner_radius","ExplosionSettings",16,false,Storage::f32},
+        {"expiry_outer","explosion.primary_expiry.outer_radius","ExplosionSettings",20,false,Storage::f32},
+        {"expiry_shockwave","explosion.primary_expiry.shockwave_radius","ExplosionSettings",24,false,Storage::f32},
+        {"expiry_damage","explosion.primary_expiry.damage.standard_damage","DamageInfo",4,false,Storage::damage},
+        {"expiry_durable","explosion.primary_expiry.damage.durable_damage","DamageInfo",8,false,Storage::damage},
+        {"expiry_ap_direct","explosion.primary_expiry.damage.ap_direct","DamageInfo",12,false,Storage::u32},
+        {"expiry_ap_slight","explosion.primary_expiry.damage.ap_slight","DamageInfo",16,false,Storage::u32},
+        {"expiry_ap_large","explosion.primary_expiry.damage.ap_large","DamageInfo",20,false,Storage::u32},
+        {"expiry_ap_extreme","explosion.primary_expiry.damage.ap_extreme","DamageInfo",24,false,Storage::u32},
+        {"expiry_demolition","explosion.primary_expiry.damage.demolition","DamageInfo",28,false,Storage::u32},
+        {"expiry_stagger","explosion.primary_expiry.damage.stagger","DamageInfo",32,false,Storage::u32},
+        {"expiry_push","explosion.primary_expiry.damage.push_force","DamageInfo",36,false,Storage::u32},
+        // blast_arc_ fields use a distinct record from the direct hit.
+        {"blast_arc_range","arc.primary_impact_arc.range","ArcSettings",8,false,Storage::f32},
+        {"blast_arc_chain","arc.primary_impact_arc.chain_count","ArcSettings",28,false,Storage::u32},
+        {"blast_arc_split","arc.primary_impact_arc.max_split","ArcSettings",32,false,Storage::u32},
+        {"blast_arc_damage","damage.primary_impact_arc.standard_damage","DamageInfo",4,false,Storage::damage},
+        {"blast_arc_durable","damage.primary_impact_arc.durable_damage","DamageInfo",8,false,Storage::damage},
+        {"blast_arc_ap_direct","damage.primary_impact_arc.ap_direct","DamageInfo",12,false,Storage::u32},
+        {"blast_arc_ap_slight","damage.primary_impact_arc.ap_slight","DamageInfo",16,false,Storage::u32},
+        {"blast_arc_ap_large","damage.primary_impact_arc.ap_large","DamageInfo",20,false,Storage::u32},
+        {"blast_arc_ap_extreme","damage.primary_impact_arc.ap_extreme","DamageInfo",24,false,Storage::u32},
+        {"blast_arc_demolition","damage.primary_impact_arc.demolition","DamageInfo",28,false,Storage::u32},
+        {"blast_arc_stagger","damage.primary_impact_arc.stagger","DamageInfo",32,false,Storage::u32},
+        {"blast_arc_push","damage.primary_impact_arc.push_force","DamageInfo",36,false,Storage::u32},
+        // Offline saves the individual part IDs, including drift and climb separately.
+        {"recoil_dh","weapon.recoil_drift_horizontal","WeaponDataComponentData",0,true,Storage::f32},
+        {"recoil_dv","weapon.recoil_drift_vertical","WeaponDataComponentData",4,true,Storage::f32},
+        {"recoil_ch","weapon.recoil_climb_horizontal","WeaponDataComponentData",28,true,Storage::f32},
+        {"recoil_cv","weapon.recoil_climb_vertical","WeaponDataComponentData",32,true,Storage::f32},
+        {"spread_h","weapon.horizontal_spread","WeaponDataComponentData",84,true,Storage::f32},
+        {"spread_v","weapon.vertical_spread","WeaponDataComponentData",88,true,Storage::f32},
+        {"rounds_capacity2","rounds.feed_capacity_2","WeaponRoundsComponentData",76,true,Storage::f32,"weapon.feed_capacity_2"},
+        {"beam_range","beam.length","BeamSettings",8,false,Storage::f32,"beam.primary.length"},
+        {"beam_ticks","beam.fire_rate","BeamWeaponComponentData",104,true,Storage::i32},
+        {"beam_count","beam.pulse_beams","BeamWeaponComponentData",108,true,Storage::i32},
+        {"beam_stay","beam.pulse_seconds","BeamWeaponComponentData",112,true,Storage::f32},
+        {"arc_range","arc.range","ArcSettings",8,false,Storage::f32,"arc.primary.range"},
+        {"arc_chain","arc.chain_count","ArcSettings",28,false,Storage::u32,"arc.primary.chain_count"},
+        {"arc_split","arc.max_split","ArcSettings",32,false,Storage::u32,"arc.primary.max_split"},
+        {"arc_rpm","weapon.fire_rate","ArcWeaponComponentData",4,true,Storage::f32},
+        {"charge_1","charge.level_1","WeaponChargeComponentData",0,true,Storage::f32},
+        {"charge_2","charge.level_2","WeaponChargeComponentData",24,true,Storage::f32},
+        {"charge_3","charge.level_3","WeaponChargeComponentData",48,true,Storage::f32},
+        {"charge_limit","charge.overcharge_limit_seconds","WeaponChargeComponentData",208,true,Storage::f32},
+        {"charge_explodes","charge.explode_at_overcharge","WeaponChargeComponentData",185,true,Storage::u8},
+        {"mul_speed_min","charge.speed_multiplier_min","WeaponChargeComponentData",72,true,Storage::f32},
+        {"mul_speed_max","charge.speed_multiplier_overcharge","WeaponChargeComponentData",76,true,Storage::f32},
+        {"mul_damage_min","charge.damage_multiplier_min","WeaponChargeComponentData",80,true,Storage::f32},
+        {"mul_damage_max","charge.damage_multiplier_overcharge","WeaponChargeComponentData",84,true,Storage::f32},
+        {"mul_pen_min","charge.penetration_multiplier_min","WeaponChargeComponentData",88,true,Storage::f32},
+        {"mul_pen_max","charge.penetration_multiplier_overcharge","WeaponChargeComponentData",92,true,Storage::f32},
+        {"mul_range_min","charge.arc_distance_multiplier_min","WeaponChargeComponentData",96,true,Storage::f32},
+        {"mul_range_max","charge.arc_distance_multiplier_overcharge","WeaponChargeComponentData",100,true,Storage::f32},
         {"one_handed","shodan.weapon.one_handed","EquipmentComponentData",196,true},
         {"sway","weapon.sway","WeaponDataComponentData",104,true},
         {"ergonomics","weapon.ergonomics","WeaponDataComponentData",356,true},
@@ -140,7 +208,7 @@ inline const Rule* rule(const std::string& stat) {
         {"mags_supply","magazine.magazines_from_supply","WeaponMagazineComponentData",144,true},
         {"mags_max","magazine.spare_magazines","WeaponMagazineComponentData",148,true},
         {"reload_time","reload.duration","WeaponReloadComponentData",56,true},
-        {"rounds_capacity","rounds.feed_capacity_1","WeaponRoundsComponentData",72,true},
+        {"rounds_capacity","rounds.feed_capacity_1","WeaponRoundsComponentData",72,true,Storage::f32,"weapon.feed_capacity_1"},
         {"rounds_start","rounds.starting_rounds","WeaponRoundsComponentData",88,true},
         {"rounds_supply","rounds.rounds_from_supply","WeaponRoundsComponentData",84,true},
         {"rounds_max","rounds.spare_rounds","WeaponRoundsComponentData",80,true},
@@ -152,7 +220,20 @@ inline const Rule* rule(const std::string& stat) {
         {"heat_shot","heat.heat_per_shot","WeaponHeatComponentData",116,true},
         {"heat_second","heat.heat_per_second","WeaponHeatComponentData",120,true}
     };
-    for(const auto& r:rules)if(stat==r.stat)return &r;
+inline const Rule* rule(const std::string& stat) {
+    for(const auto& r:transferRules)if(stat==r.stat)return &r;
     return nullptr;
+}
+// Offline serializes the raw override after converting displayed seconds to a rate.
+// Keep time-based UI inputs out of the direct field lookup.
+inline constexpr Rule transferRates[]={
+        {"heat_cool","heat.cool_per_second","WeaponHeatComponentData",128,true,Storage::rate},
+        {"heat_cool_overheated","heat.cool_per_second_overheated","WeaponHeatComponentData",140,true,Storage::rate},
+        {"windup","heat.charge_gain_per_second","WeaponHeatComponentData",152,true,Storage::rate},
+        {"winddown","heat.charge_loss_per_second","WeaponHeatComponentData",156,true,Storage::rate}
+    };
+inline const Rule* savedRule(const std::string& stat){
+    for(const auto& r:transferRates)if(stat==r.stat)return &r;
+    return rule(stat);
 }
 }

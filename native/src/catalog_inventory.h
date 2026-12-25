@@ -42,6 +42,14 @@ public:
         if(files){cat.rows.kind=Json::Array;cat.rows.items.push_back(std::move(row));++cat.exported;
             if(cat.rows.items.size()>=limit)flush(category,cat);}
     }
+    // Drain partial categories one at a time before publishing the index.
+    bool flushOne(){
+        for(auto& entry:categories)if(!entry.second.rows.items.empty()){
+            flush(entry.first,entry.second);
+            return true;
+        }
+        return false;
+    }
     Json finish(){
         Json result;result.kind=Json::Object;
         result.At("schema")=Json::MakeString("hfe.catalog.inventory.v2");

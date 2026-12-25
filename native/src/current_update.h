@@ -1,9 +1,14 @@
 #pragma once
 
 namespace current_update {
-inline constexpr char title[] = "HellForge Expansion 0.9.4   /   December 13, 2026";
+inline constexpr char title[] = "HellForge Expansion 0.9.5   /   December 25, 2026";
 struct Row { bool heading; const char* text; };
 inline constexpr Row rows[] = {
+    {true, "New in 0.9.5"},
+    {false, "Hold reload in solo play to select extra ammo on the weapon wheel."},
+    {false, "SHODAN imports now cover more weapon, impact, expiry and heat settings."},
+    {false, "Diagnostics reduce disk writes and flag failed snapshots before export."},
+
     {true, "UI changes and updates"},
     {false, "Settings > Update now shows the full changelog in one scrolling list."},
     {false, "New corner lights, inner frame and column outlines separate the panels."},
@@ -23,9 +28,9 @@ inline constexpr Row rows[] = {
 
     {true, "Controls and known issues"},
     {false, "First-person view (FPV) is partially working. Some camera issues remain."},
-    {false, "Selectable ammo currently defaults to F10 to cycle through available rounds."},
-    {false, "Change the cycling shortcut in Settings > Controls > Ammunition shortcuts."},
-    {false, "Ammo selection and field of view still need in-game verification."},
+    {false, "Hold reload and cycle rounds with the weapon wheel. Changes apply as you cycle."},
+    {false, "Use the weapon ammo control or the free direction shown beside the wheel."},
+    {false, "Field of view still needs in-game verification."},
     {false, "Limb Health did not prevent limb damage at 20x."},
 
     {true, "Hidden arcade"},

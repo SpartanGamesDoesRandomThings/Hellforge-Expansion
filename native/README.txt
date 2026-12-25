@@ -1,9 +1,12 @@
-HellForge Expansion 0.9.4 — December experimental development candidate
+HellForge Expansion 0.9.5 — December experimental development candidate
 F7 field editor for the local HellForge game build 25480438
 
 Install
 Extract the outer GitHub Actions artifact once. Check SHA256SUMS.txt against the inner experimental player ZIP. Use that inner ZIP in HellForge. Back up your presets and the owner-tested 0.9.2 player ZIP before replacement.
 In HellForge, choose Mods > Add mods and select the player ZIP. Accept Replace for hfe.field-console and enable HellForge Expansion. Start a session and press F7. The original F8 editor is optional. Keep a copy of your previous ZIP for rollback. The separate Developer Studio still uses F9.
+
+Extra ammunition
+In solo play, equip a weapon with extra rounds configured. Hold reload and cycle with the native ammo control or the indicated free direction. Release reload to close the wheel.
 
 Find a field
 Choose a workspace, an equipment family, an item and a section. Click a divider to collapse or expand it. Ctrl+F opens global search. Combine an item name with a field, such as "Liberator velocity". Arrow keys move the focus outline and Enter selects a control. Page Up and Page Down move between items in the current list. Right-click a field to stage a reset. Use Apply to submit staged edits. Yellow means pending.

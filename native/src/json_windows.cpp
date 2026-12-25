@@ -41,17 +41,26 @@ bool ReadFile(const std::wstring& path, std::string* text, std::string* why)
     return ok;
 }
 
-bool WriteAtomically(const std::wstring& path, const std::string& text)
+static bool replaceFile(const std::wstring& path, const std::string& text, bool durable)
 {
+    if (text.size() > MAXDWORD) return false;
     std::wstring temporary = path + L".ingame." + std::to_wstring(GetCurrentProcessId()) + L"." +
         std::to_wstring(GetCurrentThreadId()) + L".tmp";
     HANDLE file = CreateFileW(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return false;
     DWORD written = 0;
-    bool ok = WriteFile(file, text.data(), (DWORD)text.size(), &written, nullptr) && written == text.size() && FlushFileBuffers(file);
-    CloseHandle(file);
-    ok = ok && MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    bool ok = WriteFile(file, text.data(), (DWORD)text.size(), &written, nullptr) && written == text.size() && (!durable || FlushFileBuffers(file));
+    if (!CloseHandle(file)) ok = false;
+    ok = ok && MoveFileExW(temporary.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | (durable ? MOVEFILE_WRITE_THROUGH : 0));
     if (!ok) DeleteFileW(temporary.c_str());
     return ok;
+}
+bool WriteAtomically(const std::wstring& path, const std::string& text)
+{
+    return replaceFile(path, text, true);
+}
+bool WriteSnapshot(const std::wstring& path, const std::string& text)
+{
+    return replaceFile(path, text, false);
 }
 } // namespace hfjson

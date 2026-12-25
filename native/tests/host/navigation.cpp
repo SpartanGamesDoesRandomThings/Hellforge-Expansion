@@ -16,6 +16,7 @@ struct HfField {
     uint32_t line;
 };
 #include "../../src/shodan_weapon_options.h"
+#include "../../src/shodan_transfer_catalog.h"
 #include "../../src/mission_uses.h"
 #include "../../src/shodan_reload.h"
 #include "../../src/settings_navigation.h"
@@ -47,6 +48,36 @@ static std::vector<Field> fields={{0}};
 namespace planets {static bool group(unsigned){return false;}}
 #include "../../src/navigation.inc"
 int main(int argc,char** argv){
+    assert(argc==2);
+    {
+        using namespace shodan_transfer;
+        std::string why;
+        // Four options are attached at runtime. Simulate only the specific SDK
+        // capabilities needed for this fixture, without touching the stock catalog.
+        catalog::Catalog transfer;
+        assert(catalog::Load(hfjson::Wide(argv[1]),&transfer,&why));
+        shodan_weapon_options::fill(transfer,{},[](const std::string& component,uint64_t hash,unsigned offset,unsigned type,double& base){
+            if(!hash)return false;
+            base=1;
+            return (component=="WeaponDataComponentData"&&offset==387&&type==HF_TYPE_U8)||
+                   (component=="WeaponWindUpComponentData"&&(offset==0||offset==4)&&type==HF_TYPE_F32);
+        });
+        std::set<std::string> tested;
+        auto checkRule=[&](const Rule& spec){
+            assert(tested.insert(spec.stat).second&&savedRule(spec.stat)==&spec);
+            for(const auto& row:transfer.rows){
+                if(row.category!="weapons"||row.component!=spec.component||row.offset!=spec.offset)continue;
+                Value v;v.hash=row.ref;v.stat=spec.stat;v.number=1;
+                if(resolve(transfer,row.category,row.target,spec,v)==&row)return;
+            }
+            std::cerr<<"No matching weapon row for "<<spec.stat<<"\n";
+            assert(false);
+        };
+        for(const auto& spec:transferRules)checkRule(spec);
+        for(const auto& spec:transferRates)checkRule(spec);
+        assert(tested.size()==108);
+        std::cout<<"Checked "<<tested.size()<<" SHODAN saved stat IDs.\n";
+    }
     using namespace settings_navigation;
     assert(shodan_metadata::sourceRound(3)=="12x25mm Full Metal Jacket");
     assert(shodan_metadata::sourceRound(0).empty());
@@ -161,7 +192,7 @@ int main(int argc,char** argv){
     static_assert(current_update::scroll(0,1)==0);
     constexpr int bottom=current_update::count-current_update::visible;
     static_assert(current_update::scroll(bottom,-1)==bottom);
-    assert(std::strstr(current_update::title,"0.9.4"));
+    assert(std::strstr(current_update::title,"0.9.5"));
     assert(!std::strstr(current_update::title,"Prerelease"));
     assert(current_update::rows[0].heading);
     for(int i=0;i<current_update::count;++i){
@@ -187,7 +218,7 @@ int main(int argc,char** argv){
     assert(panelOnEnter(ModLibrary,ModLibrary,LibraryPanel::Conflicts)==LibraryPanel::Conflicts);
     assert(panelOnEnter(ModLibrary,2,LibraryPanel::Conflicts)==LibraryPanel::Conflicts);
 
-    assert(argc==2);catalog::Catalog data;std::string why;
+    catalog::Catalog data;std::string why;
     assert(catalog::Load(hfjson::Wide(argv[1]),&data,&why));
     {
         assert(shodan_weapon_options::fill(data)==114);

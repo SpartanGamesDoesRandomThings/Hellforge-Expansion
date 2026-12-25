@@ -362,12 +362,15 @@ extern "C" void ammo_tick(HfMod* mod,uint32_t avatar)
     }
     // Defend against an invalidated slot even if a config producer updates the
     // slot table without going through the normal invalidation callback.
-    const auto live=observe(native);
+    // Avoid constructing names and slot lists just to test the active ID.
+    const auto shot=overrideShot.load();
+    uint32_t activeId=uint32_t(shot>>32)==weapon?uint32_t(shot):0;
     if(loadingRound&&!valid(loadingRound)){
         loadingRound=0;++revision;request.reset();nativeDesired.reset();
         nativeCycle.baseline(route,native);
     }
-    if(live.activeExtra&&!valid(live.activeExtra)){
+    if(activeId&&!valid(activeId)){
+        activeId=0;
         // An invalid active donor must stop firing. A different valid pending
         // choice is still allowed to finish loading.
         publishRound(0);remembered.erase(resource);++revision;
@@ -377,19 +380,18 @@ extern "C" void ammo_tick(HfMod* mod,uint32_t avatar)
         if(overrideShot.load()||loadingRound)show(0);
         remembered.erase(resource);
     }else{
-        auto view=observe(native);
         std::optional<uint32_t> desired=nativeDesired;
-        if(request&&!desired)desired=view.resolve(*request);
+        if(request&&!desired)desired=observe(native).resolve(*request);
         if(desired && valid(*desired)){
             primaryPressBlocked=false;
             if(!*desired){
                 // Exhausting the HFE cycle returns to the primary feed. An
                 // explicit factory switch in independent mode keeps its native feed.
-                if(nativeDesired&&mode&&(view.activeExtra||loadingRound))primaryFeed();
-                if(view.activeExtra||loadingRound)show(0);
+                if(nativeDesired&&mode&&(activeId||loadingRound))primaryFeed();
+                if(activeId||loadingRound)show(0);
                 else remembered.erase(resource);
                 nativeCycle.baseline(route,native);
-            }else if(*desired==view.activeExtra){
+            }else if(*desired==activeId){
                 // Return to the already-active donor without restarting its package load.
                 if(loadingRound){loadingRound=0;++revision;}
             }else if(*desired!=loadingRound){
@@ -411,5 +413,7 @@ extern "C" void ammo_tick(HfMod* mod,uint32_t avatar)
         }
     }
     auto view=observe(native);
+    view.functions={binding[0],binding[1]};
+    view.extraSide=ammo_wheel::freeAmmoSide(bindingKnown,{binding[0],binding[1]});
     {std::lock_guard<std::mutex> lock(previewMutex);equippedPreview=std::move(view);}
 }

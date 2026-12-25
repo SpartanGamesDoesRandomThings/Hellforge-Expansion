@@ -1,6 +1,12 @@
 #pragma once
 #include <string_view>
 namespace hfecapture {
+// A paused export must never restart research to refresh a failed snapshot.
+template<class Checkpoint,class Report>
+bool readyForExport(bool active,bool pausedFailed,Checkpoint checkpoint,Report report){
+    if(!active)return !pausedFailed;
+    return checkpoint() && report();
+}
 inline bool desktopReportName(std::string_view name){
     return name=="session-events.json"||name=="expansion-report.json"||
            name=="discovery.json"||name=="catalog-inventory.json"||name=="research-values.jsonl";

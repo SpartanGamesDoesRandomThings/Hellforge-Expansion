@@ -4,28 +4,11 @@ static volatile LONG* bindingWire;
 static std::atomic<unsigned> openKey{VK_F7};
 static std::atomic<bool> visible{}, capturing{};
 static bool waitingForRelease;
-#include "ammo_wheel_shortcuts.h"
-#include "ammo_wheel_display.h"
-void ammo_native_cycle_mode(unsigned);
-static unsigned ammoCycleMode=1;
-static unsigned ammoDisplayKeys[2]={0,0};
-static unsigned ammoDisplayX=50,ammoDisplayY=50,ammoDisplayScale=100,ammoDisplayDelay=350;
+#include "ammo_wheel_snapshot.h"
+static unsigned ammoDisplayX=50,ammoDisplayY=50,ammoDisplayScale=100;
 static std::atomic<bool> ammoDisplayVisible{};
 static int ammoDisplayScreen=0;
-static bool displayKeyUsed(unsigned k){return k&&(k==ammoDisplayKeys[0]||k==ammoDisplayKeys[1]);}
-static void saveDisplayKey(unsigned i,unsigned k){ammoDisplayKeys[i]=k;preference(i?L"ammoDisplayPad":L"ammoDisplayKey",k);}
-
-static ammo_wheel::ShortcutKeys ammoKeys{}; // defaults loaded after existing bindings
-static int capturingAmmo=-1;
-static bool ammoKeyUsed(unsigned k){return k&&std::find(ammoKeys.begin(),ammoKeys.end(),k)!=ammoKeys.end();}
-static constexpr const wchar_t* ammoKeyNames[]={L"native",L"extra1",L"extra2",L"extra3",L"cycle"};
-static constexpr const char* ammoActionNames[]={"Native ammunition","Additional ammo 1","Additional ammo 2","Additional ammo 3","Cycle ammunition"};
-static void saveAmmoKey(unsigned i,unsigned k){
-    ammoKeys[i]=k;
-    if(!WritePrivateProfileStringW(L"ammoKeys",ammoKeyNames[i],std::to_wstring(k).c_str(),pref))
-        strcpy(message,"Binding changed for this session; preference could not be saved.");
-    else strcpy(message,k?"Ammunition binding saved.":"Ammunition binding cleared.");
-}
+#include "weapon_wheel_action.inc"
 static int screenId;
 static LONG observedEdge, sentRequest;
 static unsigned requestedKey;
@@ -73,7 +56,6 @@ static void setFpv(bool on){
 }
 static void setOpenKey(unsigned k){
     if(presetBindings.count(k)){strcpy(message,"This key is assigned to a preset.");return;}
-    if(ammoKeyUsed(k)||displayKeyUsed(k)){strcpy(message,"This key is assigned to ammunition.");return;}
     if(k && k==fpKey){strcpy(message,"This key is assigned to first person.");return;}
     if(k==VK_F8){strcpy(message,"F8 is reserved for HellForge Editor.");return;}
     if(k==VK_ESCAPE||!k||k==255||k>=272)return;
@@ -115,7 +97,7 @@ static void scanPresetKeys(){
     }
 }
 static int presetKeyConflict(unsigned key){
-    return key==fpKey.load()||key==openKey.load()||key==VK_F8||key==VK_F9||reportedPresetKeys.count(key)||ammoKeyUsed(key)||displayKeyUsed(key);
+    return key==fpKey.load()||key==openKey.load()||key==VK_F8||key==VK_F9||reportedPresetKeys.count(key);
 }
 static void beginPresetCapture(){
     scanPresetKeys();
@@ -176,7 +158,7 @@ static void pollPresets(HfMod* mod,bool foreground,unsigned pad){
     bool show=false;
     {
         std::lock_guard<std::recursive_mutex> lock(editorMutex);
-        const bool enabled=foreground&&!visible.load()&&!capturing.load();
+        const bool enabled=foreground&&!visible.load()&&!capturing.load()&&!ammoDisplayVisible.load();
         if(!enabled)presetNoticeUntil=0;
         const unsigned key=edges.sample(presetBindings,enabled,[&](unsigned k){
             return k>=256?(pad&(1u<<(k-256)))!=0:(GetAsyncKeyState(k)&0x8000)!=0;
@@ -231,59 +213,18 @@ static void watchBinding(HfMod* mod,float,void*){
         setFpv(!fpRequested.load());
     }
     fpHeld=fpDown;lastFpvKey=shortcut;
-    bool showAmmoDisplay=false;
     const unsigned pad=padButtons();
-    {
-        std::lock_guard<std::recursive_mutex> lock(editorMutex);
-        static ammo_wheel::ShortcutEdges edges;
-        static ammo_wheel::DisplayHold holdDisplay;
-        static unsigned previousDisplayKeys[2]={0,0};
-        auto effective=ammoKeys;
-        std::array<bool,ammo_wheel::shortcutCount> levels{};
-        for(unsigned i=0;i<effective.size();++i){
-            const unsigned key=effective[i];
-            if(!ammo_wheel::validShortcut(key)||key==openKey||key==fpKey||
-               presetBindings.count(key)||reportedPresetKeys.count(key)||displayKeyUsed(key)){effective[i]=0;continue;}
-            levels[i]=key>=256?(pad&(1u<<(key-256)))!=0:(GetAsyncKeyState(key)&0x8000)!=0;
-        }
-        const bool foreground=pid==GetCurrentProcessId()&&!visible.load()&&!capturing.load();
-        const auto view=ammo_equipped_preview();
-        const bool mission=api->game_state(mod)==HF_STATE_MISSION;
-        const auto choices=view.choices();
-        static uint64_t observedResource=0;
-        static uint32_t observedEntity=0;
-        static size_t observedChoices=0;
-        if(mission&&(observedResource!=view.resource||observedEntity!=view.entity||observedChoices!=choices.size())){
-            observedResource=view.resource;observedEntity=view.entity;observedChoices=choices.size();
-            api->log(mod,"HFE ammo input context: weapon=%s entity=%u choices=%u available=%d",view.weapon.c_str(),view.entity,(unsigned)choices.size(),int(view.available()));
-        }
-        bool holdDown=false;
-        for(unsigned key:ammoDisplayKeys)if(ammo_wheel::validShortcut(key)&&key!=openKey&&key!=fpKey&&!ammoKeyUsed(key)&&!presetBindings.count(key))
-            holdDown|=key>=256?(pad&(1u<<(key-256)))!=0:(GetAsyncKeyState(key)&0x8000)!=0;
-        const bool sameKeys=previousDisplayKeys[0]==ammoDisplayKeys[0]&&previousDisplayKeys[1]==ammoDisplayKeys[1];
-        previousDisplayKeys[0]=ammoDisplayKeys[0];previousDisplayKeys[1]=ammoDisplayKeys[1];
-        showAmmoDisplay=holdDisplay.update(holdDown,foreground&&sameKeys&&ammoDisplayScreen&&view.available()&&choices.size()>1&&mission,now,view.context(),ammoDisplayDelay);
-        auto action=edges.update(effective,levels,foreground&&view.available()&&view.session&&mission);
-        if(action){
-            auto req=ammo_wheel::shortcutRequest(ammo_equipped_preview(),*action);
-            const bool queued=req&&ammo_request_extra(*req);
-            api->log(mod,"HFE ammo shortcut: action=%u weapon=%s queued=%d",*action,view.weapon.c_str(),int(queued));
-        }
-    }
-    if(ammoDisplayScreen&&ammoDisplayVisible.exchange(showAmmoDisplay)!=showAmmoDisplay){
-        api->screen_show(mod,ammoDisplayScreen,showAmmoDisplay?1:0);
-        api->log(mod,"HFE ammo column %s (screen %d)",showAmmoDisplay?"shown":"hidden",ammoDisplayScreen);
-    }
+    watchAmmoHud(mod,pid==GetCurrentProcessId(),now);
     pollPresets(mod,pid==GetCurrentProcessId(),pad);
     held=down;previousKey=k;observedEdge=edge;
 }
 static void captureBinding(const HfInput* in){
     if(waitingForRelease){if(!in->down&&!padButtons())waitingForRelease=false;return;}
     unsigned k=in->key_count?in->keys[0]:0;
-    if(capturingFpv && capturingAmmo<0){
+    if(capturingFpv){
         if(!k)return;
         if(k!=VK_ESCAPE){
-            if(k<8 || k>=255 || k==openKey || k==VK_F8 || k==VK_F9 || presetBindings.count(k) || ammoKeyUsed(k) || displayKeyUsed(k)){
+            if(k<8 || k>=255 || k==openKey || k==VK_F8 || k==VK_F9 || presetBindings.count(k)){
                 strcpy(message,"That key is reserved or already assigned.");capturing=false;return;
             }
             fpKey=k;preference(L"fpKey",k);
@@ -295,22 +236,7 @@ static void captureBinding(const HfInput* in){
         else if(GetAsyncKeyState(VK_XBUTTON1)&0x8000)k=VK_XBUTTON1;else if(GetAsyncKeyState(VK_XBUTTON2)&0x8000)k=VK_XBUTTON2;}
     if(!k){unsigned mask=padButtons();for(unsigned i=0;i<16;i++)if(mask&(1u<<i)){k=256+i;break;}}
     if(k){
-        if(capturingAmmo>=0){
-            const unsigned i=static_cast<unsigned>(capturingAmmo);
-            if(k!=VK_ESCAPE){
-                if(i>=ammo_wheel::shortcutCount){
-                    const unsigned device=i-ammo_wheel::shortcutCount;
-                    if(device>1||!ammo_wheel::validShortcut(k)||((k>=256)!=(device==1))||
-                       k==openKey||k==fpKey||ammoKeyUsed(k)||presetBindings.count(k))
-                        strcpy(message,"Choose the existing weapon-menu binding for this device.");
-                    else {saveDisplayKey(device,k);strcpy(message,"Display-only menu hold binding saved.");}
-                }else if(!ammo_wheel::validShortcut(k)||k==openKey||k==fpKey||presetBindings.count(k)||
-                   reportedPresetKeys.count(k)||displayKeyUsed(k)||(ammoKeyUsed(k)&&ammoKeys[i]!=k))
-                    strcpy(message,"That key is reserved or already assigned.");
-                else saveAmmoKey(i,k);
-            }
-            capturingAmmo=-1;
-        }else setOpenKey(k);
+        setOpenKey(k);
         capturing=false;
     }
 }
@@ -331,7 +257,7 @@ static LRESULT CALLBACK modalShortcut(int code,WPARAM remove,LPARAM ptr){
 static void openedScreen(void*,int shown){
     hfecapture::editorOpen=shown!=0;
     bool wasVisible=visible.exchange(shown!=0);if(wasVisible!=(shown!=0))sessionCapture.record("editor","","",shown?"opened":"closed");if(hoverEnabled&&(shown||wasVisible))playPending=shown?3:6;
-    if(!shown){runnerAudioPage=false;capturing=false;capturingAmmo=-1;if(f8Filter){UnhookWindowsHookEx(f8Filter);f8Filter=nullptr;}return;}
+    if(!shown){runnerAudioPage=false;capturing=false;if(f8Filter){UnhookWindowsHookEx(f8Filter);f8Filter=nullptr;}return;}
     if(tab==1)scanFiles(); // Reopening the overlay on Presets must refresh the library too.
     HWND window=GetForegroundWindow();DWORD pid=0;DWORD thread=GetWindowThreadProcessId(window,&pid);
     if(pid==GetCurrentProcessId()&&thread&&!f8Filter){

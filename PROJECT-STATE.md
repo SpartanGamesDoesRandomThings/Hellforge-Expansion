@@ -1,5 +1,9 @@
 # Project status — December 13, 2026
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Experimental ammo UI branch. Validate capture latency, pause and export on Windows with Diagnostics enabled. No changes to ammo input, gameplay writes or default collection.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.

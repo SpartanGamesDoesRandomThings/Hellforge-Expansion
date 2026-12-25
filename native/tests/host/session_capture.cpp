@@ -13,6 +13,17 @@ int main(){
     assert(!hfecapture::diagnosticToken("grip_private_filename"));
     using namespace hfecapture;
     static_assert(!diagnosticsDefault);
+    {
+        unsigned calls=0;
+        auto saved=[&]{++calls;return true;};
+        auto failed=[&]{++calls;return false;};
+        assert(readyForExport(false,false,saved,saved));
+        assert(!readyForExport(false,true,saved,saved));
+        assert(calls==0);
+        assert(!readyForExport(true,false,failed,saved)&&calls==1);
+        assert(!readyForExport(true,false,saved,failed)&&calls==3);
+        assert(readyForExport(true,true,saved,saved)&&calls==5);
+    }
     assert(!researchEnabled.load()&&!editorOpen.load());
     assert(desktopReportName("research-values.jsonl"));
     assert(desktopReportName("expansion-report.json"));
@@ -32,6 +43,18 @@ int main(){
     assert(std::string_view(requestAudit(4.,{}))=="readback_unavailable");
     assert(std::string_view(requestAudit(4.,3.))=="value_mismatch");
     assert(std::string_view(requestAudit(4.,4.))=="value_match");
+    AuditBuffer buffer;
+    std::string lines;
+    for(int n=0;n<16;++n){
+        assert(!buffer.full());buffer.append(std::to_string(n));lines+=std::to_string(n)+"\n";
+    }
+    assert(buffer.full()&&!buffer.flush([](const std::string&){return false;}));
+    assert(buffer.data==lines&&buffer.failures==1);
+    assert(buffer.flush([&](const std::string& data){return data==lines;}));
+    assert(buffer.writes==1&&buffer.data.empty()&&buffer.batches==0);
+    buffer.append("last");
+    assert(buffer.flush([](const std::string& data){return data=="last\n";}));
+    assert(buffer.writes==2);
     AuditCounts audit;
     audit.add(true,true,"stock_match","value_match");
     audit.add(true,false,"base_unavailable","readback_unavailable");
@@ -99,6 +122,8 @@ int main(){
         hfjson::Value row;row.kind=hfjson::Value::Object;row.At("id")=hfjson::Value::MakeNumber(i,true);
         full.add(category,i==0,row);summary.add(category,i==0);
     }
+    assert(shards.size()==2&&full.flushOne()&&shards.size()==3);
+    assert(!full.flushOne()&&!summary.flushOne());
     auto index=full.finish(),counts=summary.finish();
     assert(index.GetNumber("total_rows")==5&&index.GetNumber("exported_rows")==5&&index.GetNumber("omitted_rows")==0);
     assert(index.GetNumber("configured_base_known_rows")==1&&index.GetNumber("configured_base_unknown_rows")==4);

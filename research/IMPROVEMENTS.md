@@ -1,5 +1,21 @@
 # Research-driven improvement backlog
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Repeat solo capture with the same HUD and equipment. Compare stage maxima and slow ticks per minute. Check SDK 20 unmapped warnings, paused export and recovery after a locked report. Measure JSONL append costs separately before considering asynchronous I/O.
+
+## December 22, 2026 — Follow-up diagnostics
+
+Compare capture_stage_max_ms with diagnostics enabled on ship and in mission. Check early export and post-scan export for complete category counts. Verify first-time browser setup and the readback sweep separately before attributing remaining stutter. Check the themed header at both vertical limits with a controller.
+
+## December 20, 2026 — Explosion and heat configuration transfer
+
+Rate serialization is confirmed by source. Check cooldown and wind-up readback with an edited Quasar capacity. Verify S-11 expiry, Crossbow impact and GL-52 arc changes separately in offline play. Status type imports still need ordered slot and valid choice checks.
+
+## December 20, 2026 — 0.9.5 preset transfer checks
+
+Test an offline slot with distinct recoil values, Trident pulses, Arc Thrower range, Purifier charge and Halt feeds. Check preview, shared-record conflicts, Stage, Apply, readback, reset and reloading an edited HFE copy. Verify saved cooling rates and heat wind-up units separately before extending time-based fields.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
@@ -79,3 +95,23 @@ Verify both grip choices before and after re-equipping a primary, secondary and 
 ### December 16 — Session follow-up
 
 Check a queued grip on the ship, then after calling in support gear. Try a positive replacement and a zero together for the same spawn family and difficulty. Confirm protected rows stay unchanged. Compare detailed grip_result and spawn_guard events if a request stays pending.
+
+## December 20, 2026 — Ammo picker validation
+
+Check native reload release and controller input sharing on a configured solo weapon. Verify the passive fallback and remapped holds. Replace hold timing with a documented menu event if one becomes available.
+
+## December 21 — Native weapon wheel
+
+Confirm action detection and release with remapped keyboard, Xbox and PlayStation controls. Verify stable text IDs before extending beyond English. Check wheel direction conflicts, especially scope and light changes.
+
+### Wheel release validation
+
+Check ammo_wheel in the next solo export for button tracking, extended holds, duration and close reason. Compare with the vanilla wheel on a controller that Windows does not expose through XInput.
+
+### Native HUD playtest
+
+Compare HUD open frames, actual column draws and direction reads for Stalwart and Halt on both devices. Check normal reload release, scope, fire rate and the native ammo cycle. Obtain confirmed localized direction IDs before removing English name matching.
+
+### December 22 — Validate spacing and frame pacing
+
+Check AC-8 and Stalwart side by side at different game HUD scales. Compare capture_tick_max_ms and capture_ticks_over_5ms with stutter reports. These measure diagnostic work only. The HUD exposes visibility but exact panel width remains unverified.

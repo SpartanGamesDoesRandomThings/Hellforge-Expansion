@@ -991,9 +991,12 @@ static void setResearch(bool on){
         resetArmorResearchInterval();
         sessionCapture.record("capture","","","capture paused");
         // Save the last full research report once, not a reduced report over it.
-        captureCheckpoint(true);captureReport(true);
+        const bool checkpointSaved=captureCheckpoint(true);
+        const bool reportSaved=captureReport(true);
+        pausedSnapshotFailed=!checkpointSaved||!reportSaved;
         sessionCapture.enable(false);research=false;
-        captureStatus="Diagnostics paused. Existing research retained.";
+        captureStatus=pausedSnapshotFailed?"Diagnostics paused. Save failed. Resume to retry.":
+            "Diagnostics paused. Existing research retained.";
     }else{
         research=true;sessionCapture.enable(true);hfecapture::researchEnabled=true;
         sessionCapture.record("capture","","","detailed research enabled");

@@ -23,9 +23,12 @@ int main(){
     HANDLE held=CreateFileW(file.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
     CHECK(held!=INVALID_HANDLE_VALUE);
     CHECK(!hfjson::WriteAtomically(file.wstring(),"{\"value\":999}"));
+    CHECK(!hfjson::WriteSnapshot(file.wstring(),"blocked"));
     CloseHandle(held);
     CHECK(hfjson::ReadFile(file.wstring(),&read,&why)&&hfjson::Parse(read,&v,&why)&&v.GetNumber("value")==200);
     CHECK(!hfjson::ReadFile((dir/L"missing.json").wstring(),&read,&why));
+    CHECK(hfjson::WriteSnapshot(file.wstring(),"snapshot"));
+    CHECK(hfjson::ReadFile(file.wstring(),&read,&why)&&read=="snapshot");
     auto log=dir/L"modloader.log";CHECK(hfjson::WriteAtomically(log.wstring(),"first\nsecond\nthird\n"));
     bool truncated=false;
     size_t bytesRead=0;

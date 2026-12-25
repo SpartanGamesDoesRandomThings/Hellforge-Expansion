@@ -12,6 +12,13 @@ struct MovementReadback {
     double reference=0;
 };
 namespace hfe {
+// SDK 20 on the pinned build has no live mappings for these records.
+// Keep independent observations and allow other SDKs to supply mappings.
+inline bool movementLiveMapped(unsigned sdk,const char* component){
+    return sdk!=20 || (std::strcmp(component,"HitReactComponentData") &&
+        std::strcmp(component,"DrownableComponentData") &&
+        std::strcmp(component,"SensorDangerComponentData"));
+}
 // Distinguish a failed/untagged SDK sample from a valid numeric zero.
 inline bool diverSdkNumber(bool read,unsigned expected,unsigned actual,double number){
     return read && expected==actual && std::isfinite(number);

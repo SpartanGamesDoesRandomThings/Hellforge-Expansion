@@ -13,6 +13,17 @@ int main(){
     assert(!hfecapture::diagnosticToken("grip_private_filename"));
     using namespace hfecapture;
     static_assert(!diagnosticsDefault);
+    {
+        unsigned calls=0;
+        auto saved=[&]{++calls;return true;};
+        auto failed=[&]{++calls;return false;};
+        assert(readyForExport(false,false,saved,saved));
+        assert(!readyForExport(false,true,saved,saved));
+        assert(calls==0);
+        assert(!readyForExport(true,false,failed,saved)&&calls==1);
+        assert(!readyForExport(true,false,saved,failed)&&calls==3);
+        assert(readyForExport(true,true,saved,saved)&&calls==5);
+    }
     assert(!researchEnabled.load()&&!editorOpen.load());
     assert(desktopReportName("research-values.jsonl"));
     assert(desktopReportName("expansion-report.json"));

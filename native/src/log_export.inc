@@ -131,7 +131,7 @@ static const char* captureStatus="Diagnostics off. No automatic research collect
 static bool captureWrite(const wchar_t* name,const Json& data){
     auto folder=captureFolder();if(folder.empty()){captureStatus="Session logging: logs folder unavailable.";return false;}
     std::error_code ec;fs::create_directories(folder,ec);
-    bool ok=!ec&&hfjson::WriteAtomically((folder/name).wstring(),hfjson::Write(data));
+    bool ok=!ec&&hfjson::WriteSnapshot((folder/name).wstring(),hfjson::Write(data));
     captureStatus=ok?"Session logging: checkpoint saved.":"Session logging: checkpoint failed; will retry.";
     return ok;
 }
@@ -154,14 +154,23 @@ static bool flushAudit(){
         stream.close();return bool(stream);
     });
 }
-static void captureCheckpoint(bool force=false){
-    if(!sessionCapture.active())return;
+static bool pausedSnapshotFailed=false;
+static bool captureCheckpoint(bool force=false){
+    if(!sessionCapture.active())return false;
     static uint64_t saved=0;static ULONGLONG next=0;
-    auto now=GetTickCount64();if(!force&&now<next)return;next=now+10000;
-    flushAudit();
+    auto now=GetTickCount64();if(!force&&now<next)return true;next=now+10000;
+    bool ok=flushAudit();
     auto version=sessionCapture.version();
-    if((force||version!=saved)&&captureWrite(L"session-events.json",privateEvents()))saved=version;
-    if(research&&discoveryDirty&&captureWrite(L"discovery.json",discovery))discoveryDirty=false;
+    if(force||version!=saved){
+        if(captureWrite(L"session-events.json",privateEvents()))saved=version;
+        else ok=false;
+    }
+    if(research&&discoveryDirty){
+        if(captureWrite(L"discovery.json",discovery))discoveryDirty=false;
+        else ok=false;
+    }
+    if(!ok)next=now+5000;
+    return ok;
 }
 // Complete static mapping inventory once per loaded catalog. Individual files
 // are bounded category shards; no ZIP, raw logs or live memory dumps.
@@ -182,7 +191,7 @@ static bool captureCatalogCheckpoint(bool exporting=false){
             auto dest=root/hfjson::Wide(shard.name);
             std::error_code ec;
             fs::create_directories(dest.parent_path(),ec);
-            if(ec||!hfjson::WriteAtomically(dest.wstring(),shard.body)){
+            if(ec||!hfjson::WriteSnapshot(dest.wstring(),shard.body)){
                 retry=GetTickCount64()+30000;return false;
             }
             std::string{}.swap(shard.body);
@@ -321,9 +330,9 @@ static void captureResearchValues(unsigned scene){
     researchUnavailable=researchSweeps[0].counts.unavailable+researchSweeps[1].counts.unavailable;
     researchPass=unsigned(researchSweeps[0].cursor==researchOrder.size())+unsigned(researchSweeps[1].cursor==researchOrder.size());
 }
-static void captureReport(bool force=false){
-    if(!sessionCapture.active())return;
-    static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return;
+static bool captureReport(bool force=false){
+    if(!sessionCapture.active())return false;
+    static ULONGLONG next=0;auto now=GetTickCount64();if(!force&&now<next)return true;
     Json report;report.kind=Json::Object;
     report.At("schema")=Json::MakeString("hfe.session.report.v3");
     report.At("build")=Json::MakeString(api->build_id());
@@ -406,7 +415,9 @@ static void captureReport(bool force=false){
     report.At("privacy_policy")=Json::MakeString("Local structured technical data only. No raw log tails, comments, account or player identifiers, paths, input capture, or mod-defined names. Values are observations, not proof of gameplay effects.");
     auto& applied=report.At("applied_values");applied.kind=Json::Object;
     for(const auto& e:edits){auto it=lookup.find(e.first);if(it!=lookup.end()&&researchField(fields[it->second])&&std::isfinite(e.second))applied.At(e.first)=Json::MakeNumber(e.second,false);}
-    next=now+(captureWrite(L"expansion-report.json",report)?10000:5000);
+    const bool saved=captureWrite(L"expansion-report.json",report);
+    next=now+(saved?10000:5000);
+    return saved;
 }
 
 static std::string desktopExportStatus=sandboxSession()?"Sandbox exports stay in the current session folder.":"Copy collected research to your Desktop.";
@@ -419,7 +430,13 @@ static bool ordinaryExportPath(const fs::path& p,bool directory){
 // structured report allowlist; never traverse the parent SDK session folder.
 static void exportResearchDesktop(){
     if(!flushAudit()){desktopExportStatus="Research data could not be saved. Retry export.";return;}
-    if(sessionCapture.active()){captureCheckpoint(true);captureReport(true);}
+    const bool active=sessionCapture.active();
+    if(!hfecapture::readyForExport(active,pausedSnapshotFailed,
+            []{return captureCheckpoint(true);},[]{return captureReport(true);})){
+        desktopExportStatus=active?"Snapshot refresh failed. Retry export.":
+            "Incomplete checkpoint. Resume Diagnostics and retry export.";
+        return;
+    }
     const bool sandbox=sandboxSession();
     const auto src=captureFolder(),destination=sandbox?sessionLogsRoot():desktopFolder();
     if(!sessionCapture.active()&&(src.empty()||!ordinaryExportPath(src,true))){

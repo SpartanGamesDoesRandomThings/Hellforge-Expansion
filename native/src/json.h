@@ -43,6 +43,8 @@ constexpr long long MAX_FILE_BYTES = 64ll << 20;
 /* The file's bytes; false when it cannot be read, with *why ("is missing", "is 70 MB, over the 64 MB the editor reads",
  * "could not be read") where given. */
 bool ReadFile(const std::wstring& path, std::string* text, std::string* why = nullptr);
+// Regenerable diagnostics only. Atomic replacement without a disk barrier.
+bool WriteSnapshot(const std::wstring& path, const std::string& text);
 bool WriteAtomically(const std::wstring& path, const std::string& text);
 std::wstring Wide(const std::string& text);
 } // namespace hfjson

@@ -3,6 +3,12 @@
 #include "../../src/diver_workspace.h"
 #include <cassert>
 int main(){
+    assert(hfe::movementLiveMapped(20,"AvatarComponentData"));
+    for(auto name:{"HitReactComponentData","DrownableComponentData","SensorDangerComponentData"}){
+        assert(!hfe::movementLiveMapped(20,name));
+        assert(hfe::movementLiveMapped(21,name));
+        assert(hfe::movementLiveMapped(19,name));
+    }
     assert(hfe::suppressedReactionField("extended.diver.push_scale"));
     assert(hfe::suppressedReactionField("extended.diver.massive_enabled"));
     assert(hfe::suppressedReactionField("extended.diver.knock_enabled"));

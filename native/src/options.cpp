@@ -568,7 +568,7 @@ bool read_movement_value(const char* target,const char* key,MovementReadback& ou
        !std::strcmp(api->build_id(),"25480438"))
         out.referenceKnown=hfe::hitReactionReference(key,out.reference);
     // SDK 17 identifies a genuine game base by a null base-mod pointer.
-    if(api && owner && api->version>=17){
+    if(api && owner && api->version>=17 && hfe::movementLiveMapped(api->version,component)){
         auto type=field->kind==Byte?HF_TYPE_U8:field->kind==Integer?HF_TYPE_U32:HF_TYPE_F32;
         HfField k{component,25480438,(uint16_t)field->offset,(uint16_t)(field->kind==Byte?1:4),(uint8_t)type,0};HfLiveValue live{};
         if(api->get_live(owner,diver,&k,&live) && live.now.type==type && std::isfinite(live.now.number)){

@@ -1,5 +1,9 @@
 # Research-driven improvement backlog
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Repeat solo capture with the same HUD and equipment. Compare stage maxima and slow ticks per minute. Check SDK 20 unmapped warnings, paused export and recovery after a locked report. Measure JSONL append costs separately before considering asynchronous I/O.
+
 ## December 22, 2026 — Follow-up diagnostics
 
 Compare capture_stage_max_ms with diagnostics enabled on ship and in mission. Check early export and post-scan export for complete category counts. Verify first-time browser setup and the readback sweep separately before attributing remaining stutter. Check the themed header at both vertical limits with a controller.

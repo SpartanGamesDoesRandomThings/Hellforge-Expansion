@@ -1,5 +1,13 @@
 # Continuing research log
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Offline build 25480438, SDK 20. Four wheel opens, 649 HUD frames drawn and three Stalwart selection messages. The export contained 78,222 rows including 152 unavailable. All 143 comparable requests and 153 comparable stock checks matched. Both sweeps were partial. The session journal continued by 768 rows after export. Enabled knockback means normal reactions.
+
+The SDK logged 308 unsupported hit reaction reads and six each for drowning and danger. The bundled generated SDK maps Avatar. Skip only these three SDK 20 live queries and preserve independent values and references. No new offsets or dependencies. The historical archive search returned no matching hit reaction code. Upstream reference: [HellForge live reads](https://github.com/SkyeShade/HellForge/blob/main/docs/internals-live.md).
+
+Peak capture tick was 273.8 ms with 70 ticks above 5 ms. The shared Win32 writer forced disk barriers under the editor lock. Diagnostics now use cached atomic replacement, which can lose the latest snapshot on power loss. No claim of measured speedup. Explicit export checks the checkpoint and report results, including paused failures. Host coverage exercises SDK selection and export decisions. Windows I/O tests exercise locked files and replacement. Gameplay and timing require another session.
+
 ## December 22, 2026 — Ammo display and diagnostics review
 
 Owner screenshot and offline development report, build 25480438, SDK 20. The wheel opened 37 times with no unavailable HUD reads. Both initial AC-8 projectile mismatches were held, then matched on retry and released on reset. The incomplete ship and mission audits checked 59,014 rows with 54 unavailable and no reported stock or requested-value mismatches. No field addresses changed.

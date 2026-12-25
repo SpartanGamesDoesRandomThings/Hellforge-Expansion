@@ -1,5 +1,9 @@
 # Changelog
 
+## December 25, 2026 — Diagnostic snapshots and SDK readback
+
+Diagnostics skip unsupported SDK 20 movement reads and replace snapshots without forcing a disk flush. Export reports a failed refresh before copying files. Preset writes retain their durability guarantees.
+
 ## December 17, 2026 — Sandbox storage and ship grip controls
 
 Sandbox mode keeps converted and native presets in the launcher’s redirected LocalAppData. Exit normally for copy-back. The sandbox export button writes to game/HFE-Research-* in the current session. Other sessions retain the profile library and Desktop export.
